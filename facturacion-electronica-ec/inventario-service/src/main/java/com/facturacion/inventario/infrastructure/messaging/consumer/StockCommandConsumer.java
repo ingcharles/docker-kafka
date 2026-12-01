@@ -22,12 +22,12 @@ import com.facturacion.commons.exception.ErrorInternoException;
 import com.facturacion.commons.messaging.LogFallosMensajeria;
 import com.facturacion.inventario.application.event.StockCommandMessage;
 import com.facturacion.inventario.application.event.StockEventMessage;
-import com.facturacion.inventario.application.service.StockReservationService;
-import com.facturacion.inventario.infrastructure.inbox.ProcessedMessageEntity;
-import com.facturacion.inventario.infrastructure.inbox.ProcessedMessageRepository;
+import com.facturacion.inventario.application.service.ReservaStockService;
+import com.facturacion.inventario.infrastructure.inbox.MensajeProcesadoEntity;
+import com.facturacion.inventario.infrastructure.inbox.MensajeProcesadoRepository;
 import com.facturacion.inventario.infrastructure.outbox.OutboxEventEntity;
 import com.facturacion.inventario.infrastructure.outbox.OutboxEventRepository;
-import com.facturacion.inventario.shared.constant.MessagingConstants;
+import com.facturacion.inventario.shared.constant.ConstantesMensajeria;
 import com.facturacion.inventario.shared.error.CodigoLog;
 
 /**
@@ -41,17 +41,17 @@ public class StockCommandConsumer {
 
     private static final Logger LOG = Logger.getLogger(StockCommandConsumer.class);
 
-    private final StockReservationService stockReservationService;
-    private final ProcessedMessageRepository processedMessageRepository;
+    private final ReservaStockService reservaStockService;
+    private final MensajeProcesadoRepository mensajeProcesadoRepository;
     private final OutboxEventRepository outboxRepository;
     private final ObjectMapper objectMapper;
 
     @Inject
-    public StockCommandConsumer(StockReservationService stockReservationService,
-            ProcessedMessageRepository processedMessageRepository, OutboxEventRepository outboxRepository,
+    public StockCommandConsumer(ReservaStockService reservaStockService,
+            MensajeProcesadoRepository mensajeProcesadoRepository, OutboxEventRepository outboxRepository,
             ObjectMapper objectMapper) {
-        this.stockReservationService = stockReservationService;
-        this.processedMessageRepository = processedMessageRepository;
+        this.reservaStockService = reservaStockService;
+        this.mensajeProcesadoRepository = mensajeProcesadoRepository;
         this.outboxRepository = outboxRepository;
         this.objectMapper = objectMapper;
     }
@@ -60,7 +60,7 @@ public class StockCommandConsumer {
     @Incoming("inventario-comandos-in")
     @WithTransaction
     public Uni<Void> procesarComando(StockCommandMessage command) {
-        return processedMessageRepository.esMensajeProcesado(command.eventId())
+        return mensajeProcesadoRepository.esMensajeProcesado(command.eventId())
             .onItem().transformToUni(processed -> {
                 if (Boolean.TRUE.equals(processed)) {
                     LogCodificado.info(LOG, CodigoLog.COMANDO_DUPLICADO_DESCARTADO, "comprobanteId=" + command.comprobanteId(),
@@ -68,14 +68,14 @@ public class StockCommandConsumer {
                     return Uni.createFrom().voidItem();
                 }
                 return aplicar(command)
-                    .chain(() -> processedMessageRepository.persist(ProcessedMessageEntity.of(command.eventId())))
+                    .chain(() -> mensajeProcesadoRepository.persist(MensajeProcesadoEntity.of(command.eventId())))
                     .replaceWithVoid();
             });
     }
 
     private Uni<Void> aplicar(StockCommandMessage command) {
         return switch (command.tipoComando()) {
-            case MessagingConstants.COMANDO_RESERVAR -> stockReservationService
+            case ConstantesMensajeria.COMANDO_RESERVAR -> reservaStockService
                 .reservarTodos(command.comprobanteId(), command.items())
                 .onItem().invoke(resultado -> {
                     if (!resultado.exitoso()) {
@@ -85,17 +85,17 @@ public class StockCommandConsumer {
                 })
                 .onItem().transformToUni(resultado -> registrarEvento(command.comprobanteId(),
                     resultado.exitoso()
-                        ? MessagingConstants.EVENT_TYPE_STOCK_RESERVADO
-                        : MessagingConstants.EVENT_TYPE_STOCK_NO_DISPONIBLE,
+                        ? ConstantesMensajeria.EVENT_TYPE_STOCK_RESERVADO
+                        : ConstantesMensajeria.EVENT_TYPE_STOCK_NO_DISPONIBLE,
                     resultado.itemsInsuficientes()));
-            case MessagingConstants.COMANDO_CONFIRMAR -> stockReservationService
+            case ConstantesMensajeria.COMANDO_CONFIRMAR -> reservaStockService
                 .confirmarTodos(command.comprobanteId())
                 .chain(() -> registrarEvento(command.comprobanteId(),
-                    MessagingConstants.EVENT_TYPE_STOCK_CONFIRMADO, List.of()));
-            case MessagingConstants.COMANDO_LIBERAR -> stockReservationService
+                    ConstantesMensajeria.EVENT_TYPE_STOCK_CONFIRMADO, List.of()));
+            case ConstantesMensajeria.COMANDO_LIBERAR -> reservaStockService
                 .liberarTodos(command.comprobanteId())
                 .chain(() -> registrarEvento(command.comprobanteId(),
-                    MessagingConstants.EVENT_TYPE_STOCK_LIBERADO, List.of()));
+                    ConstantesMensajeria.EVENT_TYPE_STOCK_LIBERADO, List.of()));
             default -> {
                 LogCodificado.warn(LOG, CodigoLog.COMANDO_STOCK_DESCONOCIDO, "comprobanteId=" + command.comprobanteId(), command.tipoComando());
                 yield Uni.createFrom().voidItem();
@@ -107,7 +107,7 @@ public class StockCommandConsumer {
         StockEventMessage mensaje = new StockEventMessage(UUID.randomUUID(), comprobanteId, eventType,
             itemsInsuficientes, Instant.now());
         OutboxEventEntity evento = OutboxEventEntity.of(comprobanteId, eventType,
-            MessagingConstants.INVENTARIO_EVENTS_TOPIC, serializarAJson(mensaje));
+            ConstantesMensajeria.INVENTARIO_EVENTS_TOPIC, serializarAJson(mensaje));
         return outboxRepository.persist(evento).replaceWithVoid();
     }
 

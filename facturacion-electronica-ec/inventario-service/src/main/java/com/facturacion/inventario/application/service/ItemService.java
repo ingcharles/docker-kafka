@@ -21,9 +21,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.facturacion.commons.error.ErrorComun;
 import com.facturacion.commons.exception.ErrorInternoException;
 import com.facturacion.commons.exception.ErrorNegocioException;
-import com.facturacion.commons.exception.NotFoundException;
-import com.facturacion.commons.paging.PageResult;
-import com.facturacion.commons.paging.PagedResponse;
+import com.facturacion.commons.exception.NoEncontradoException;
+import com.facturacion.commons.paging.ResultadoPagina;
+import com.facturacion.commons.paging.PaginadoResponse;
 import com.facturacion.inventario.application.dto.ActualizarItemRequest;
 import com.facturacion.inventario.application.dto.CrearItemRequest;
 import com.facturacion.inventario.application.dto.ItemResponse;
@@ -38,7 +38,7 @@ import com.facturacion.inventario.domain.port.EventoSaliente;
 import com.facturacion.inventario.domain.port.EventosSalientes;
 import com.facturacion.inventario.domain.repository.CategoriaRepository;
 import com.facturacion.inventario.domain.repository.ItemRepository;
-import com.facturacion.inventario.shared.constant.MessagingConstants;
+import com.facturacion.inventario.shared.constant.ConstantesMensajeria;
 import com.facturacion.inventario.shared.error.CodigoError;
 import com.facturacion.inventario.shared.exception.CategoriaIncompatibleException;
 
@@ -122,7 +122,7 @@ public class ItemService {
                         return guardado;
                     });
             })
-            .chain(guardado -> publicarEvento(guardado, MessagingConstants.EVENT_TYPE_ITEM_CREADO)
+            .chain(guardado -> publicarEvento(guardado, ConstantesMensajeria.EVENT_TYPE_ITEM_CREADO)
                 .replaceWith(guardado))
             .map(mapper::toResponse);
     }
@@ -130,7 +130,7 @@ public class ItemService {
     @WithTransaction
     public Uni<ItemResponse> actualizar(UUID id, @Valid ActualizarItemRequest request) {
         return repository.findById(id)
-            .onItem().ifNull().failWith(() -> new NotFoundException(CodigoError.ITEM_NO_ENCONTRADO, id))
+            .onItem().ifNull().failWith(() -> new NoEncontradoException(CodigoError.ITEM_NO_ENCONTRADO, id))
             .onItem().transformToUni(existente -> validarCategoriaCompatible(existente.getTipo(), request.getCategoriaId(), existente.getRuc())
                 .chain(() -> {
                     existente.setCategoriaId(request.getCategoriaId());
@@ -146,7 +146,7 @@ public class ItemService {
                     existente.setCodigoIrbpnr(request.getCodigoIrbpnr());
                     return repository.update(existente);
                 }))
-            .chain(guardado -> publicarEvento(guardado, MessagingConstants.EVENT_TYPE_ITEM_ACTUALIZADO)
+            .chain(guardado -> publicarEvento(guardado, ConstantesMensajeria.EVENT_TYPE_ITEM_ACTUALIZADO)
                 .replaceWith(guardado))
             .map(mapper::toResponse);
     }
@@ -168,7 +168,7 @@ public class ItemService {
             item.isActivo(),
             Instant.now());
         EventoSaliente evento = new EventoSaliente(item.getId(), eventType,
-            MessagingConstants.ITEM_EVENTS_TOPIC, serializarAJson(mensaje));
+            ConstantesMensajeria.ITEM_EVENTS_TOPIC, serializarAJson(mensaje));
         return salientes.registrar(evento).replaceWithVoid();
     }
 
@@ -194,7 +194,7 @@ public class ItemService {
         return categoriaRepository.findById(categoriaId)
             .onItem().transform(categoria -> categoria != null && ruc != null && ruc.equals(categoria.getRuc())
                 ? categoria : null)
-            .onItem().ifNull().failWith(() -> new NotFoundException(CodigoError.CATEGORIA_NO_ENCONTRADA, categoriaId))
+            .onItem().ifNull().failWith(() -> new NoEncontradoException(CodigoError.CATEGORIA_NO_ENCONTRADA, categoriaId))
             .onItem().transform(Categoria::getTipo)
             .onItem().transformToUni(tipoCategoria -> {
                 boolean compatible = tipoCategoria == TipoCategoria.AMBOS
@@ -209,19 +209,19 @@ public class ItemService {
     @WithSession
     public Uni<ItemResponse> obtenerPorId(UUID id) {
         return repository.findById(id)
-            .onItem().ifNull().failWith(() -> new NotFoundException(CodigoError.ITEM_NO_ENCONTRADO, id))
+            .onItem().ifNull().failWith(() -> new NoEncontradoException(CodigoError.ITEM_NO_ENCONTRADO, id))
             .map(mapper::toResponse);
     }
 
     @WithSession
-    public Uni<PagedResponse<ItemResponse>> listarPaginado(int page, int limit, TipoItem tipo, UUID categoriaId,
+    public Uni<PaginadoResponse<ItemResponse>> listarPaginado(int page, int limit, TipoItem tipo, UUID categoriaId,
             String ruc) {
         return repository.findPaged(page, limit, tipo, categoriaId, ruc)
-            .map((PageResult<Item> pageResult) -> {
-                List<ItemResponse> items = pageResult.items().stream()
+            .map((ResultadoPagina<Item> resultadoPagina) -> {
+                List<ItemResponse> items = resultadoPagina.items().stream()
                     .map(mapper::toResponse)
                     .collect(Collectors.toList());
-                return PagedResponse.of(items, page, limit, pageResult.total());
+                return PaginadoResponse.of(items, page, limit, resultadoPagina.total());
             });
     }
 

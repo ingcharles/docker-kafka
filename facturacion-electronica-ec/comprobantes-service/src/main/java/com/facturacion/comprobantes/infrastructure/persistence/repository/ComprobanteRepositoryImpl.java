@@ -17,7 +17,7 @@ import io.quarkus.hibernate.reactive.panache.Panache;
 import io.quarkus.panache.common.Page;
 import io.smallrye.mutiny.Uni;
 
-import com.facturacion.commons.paging.PageResult;
+import com.facturacion.commons.paging.ResultadoPagina;
 import com.facturacion.comprobantes.domain.model.entity.Comprobante;
 import com.facturacion.comprobantes.domain.model.enums.EstadoComprobante;
 import com.facturacion.comprobantes.domain.model.enums.TipoComprobante;
@@ -106,7 +106,7 @@ public class ComprobanteRepositoryImpl implements ComprobanteRepository {
     }
 
     @Override
-    public Uni<PageResult<Comprobante>> findPaged(int page, int limit, EstadoComprobante estado, String empresaRuc) {
+    public Uni<ResultadoPagina<Comprobante>> findPaged(int page, int limit, EstadoComprobante estado, String empresaRuc) {
         StringBuilder query = new StringBuilder("1 = 1");
         Map<String, Object> parametros = new HashMap<>();
         if (estado != null) {
@@ -124,7 +124,7 @@ public class ComprobanteRepositoryImpl implements ComprobanteRepository {
 
         return Uni.combine().all().unis(itemsUni, countUni)
             .asTuple()
-            .map(tuple -> new PageResult<>(
+            .map(tuple -> new ResultadoPagina<>(
                 tuple.getItem1().stream().map(mapper::toDomain).collect(Collectors.toList()),
                 tuple.getItem2()));
     }

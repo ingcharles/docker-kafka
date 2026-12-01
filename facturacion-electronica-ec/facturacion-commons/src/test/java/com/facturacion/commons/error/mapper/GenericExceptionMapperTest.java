@@ -12,7 +12,7 @@ class GenericExceptionMapperTest {
 
     @Test
     void testDeberiaResponderServicioOcupadoConElMismoFormatoQueLosDemasErrores() {
-        ApiErrorResponse cuerpo = GenericExceptionMapper.construirCuerpoDeServicioOcupado();
+        ApiErrorResponse cuerpo = GenericaExceptionMapper.construirCuerpoDeServicioOcupado();
 
         assertEquals(503, cuerpo.getStatus());
         assertEquals("Service Unavailable", cuerpo.getError());

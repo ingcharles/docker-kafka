@@ -50,7 +50,7 @@ class CorreoServiceTest {
                 }
                 return contesta ? Uni.createFrom().voidItem() : Uni.createFrom().nothing();
             });
-        CorreoService servicio = new CorreoService(mailer, new MailRateLimiter(0),
+        CorreoService servicio = new CorreoService(mailer, new LimitadorDeCorreo(0),
             new PlantillaCorreo(MotorPlantillasDePrueba.crear()));
         servicio.remitenteDefecto = "facturacion@ejemplo.test";
         servicio.timeoutEnvio = PLAZO;

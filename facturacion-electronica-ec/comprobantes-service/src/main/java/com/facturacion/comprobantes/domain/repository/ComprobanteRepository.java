@@ -5,7 +5,7 @@ import java.util.UUID;
 
 import io.smallrye.mutiny.Uni;
 
-import com.facturacion.commons.paging.PageResult;
+import com.facturacion.commons.paging.ResultadoPagina;
 import com.facturacion.comprobantes.domain.model.entity.Comprobante;
 import com.facturacion.comprobantes.domain.model.enums.EstadoComprobante;
 import com.facturacion.comprobantes.domain.model.enums.TipoComprobante;
@@ -30,7 +30,7 @@ public interface ComprobanteRepository {
     /** Suma del importe de las notas de crédito vigentes (no falladas ni rechazadas) emitidas sobre un documento. */
     Uni<BigDecimal> sumarNotasCreditoVigentes(String ruc, String docModificadoTipo, String docModificadoNumero);
 
-    Uni<PageResult<Comprobante>> findPaged(int page, int limit, EstadoComprobante estado, String empresaRuc);
+    Uni<ResultadoPagina<Comprobante>> findPaged(int page, int limit, EstadoComprobante estado, String empresaRuc);
 
     /**
      * Devuelve el siguiente secuencial (empezando en 1) para esa combinación

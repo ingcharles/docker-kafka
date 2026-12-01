@@ -10,17 +10,17 @@ import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.messaging.LogFallosMensajeria;
 import com.facturacion.orquestacion.application.event.ComprobanteEventMessage;
-import com.facturacion.orquestacion.application.service.SagaOrchestratorService;
+import com.facturacion.orquestacion.application.service.OrquestadorSagaService;
 
 @ApplicationScoped
 public class ComprobanteEventConsumer {
 
     private static final Logger LOG = Logger.getLogger(ComprobanteEventConsumer.class);
 
-    private final SagaOrchestratorService orchestratorService;
+    private final OrquestadorSagaService orchestratorService;
 
     @Inject
-    public ComprobanteEventConsumer(SagaOrchestratorService orchestratorService) {
+    public ComprobanteEventConsumer(OrquestadorSagaService orchestratorService) {
         this.orchestratorService = orchestratorService;
     }
 

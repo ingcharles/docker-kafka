@@ -18,7 +18,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.facturacion.commons.error.ErrorComun;
 import com.facturacion.commons.exception.ConflictoException;
 import com.facturacion.commons.exception.ErrorInternoException;
-import com.facturacion.commons.exception.NotFoundException;
+import com.facturacion.commons.exception.NoEncontradoException;
 import com.facturacion.firma.application.dto.ConfiguracionEmpresaResponse;
 import com.facturacion.firma.application.event.ConfiguracionEmpresaEventMessage;
 import com.facturacion.firma.application.mapper.ConfiguracionEmpresaResponseMapper;
@@ -28,7 +28,7 @@ import com.facturacion.firma.domain.port.EventoSaliente;
 import com.facturacion.firma.domain.port.EventosSalientes;
 import com.facturacion.firma.domain.repository.ConfiguracionEmpresaRepository;
 import com.facturacion.firma.domain.repository.EmpresaRepository;
-import com.facturacion.firma.shared.constant.MessagingConstants;
+import com.facturacion.firma.shared.constant.ConstantesMensajeria;
 import com.facturacion.firma.shared.error.FirmaError;
 
 /**
@@ -64,7 +64,7 @@ public class ConfiguracionEmpresaService {
     @WithTransaction
     public Uni<ConfiguracionEmpresaResponse> crear(UUID empresaId, String clave, String valor) {
         return empresaRepository.findById(empresaId)
-            .onItem().ifNull().failWith(() -> new NotFoundException(FirmaError.EMPRESA_NO_ENCONTRADA, empresaId))
+            .onItem().ifNull().failWith(() -> new NoEncontradoException(FirmaError.EMPRESA_NO_ENCONTRADA, empresaId))
             .onItem().transformToUni(empresa -> configuracionRepository.findByEmpresaIdAndClave(empresaId, clave)
                 .onItem().transformToUni(existente -> {
                     if (existente != null) {
@@ -80,9 +80,9 @@ public class ConfiguracionEmpresaService {
     @WithTransaction
     public Uni<ConfiguracionEmpresaResponse> actualizar(UUID empresaId, String clave, String valor) {
         return empresaRepository.findById(empresaId)
-            .onItem().ifNull().failWith(() -> new NotFoundException(FirmaError.EMPRESA_NO_ENCONTRADA, empresaId))
+            .onItem().ifNull().failWith(() -> new NoEncontradoException(FirmaError.EMPRESA_NO_ENCONTRADA, empresaId))
             .onItem().transformToUni(empresa -> configuracionRepository.findByEmpresaIdAndClave(empresaId, clave)
-                .onItem().ifNull().failWith(() -> new NotFoundException(FirmaError.CONFIGURACION_NO_ENCONTRADA, clave, empresaId))
+                .onItem().ifNull().failWith(() -> new NoEncontradoException(FirmaError.CONFIGURACION_NO_ENCONTRADA, clave, empresaId))
                 .onItem().transformToUni(existente -> guardarYPublicar(empresa, clave, valor)))
             .map(mapper::toResponse);
     }
@@ -91,7 +91,7 @@ public class ConfiguracionEmpresaService {
         return configuracionRepository.insertarOActualizar(empresa.getId(), clave, valor)
             .chain(guardado -> salientes
                 .registrar(construirEventoOutbox(empresa, clave, valor,
-                    MessagingConstants.EVENT_TYPE_CONFIGURACION_EMPRESA_ESTABLECIDA))
+                    ConstantesMensajeria.EVENT_TYPE_CONFIGURACION_EMPRESA_ESTABLECIDA))
                 .replaceWith(guardado));
     }
 
@@ -105,19 +105,19 @@ public class ConfiguracionEmpresaService {
     public Uni<ConfiguracionEmpresaResponse> obtener(UUID empresaId, String clave) {
         return configuracionRepository.findByEmpresaIdAndClave(empresaId, clave)
             .onItem().ifNull().failWith(() ->
-                new NotFoundException(FirmaError.CONFIGURACION_NO_ENCONTRADA, clave, empresaId))
+                new NoEncontradoException(FirmaError.CONFIGURACION_NO_ENCONTRADA, clave, empresaId))
             .map(mapper::toResponse);
     }
 
     @WithTransaction
     public Uni<Void> eliminar(UUID empresaId, String clave) {
         return empresaRepository.findById(empresaId)
-            .onItem().ifNull().failWith(() -> new NotFoundException(FirmaError.EMPRESA_NO_ENCONTRADA, empresaId))
+            .onItem().ifNull().failWith(() -> new NoEncontradoException(FirmaError.EMPRESA_NO_ENCONTRADA, empresaId))
             .onItem().transformToUni(empresa -> configuracionRepository.deleteByEmpresaIdAndClave(empresaId, clave)
                 .onItem().transformToUni(borrada -> Boolean.TRUE.equals(borrada)
                     ? salientes.registrar(construirEventoOutbox(empresa, clave, null,
-                        MessagingConstants.EVENT_TYPE_CONFIGURACION_EMPRESA_ELIMINADA)).replaceWithVoid()
-                    : Uni.createFrom().failure(new NotFoundException(FirmaError.CONFIGURACION_NO_ENCONTRADA, clave, empresaId))));
+                        ConstantesMensajeria.EVENT_TYPE_CONFIGURACION_EMPRESA_ELIMINADA)).replaceWithVoid()
+                    : Uni.createFrom().failure(new NoEncontradoException(FirmaError.CONFIGURACION_NO_ENCONTRADA, clave, empresaId))));
     }
 
     /**
@@ -126,19 +126,19 @@ public class ConfiguracionEmpresaService {
      */
     public Uni<Void> publicarAjusteDerivado(Empresa empresa, String clave, String valor) {
         return salientes.registrar(construirEventoOutbox(empresa, clave, valor,
-            MessagingConstants.EVENT_TYPE_CONFIGURACION_EMPRESA_ESTABLECIDA));
+            ConstantesMensajeria.EVENT_TYPE_CONFIGURACION_EMPRESA_ESTABLECIDA));
     }
 
     /** Contraparte de {@link #publicarAjusteDerivado}: los consumidores borran el ajuste. */
     public Uni<Void> retirarAjusteDerivado(Empresa empresa, String clave) {
         return salientes.registrar(construirEventoOutbox(empresa, clave, null,
-            MessagingConstants.EVENT_TYPE_CONFIGURACION_EMPRESA_ELIMINADA));
+            ConstantesMensajeria.EVENT_TYPE_CONFIGURACION_EMPRESA_ELIMINADA));
     }
 
     private EventoSaliente construirEventoOutbox(Empresa empresa, String clave, String valor, String tipoEvento) {
         ConfiguracionEmpresaEventMessage mensaje = new ConfiguracionEmpresaEventMessage(
             UUID.randomUUID(), tipoEvento, empresa.getRuc(), clave, valor, Instant.now());
-        return new EventoSaliente(empresa.getId(), tipoEvento, MessagingConstants.CONFIGURACION_EMPRESA_EVENTS_TOPIC,
+        return new EventoSaliente(empresa.getId(), tipoEvento, ConstantesMensajeria.CONFIGURACION_EMPRESA_EVENTS_TOPIC,
             serializarAJson(mensaje));
     }
 

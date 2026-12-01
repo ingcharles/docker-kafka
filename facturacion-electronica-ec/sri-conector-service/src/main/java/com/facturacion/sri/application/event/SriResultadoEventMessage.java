@@ -5,7 +5,7 @@ import java.util.UUID;
 
 /**
  * Mensaje publicado en {@code facturacion.sri.eventos.v1}. {@code eventType}
- * (ver {@code MessagingConstants.EVENT_TYPE_*}) distingue si es solo un aviso
+ * (ver {@code ConstantesMensajeria.EVENT_TYPE_*}) distingue si es solo un aviso
  * de que Recepción aceptó el sobre (SriRecibido, informativo — comprobantes-service
  * no tiene un estado intermedio para esto) o el resultado final de
  * Autorización (SriAutorizado/SriNoAutorizado/SriRechazadoRecepcion), que es

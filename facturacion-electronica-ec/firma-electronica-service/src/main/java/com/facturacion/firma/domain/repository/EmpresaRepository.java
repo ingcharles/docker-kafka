@@ -4,7 +4,7 @@ import java.util.UUID;
 
 import io.smallrye.mutiny.Uni;
 
-import com.facturacion.commons.paging.PageResult;
+import com.facturacion.commons.paging.ResultadoPagina;
 import com.facturacion.firma.domain.model.entity.Empresa;
 
 public interface EmpresaRepository {
@@ -22,5 +22,5 @@ public interface EmpresaRepository {
 
     Uni<Boolean> existsByRuc(String ruc);
 
-    Uni<PageResult<Empresa>> findPaged(int page, int limit);
+    Uni<ResultadoPagina<Empresa>> findPaged(int page, int limit);
 }

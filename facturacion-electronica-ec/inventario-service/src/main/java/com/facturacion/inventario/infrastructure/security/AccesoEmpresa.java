@@ -8,7 +8,7 @@ import jakarta.inject.Inject;
 import io.quarkus.hibernate.reactive.panache.common.WithSession;
 import io.smallrye.mutiny.Uni;
 
-import com.facturacion.commons.exception.NotFoundException;
+import com.facturacion.commons.exception.NoEncontradoException;
 import com.facturacion.commons.security.TokenPrincipal;
 import com.facturacion.inventario.domain.repository.CategoriaRepository;
 import com.facturacion.inventario.domain.repository.ImagenItemRepository;
@@ -45,7 +45,7 @@ public class AccesoEmpresa {
         return itemRepository.findById(itemId)
             .onItem().transformToUni(item -> item != null && tokenPrincipal.esDeLaEmpresa(item.getRuc())
                 ? Uni.createFrom().voidItem()
-                : Uni.createFrom().failure(new NotFoundException(CodigoError.ITEM_NO_ENCONTRADO, itemId)));
+                : Uni.createFrom().failure(new NoEncontradoException(CodigoError.ITEM_NO_ENCONTRADO, itemId)));
     }
 
     /** Falla con 404 si la categoría no existe o es de otra empresa. */
@@ -54,7 +54,7 @@ public class AccesoEmpresa {
         return categoriaRepository.findById(categoriaId)
             .onItem().transformToUni(categoria -> categoria != null && tokenPrincipal.esDeLaEmpresa(categoria.getRuc())
                 ? Uni.createFrom().voidItem()
-                : Uni.createFrom().failure(new NotFoundException(CodigoError.CATEGORIA_NO_ENCONTRADA, categoriaId)));
+                : Uni.createFrom().failure(new NoEncontradoException(CodigoError.CATEGORIA_NO_ENCONTRADA, categoriaId)));
     }
 
     /** Como {@link #exigirCategoria}, pero para operaciones que modifican: además exige rol ADMIN u OPERADOR. */
@@ -80,9 +80,9 @@ public class AccesoEmpresa {
     public Uni<Void> exigirImagen(UUID imagenId) {
         return imagenRepository.findById(imagenId)
             .onItem().transformToUni(imagen -> imagen == null
-                ? Uni.createFrom().failure(new NotFoundException(CodigoError.IMAGEN_NO_ENCONTRADA, imagenId))
+                ? Uni.createFrom().failure(new NoEncontradoException(CodigoError.IMAGEN_NO_ENCONTRADA, imagenId))
                 : exigirItem(imagen.getItemId())
-                    .onFailure(NotFoundException.class)
-                    .transform(falla -> new NotFoundException(CodigoError.IMAGEN_NO_ENCONTRADA, imagenId)));
+                    .onFailure(NoEncontradoException.class)
+                    .transform(falla -> new NoEncontradoException(CodigoError.IMAGEN_NO_ENCONTRADA, imagenId)));
     }
 }

@@ -14,8 +14,8 @@ import com.facturacion.commons.exception.ErrorNegocioException;
 import com.facturacion.commons.messaging.LogFallosMensajeria;
 import com.facturacion.sri.application.event.EnviarComprobanteCommand;
 import com.facturacion.sri.application.service.SriConectorService;
-import com.facturacion.sri.infrastructure.inbox.ProcessedMessageEntity;
-import com.facturacion.sri.infrastructure.inbox.ProcessedMessageRepository;
+import com.facturacion.sri.infrastructure.inbox.MensajeProcesadoEntity;
+import com.facturacion.sri.infrastructure.inbox.MensajeProcesadoRepository;
 import com.facturacion.sri.shared.error.CodigoLog;
 import com.facturacion.sri.shared.error.SriError;
 
@@ -31,13 +31,13 @@ public class EnviarComprobanteCommandConsumer {
     private static final Logger LOG = Logger.getLogger(EnviarComprobanteCommandConsumer.class);
 
     private final SriConectorService sriConectorService;
-    private final ProcessedMessageRepository processedMessageRepository;
+    private final MensajeProcesadoRepository mensajeProcesadoRepository;
 
     @Inject
     public EnviarComprobanteCommandConsumer(SriConectorService sriConectorService,
-            ProcessedMessageRepository processedMessageRepository) {
+            MensajeProcesadoRepository mensajeProcesadoRepository) {
         this.sriConectorService = sriConectorService;
-        this.processedMessageRepository = processedMessageRepository;
+        this.mensajeProcesadoRepository = mensajeProcesadoRepository;
     }
 
     /**
@@ -53,7 +53,7 @@ public class EnviarComprobanteCommandConsumer {
         if (command == null || command.eventId() == null || command.comprobanteId() == null) {
             return Uni.createFrom().failure(new ErrorNegocioException(SriError.COMANDO_ENVIO_INVALIDO, command));
         }
-        return Panache.withSession(() -> processedMessageRepository.esMensajeProcesado(command.eventId()))
+        return Panache.withSession(() -> mensajeProcesadoRepository.esMensajeProcesado(command.eventId()))
             .onItem().transformToUni(processed -> {
                 if (Boolean.TRUE.equals(processed)) {
                     LogCodificado.info(LOG, CodigoLog.COMANDO_DUPLICADO_DESCARTADO, "comprobanteId=" + command.comprobanteId(),
@@ -63,7 +63,7 @@ public class EnviarComprobanteCommandConsumer {
                 return sriConectorService.enviarARecepcion(command)
                     .onItem().transformToUni(resultado -> Panache.withTransaction(
                         () -> sriConectorService.registrarRecepcion(command, resultado)
-                            .chain(() -> processedMessageRepository.persist(ProcessedMessageEntity.of(command.eventId())))))
+                            .chain(() -> mensajeProcesadoRepository.persist(MensajeProcesadoEntity.of(command.eventId())))))
                     .replaceWithVoid();
             });
     }

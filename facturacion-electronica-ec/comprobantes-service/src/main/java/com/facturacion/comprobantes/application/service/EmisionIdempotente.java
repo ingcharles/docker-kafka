@@ -25,7 +25,7 @@ import com.facturacion.comprobantes.domain.model.vo.RegistroIdempotencia;
 import com.facturacion.comprobantes.domain.port.CalculadorHuella;
 import com.facturacion.comprobantes.domain.repository.ComprobanteRepository;
 import com.facturacion.comprobantes.domain.repository.IdempotenciaRepository;
-import com.facturacion.comprobantes.shared.constant.ApiConstants;
+import com.facturacion.comprobantes.shared.constant.ConstantesApi;
 import com.facturacion.comprobantes.shared.error.CodigoError;
 import com.facturacion.comprobantes.shared.error.CodigoLog;
 
@@ -85,12 +85,12 @@ public class EmisionIdempotente {
         if (clave == null || clave.isBlank()) {
             return obligatoria
                 ? Uni.createFrom().failure(new ErrorNegocioException(CodigoError.IDEMPOTENCIA_CLAVE_REQUERIDA,
-                    ApiConstants.HEADER_CLAVE_IDEMPOTENCIA))
+                    ConstantesApi.HEADER_CLAVE_IDEMPOTENCIA))
                 : emision.get().map(comprobante -> new ResultadoEmision(comprobante, false));
         }
         if (!FORMATO_CLAVE.matcher(clave).matches()) {
             return Uni.createFrom().failure(new ErrorNegocioException(CodigoError.IDEMPOTENCIA_CLAVE_INVALIDA,
-                ApiConstants.HEADER_CLAVE_IDEMPOTENCIA, LONGITUD_MINIMA, LONGITUD_MAXIMA));
+                ConstantesApi.HEADER_CLAVE_IDEMPOTENCIA, LONGITUD_MINIMA, LONGITUD_MAXIMA));
         }
         String huella = calculadorHuella.calcularHuella(List.of(tipo.name(), solicitud));
         return idempotenciaRepository.reservar(ruc, clave, huella)

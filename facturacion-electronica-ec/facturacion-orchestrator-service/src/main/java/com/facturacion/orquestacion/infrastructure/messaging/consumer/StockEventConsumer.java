@@ -10,7 +10,7 @@ import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.messaging.LogFallosMensajeria;
 import com.facturacion.orquestacion.application.event.StockEventMessage;
-import com.facturacion.orquestacion.application.service.SagaOrchestratorService;
+import com.facturacion.orquestacion.application.service.OrquestadorSagaService;
 
 /** Respuestas de inventario-service a los comandos de stock (reservado, no disponible, confirmado, liberado). */
 @ApplicationScoped
@@ -18,10 +18,10 @@ public class StockEventConsumer {
 
     private static final Logger LOG = Logger.getLogger(StockEventConsumer.class);
 
-    private final SagaOrchestratorService orchestratorService;
+    private final OrquestadorSagaService orchestratorService;
 
     @Inject
-    public StockEventConsumer(SagaOrchestratorService orchestratorService) {
+    public StockEventConsumer(OrquestadorSagaService orchestratorService) {
         this.orchestratorService = orchestratorService;
     }
 

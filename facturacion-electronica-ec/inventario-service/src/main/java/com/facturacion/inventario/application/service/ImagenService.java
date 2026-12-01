@@ -14,7 +14,7 @@ import io.quarkus.hibernate.reactive.panache.common.WithTransaction;
 import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.exception.ErrorNegocioException;
-import com.facturacion.commons.exception.NotFoundException;
+import com.facturacion.commons.exception.NoEncontradoException;
 import com.facturacion.inventario.application.dto.ImagenItemResponse;
 import com.facturacion.inventario.application.mapper.ImagenItemResponseMapper;
 import com.facturacion.inventario.domain.model.entity.ImagenItem;
@@ -75,7 +75,7 @@ public class ImagenService {
         }
 
         return itemRepository.findById(itemId)
-            .onItem().ifNull().failWith(() -> new NotFoundException(CodigoError.ITEM_NO_ENCONTRADO, itemId))
+            .onItem().ifNull().failWith(() -> new NoEncontradoException(CodigoError.ITEM_NO_ENCONTRADO, itemId))
             .onItem().transformToUni(item -> {
                 Uni<Integer> desmarcar = esPrincipal
                     ? imagenRepository.desmarcarPrincipal(itemId)
@@ -98,7 +98,7 @@ public class ImagenService {
     @WithSession
     public Uni<ImagenItem> obtenerParaDescarga(UUID imagenId) {
         return imagenRepository.findById(imagenId)
-            .onItem().ifNull().failWith(() -> new NotFoundException(CodigoError.IMAGEN_NO_ENCONTRADA, imagenId));
+            .onItem().ifNull().failWith(() -> new NoEncontradoException(CodigoError.IMAGEN_NO_ENCONTRADA, imagenId));
     }
 
     @WithTransaction
@@ -106,6 +106,6 @@ public class ImagenService {
         return imagenRepository.deleteById(imagenId)
             .onItem().transformToUni(borrada -> Boolean.TRUE.equals(borrada)
                 ? Uni.createFrom().voidItem()
-                : Uni.createFrom().failure(new NotFoundException(CodigoError.IMAGEN_NO_ENCONTRADA, imagenId)));
+                : Uni.createFrom().failure(new NoEncontradoException(CodigoError.IMAGEN_NO_ENCONTRADA, imagenId)));
     }
 }

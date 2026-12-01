@@ -9,22 +9,22 @@ import com.facturacion.commons.exception.ErrorNegocioException;
 import com.facturacion.comprobantes.shared.error.CodigoError;
 
 import com.facturacion.comprobantes.domain.model.enums.EstadoComprobante;
-import com.facturacion.comprobantes.shared.constant.MessagingConstants;
+import com.facturacion.comprobantes.shared.constant.ConstantesMensajeria;
 
 class ActualizacionComprobanteServiceTest {
 
     @Test
     void testDeberiaLlevarCadaComandoAlEstadoQueLeCorresponde() {
         assertEquals(EstadoComprobante.FIRMADO,
-            ActualizacionComprobanteService.obtenerEstadoDestino(MessagingConstants.COMANDO_MARCAR_FIRMADO));
+            ActualizacionComprobanteService.obtenerEstadoDestino(ConstantesMensajeria.COMANDO_MARCAR_FIRMADO));
         assertEquals(EstadoComprobante.FIRMA_FALLIDA,
-            ActualizacionComprobanteService.obtenerEstadoDestino(MessagingConstants.COMANDO_MARCAR_FIRMA_FALLIDA));
+            ActualizacionComprobanteService.obtenerEstadoDestino(ConstantesMensajeria.COMANDO_MARCAR_FIRMA_FALLIDA));
         assertEquals(EstadoComprobante.NO_AUTORIZADO,
-            ActualizacionComprobanteService.obtenerEstadoDestino(MessagingConstants.COMANDO_MARCAR_NO_AUTORIZADO));
+            ActualizacionComprobanteService.obtenerEstadoDestino(ConstantesMensajeria.COMANDO_MARCAR_NO_AUTORIZADO));
         assertEquals(EstadoComprobante.AUTORIZADO,
-            ActualizacionComprobanteService.obtenerEstadoDestino(MessagingConstants.COMANDO_MARCAR_AUTORIZADO));
+            ActualizacionComprobanteService.obtenerEstadoDestino(ConstantesMensajeria.COMANDO_MARCAR_AUTORIZADO));
         assertEquals(EstadoComprobante.NOTIFICADO,
-            ActualizacionComprobanteService.obtenerEstadoDestino(MessagingConstants.COMANDO_MARCAR_NOTIFICADO));
+            ActualizacionComprobanteService.obtenerEstadoDestino(ConstantesMensajeria.COMANDO_MARCAR_NOTIFICADO));
     }
 
     @Test

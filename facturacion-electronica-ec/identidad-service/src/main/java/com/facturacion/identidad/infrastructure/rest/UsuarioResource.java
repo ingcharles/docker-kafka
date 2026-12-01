@@ -28,7 +28,7 @@ import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.rest.Respuestas;
 import com.facturacion.identidad.application.dto.ActualizarPerfilRequest;
-import com.facturacion.identidad.application.dto.CambiarPasswordRequest;
+import com.facturacion.identidad.application.dto.CambiarContrasenaRequest;
 import com.facturacion.identidad.application.dto.CrearUsuarioRequest;
 import com.facturacion.identidad.application.dto.EmpresaRolResponse;
 import com.facturacion.identidad.application.dto.LoginRequest;
@@ -104,7 +104,7 @@ public class UsuarioResource {
     @Operation(summary = "Cambiar la contraseña del usuario autenticado", description = "Exige la contraseña actual.")
     @APIResponse(responseCode = "204", description = "Contraseña cambiada")
     @APIResponse(responseCode = "401", description = "La contraseña actual no es correcta")
-    public Uni<Response> cambiarPassword(@Valid CambiarPasswordRequest request) {
+    public Uni<Response> cambiarPassword(@Valid CambiarContrasenaRequest request) {
         return usuarioService.cambiarPassword(sesionActual.getUsuarioId(), request)
             .map(ignorado -> Respuestas.sinContenido());
     }

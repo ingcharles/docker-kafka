@@ -29,7 +29,7 @@ import io.vertx.core.Vertx;
 import com.facturacion.commons.error.LogCodificado;
 import com.facturacion.inventario.infrastructure.outbox.OutboxEventEntity;
 import com.facturacion.inventario.infrastructure.outbox.OutboxEventRepository;
-import com.facturacion.inventario.shared.constant.MessagingConstants;
+import com.facturacion.inventario.shared.constant.ConstantesMensajeria;
 import com.facturacion.inventario.shared.error.CodigoLog;
 
 /**
@@ -75,7 +75,7 @@ public class OutboxRelay {
     }
 
     private Emitter<String> obtenerEmisorPara(String topic) {
-        return MessagingConstants.ITEM_EVENTS_TOPIC.equals(topic) ? itemEventsEmitter : inventarioEventsEmitter;
+        return ConstantesMensajeria.ITEM_EVENTS_TOPIC.equals(topic) ? itemEventsEmitter : inventarioEventsEmitter;
     }
 
     /**

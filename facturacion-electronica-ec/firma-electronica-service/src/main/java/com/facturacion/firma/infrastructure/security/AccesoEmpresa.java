@@ -8,7 +8,7 @@ import jakarta.inject.Inject;
 import io.quarkus.hibernate.reactive.panache.common.WithSession;
 import io.smallrye.mutiny.Uni;
 
-import com.facturacion.commons.exception.NotFoundException;
+import com.facturacion.commons.exception.NoEncontradoException;
 import com.facturacion.commons.security.TokenPrincipal;
 import com.facturacion.firma.domain.repository.EmpresaRepository;
 import com.facturacion.firma.domain.repository.EstablecimientoRepository;
@@ -43,7 +43,7 @@ public class AccesoEmpresa {
         return empresaRepository.findById(empresaId)
             .onItem().transformToUni(empresa -> empresa != null && tokenPrincipal.esDeLaEmpresa(empresa.getRuc())
                 ? Uni.createFrom().voidItem()
-                : Uni.createFrom().failure(new NotFoundException(FirmaError.EMPRESA_NO_ENCONTRADA, empresaId)));
+                : Uni.createFrom().failure(new NoEncontradoException(FirmaError.EMPRESA_NO_ENCONTRADA, empresaId)));
     }
 
     /** Como {@link #exigirEmpresa}, pero para operaciones que modifican la empresa: además exige rol ADMIN. */
@@ -67,6 +67,6 @@ public class AccesoEmpresa {
                 establecimiento != null && empresaId.equals(establecimiento.getEmpresaId())
                     ? Uni.createFrom().voidItem()
                     : Uni.createFrom().failure(
-                        new NotFoundException(FirmaError.ESTABLECIMIENTO_NO_ENCONTRADO, establecimientoId)));
+                        new NoEncontradoException(FirmaError.ESTABLECIMIENTO_NO_ENCONTRADO, establecimientoId)));
     }
 }

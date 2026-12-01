@@ -13,8 +13,8 @@ import com.facturacion.commons.error.LogCodificado;
 import com.facturacion.commons.messaging.LogFallosMensajeria;
 import com.facturacion.comprobantes.application.event.ActualizarComprobanteCommand;
 import com.facturacion.comprobantes.application.service.ActualizacionComprobanteService;
-import com.facturacion.comprobantes.infrastructure.inbox.ProcessedMessageEntity;
-import com.facturacion.comprobantes.infrastructure.inbox.ProcessedMessageRepository;
+import com.facturacion.comprobantes.infrastructure.inbox.MensajeProcesadoEntity;
+import com.facturacion.comprobantes.infrastructure.inbox.MensajeProcesadoRepository;
 import com.facturacion.comprobantes.shared.error.CodigoLog;
 
 /**
@@ -29,20 +29,20 @@ public class ActualizarComprobanteCommandConsumer {
     private static final Logger LOG = Logger.getLogger(ActualizarComprobanteCommandConsumer.class);
 
     private final ActualizacionComprobanteService actualizacionService;
-    private final ProcessedMessageRepository processedMessageRepository;
+    private final MensajeProcesadoRepository mensajeProcesadoRepository;
 
     @Inject
     public ActualizarComprobanteCommandConsumer(ActualizacionComprobanteService actualizacionService,
-            ProcessedMessageRepository processedMessageRepository) {
+            MensajeProcesadoRepository mensajeProcesadoRepository) {
         this.actualizacionService = actualizacionService;
-        this.processedMessageRepository = processedMessageRepository;
+        this.mensajeProcesadoRepository = mensajeProcesadoRepository;
     }
 
     @LogFallosMensajeria
     @Incoming("comprobante-comandos-in")
     @WithTransaction
     public Uni<Void> procesarComando(ActualizarComprobanteCommand command) {
-        return processedMessageRepository.esMensajeProcesado(command.eventId())
+        return mensajeProcesadoRepository.esMensajeProcesado(command.eventId())
             .onItem().transformToUni(processed -> {
                 if (Boolean.TRUE.equals(processed)) {
                     LogCodificado.info(LOG, CodigoLog.COMANDO_DUPLICADO_DESCARTADO, "comprobanteId=" + command.comprobanteId(),
@@ -52,7 +52,7 @@ public class ActualizarComprobanteCommandConsumer {
                 return actualizacionService.aplicarComando(command)
                     .invoke(resultado -> LogCodificado.info(LOG, CodigoLog.COMANDO_APLICADO, "comprobanteId=" + command.comprobanteId(),
                         command.tipoComando(), command.eventId(), resultado))
-                    .chain(() -> processedMessageRepository.persist(ProcessedMessageEntity.of(command.eventId())))
+                    .chain(() -> mensajeProcesadoRepository.persist(MensajeProcesadoEntity.of(command.eventId())))
                     .replaceWithVoid();
             });
     }

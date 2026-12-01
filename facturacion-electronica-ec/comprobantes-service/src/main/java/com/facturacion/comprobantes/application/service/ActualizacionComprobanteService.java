@@ -13,7 +13,7 @@ import io.smallrye.mutiny.Uni;
 import com.facturacion.commons.error.LogCodificado;
 import com.facturacion.commons.exception.ConflictoException;
 import com.facturacion.commons.exception.ErrorNegocioException;
-import com.facturacion.commons.exception.NotFoundException;
+import com.facturacion.commons.exception.NoEncontradoException;
 import com.facturacion.commons.reactive.TrabajoBloqueante;
 import com.facturacion.commons.time.FechasSri;
 import com.facturacion.comprobantes.application.event.ActualizarComprobanteCommand;
@@ -24,13 +24,13 @@ import com.facturacion.comprobantes.domain.port.GeneradorRide;
 import com.facturacion.comprobantes.domain.repository.CatalogoSriRepository;
 import com.facturacion.comprobantes.domain.repository.ComprobanteRepository;
 import com.facturacion.comprobantes.domain.repository.ConfiguracionEmpresaLocalRepository;
-import com.facturacion.comprobantes.shared.constant.MessagingConstants;
+import com.facturacion.comprobantes.shared.constant.ConstantesMensajeria;
 import com.facturacion.comprobantes.shared.error.CodigoError;
 import com.facturacion.comprobantes.shared.error.CodigoLog;
 
 /**
  * Aplica al comprobante las transiciones de estado que llegan del orquestador de la saga (ver
- * {@code MessagingConstants.COMANDO_*}); es la otra mitad del ciclo de vida, separada de la emisión. Es aquí, en
+ * {@code ConstantesMensajeria.COMANDO_*}); es la otra mitad del ciclo de vida, separada de la emisión. Es aquí, en
  * {@code MARCAR_AUTORIZADO}, donde se genera y guarda el RIDE en PDF (nunca antes: debe mostrar el número y la
  * fecha de autorización reales).
  * <p>
@@ -66,12 +66,12 @@ public class ActualizacionComprobanteService {
     /** Estado al que lleva cada comando; un comando desconocido es un error de programación del orquestador. */
     static EstadoComprobante obtenerEstadoDestino(String tipoComando) {
         return switch (tipoComando) {
-            case MessagingConstants.COMANDO_MARCAR_FIRMADO -> EstadoComprobante.FIRMADO;
-            case MessagingConstants.COMANDO_MARCAR_FIRMA_FALLIDA -> EstadoComprobante.FIRMA_FALLIDA;
-            case MessagingConstants.COMANDO_MARCAR_NO_AUTORIZADO -> EstadoComprobante.NO_AUTORIZADO;
-            case MessagingConstants.COMANDO_MARCAR_NOTIFICADO -> EstadoComprobante.NOTIFICADO;
-            case MessagingConstants.COMANDO_MARCAR_AUTORIZADO -> EstadoComprobante.AUTORIZADO;
-            case MessagingConstants.COMANDO_MARCAR_STOCK_INSUFICIENTE -> EstadoComprobante.STOCK_INSUFICIENTE;
+            case ConstantesMensajeria.COMANDO_MARCAR_FIRMADO -> EstadoComprobante.FIRMADO;
+            case ConstantesMensajeria.COMANDO_MARCAR_FIRMA_FALLIDA -> EstadoComprobante.FIRMA_FALLIDA;
+            case ConstantesMensajeria.COMANDO_MARCAR_NO_AUTORIZADO -> EstadoComprobante.NO_AUTORIZADO;
+            case ConstantesMensajeria.COMANDO_MARCAR_NOTIFICADO -> EstadoComprobante.NOTIFICADO;
+            case ConstantesMensajeria.COMANDO_MARCAR_AUTORIZADO -> EstadoComprobante.AUTORIZADO;
+            case ConstantesMensajeria.COMANDO_MARCAR_STOCK_INSUFICIENTE -> EstadoComprobante.STOCK_INSUFICIENTE;
             default -> throw new ErrorNegocioException(CodigoError.COMANDO_DESCONOCIDO, tipoComando);
         };
     }
@@ -80,9 +80,9 @@ public class ActualizacionComprobanteService {
     public Uni<ResultadoComando> aplicarComando(ActualizarComprobanteCommand command) {
         return comprobanteRepository.findById(command.comprobanteId())
             .onItem().ifNull().failWith(() ->
-                new NotFoundException(CodigoError.COMPROBANTE_NO_ENCONTRADO, command.comprobanteId()))
+                new NoEncontradoException(CodigoError.COMPROBANTE_NO_ENCONTRADO, command.comprobanteId()))
             .onItem().transformToUni(comprobante -> {
-                if (MessagingConstants.COMANDO_REENVIAR_NOTIFICACION.equals(command.tipoComando())) {
+                if (ConstantesMensajeria.COMANDO_REENVIAR_NOTIFICACION.equals(command.tipoComando())) {
                     return reenviarNotificacion(comprobante);
                 }
                 EstadoComprobante destino = obtenerEstadoDestino(command.tipoComando());

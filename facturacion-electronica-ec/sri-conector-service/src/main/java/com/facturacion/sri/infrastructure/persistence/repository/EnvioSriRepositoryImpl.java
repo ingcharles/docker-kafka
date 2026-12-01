@@ -11,7 +11,7 @@ import jakarta.persistence.LockModeType;
 
 import io.smallrye.mutiny.Uni;
 
-import com.facturacion.commons.exception.NotFoundException;
+import com.facturacion.commons.exception.NoEncontradoException;
 import com.facturacion.sri.domain.model.entity.EnvioSri;
 import com.facturacion.sri.domain.model.enums.EstadoEnvioSri;
 import com.facturacion.sri.domain.repository.EnvioSriRepository;
@@ -40,7 +40,7 @@ public class EnvioSriRepositoryImpl implements EnvioSriRepository {
     @Override
     public Uni<EnvioSri> update(EnvioSri envio) {
         return repository.<EnvioSriEntity>findById(envio.getId())
-            .onItem().ifNull().failWith(() -> new NotFoundException(SriError.ENVIO_NO_ENCONTRADO_POR_ID, envio.getId()))
+            .onItem().ifNull().failWith(() -> new NoEncontradoException(SriError.ENVIO_NO_ENCONTRADO_POR_ID, envio.getId()))
             .onItem().transform(existente -> {
                 existente.estado = mapper.map(envio.getEstado());
                 existente.mensajesRecepcion = envio.getMensajesRecepcion();

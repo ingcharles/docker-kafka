@@ -10,9 +10,9 @@ import jakarta.inject.Inject;
 import io.quarkus.hibernate.reactive.panache.common.WithSession;
 import io.smallrye.mutiny.Uni;
 
-import com.facturacion.commons.exception.NotFoundException;
-import com.facturacion.commons.paging.PageResult;
-import com.facturacion.commons.paging.PagedResponse;
+import com.facturacion.commons.exception.NoEncontradoException;
+import com.facturacion.commons.paging.ResultadoPagina;
+import com.facturacion.commons.paging.PaginadoResponse;
 import com.facturacion.comprobantes.application.dto.ComprobanteResponse;
 import com.facturacion.comprobantes.application.mapper.ComprobanteResponseMapper;
 import com.facturacion.comprobantes.domain.model.entity.Comprobante;
@@ -46,19 +46,19 @@ public class ComprobanteConsultaService {
     public Uni<Comprobante> obtenerDominioPorId(UUID id, String empresaRuc) {
         return comprobanteRepository.findById(id)
             .onItem().transform(comprobante -> filtrarPorEmpresa(comprobante, empresaRuc))
-            .onItem().ifNull().failWith(() -> new NotFoundException(CodigoError.COMPROBANTE_NO_ENCONTRADO, id));
+            .onItem().ifNull().failWith(() -> new NoEncontradoException(CodigoError.COMPROBANTE_NO_ENCONTRADO, id));
     }
 
     /** @param empresaRuc siempre el de la api-key: el listado nunca cruza empresas. */
     @WithSession
-    public Uni<PagedResponse<ComprobanteResponse>> listarPaginado(int page, int limit, EstadoComprobante estado,
+    public Uni<PaginadoResponse<ComprobanteResponse>> listarPaginado(int page, int limit, EstadoComprobante estado,
             String empresaRuc) {
         return comprobanteRepository.findPaged(page, limit, estado, empresaRuc)
-            .map((PageResult<Comprobante> pageResult) -> {
-                List<ComprobanteResponse> items = pageResult.items().stream()
+            .map((ResultadoPagina<Comprobante> resultadoPagina) -> {
+                List<ComprobanteResponse> items = resultadoPagina.items().stream()
                     .map(mapper::toResponse)
                     .collect(Collectors.toList());
-                return PagedResponse.of(items, page, limit, pageResult.total());
+                return PaginadoResponse.of(items, page, limit, resultadoPagina.total());
             });
     }
 

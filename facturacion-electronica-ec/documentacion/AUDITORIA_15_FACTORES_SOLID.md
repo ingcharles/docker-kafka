@@ -39,7 +39,7 @@ garantizado, presupuesto de conexiones que no cierra en producción y revocacion
 | 9 | Paridad de entornos | No cumple | Las URL explícitas desactivan Dev Services; no hay `@QuarkusTest` ni Testcontainers. Las pruebas son unitarias con dobles. La paridad depende de Docker Compose. |
 | 10 | Procesos administrativos | Parcial | Flyway `migrate-at-start`: su bloqueo evita ejecuciones simultáneas, pero el usuario de la aplicación necesita DDL y una migración larga compite con el `startupProbe` (180 s). Los tópicos sí van en un Job. |
 | 11 | Enlace de puertos | Cumple | 8080 y UID 10001 coherentes entre Dockerfile y manifiestos (la imagen es Temurin, no UBI: no aplica 185). Métricas y health comparten el puerto de negocio; el Ingress no publica `/q`. |
-| 12 | Sin estado | Parcial | En memoria por pod: lista de revocadas (`RevocacionApiKeys`), ritmo SMTP (`MailRateLimiter`) y caché de plantillas. Los límites de uso sí están en Postgres. |
+| 12 | Sin estado | Parcial | En memoria por pod: lista de revocadas (`RevocacionApiKeys`), ritmo SMTP (`LimitadorDeCorreo`) y caché de plantillas. Los límites de uso sí están en Postgres. |
 | 13 | Concurrencia | Parcial | Sin `.await()` ni `Thread.sleep`; el trabajo bloqueante va a workers. Problemas de transacción y de escalado en la sección 4. |
 | 14 | Telemetría | Parcial | `smallrye-health` y Micrometer en los 7, ServiceMonitors y alertas. **Sin OpenTelemetry**, sin métricas de negocio propias ni health checks propios. `startupProbe` usa `/live` en lugar de `/started`. |
 | 15 | Autenticación y autorización | Parcial | JWT Ed25519 verificado localmente en un filtro JAX-RS; el dominio no depende de librerías de seguridad. No usa `quarkus-security` ni `@RolesAllowed`: los permisos son llamadas `exigirX` en cada recurso, y en `identidad-service` el filtro global está apagado, así que un recurso nuevo sin `@Autenticado` queda público. Ver riesgo C3. |
@@ -61,20 +61,20 @@ garantizado, presupuesto de conexiones que no cierra en producción y revocacion
 
 ### S — Responsabilidad única
 
-- `orquestacion` · `SagaOrchestratorService`: 606 líneas y 13 métodos públicos (eventos, reintentos, reenvíos y consultas).
+- `orquestacion` · `OrquestadorSagaService`: 606 líneas y 13 métodos públicos (eventos, reintentos, reenvíos y consultas).
 - `firma` · `FirmarComprobanteConsumer`: un adaptador que arma el evento, lo serializa, escribe el outbox y decide el resultado. Es un caso de uso dentro de la infraestructura.
 - `sri` · `SriConectorService.guardarResultadoRecepcion` y `aplicarResultadoAutorizacion`: construyen y cambian `EnvioSri` con setters; esas transiciones son del dominio (la regla está en `CLAUDE.md`).
-- Los consumidores de `sri`, `firma`, `notificacion` y `comprobantes` usan `ProcessedMessageRepository` concreto; solo el orquestador tiene el puerto `MensajesProcesados`.
+- Los consumidores de `sri`, `firma`, `notificacion` y `comprobantes` usan `MensajeProcesadoRepository` concreto; solo el orquestador tiene el puerto `MensajesProcesados`.
 
 ### O — Abierto/cerrado
 
 Los puertos permiten cambiar SOAP, correo, PDF o cifrado sin tocar casos de uso. En cambio, agregar un paso a la saga obliga a editar
-los `switch` por tipo de evento de `SagaOrchestratorService`. El `OutboxRelay` está copiado en 6 servicios: un arreglo se repite 6 veces.
+los `switch` por tipo de evento de `OrquestadorSagaService`. El `OutboxRelay` está copiado en 6 servicios: un arreglo se repite 6 veces.
 
 ### L e I
 
 - **Liskov:** no encontré implementaciones que rompan su contrato en lo revisado. Los contratos (nulo si no existe, excepciones) no están documentados ni probados contra el adaptador real. No es una revisión exhaustiva.
-- **Segregación:** los puertos mayores tienen 9 métodos (`SagaInstanceRepository`, `ItemRepository`). Sin problema relevante.
+- **Segregación:** los puertos mayores tienen 9 métodos (`InstanciaSagaRepository`, `ItemRepository`). Sin problema relevante.
 
 ## 4. Riesgos críticos en Kubernetes
 
@@ -105,7 +105,7 @@ Son techos bajo carga, y no conozco el `max_connections` de tu servidor de produ
 
 - **A1. Sin reintento ni cortacircuito.** Una caída breve del SRI manda el comando a la DLQ al primer fallo; se recupera cuando el watchdog reintenta (15 min).
 - **A2. RIDE dentro de la transacción.** `ActualizarComprobanteCommandConsumer` (`@WithTransaction`) genera el PDF con la conexión tomada.
-- **A3. El ritmo SMTP se multiplica.** `MailRateLimiter` es por pod: con 4 a 8 réplicas se envía 4 a 8 veces más rápido de lo configurado.
+- **A3. El ritmo SMTP se multiplica.** `LimitadorDeCorreo` es por pod: con 4 a 8 réplicas se envía 4 a 8 veces más rápido de lo configurado.
 - **A4. Outbox con techo y sin salida.** Un lote de 20 por segundo y por réplica; un evento que nunca se publica se reintenta para siempre y 20 así bloquean el relay. No encontré purga de `outbox_event` ni de `processed_message`.
 - **A5. Producción no ejecuta la imagen probada** (factor 4).
 
@@ -125,7 +125,7 @@ Orden sugerido: C1, C5, C2, C3, C4, A1, A3, A5. Los fragmentos **no se han compi
 
 ```java
 // EnviarComprobanteCommandConsumer (sin @WithTransaction; conserva la validación y el log de duplicado)
-return Panache.withSession(() -> processedMessageRepository.esMensajeProcesado(command.eventId()))
+return Panache.withSession(() -> mensajeProcesadoRepository.esMensajeProcesado(command.eventId()))
     .onItem().transformToUni(procesado -> {
         if (Boolean.TRUE.equals(procesado)) {
             return Uni.createFrom().voidItem();
@@ -133,7 +133,7 @@ return Panache.withSession(() -> processedMessageRepository.esMensajeProcesado(c
         return sriConectorService.enviarARecepcion(command)
             .onItem().transformToUni(resultado -> Panache.withTransaction(
                 () -> sriConectorService.registrarRecepcion(command, resultado)
-                    .chain(() -> processedMessageRepository.persist(ProcessedMessageEntity.of(command.eventId())))))
+                    .chain(() -> mensajeProcesadoRepository.persist(MensajeProcesadoEntity.of(command.eventId())))))
             .replaceWithVoid();
     });
 
@@ -192,7 +192,7 @@ sin reenviar el comprobante. La saga ya acepta `SriAutorizado` desde `EXPIRADA`.
 ```java
 @Readiness
 @ApplicationScoped
-public class RevocacionesCargadasCheck implements AsyncHealthCheck {
+public class RevocacionesCargadasVerificacion implements AsyncHealthCheck {
 
     private static final String CANAL = "apikey-revocaciones-in";
     private static final String NOMBRE = "revocaciones-cargadas";
@@ -278,7 +278,7 @@ mp.messaging.incoming.sri-comandos-in.throttled.unprocessed-record-max-age.ms=18
 ```
 
 ```java
-// SagaInstanceRepositoryImpl.registrarReintento: solo gana quien leyó el contador vigente
+// InstanciaSagaRepositoryImpl.registrarReintento: solo gana quien leyó el contador vigente
 repository.update("reintentos = reintentos + 1, updatedAt = ?1 where id = ?2 and state = ?3 and reintentos = ?4",
     Instant.now(), comprobanteId, estadoActual.name(), reintentosLeidos)
 ```

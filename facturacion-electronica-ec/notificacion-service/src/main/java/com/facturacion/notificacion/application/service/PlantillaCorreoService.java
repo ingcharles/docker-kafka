@@ -16,7 +16,7 @@ import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.error.LogCodificado;
 import com.facturacion.commons.exception.ErrorNegocioException;
-import com.facturacion.commons.exception.NotFoundException;
+import com.facturacion.commons.exception.NoEncontradoException;
 import com.facturacion.commons.time.FechasSri;
 import com.facturacion.notificacion.application.dto.PlantillaCorreoRequest;
 import com.facturacion.notificacion.application.dto.PlantillaCorreoResponse;
@@ -183,7 +183,7 @@ public class PlantillaCorreoService {
 
     private static PlantillaCorreoEmpresa exigirExistente(PlantillaCorreoEmpresa plantilla, TipoComprobanteCorreo tipo) {
         if (plantilla == null) {
-            throw new NotFoundException(NotificacionError.PLANTILLA_NO_ENCONTRADA, tipo);
+            throw new NoEncontradoException(NotificacionError.PLANTILLA_NO_ENCONTRADA, tipo);
         }
         return plantilla;
     }

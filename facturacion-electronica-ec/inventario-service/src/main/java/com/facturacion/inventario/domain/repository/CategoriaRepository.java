@@ -4,7 +4,7 @@ import java.util.UUID;
 
 import io.smallrye.mutiny.Uni;
 
-import com.facturacion.commons.paging.PageResult;
+import com.facturacion.commons.paging.ResultadoPagina;
 import com.facturacion.inventario.domain.model.entity.Categoria;
 
 public interface CategoriaRepository {
@@ -16,5 +16,5 @@ public interface CategoriaRepository {
     Uni<Categoria> findById(UUID id);
 
     /** Categorías de una empresa. */
-    Uni<PageResult<Categoria>> findPaged(int page, int limit, String ruc);
+    Uni<ResultadoPagina<Categoria>> findPaged(int page, int limit, String ruc);
 }

@@ -20,7 +20,7 @@ import com.facturacion.comprobantes.application.event.ActualizarComprobanteComma
 import com.facturacion.comprobantes.domain.model.entity.Comprobante;
 import com.facturacion.comprobantes.domain.model.enums.EstadoComprobante;
 import com.facturacion.comprobantes.domain.repository.ComprobanteRepository;
-import com.facturacion.comprobantes.shared.constant.MessagingConstants;
+import com.facturacion.comprobantes.shared.constant.ConstantesMensajeria;
 import com.facturacion.comprobantes.shared.error.CodigoError;
 
 /** aplicarComando dice qué hizo: aplicó el cambio o lo ignoró por repetido; y un salto de pasos falla, no se calla. */
@@ -62,7 +62,7 @@ class ActualizacionComprobanteResultadoTest {
     void testDeberiaAplicarYGuardarUnCambioDeEstadoValido() {
         ActualizacionComprobanteService servicio = servicio(EstadoComprobante.BORRADOR);
 
-        ResultadoComando resultado = esperar(servicio.aplicarComando(comando(MessagingConstants.COMANDO_MARCAR_FIRMADO)));
+        ResultadoComando resultado = esperar(servicio.aplicarComando(comando(ConstantesMensajeria.COMANDO_MARCAR_FIRMADO)));
 
         assertEquals(ResultadoComando.APLICADO, resultado);
         assertEquals(EstadoComprobante.FIRMADO, comprobante.getEstado());
@@ -73,7 +73,7 @@ class ActualizacionComprobanteResultadoTest {
     void testDeberiaIgnorarUnComandoRepetidoSinTocarNada() {
         ActualizacionComprobanteService servicio = servicio(EstadoComprobante.FIRMADO);
 
-        ResultadoComando resultado = esperar(servicio.aplicarComando(comando(MessagingConstants.COMANDO_MARCAR_FIRMADO)));
+        ResultadoComando resultado = esperar(servicio.aplicarComando(comando(ConstantesMensajeria.COMANDO_MARCAR_FIRMADO)));
 
         assertEquals(ResultadoComando.IGNORADO_TRANSICION_NO_PERMITIDA, resultado);
         assertEquals(EstadoComprobante.FIRMADO, comprobante.getEstado());
@@ -85,7 +85,7 @@ class ActualizacionComprobanteResultadoTest {
         ActualizacionComprobanteService servicio = servicio(EstadoComprobante.BORRADOR);
 
         CompletionException excepcion = assertThrows(CompletionException.class, () -> servicio
-            .aplicarComando(comando(MessagingConstants.COMANDO_MARCAR_AUTORIZADO)).subscribeAsCompletionStage().join());
+            .aplicarComando(comando(ConstantesMensajeria.COMANDO_MARCAR_AUTORIZADO)).subscribeAsCompletionStage().join());
 
         assertEquals(ConflictoException.class, excepcion.getCause().getClass());
         assertEquals(CodigoError.COMANDO_FUERA_DE_ORDEN, ((ConflictoException) excepcion.getCause()).getError());
@@ -97,7 +97,7 @@ class ActualizacionComprobanteResultadoTest {
         ActualizacionComprobanteService servicio = servicio(EstadoComprobante.BORRADOR);
 
         ResultadoComando resultado = esperar(servicio.aplicarComando(
-            comando(MessagingConstants.COMANDO_MARCAR_STOCK_INSUFICIENTE)));
+            comando(ConstantesMensajeria.COMANDO_MARCAR_STOCK_INSUFICIENTE)));
 
         assertEquals(ResultadoComando.APLICADO, resultado);
         assertEquals(EstadoComprobante.STOCK_INSUFICIENTE, comprobante.getEstado());

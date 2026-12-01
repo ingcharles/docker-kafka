@@ -31,7 +31,7 @@ import io.vertx.core.Vertx;
 import com.facturacion.commons.error.LogCodificado;
 import com.facturacion.orquestacion.infrastructure.outbox.OutboxEventEntity;
 import com.facturacion.orquestacion.infrastructure.outbox.OutboxEventRepository;
-import com.facturacion.orquestacion.shared.constant.MessagingConstants;
+import com.facturacion.orquestacion.shared.constant.ConstantesMensajeria;
 import com.facturacion.orquestacion.shared.error.CodigoError;
 
 /**
@@ -76,10 +76,10 @@ public class OrquestacionCommandRelay {
     @PostConstruct
     void inicializar() {
         emittersByTopic = Map.of(
-            MessagingConstants.COMPROBANTE_COMMANDS_TOPIC, comprobanteCommandsEmitter,
-            MessagingConstants.FIRMA_COMMANDS_TOPIC, firmaCommandsEmitter,
-            MessagingConstants.SRI_COMMANDS_TOPIC, sriCommandsEmitter,
-            MessagingConstants.INVENTARIO_COMMANDS_TOPIC, inventarioCommandsEmitter);
+            ConstantesMensajeria.COMPROBANTE_COMMANDS_TOPIC, comprobanteCommandsEmitter,
+            ConstantesMensajeria.FIRMA_COMMANDS_TOPIC, firmaCommandsEmitter,
+            ConstantesMensajeria.SRI_COMMANDS_TOPIC, sriCommandsEmitter,
+            ConstantesMensajeria.INVENTARIO_COMMANDS_TOPIC, inventarioCommandsEmitter);
     }
 
     @Scheduled(every = "1s", delayed = "${outbox.relay.inicio-diferido}", concurrentExecution = Scheduled.ConcurrentExecution.SKIP)

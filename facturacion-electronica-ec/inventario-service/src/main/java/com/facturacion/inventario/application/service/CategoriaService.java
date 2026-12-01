@@ -15,9 +15,9 @@ import io.quarkus.hibernate.reactive.panache.common.WithTransaction;
 import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.exception.ErrorNegocioException;
-import com.facturacion.commons.exception.NotFoundException;
-import com.facturacion.commons.paging.PageResult;
-import com.facturacion.commons.paging.PagedResponse;
+import com.facturacion.commons.exception.NoEncontradoException;
+import com.facturacion.commons.paging.ResultadoPagina;
+import com.facturacion.commons.paging.PaginadoResponse;
 import com.facturacion.inventario.application.dto.ActualizarCategoriaRequest;
 import com.facturacion.inventario.application.dto.CategoriaResponse;
 import com.facturacion.inventario.application.dto.CrearCategoriaRequest;
@@ -51,25 +51,25 @@ public class CategoriaService {
         Categoria categoria = new Categoria(id, null, request.getNombre(), convertirATipoCategoria(request.getTipo()),
             request.getDescripcion(), request.isActiva(), null);
         return repository.update(categoria)
-            .onItem().ifNull().failWith(() -> new NotFoundException(CodigoError.CATEGORIA_NO_ENCONTRADA, id))
+            .onItem().ifNull().failWith(() -> new NoEncontradoException(CodigoError.CATEGORIA_NO_ENCONTRADA, id))
             .map(mapper::toResponse);
     }
 
     @WithSession
     public Uni<CategoriaResponse> obtenerPorId(UUID id) {
         return repository.findById(id)
-            .onItem().ifNull().failWith(() -> new NotFoundException(CodigoError.CATEGORIA_NO_ENCONTRADA, id))
+            .onItem().ifNull().failWith(() -> new NoEncontradoException(CodigoError.CATEGORIA_NO_ENCONTRADA, id))
             .map(mapper::toResponse);
     }
 
     @WithSession
-    public Uni<PagedResponse<CategoriaResponse>> listarPaginado(int page, int limit, String ruc) {
+    public Uni<PaginadoResponse<CategoriaResponse>> listarPaginado(int page, int limit, String ruc) {
         return repository.findPaged(page, limit, ruc)
-            .map((PageResult<Categoria> pageResult) -> {
-                List<CategoriaResponse> items = pageResult.items().stream()
+            .map((ResultadoPagina<Categoria> resultadoPagina) -> {
+                List<CategoriaResponse> items = resultadoPagina.items().stream()
                     .map(mapper::toResponse)
                     .collect(Collectors.toList());
-                return PagedResponse.of(items, page, limit, pageResult.total());
+                return PaginadoResponse.of(items, page, limit, resultadoPagina.total());
             });
     }
 

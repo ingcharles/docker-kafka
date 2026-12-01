@@ -13,10 +13,10 @@ import com.facturacion.orquestacion.domain.port.MensajesProcesados;
 @ApplicationScoped
 public class InboxMensajesProcesados implements MensajesProcesados {
 
-    private final ProcessedMessageRepository repository;
+    private final MensajeProcesadoRepository repository;
 
     @Inject
-    public InboxMensajesProcesados(ProcessedMessageRepository repository) {
+    public InboxMensajesProcesados(MensajeProcesadoRepository repository) {
         this.repository = repository;
     }
 
@@ -27,6 +27,6 @@ public class InboxMensajesProcesados implements MensajesProcesados {
 
     @Override
     public Uni<Void> marcarProcesado(UUID mensajeId) {
-        return repository.persist(ProcessedMessageEntity.of(mensajeId)).replaceWithVoid();
+        return repository.persist(MensajeProcesadoEntity.of(mensajeId)).replaceWithVoid();
     }
 }

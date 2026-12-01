@@ -19,7 +19,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.facturacion.commons.error.ErrorComun;
 import com.facturacion.commons.exception.ConflictoException;
 import com.facturacion.commons.exception.ErrorInternoException;
-import com.facturacion.commons.exception.NotFoundException;
+import com.facturacion.commons.exception.NoEncontradoException;
 import com.facturacion.firma.application.dto.ActualizarEstablecimientoRequest;
 import com.facturacion.firma.application.dto.CrearEstablecimientoRequest;
 import com.facturacion.firma.application.dto.EstablecimientoResponse;
@@ -31,7 +31,7 @@ import com.facturacion.firma.domain.port.EventoSaliente;
 import com.facturacion.firma.domain.port.EventosSalientes;
 import com.facturacion.firma.domain.repository.EmpresaRepository;
 import com.facturacion.firma.domain.repository.EstablecimientoRepository;
-import com.facturacion.firma.shared.constant.MessagingConstants;
+import com.facturacion.firma.shared.constant.ConstantesMensajeria;
 import com.facturacion.firma.shared.error.FirmaError;
 
 /**
@@ -65,7 +65,7 @@ public class EstablecimientoService {
     @WithTransaction
     public Uni<EstablecimientoResponse> crear(UUID empresaId, @Valid CrearEstablecimientoRequest request) {
         return empresaRepository.findById(empresaId)
-            .onItem().ifNull().failWith(() -> new NotFoundException(FirmaError.EMPRESA_NO_ENCONTRADA, empresaId))
+            .onItem().ifNull().failWith(() -> new NoEncontradoException(FirmaError.EMPRESA_NO_ENCONTRADA, empresaId))
             .onItem().transformToUni(empresa -> repository.existsByEmpresaIdAndCodigo(empresaId, request.getCodigo())
                 .onItem().transformToUni(existe -> {
                     if (Boolean.TRUE.equals(existe)) {
@@ -83,13 +83,13 @@ public class EstablecimientoService {
     public Uni<EstablecimientoResponse> actualizar(UUID empresaId, UUID id,
             @Valid ActualizarEstablecimientoRequest request) {
         return empresaRepository.findById(empresaId)
-            .onItem().ifNull().failWith(() -> new NotFoundException(FirmaError.EMPRESA_NO_ENCONTRADA, empresaId))
+            .onItem().ifNull().failWith(() -> new NoEncontradoException(FirmaError.EMPRESA_NO_ENCONTRADA, empresaId))
             .onItem().transformToUni(empresa -> repository.findById(id)
-                .onItem().ifNull().failWith(() -> new NotFoundException(FirmaError.ESTABLECIMIENTO_NO_ENCONTRADO, id))
+                .onItem().ifNull().failWith(() -> new NoEncontradoException(FirmaError.ESTABLECIMIENTO_NO_ENCONTRADO, id))
                 .onItem().transformToUni(existente -> {
                     if (!existente.getEmpresaId().equals(empresaId)) {
                         return Uni.createFrom().failure(
-                            new NotFoundException(FirmaError.ESTABLECIMIENTO_NO_ENCONTRADO, id));
+                            new NoEncontradoException(FirmaError.ESTABLECIMIENTO_NO_ENCONTRADO, id));
                     }
                     existente.setDireccion(request.getDireccion());
                     existente.setTipo(request.getTipo());
@@ -107,10 +107,10 @@ public class EstablecimientoService {
     @WithSession
     public Uni<EstablecimientoResponse> obtener(UUID empresaId, UUID id) {
         return repository.findById(id)
-            .onItem().ifNull().failWith(() -> new NotFoundException(FirmaError.ESTABLECIMIENTO_NO_ENCONTRADO, id))
+            .onItem().ifNull().failWith(() -> new NoEncontradoException(FirmaError.ESTABLECIMIENTO_NO_ENCONTRADO, id))
             .onItem().transformToUni(establecimiento -> {
                 if (!establecimiento.getEmpresaId().equals(empresaId)) {
-                    return Uni.createFrom().failure(new NotFoundException(FirmaError.ESTABLECIMIENTO_NO_ENCONTRADO, id));
+                    return Uni.createFrom().failure(new NoEncontradoException(FirmaError.ESTABLECIMIENTO_NO_ENCONTRADO, id));
                 }
                 return Uni.createFrom().item(mapper.toResponse(establecimiento));
             });
@@ -119,8 +119,8 @@ public class EstablecimientoService {
     private Uni<EstablecimientoResponse> guardarYPublicar(Empresa empresa, Establecimiento establecimiento,
             boolean esNuevo) {
         String tipoEvento = esNuevo
-            ? MessagingConstants.EVENT_TYPE_ESTABLECIMIENTO_REGISTRADO
-            : MessagingConstants.EVENT_TYPE_ESTABLECIMIENTO_ACTUALIZADO;
+            ? ConstantesMensajeria.EVENT_TYPE_ESTABLECIMIENTO_REGISTRADO
+            : ConstantesMensajeria.EVENT_TYPE_ESTABLECIMIENTO_ACTUALIZADO;
         Uni<Establecimiento> guardado = esNuevo ? repository.persist(establecimiento)
             : repository.update(establecimiento);
         return guardado
@@ -143,7 +143,7 @@ public class EstablecimientoService {
             establecimiento.isActivo(),
             Instant.now());
         return new EventoSaliente(establecimiento.getId(), tipoEvento,
-            MessagingConstants.ESTABLECIMIENTO_PUNTO_EMISION_EVENTS_TOPIC, serializarAJson(mensaje));
+            ConstantesMensajeria.ESTABLECIMIENTO_PUNTO_EMISION_EVENTS_TOPIC, serializarAJson(mensaje));
     }
 
     private String serializarAJson(Object value) {

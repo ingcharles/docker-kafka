@@ -31,7 +31,7 @@ import com.facturacion.notificacion.domain.port.CorreoSalida;
  * El asunto y el cuerpo (HTML con alternativa en texto plano) los arma {@link ArmadorContenidoCorreo}; si el HTML usa el
  * logo de la empresa, la imagen viaja incrustada en el mismo correo (no como adjunto ni como enlace externo, que muchos
  * clientes bloquean).
- * El envío en sí pasa antes por {@link MailRateLimiter} para no mandar
+ * El envío en sí pasa antes por {@link LimitadorDeCorreo} para no mandar
  * muchos correos de golpe (ver su javadoc).
  */
 @ApplicationScoped
@@ -43,7 +43,7 @@ public class CorreoService implements CorreoSalida {
     private static final String IDENTIFICADOR_DEL_LOGO = "<" + LogoEmpresa.CID + ">";
 
     private final ReactiveMailer mailer;
-    private final MailRateLimiter rateLimiter;
+    private final LimitadorDeCorreo rateLimiter;
     private final ArmadorContenidoCorreo armador;
 
     @ConfigProperty(name = "quarkus.mailer.from")
@@ -53,7 +53,7 @@ public class CorreoService implements CorreoSalida {
     Duration timeoutEnvio;
 
     @Inject
-    public CorreoService(ReactiveMailer mailer, MailRateLimiter rateLimiter, ArmadorContenidoCorreo armador) {
+    public CorreoService(ReactiveMailer mailer, LimitadorDeCorreo rateLimiter, ArmadorContenidoCorreo armador) {
         this.mailer = mailer;
         this.rateLimiter = rateLimiter;
         this.armador = armador;

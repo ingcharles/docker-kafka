@@ -11,7 +11,7 @@ import io.quarkus.panache.common.Page;
 import io.quarkus.panache.common.Sort;
 import io.smallrye.mutiny.Uni;
 
-import com.facturacion.commons.paging.PageResult;
+import com.facturacion.commons.paging.ResultadoPagina;
 import com.facturacion.inventario.domain.model.entity.MovimientoKardex;
 import com.facturacion.inventario.domain.repository.MovimientoKardexRepository;
 import com.facturacion.inventario.infrastructure.persistence.entity.MovimientoKardexEntity;
@@ -43,7 +43,7 @@ public class MovimientoKardexRepositoryImpl implements MovimientoKardexRepositor
     }
 
     @Override
-    public Uni<PageResult<MovimientoKardex>> findPagedByItemId(UUID itemId, int page, int limit) {
+    public Uni<ResultadoPagina<MovimientoKardex>> findPagedByItemId(UUID itemId, int page, int limit) {
         var panacheQuery = repository.find("itemId = ?1", Sort.descending("creadoEn"), itemId)
             .page(Page.of(page, limit));
         Uni<List<MovimientoKardexEntity>> itemsUni = panacheQuery.list();
@@ -51,7 +51,7 @@ public class MovimientoKardexRepositoryImpl implements MovimientoKardexRepositor
 
         return Uni.combine().all().unis(itemsUni, countUni)
             .asTuple()
-            .map(tuple -> new PageResult<>(
+            .map(tuple -> new ResultadoPagina<>(
                 tuple.getItem1().stream().map(mapper::toDomain).collect(Collectors.toList()),
                 tuple.getItem2()));
     }

@@ -13,9 +13,9 @@ import com.facturacion.commons.error.LogCodificado;
 import com.facturacion.commons.messaging.LogFallosMensajeria;
 import com.facturacion.notificacion.application.event.ComprobanteEventMessage;
 import com.facturacion.notificacion.application.service.NotificacionService;
-import com.facturacion.notificacion.infrastructure.inbox.ProcessedMessageEntity;
-import com.facturacion.notificacion.infrastructure.inbox.ProcessedMessageRepository;
-import com.facturacion.notificacion.shared.constant.MessagingConstants;
+import com.facturacion.notificacion.infrastructure.inbox.MensajeProcesadoEntity;
+import com.facturacion.notificacion.infrastructure.inbox.MensajeProcesadoRepository;
+import com.facturacion.notificacion.shared.constant.ConstantesMensajeria;
 import com.facturacion.notificacion.shared.error.CodigoLog;
 
 /**
@@ -32,19 +32,19 @@ public class ComprobanteEventConsumer {
     private static final Logger LOG = Logger.getLogger(ComprobanteEventConsumer.class);
 
     private final NotificacionService notificacionService;
-    private final ProcessedMessageRepository processedMessageRepository;
+    private final MensajeProcesadoRepository mensajeProcesadoRepository;
 
     @Inject
     public ComprobanteEventConsumer(NotificacionService notificacionService,
-            ProcessedMessageRepository processedMessageRepository) {
+            MensajeProcesadoRepository mensajeProcesadoRepository) {
         this.notificacionService = notificacionService;
-        this.processedMessageRepository = processedMessageRepository;
+        this.mensajeProcesadoRepository = mensajeProcesadoRepository;
     }
 
     @LogFallosMensajeria
     @Incoming("comprobante-events-in")
     public Uni<Void> procesarEvento(ComprobanteEventMessage evento) {
-        if (!MessagingConstants.EVENT_TYPE_COMPROBANTE_AUTORIZADO.equals(evento.eventType())) {
+        if (!ConstantesMensajeria.EVENT_TYPE_COMPROBANTE_AUTORIZADO.equals(evento.eventType())) {
             return Uni.createFrom().voidItem();
         }
         if (evento.compradorCorreo() == null || evento.compradorCorreo().isBlank()) {
@@ -53,7 +53,7 @@ public class ComprobanteEventConsumer {
         }
         // Sin transacción abierta mientras se envía el correo (SMTP, segundos): una lectura corta del inbox, el envío y,
         // al final, una transacción corta con el resultado y la marca del inbox.
-        return Panache.withSession(() -> processedMessageRepository.esMensajeProcesado(evento.eventId()))
+        return Panache.withSession(() -> mensajeProcesadoRepository.esMensajeProcesado(evento.eventId()))
             .onItem().transformToUni(processed -> {
                 if (Boolean.TRUE.equals(processed)) {
                     LogCodificado.info(LOG, CodigoLog.EVENTO_DUPLICADO_DESCARTADO, "comprobanteId=" + evento.comprobanteId(),
@@ -63,7 +63,7 @@ public class ComprobanteEventConsumer {
                 return notificacionService.enviarCorreo(evento)
                     .onItem().transformToUni(motivoError -> Panache.withTransaction(
                         () -> notificacionService.guardarResultado(evento, motivoError)
-                            .chain(() -> processedMessageRepository.persist(ProcessedMessageEntity.of(evento.eventId())))))
+                            .chain(() -> mensajeProcesadoRepository.persist(MensajeProcesadoEntity.of(evento.eventId())))))
                     .replaceWithVoid();
             });
     }

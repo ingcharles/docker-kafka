@@ -10,7 +10,7 @@ import io.quarkus.hibernate.reactive.panache.common.WithSession;
 import io.quarkus.hibernate.reactive.panache.common.WithTransaction;
 import io.smallrye.mutiny.Uni;
 
-import com.facturacion.commons.exception.NotFoundException;
+import com.facturacion.commons.exception.NoEncontradoException;
 import com.facturacion.firma.application.dto.LogoResponse;
 import com.facturacion.firma.domain.model.entity.Empresa;
 import com.facturacion.firma.domain.repository.EmpresaRepository;
@@ -61,7 +61,7 @@ public class LogoEmpresaService {
     public Uni<Logo> obtener(UUID empresaId) {
         return buscar(empresaId).map(empresa -> {
             if (empresa.getLogo() == null) {
-                throw new NotFoundException(FirmaError.LOGO_NO_ENCONTRADO, empresaId);
+                throw new NoEncontradoException(FirmaError.LOGO_NO_ENCONTRADO, empresaId);
             }
             return new Logo(empresa.getLogo(), empresa.getLogoTipo());
         });
@@ -71,7 +71,7 @@ public class LogoEmpresaService {
     public Uni<Void> eliminar(UUID empresaId) {
         return buscar(empresaId).onItem().transformToUni(empresa -> {
             if (empresa.getLogo() == null) {
-                return Uni.createFrom().failure(new NotFoundException(FirmaError.LOGO_NO_ENCONTRADO, empresaId));
+                return Uni.createFrom().failure(new NoEncontradoException(FirmaError.LOGO_NO_ENCONTRADO, empresaId));
             }
             return empresaRepository.actualizarLogo(empresaId, null, null)
                 .chain(() -> configuracionService.retirarAjusteDerivado(empresa, CLAVE_RIDE_LOGO));
@@ -80,7 +80,7 @@ public class LogoEmpresaService {
 
     private Uni<Empresa> buscar(UUID empresaId) {
         return empresaRepository.findById(empresaId)
-            .onItem().ifNull().failWith(() -> new NotFoundException(FirmaError.EMPRESA_NO_ENCONTRADA, empresaId));
+            .onItem().ifNull().failWith(() -> new NoEncontradoException(FirmaError.EMPRESA_NO_ENCONTRADA, empresaId));
     }
 
     /** Tipo MIME según los primeros bytes (no se confía en el nombre ni en el Content-Type que mande el cliente). */

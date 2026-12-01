@@ -29,12 +29,12 @@ import com.facturacion.commons.exception.ErrorNegocioException;
 import com.facturacion.comprobantes.application.service.CatalogoAdminService;
 import com.facturacion.comprobantes.domain.catalogo.CatalogoDef;
 import com.facturacion.comprobantes.domain.model.enums.Catalogo;
-import com.facturacion.comprobantes.shared.constant.ApiConstants;
+import com.facturacion.comprobantes.shared.constant.ConstantesApi;
 import com.facturacion.comprobantes.shared.error.CodigoError;
 
 /**
  * Catálogos del SRI de este servicio. Lectura: cualquier api-key válida (filtro global). Escritura: además exige el header
- * {@value ApiConstants#HEADER_ADMIN_TOKEN} — los catálogos son globales, una api-key de empresa no debe poder
+ * {@value ConstantesApi#HEADER_ADMIN_TOKEN} — los catálogos son globales, una api-key de empresa no debe poder
  * cambiarlos para todas las demás.
  */
 @Path("/catalogos")
@@ -75,7 +75,7 @@ public class CatalogoResource {
     /** Crea o actualiza una fila por su clave. Dar de baja = mandar {@code "activo": false}. */
     @PUT
     @Path("/{catalogo}")
-    public Uni<Response> guardar(@HeaderParam(ApiConstants.HEADER_ADMIN_TOKEN) String token,
+    public Uni<Response> guardar(@HeaderParam(ConstantesApi.HEADER_ADMIN_TOKEN) String token,
             @PathParam("catalogo") String catalogo, Map<String, Object> body) {
         exigirAdmin(token);
         return service.guardar(obtenerDefinicion(catalogo), body).map(Respuestas::actualizado);
@@ -93,7 +93,7 @@ public class CatalogoResource {
         boolean coincide = token != null && MessageDigest.isEqual(token.getBytes(StandardCharsets.UTF_8),
             tokenAdmin.get().getBytes(StandardCharsets.UTF_8));
         if (!coincide) {
-            throw new ErrorNegocioException(CodigoError.TOKEN_ADMIN_INVALIDO, ApiConstants.HEADER_ADMIN_TOKEN);
+            throw new ErrorNegocioException(CodigoError.TOKEN_ADMIN_INVALIDO, ConstantesApi.HEADER_ADMIN_TOKEN);
         }
     }
 }

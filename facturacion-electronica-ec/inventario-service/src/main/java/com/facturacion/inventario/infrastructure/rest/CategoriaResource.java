@@ -26,8 +26,8 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.rest.Respuestas;
-import com.facturacion.commons.paging.PageRequest;
-import com.facturacion.commons.paging.PagedResponse;
+import com.facturacion.commons.paging.PaginaRequest;
+import com.facturacion.commons.paging.PaginadoResponse;
 import com.facturacion.commons.security.TokenPrincipal;
 import com.facturacion.inventario.application.dto.ActualizarCategoriaRequest;
 import com.facturacion.inventario.application.dto.CategoriaResponse;
@@ -94,8 +94,8 @@ public class CategoriaResource {
     @Path("/categorias")
     @Operation(summary = "Listar categorías", description = "Paginado; solo las de la empresa de la api-key.")
     @APIResponse(responseCode = "200", description = "Listado")
-    public Uni<Response> listar(@Valid @BeanParam PageRequest pageRequest) {
-        return categoriaService.listarPaginado(pageRequest.getPage(), pageRequest.getLimit(), tokenPrincipal.getRuc())
-            .map((PagedResponse<CategoriaResponse> paged) -> Response.ok(paged).build());
+    public Uni<Response> listar(@Valid @BeanParam PaginaRequest paginaRequest) {
+        return categoriaService.listarPaginado(paginaRequest.getPage(), paginaRequest.getLimit(), tokenPrincipal.getRuc())
+            .map((PaginadoResponse<CategoriaResponse> paged) -> Response.ok(paged).build());
     }
 }

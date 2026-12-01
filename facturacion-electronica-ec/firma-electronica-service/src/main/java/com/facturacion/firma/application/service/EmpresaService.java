@@ -19,8 +19,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.facturacion.commons.error.ErrorComun;
 import com.facturacion.commons.exception.ErrorInternoException;
 import com.facturacion.commons.exception.ErrorNegocioException;
-import com.facturacion.commons.exception.NotFoundException;
-import com.facturacion.commons.paging.PagedResponse;
+import com.facturacion.commons.exception.NoEncontradoException;
+import com.facturacion.commons.paging.PaginadoResponse;
 import com.facturacion.firma.application.dto.ActualizarEmpresaRequest;
 import com.facturacion.firma.application.dto.CrearEmpresaRequest;
 import com.facturacion.firma.application.dto.EmpresaResponse;
@@ -36,7 +36,7 @@ import com.facturacion.firma.domain.port.EventosSalientes;
 import com.facturacion.firma.domain.repository.EmpresaRepository;
 import com.facturacion.firma.domain.repository.EstablecimientoRepository;
 import com.facturacion.firma.domain.repository.PuntoEmisionRepository;
-import com.facturacion.firma.shared.constant.MessagingConstants;
+import com.facturacion.firma.shared.constant.ConstantesMensajeria;
 import com.facturacion.firma.shared.error.FirmaError;
 import com.facturacion.firma.shared.exception.RucDuplicadoException;
 
@@ -107,7 +107,7 @@ public class EmpresaService {
                     ahora);
                 return repository.persist(empresa)
                     .chain(guardado -> salientes
-                        .registrar(construirEventoOutbox(guardado, MessagingConstants.EVENT_TYPE_EMPRESA_REGISTRADA,
+                        .registrar(construirEventoOutbox(guardado, ConstantesMensajeria.EVENT_TYPE_EMPRESA_REGISTRADA,
                             usuarioCreadorId))
                         .replaceWith(guardado))
                     .chain(this::crearEstablecimientoYPuntoEmisionPorDefecto)
@@ -128,7 +128,7 @@ public class EmpresaService {
         return establecimientoRepository.persist(establecimiento)
             .chain(establecimientoGuardado -> salientes
                 .registrar(construirEventoEstablecimientoOutbox(empresa.getRuc(), establecimientoGuardado,
-                    MessagingConstants.EVENT_TYPE_ESTABLECIMIENTO_REGISTRADO))
+                    ConstantesMensajeria.EVENT_TYPE_ESTABLECIMIENTO_REGISTRADO))
                 .replaceWith(establecimientoGuardado))
             .chain(establecimientoGuardado -> {
                 PuntoEmision puntoEmision = new PuntoEmision(UUID.randomUUID(), establecimientoGuardado.getId(),
@@ -136,7 +136,7 @@ public class EmpresaService {
                 return puntoEmisionRepository.persist(puntoEmision)
                     .chain(puntoEmisionGuardado -> salientes
                         .registrar(construirEventoPuntoEmisionOutbox(empresa.getRuc(), establecimientoGuardado,
-                            puntoEmisionGuardado, MessagingConstants.EVENT_TYPE_PUNTO_EMISION_REGISTRADO))
+                            puntoEmisionGuardado, ConstantesMensajeria.EVENT_TYPE_PUNTO_EMISION_REGISTRADO))
                         .replaceWithVoid());
             })
             .replaceWith(empresa);
@@ -148,7 +148,7 @@ public class EmpresaService {
             UUID.randomUUID(), tipoEvento, ruc, establecimiento.getCodigo(), establecimiento.getDireccion(),
             establecimiento.getTipo(), null, null, establecimiento.isActivo(), Instant.now());
         return new EventoSaliente(establecimiento.getId(), tipoEvento,
-            MessagingConstants.ESTABLECIMIENTO_PUNTO_EMISION_EVENTS_TOPIC, serializarAJson(mensaje));
+            ConstantesMensajeria.ESTABLECIMIENTO_PUNTO_EMISION_EVENTS_TOPIC, serializarAJson(mensaje));
     }
 
     private EventoSaliente construirEventoPuntoEmisionOutbox(String ruc, Establecimiento establecimiento,
@@ -157,13 +157,13 @@ public class EmpresaService {
             UUID.randomUUID(), tipoEvento, ruc, establecimiento.getCodigo(), null, null, puntoEmision.getCodigo(),
             puntoEmision.getDescripcion(), puntoEmision.isActivo(), Instant.now());
         return new EventoSaliente(puntoEmision.getId(), tipoEvento,
-            MessagingConstants.ESTABLECIMIENTO_PUNTO_EMISION_EVENTS_TOPIC, serializarAJson(mensaje));
+            ConstantesMensajeria.ESTABLECIMIENTO_PUNTO_EMISION_EVENTS_TOPIC, serializarAJson(mensaje));
     }
 
     @WithTransaction
     public Uni<EmpresaResponse> actualizarEmpresa(UUID id, @Valid ActualizarEmpresaRequest request) {
         return repository.findById(id)
-            .onItem().ifNull().failWith(() -> new NotFoundException(FirmaError.EMPRESA_NO_ENCONTRADA, id))
+            .onItem().ifNull().failWith(() -> new NoEncontradoException(FirmaError.EMPRESA_NO_ENCONTRADA, id))
             .onItem().transformToUni(existente -> {
                 existente.setRazonSocial(request.getRazonSocial());
                 existente.setNombreComercial(request.getNombreComercial());
@@ -183,7 +183,7 @@ public class EmpresaService {
                 existente.setActivo(request.isActivo());
                 return repository.update(existente)
                     .chain(actualizado -> salientes
-                        .registrar(construirEventoOutbox(actualizado, MessagingConstants.EVENT_TYPE_EMPRESA_ACTUALIZADA,
+                        .registrar(construirEventoOutbox(actualizado, ConstantesMensajeria.EVENT_TYPE_EMPRESA_ACTUALIZADA,
                             null))
                         .replaceWith(actualizado))
                     .map(mapper::toResponse);
@@ -193,7 +193,7 @@ public class EmpresaService {
     @WithSession
     public Uni<EmpresaResponse> obtenerPorId(UUID id) {
         return repository.findById(id)
-            .onItem().ifNull().failWith(() -> new NotFoundException(FirmaError.EMPRESA_NO_ENCONTRADA, id))
+            .onItem().ifNull().failWith(() -> new NoEncontradoException(FirmaError.EMPRESA_NO_ENCONTRADA, id))
             .map(mapper::toResponse);
     }
 
@@ -202,12 +202,12 @@ public class EmpresaService {
      * empresas registradas, de cualquier cliente.
      */
     @WithSession
-    public Uni<PagedResponse<EmpresaResponse>> listarDeLaEmpresa(String ruc, int page, int limit) {
+    public Uni<PaginadoResponse<EmpresaResponse>> listarDeLaEmpresa(String ruc, int page, int limit) {
         return repository.findByRuc(ruc)
             .map(empresa -> {
                 List<EmpresaResponse> items = empresa == null || page > 0
                     ? List.<EmpresaResponse>of() : List.of(mapper.toResponse(empresa));
-                return PagedResponse.of(items, page, limit, empresa == null ? 0 : 1);
+                return PaginadoResponse.of(items, page, limit, empresa == null ? 0 : 1);
             });
     }
 
@@ -232,7 +232,7 @@ public class EmpresaService {
             usuarioCreadorId,
             Instant.now());
         return new EventoSaliente(empresa.getId(), tipoEvento,
-            MessagingConstants.EMPRESA_EVENTS_TOPIC, serializarAJson(mensaje));
+            ConstantesMensajeria.EMPRESA_EVENTS_TOPIC, serializarAJson(mensaje));
     }
 
     private String serializarAJson(Object value) {

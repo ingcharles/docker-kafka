@@ -11,7 +11,7 @@ import jakarta.inject.Inject;
 import io.quarkus.panache.common.Page;
 import io.smallrye.mutiny.Uni;
 
-import com.facturacion.commons.paging.PageResult;
+import com.facturacion.commons.paging.ResultadoPagina;
 import com.facturacion.firma.domain.model.entity.Empresa;
 import com.facturacion.firma.domain.repository.EmpresaRepository;
 import com.facturacion.firma.infrastructure.persistence.entity.EmpresaEntity;
@@ -79,14 +79,14 @@ public class EmpresaRepositoryImpl implements EmpresaRepository {
     }
 
     @Override
-    public Uni<PageResult<Empresa>> findPaged(int page, int limit) {
+    public Uni<ResultadoPagina<Empresa>> findPaged(int page, int limit) {
         var panacheQuery = repository.findAll().page(Page.of(page, limit));
         Uni<List<EmpresaEntity>> itemsUni = panacheQuery.list();
         Uni<Long> countUni = panacheQuery.count();
 
         return Uni.combine().all().unis(itemsUni, countUni)
             .asTuple()
-            .map(tuple -> new PageResult<>(
+            .map(tuple -> new ResultadoPagina<>(
                 tuple.getItem1().stream().map(mapper::toDomain).collect(Collectors.toList()),
                 tuple.getItem2()));
     }

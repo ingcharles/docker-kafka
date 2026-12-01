@@ -32,8 +32,8 @@ import io.smallrye.mutiny.Uni;
 import com.facturacion.commons.limite.LimitadorDeUso;
 import com.facturacion.commons.limite.OperacionLimitada;
 import com.facturacion.commons.rest.Respuestas;
-import com.facturacion.commons.paging.PageRequest;
-import com.facturacion.commons.paging.PagedResponse;
+import com.facturacion.commons.paging.PaginaRequest;
+import com.facturacion.commons.paging.PaginadoResponse;
 import com.facturacion.commons.security.TokenPrincipal;
 import com.facturacion.comprobantes.application.dto.ComprobanteResponse;
 import com.facturacion.comprobantes.application.dto.CrearFacturaRequest;
@@ -52,7 +52,7 @@ import com.facturacion.comprobantes.domain.model.entity.Comprobante;
 import com.facturacion.comprobantes.domain.model.enums.EstadoComprobante;
 import com.facturacion.comprobantes.domain.model.enums.FormatoTicket;
 import com.facturacion.comprobantes.domain.model.vo.AnchoTicket;
-import com.facturacion.comprobantes.shared.constant.ApiConstants;
+import com.facturacion.comprobantes.shared.constant.ConstantesApi;
 
 /**
  * Superficie de observabilidad y de creación:
@@ -119,7 +119,7 @@ public class ComprobanteResource {
             .build();
         Response respuesta = Respuestas.creado(location, resultado.comprobante());
         return resultado.repetida()
-            ? Response.fromResponse(respuesta).header(ApiConstants.HEADER_EMISION_REPETIDA, Boolean.TRUE).build()
+            ? Response.fromResponse(respuesta).header(ConstantesApi.HEADER_EMISION_REPETIDA, Boolean.TRUE).build()
             : respuesta;
     }
 
@@ -131,7 +131,7 @@ public class ComprobanteResource {
     @APIResponse(responseCode = "400", description = "Solicitud inválida")
     @APIResponse(responseCode = "403", description = "La api-key no es del ruc de la empresa")
     public Uni<Response> crearFactura(@Valid CrearFacturaRequest request,
-            @HeaderParam(ApiConstants.HEADER_CLAVE_IDEMPOTENCIA) @Parameter(description = DESCRIPCION_CLAVE) String claveIdempotencia,
+            @HeaderParam(ConstantesApi.HEADER_CLAVE_IDEMPOTENCIA) @Parameter(description = DESCRIPCION_CLAVE) String claveIdempotencia,
             @Context UriInfo uriInfo) {
         validarAlcance(request.getEmpresa());
         return exigirLimite(OperacionLimitada.EMISION)
@@ -147,7 +147,7 @@ public class ComprobanteResource {
     @APIResponse(responseCode = "400", description = "Solicitud inválida")
     @APIResponse(responseCode = "403", description = "La api-key no es del ruc de la empresa")
     public Uni<Response> crearNotaCredito(@Valid CrearNotaCreditoRequest request,
-            @HeaderParam(ApiConstants.HEADER_CLAVE_IDEMPOTENCIA) @Parameter(description = DESCRIPCION_CLAVE) String claveIdempotencia,
+            @HeaderParam(ConstantesApi.HEADER_CLAVE_IDEMPOTENCIA) @Parameter(description = DESCRIPCION_CLAVE) String claveIdempotencia,
             @Context UriInfo uriInfo) {
         validarAlcance(request.getEmpresa());
         return exigirLimite(OperacionLimitada.EMISION)
@@ -163,7 +163,7 @@ public class ComprobanteResource {
     @APIResponse(responseCode = "400", description = "Solicitud inválida")
     @APIResponse(responseCode = "403", description = "La api-key no es del ruc de la empresa")
     public Uni<Response> crearNotaDebito(@Valid CrearNotaDebitoRequest request,
-            @HeaderParam(ApiConstants.HEADER_CLAVE_IDEMPOTENCIA) @Parameter(description = DESCRIPCION_CLAVE) String claveIdempotencia,
+            @HeaderParam(ConstantesApi.HEADER_CLAVE_IDEMPOTENCIA) @Parameter(description = DESCRIPCION_CLAVE) String claveIdempotencia,
             @Context UriInfo uriInfo) {
         validarAlcance(request.getEmpresa());
         return exigirLimite(OperacionLimitada.EMISION)
@@ -179,7 +179,7 @@ public class ComprobanteResource {
     @APIResponse(responseCode = "400", description = "Solicitud inválida")
     @APIResponse(responseCode = "403", description = "La api-key no es del ruc de la empresa")
     public Uni<Response> crearGuiaRemision(@Valid CrearGuiaRemisionRequest request,
-            @HeaderParam(ApiConstants.HEADER_CLAVE_IDEMPOTENCIA) @Parameter(description = DESCRIPCION_CLAVE) String claveIdempotencia,
+            @HeaderParam(ConstantesApi.HEADER_CLAVE_IDEMPOTENCIA) @Parameter(description = DESCRIPCION_CLAVE) String claveIdempotencia,
             @Context UriInfo uriInfo) {
         validarAlcance(request.getEmpresa());
         return exigirLimite(OperacionLimitada.EMISION)
@@ -195,7 +195,7 @@ public class ComprobanteResource {
     @APIResponse(responseCode = "400", description = "Solicitud inválida")
     @APIResponse(responseCode = "403", description = "La api-key no es del ruc de la empresa")
     public Uni<Response> crearRetencion(@Valid CrearRetencionRequest request,
-            @HeaderParam(ApiConstants.HEADER_CLAVE_IDEMPOTENCIA) @Parameter(description = DESCRIPCION_CLAVE) String claveIdempotencia,
+            @HeaderParam(ConstantesApi.HEADER_CLAVE_IDEMPOTENCIA) @Parameter(description = DESCRIPCION_CLAVE) String claveIdempotencia,
             @Context UriInfo uriInfo) {
         validarAlcance(request.getEmpresa());
         return exigirLimite(OperacionLimitada.EMISION)
@@ -211,7 +211,7 @@ public class ComprobanteResource {
     @APIResponse(responseCode = "400", description = "Solicitud inválida")
     @APIResponse(responseCode = "403", description = "La api-key no es del ruc de la empresa")
     public Uni<Response> crearLiquidacionCompra(@Valid CrearLiquidacionCompraRequest request,
-            @HeaderParam(ApiConstants.HEADER_CLAVE_IDEMPOTENCIA) @Parameter(description = DESCRIPCION_CLAVE) String claveIdempotencia,
+            @HeaderParam(ConstantesApi.HEADER_CLAVE_IDEMPOTENCIA) @Parameter(description = DESCRIPCION_CLAVE) String claveIdempotencia,
             @Context UriInfo uriInfo) {
         validarAlcance(request.getEmpresa());
         return exigirLimite(OperacionLimitada.EMISION)
@@ -233,15 +233,15 @@ public class ComprobanteResource {
     @Path("/comprobantes")
     @Operation(summary = "Listar comprobantes", description = "Paginado, con filtro opcional por estado y/o empresa.")
     @APIResponse(responseCode = "200", description = "Listado")
-    public Uni<Response> listar(@Valid @BeanParam PageRequest pageRequest,
+    public Uni<Response> listar(@Valid @BeanParam PaginaRequest paginaRequest,
             @QueryParam("estado") EstadoComprobante estado, @QueryParam("empresaRuc") String empresaRuc) {
         // El listado es siempre de la empresa de la api-key; pedir el de otro RUC es un error, no un resultado vacío.
         if (empresaRuc != null) {
             tokenPrincipal.exigirEmpresa(empresaRuc);
         }
-        return consultaService.listarPaginado(pageRequest.getPage(), pageRequest.getLimit(), estado,
+        return consultaService.listarPaginado(paginaRequest.getPage(), paginaRequest.getLimit(), estado,
                 tokenPrincipal.getRuc())
-            .map((PagedResponse<ComprobanteResponse> paged) -> Response.ok(paged).build());
+            .map((PaginadoResponse<ComprobanteResponse> paged) -> Response.ok(paged).build());
     }
 
     @GET

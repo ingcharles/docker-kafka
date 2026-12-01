@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 
 import io.smallrye.mutiny.Uni;
 
-import com.facturacion.commons.exception.NotFoundException;
+import com.facturacion.commons.exception.NoEncontradoException;
 import com.facturacion.identidad.domain.model.entity.ApiKey;
 import com.facturacion.identidad.domain.port.RevocacionApiKeysPublicador;
 import com.facturacion.identidad.domain.repository.ApiKeyRepository;
@@ -74,8 +74,8 @@ class ApiKeyServiceRevocacionTest {
     void testDeberiaTratarUnaKeyAjenaComoInexistenteSinPublicarNada() {
         ApiKey ajena = key(UUID.randomUUID(), "1722039953001", Instant.now().plusSeconds(3600), false);
 
-        assertThrows(NotFoundException.class, () -> esperar(servicio.revocar(usuario, ajena.getId())));
-        assertThrows(NotFoundException.class, () -> esperar(servicio.revocar(usuario, UUID.randomUUID())));
+        assertThrows(NoEncontradoException.class, () -> esperar(servicio.revocar(usuario, ajena.getId())));
+        assertThrows(NoEncontradoException.class, () -> esperar(servicio.revocar(usuario, UUID.randomUUID())));
 
         assertTrue(repositorio.revocadas.isEmpty());
         assertTrue(publicador.avisos.isEmpty());

@@ -8,8 +8,8 @@ Toda respuesta de error de los microservicios tiene el mismo cuerpo (`ApiErrorRe
 
 - **`codigo`** es estable y es lo que debe usar el cliente para decidir (el `message` puede cambiar de redacción). Formato `<PREFIJO>-<HTTP>-<NNN>`; el segmento HTTP siempre coincide con el `status` (lo verifica `CatalogoErroresTest`).
 - Cada servicio declara sus errores en un enum que implementa `ErrorCatalogo` (`codigo`, `estadoHttp`, `claveMensaje`); el texto vive en su `mensajes.properties`, nunca en el código.
-- El código de negocio solo lanza la excepción (`throw new NotFoundException(...)`, `new ErrorNegocioException(CodigoError.X, params)`, o una propia que extienda `ApiException`). **No arma `Response`**: el único `ApiExceptionMapper` (jar común) la convierte en HTTP usando su entrada del catálogo.
-- Los `throw new NotFoundException("texto")` / `SinPermisoException` / `TokenInvalidoException` / `ConflictoException` con texto literal siguen funcionando y salen con el código genérico `GEN-*`; para un código propio se usa la sobrecarga con la entrada del catálogo del servicio.
+- El código de negocio solo lanza la excepción (`throw new NoEncontradoException(...)`, `new ErrorNegocioException(CodigoError.X, params)`, o una propia que extienda `ApiException`). **No arma `Response`**: el único `ApiExceptionMapper` (jar común) la convierte en HTTP usando su entrada del catálogo.
+- Los `throw new NoEncontradoException("texto")` / `SinPermisoException` / `TokenInvalidoException` / `ConflictoException` con texto literal siguen funcionando y salen con el código genérico `GEN-*`; para un código propio se usa la sobrecarga con la entrada del catálogo del servicio.
 - Errores que no son del catálogo: `IllegalArgumentException` → 400 `GEN-400-002`; `ConstraintViolationException` (Bean Validation) → 400 `GEN-400-001` con `details`; una consulta o un bloqueo que vence su plazo en la base de datos (`lock_timeout`, `statement_timeout`, `idle_in_transaction_session_timeout`) → 503 `GEN-503-001` con `Retry-After: 5` y el mismo formato; cualquier otra no controlada → 500 `GEN-500-001` (sin stack trace al cliente).
 
 ## Comunes — `GEN` (facturacion-commons)

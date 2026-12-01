@@ -27,8 +27,8 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.rest.Respuestas;
-import com.facturacion.commons.paging.PageRequest;
-import com.facturacion.commons.paging.PagedResponse;
+import com.facturacion.commons.paging.PaginaRequest;
+import com.facturacion.commons.paging.PaginadoResponse;
 import com.facturacion.commons.security.TokenPrincipal;
 import com.facturacion.inventario.application.dto.ActualizarItemRequest;
 import com.facturacion.inventario.application.dto.CrearItemRequest;
@@ -111,16 +111,16 @@ public class ItemResource {
     @Path("/items")
     @Operation(summary = "Listar ítems", description = "Paginado, con filtro opcional por tipo (PRODUCTO/SERVICIO), categoría y/o ruc de la empresa dueña.")
     @APIResponse(responseCode = "200", description = "Listado")
-    public Uni<Response> listar(@Valid @BeanParam PageRequest pageRequest,
+    public Uni<Response> listar(@Valid @BeanParam PaginaRequest paginaRequest,
             @QueryParam("tipo") TipoItem tipo, @QueryParam("categoriaId") UUID categoriaId,
             @QueryParam("ruc") String ruc) {
         // El listado es siempre de la empresa de la api-key; pedir el de otro RUC es un error, no un resultado vacío.
         if (ruc != null) {
             tokenPrincipal.exigirEmpresa(ruc);
         }
-        return itemService.listarPaginado(pageRequest.getPage(), pageRequest.getLimit(), tipo, categoriaId,
+        return itemService.listarPaginado(paginaRequest.getPage(), paginaRequest.getLimit(), tipo, categoriaId,
                 tokenPrincipal.getRuc())
-            .map((PagedResponse<ItemResponse> paged) -> Response.ok(paged).build());
+            .map((PaginadoResponse<ItemResponse> paged) -> Response.ok(paged).build());
     }
 
     @POST
@@ -160,9 +160,9 @@ public class ItemResource {
     @APIResponse(responseCode = "200", description = "Listado")
     public Uni<Response> listarKardex(
             @Parameter(description = "Id del ítem", required = true) @PathParam("id") UUID id,
-            @Valid @BeanParam PageRequest pageRequest) {
+            @Valid @BeanParam PaginaRequest paginaRequest) {
         return acceso.exigirItem(id)
-            .chain(() -> kardexService.listarMovimientos(id, pageRequest.getPage(), pageRequest.getLimit()))
-            .map((PagedResponse<MovimientoKardexResponse> paged) -> Response.ok(paged).build());
+            .chain(() -> kardexService.listarMovimientos(id, paginaRequest.getPage(), paginaRequest.getLimit()))
+            .map((PaginadoResponse<MovimientoKardexResponse> paged) -> Response.ok(paged).build());
     }
 }

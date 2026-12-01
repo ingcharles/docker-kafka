@@ -18,9 +18,9 @@ import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.exception.ConflictoException;
 import com.facturacion.commons.exception.ErrorNegocioException;
-import com.facturacion.commons.exception.NotFoundException;
+import com.facturacion.commons.exception.NoEncontradoException;
 import com.facturacion.identidad.application.dto.ActualizarPerfilRequest;
-import com.facturacion.identidad.application.dto.CambiarPasswordRequest;
+import com.facturacion.identidad.application.dto.CambiarContrasenaRequest;
 import com.facturacion.identidad.application.dto.CrearUsuarioRequest;
 import com.facturacion.identidad.application.dto.EmpresaRolResponse;
 import com.facturacion.identidad.application.dto.LoginRequest;
@@ -33,7 +33,7 @@ import com.facturacion.identidad.domain.model.entity.Usuario;
 import com.facturacion.identidad.domain.model.entity.UsuarioEmpresaRol;
 import com.facturacion.identidad.domain.model.enums.Rol;
 import com.facturacion.identidad.domain.port.EmisorTokens;
-import com.facturacion.identidad.domain.port.HashDePassword;
+import com.facturacion.identidad.domain.port.HashDeContrasena;
 import com.facturacion.identidad.domain.repository.UsuarioEmpresaRolRepository;
 import com.facturacion.identidad.domain.repository.UsuarioRepository;
 import com.facturacion.identidad.shared.error.IdentidadError;
@@ -42,7 +42,7 @@ import com.facturacion.identidad.shared.exception.RolInsuficienteException;
 
 /**
  * Dueño del agregado Usuario y de su asociación con empresas (ruc). El hash y la verificación de contraseñas salen
- * por el puerto {@link HashDePassword}: aquí no hay código bloqueante ni hilos.
+ * por el puerto {@link HashDeContrasena}: aquí no hay código bloqueante ni hilos.
  */
 @ApplicationScoped
 public class UsuarioService {
@@ -53,20 +53,20 @@ public class UsuarioService {
     private final UsuarioEmpresaRolResponseMapper empresaRolMapper;
     private final EmisorTokens jwtService;
     private final ApiKeyService apiKeyService;
-    private final HashDePassword hashDePassword;
+    private final HashDeContrasena hashDeContrasena;
 
     @Inject
     public UsuarioService(UsuarioRepository usuarioRepository, UsuarioEmpresaRolRepository empresaRolRepository,
             UsuarioResponseMapper mapper,
             UsuarioEmpresaRolResponseMapper empresaRolMapper, EmisorTokens jwtService, ApiKeyService apiKeyService,
-            HashDePassword hashDePassword) {
+            HashDeContrasena hashDeContrasena) {
         this.usuarioRepository = usuarioRepository;
         this.empresaRolRepository = empresaRolRepository;
         this.mapper = mapper;
         this.empresaRolMapper = empresaRolMapper;
         this.jwtService = jwtService;
         this.apiKeyService = apiKeyService;
-        this.hashDePassword = hashDePassword;
+        this.hashDeContrasena = hashDeContrasena;
     }
 
     /** El correo se guarda y se busca sin espacios y en minúsculas: "Ana@X.com" y "ana@x.com" son la misma cuenta. */
@@ -82,7 +82,7 @@ public class UsuarioService {
                 if (Boolean.TRUE.equals(existe)) {
                     return Uni.createFrom().failure(new EmailDuplicadoException(email));
                 }
-                return hashDePassword.generar(request.getPassword())
+                return hashDeContrasena.generar(request.getPassword())
                     .onItem().transformToUni(hash -> {
                         Instant ahora = Instant.now();
                         Usuario usuario = new Usuario();
@@ -104,7 +104,7 @@ public class UsuarioService {
         return usuarioRepository.findByEmail(normalizarEmail(request.getEmail()))
             .onItem().transformToUni(usuario -> {
                 // Sin cuenta el puerto igual gasta el tiempo de una verificación real (no delata qué correos existen).
-                return hashDePassword.verificar(request.getPassword(), usuario == null ? null : usuario.getPasswordHash())
+                return hashDeContrasena.verificar(request.getPassword(), usuario == null ? null : usuario.getPasswordHash())
                     .onItem().transformToUni(passwordCorrecta -> {
                         if (usuario == null || !usuario.isActivo() || !passwordCorrecta) {
                             return Uni.createFrom().<TokenResponse>failure(
@@ -119,14 +119,14 @@ public class UsuarioService {
     @WithSession
     public Uni<UsuarioResponse> obtenerPorId(UUID id) {
         return usuarioRepository.findById(id)
-            .onItem().ifNull().failWith(() -> new NotFoundException(IdentidadError.USUARIO_NO_ENCONTRADO, id))
+            .onItem().ifNull().failWith(() -> new NoEncontradoException(IdentidadError.USUARIO_NO_ENCONTRADO, id))
             .map(mapper::toResponse);
     }
 
     @WithTransaction
     public Uni<UsuarioResponse> actualizarPerfil(UUID usuarioId, @Valid ActualizarPerfilRequest request) {
         return usuarioRepository.findById(usuarioId)
-            .onItem().ifNull().failWith(() -> new NotFoundException(IdentidadError.USUARIO_NO_ENCONTRADO, usuarioId))
+            .onItem().ifNull().failWith(() -> new NoEncontradoException(IdentidadError.USUARIO_NO_ENCONTRADO, usuarioId))
             .onItem().transformToUni(usuario -> {
                 usuario.setNombres(request.getNombres());
                 usuario.setApellidos(request.getApellidos());
@@ -137,17 +137,17 @@ public class UsuarioService {
     }
 
     @WithTransaction
-    public Uni<Void> cambiarPassword(UUID usuarioId, @Valid CambiarPasswordRequest request) {
+    public Uni<Void> cambiarPassword(UUID usuarioId, @Valid CambiarContrasenaRequest request) {
         return usuarioRepository.findById(usuarioId)
-            .onItem().ifNull().failWith(() -> new NotFoundException(IdentidadError.USUARIO_NO_ENCONTRADO, usuarioId))
+            .onItem().ifNull().failWith(() -> new NoEncontradoException(IdentidadError.USUARIO_NO_ENCONTRADO, usuarioId))
             .onItem().transformToUni(usuario -> {
-                return hashDePassword.verificar(request.getPasswordActual(), usuario.getPasswordHash())
+                return hashDeContrasena.verificar(request.getPasswordActual(), usuario.getPasswordHash())
                     .onItem().transformToUni(coincide -> {
                         if (!coincide) {
                             return Uni.createFrom().<Usuario>failure(
                                 new ErrorNegocioException(IdentidadError.PASSWORD_ACTUAL_INCORRECTA));
                         }
-                        return hashDePassword.generar(request.getPasswordNueva())
+                        return hashDeContrasena.generar(request.getPasswordNueva())
                             .onItem().transformToUni(nuevoHash -> {
                                 usuario.setPasswordHash(nuevoHash);
                                 usuario.setActualizadoEn(Instant.now());
@@ -178,7 +178,7 @@ public class UsuarioService {
         return exigirAdmin(solicitanteId, ruc)
             .onItem().transformToUni(ignorado -> usuarioRepository.findByEmail(normalizarEmail(email)))
             .onItem().ifNull().failWith(
-                () -> new NotFoundException(IdentidadError.USUARIO_SIN_REGISTRO_POR_CORREO, email))
+                () -> new NoEncontradoException(IdentidadError.USUARIO_SIN_REGISTRO_POR_CORREO, email))
             .onItem().transformToUni(usuario -> empresaRolRepository.findByUsuarioIdAndRuc(usuario.getId(), ruc)
                 .onItem().transformToUni(existente -> existente != null
                     ? Uni.<UsuarioEmpresaRol>createFrom().failure(new ConflictoException(IdentidadError.USUARIO_YA_TIENE_ACCESO, email, ruc,
@@ -202,7 +202,7 @@ public class UsuarioService {
     @WithTransaction
     public Uni<Void> salirDeEmpresa(UUID usuarioId, String ruc) {
         return empresaRolRepository.findByUsuarioIdAndRuc(usuarioId, ruc)
-            .onItem().ifNull().failWith(() -> new NotFoundException(IdentidadError.NO_ASOCIADO_AL_RUC, ruc))
+            .onItem().ifNull().failWith(() -> new NoEncontradoException(IdentidadError.NO_ASOCIADO_AL_RUC, ruc))
             .onItem().transformToUni(existente -> asegurarNoUltimoAdmin(ruc, existente, null)
                 .chain(() -> empresaRolRepository.delete(existente))
                 .chain(() -> apiKeyService.revocarDeUsuarioEnRuc(usuarioId, ruc)));
@@ -241,7 +241,7 @@ public class UsuarioService {
         return exigirAdmin(solicitanteId, ruc)
             .onItem().transformToUni(ignorado -> empresaRolRepository.findByUsuarioIdAndRuc(miembroId, ruc))
             .onItem().ifNull().failWith(
-                () -> new NotFoundException(IdentidadError.MIEMBRO_NO_ASOCIADO_AL_RUC, miembroId, ruc))
+                () -> new NoEncontradoException(IdentidadError.MIEMBRO_NO_ASOCIADO_AL_RUC, miembroId, ruc))
             .onItem().transformToUni(existente -> asegurarNoUltimoAdmin(ruc, existente, nuevoRol)
                 .chain(() -> {
                     // Las api-keys llevan el rol de cuando se emitieron: si el rol cambia hay que invalidarlas,
@@ -260,7 +260,7 @@ public class UsuarioService {
         return exigirAdmin(solicitanteId, ruc)
             .onItem().transformToUni(ignorado -> empresaRolRepository.findByUsuarioIdAndRuc(miembroId, ruc))
             .onItem().ifNull().failWith(
-                () -> new NotFoundException(IdentidadError.MIEMBRO_NO_ASOCIADO_AL_RUC, miembroId, ruc))
+                () -> new NoEncontradoException(IdentidadError.MIEMBRO_NO_ASOCIADO_AL_RUC, miembroId, ruc))
             .onItem().transformToUni(existente -> asegurarNoUltimoAdmin(ruc, existente, null)
                 .chain(() -> empresaRolRepository.delete(existente))
                 .chain(() -> apiKeyService.revocarDeUsuarioEnRuc(miembroId, ruc)));

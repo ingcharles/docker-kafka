@@ -14,7 +14,7 @@ import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.error.LogCodificado;
-import com.facturacion.orquestacion.application.service.SagaOrchestratorService;
+import com.facturacion.orquestacion.application.service.OrquestadorSagaService;
 import com.facturacion.orquestacion.domain.service.PoliticaReenvioNotificacion;
 import com.facturacion.orquestacion.domain.service.PoliticaReenvioNotificacion.Accion;
 import com.facturacion.orquestacion.shared.error.CodigoError;
@@ -38,13 +38,13 @@ public class ReenvioNotificacionesJob {
 
     private static final Logger LOG = Logger.getLogger(ReenvioNotificacionesJob.class);
 
-    private final SagaOrchestratorService servicio;
+    private final OrquestadorSagaService servicio;
     private final boolean habilitado;
     private final int lote;
     private final PoliticaReenvioNotificacion.Plazos plazos;
 
     @Inject
-    public ReenvioNotificacionesJob(SagaOrchestratorService servicio,
+    public ReenvioNotificacionesJob(OrquestadorSagaService servicio,
             @ConfigProperty(name = "saga.reenvio-notificaciones.habilitado", defaultValue = "false") boolean habilitado,
             @ConfigProperty(name = "saga.reenvio-notificaciones.lote", defaultValue = "20") int lote,
             @ConfigProperty(name = "saga.reenvio-notificaciones.espera-minima", defaultValue = "PT15M") Duration esperaMinima,

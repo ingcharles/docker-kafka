@@ -14,7 +14,7 @@ import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.error.LogCodificado;
-import com.facturacion.orquestacion.application.service.SagaOrchestratorService;
+import com.facturacion.orquestacion.application.service.OrquestadorSagaService;
 import com.facturacion.orquestacion.domain.service.PoliticaReintentoSaga;
 import com.facturacion.orquestacion.shared.error.CodigoError;
 
@@ -36,12 +36,12 @@ public class SagaWatchdog {
     private static final int LOTE = 100;
     private static final int MAX_CAUSA = 300;
 
-    private final SagaOrchestratorService servicio;
+    private final OrquestadorSagaService servicio;
     private final boolean habilitado;
     private final PoliticaReintentoSaga.Plazos plazos;
 
     @Inject
-    public SagaWatchdog(SagaOrchestratorService servicio,
+    public SagaWatchdog(OrquestadorSagaService servicio,
             @ConfigProperty(name = "saga.watchdog.habilitado", defaultValue = "true") boolean habilitado,
             @ConfigProperty(name = "saga.watchdog.plazo-firma", defaultValue = "PT2M") Duration plazoFirma,
             @ConfigProperty(name = "saga.watchdog.plazo-sri", defaultValue = "PT15M") Duration plazoSri,

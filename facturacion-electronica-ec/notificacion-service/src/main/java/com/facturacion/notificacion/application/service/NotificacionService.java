@@ -22,7 +22,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.facturacion.commons.error.ErrorComun;
 import com.facturacion.commons.error.LogCodificado;
 import com.facturacion.commons.exception.ErrorInternoException;
-import com.facturacion.commons.exception.NotFoundException;
+import com.facturacion.commons.exception.NoEncontradoException;
 import com.facturacion.notificacion.application.dto.NotificacionEnviadaResponse;
 import com.facturacion.notificacion.application.event.ComprobanteEventMessage;
 import com.facturacion.notificacion.application.event.NotificacionResultadoEventMessage;
@@ -36,7 +36,7 @@ import com.facturacion.notificacion.domain.port.EventosSalientes;
 import com.facturacion.notificacion.domain.repository.NotificacionEnviadaRepository;
 import com.facturacion.notificacion.domain.service.ClaveAcceso;
 import com.facturacion.notificacion.domain.service.MotivoFalla;
-import com.facturacion.notificacion.shared.constant.MessagingConstants;
+import com.facturacion.notificacion.shared.constant.ConstantesMensajeria;
 import com.facturacion.notificacion.shared.error.CodigoLog;
 import com.facturacion.notificacion.shared.error.NotificacionError;
 
@@ -125,13 +125,13 @@ public class NotificacionService {
     }
 
     private Uni<Void> registrarResultado(ComprobanteEventMessage evento, String motivoError, Instant ahora) {
-        String eventType = motivoError == null ? MessagingConstants.EVENT_TYPE_NOTIFICACION_ENVIADA
-            : MessagingConstants.EVENT_TYPE_NOTIFICACION_FALLIDA;
+        String eventType = motivoError == null ? ConstantesMensajeria.EVENT_TYPE_NOTIFICACION_ENVIADA
+            : ConstantesMensajeria.EVENT_TYPE_NOTIFICACION_FALLIDA;
         NotificacionResultadoEventMessage mensaje = new NotificacionResultadoEventMessage(UUID.randomUUID(),
             evento.comprobanteId(), eventType, evento.compradorCorreo(), motivoError, ahora);
 
         return salientes.registrar(new EventoSaliente(evento.comprobanteId(), eventType,
-                MessagingConstants.NOTIFICACION_EVENTS_TOPIC, serializarAJson(mensaje)))
+                ConstantesMensajeria.NOTIFICACION_EVENTS_TOPIC, serializarAJson(mensaje)))
             .replaceWithVoid();
     }
 
@@ -142,7 +142,7 @@ public class NotificacionService {
             .onItem().transform(notificacion -> notificacion != null && empresaRuc != null
                 && empresaRuc.equals(ClaveAcceso.obtenerRucDelEmisor(notificacion.getClaveAcceso())) ? notificacion : null)
             .onItem().ifNull().failWith(() ->
-                new NotFoundException(NotificacionError.NOTIFICACION_NO_ENCONTRADA, comprobanteId))
+                new NoEncontradoException(NotificacionError.NOTIFICACION_NO_ENCONTRADA, comprobanteId))
             .map(mapper::toResponse);
     }
 

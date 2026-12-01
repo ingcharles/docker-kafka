@@ -19,7 +19,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.facturacion.commons.error.ErrorComun;
 import com.facturacion.commons.exception.ConflictoException;
 import com.facturacion.commons.exception.ErrorInternoException;
-import com.facturacion.commons.exception.NotFoundException;
+import com.facturacion.commons.exception.NoEncontradoException;
 import com.facturacion.firma.application.dto.ActualizarPuntoEmisionRequest;
 import com.facturacion.firma.application.dto.CrearPuntoEmisionRequest;
 import com.facturacion.firma.application.dto.PuntoEmisionResponse;
@@ -33,7 +33,7 @@ import com.facturacion.firma.domain.port.EventosSalientes;
 import com.facturacion.firma.domain.repository.EmpresaRepository;
 import com.facturacion.firma.domain.repository.EstablecimientoRepository;
 import com.facturacion.firma.domain.repository.PuntoEmisionRepository;
-import com.facturacion.firma.shared.constant.MessagingConstants;
+import com.facturacion.firma.shared.constant.ConstantesMensajeria;
 import com.facturacion.firma.shared.error.FirmaError;
 
 /** CRUD de puntos de emisión de un {@link Establecimiento} — ver {@link EstablecimientoService}. */
@@ -82,11 +82,11 @@ public class PuntoEmisionService {
             @Valid ActualizarPuntoEmisionRequest request) {
         return resolverEstablecimientoYEmpresa(empresaId, establecimientoId)
             .onItem().transformToUni(par -> repository.findById(id)
-                .onItem().ifNull().failWith(() -> new NotFoundException(FirmaError.PUNTO_EMISION_NO_ENCONTRADO, id))
+                .onItem().ifNull().failWith(() -> new NoEncontradoException(FirmaError.PUNTO_EMISION_NO_ENCONTRADO, id))
                 .onItem().transformToUni(existente -> {
                     if (!existente.getEstablecimientoId().equals(establecimientoId)) {
                         return Uni.createFrom().failure(
-                            new NotFoundException(FirmaError.PUNTO_EMISION_NO_ENCONTRADO, id));
+                            new NoEncontradoException(FirmaError.PUNTO_EMISION_NO_ENCONTRADO, id));
                     }
                     existente.setDescripcion(request.getDescripcion());
                     existente.setActivo(request.isActivo());
@@ -103,10 +103,10 @@ public class PuntoEmisionService {
     @WithSession
     public Uni<PuntoEmisionResponse> obtener(UUID establecimientoId, UUID id) {
         return repository.findById(id)
-            .onItem().ifNull().failWith(() -> new NotFoundException(FirmaError.PUNTO_EMISION_NO_ENCONTRADO, id))
+            .onItem().ifNull().failWith(() -> new NoEncontradoException(FirmaError.PUNTO_EMISION_NO_ENCONTRADO, id))
             .onItem().transformToUni(puntoEmision -> {
                 if (!puntoEmision.getEstablecimientoId().equals(establecimientoId)) {
-                    return Uni.createFrom().failure(new NotFoundException(FirmaError.PUNTO_EMISION_NO_ENCONTRADO, id));
+                    return Uni.createFrom().failure(new NoEncontradoException(FirmaError.PUNTO_EMISION_NO_ENCONTRADO, id));
                 }
                 return Uni.createFrom().item(mapper.toResponse(puntoEmision));
             });
@@ -117,14 +117,14 @@ public class PuntoEmisionService {
 
     private Uni<EmpresaEstablecimiento> resolverEstablecimientoYEmpresa(UUID empresaId, UUID establecimientoId) {
         return empresaRepository.findById(empresaId)
-            .onItem().ifNull().failWith(() -> new NotFoundException(FirmaError.EMPRESA_NO_ENCONTRADA, empresaId))
+            .onItem().ifNull().failWith(() -> new NoEncontradoException(FirmaError.EMPRESA_NO_ENCONTRADA, empresaId))
             .onItem().transformToUni(empresa -> establecimientoRepository.findById(establecimientoId)
                 .onItem().ifNull().failWith(() ->
-                    new NotFoundException(FirmaError.ESTABLECIMIENTO_NO_ENCONTRADO, establecimientoId))
+                    new NoEncontradoException(FirmaError.ESTABLECIMIENTO_NO_ENCONTRADO, establecimientoId))
                 .onItem().transformToUni(establecimiento -> {
                     if (!establecimiento.getEmpresaId().equals(empresaId)) {
                         return Uni.createFrom().failure(
-                            new NotFoundException(FirmaError.ESTABLECIMIENTO_NO_ENCONTRADO, establecimientoId));
+                            new NoEncontradoException(FirmaError.ESTABLECIMIENTO_NO_ENCONTRADO, establecimientoId));
                     }
                     return Uni.createFrom().item(new EmpresaEstablecimiento(empresa, establecimiento));
                 }));
@@ -133,8 +133,8 @@ public class PuntoEmisionService {
     private Uni<PuntoEmisionResponse> guardarYPublicar(Empresa empresa, Establecimiento establecimiento,
             PuntoEmision puntoEmision, boolean esNuevo) {
         String tipoEvento = esNuevo
-            ? MessagingConstants.EVENT_TYPE_PUNTO_EMISION_REGISTRADO
-            : MessagingConstants.EVENT_TYPE_PUNTO_EMISION_ACTUALIZADO;
+            ? ConstantesMensajeria.EVENT_TYPE_PUNTO_EMISION_REGISTRADO
+            : ConstantesMensajeria.EVENT_TYPE_PUNTO_EMISION_ACTUALIZADO;
         Uni<PuntoEmision> guardado = esNuevo ? repository.persist(puntoEmision) : repository.update(puntoEmision);
         return guardado
             .chain(persistido -> salientes
@@ -157,7 +157,7 @@ public class PuntoEmisionService {
             puntoEmision.isActivo(),
             Instant.now());
         return new EventoSaliente(puntoEmision.getId(), tipoEvento,
-            MessagingConstants.ESTABLECIMIENTO_PUNTO_EMISION_EVENTS_TOPIC, serializarAJson(mensaje));
+            ConstantesMensajeria.ESTABLECIMIENTO_PUNTO_EMISION_EVENTS_TOPIC, serializarAJson(mensaje));
     }
 
     private String serializarAJson(Object value) {

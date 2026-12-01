@@ -16,7 +16,7 @@ import io.quarkus.hibernate.reactive.panache.common.WithSession;
 import io.quarkus.hibernate.reactive.panache.common.WithTransaction;
 import io.smallrye.mutiny.Uni;
 
-import com.facturacion.commons.exception.NotFoundException;
+import com.facturacion.commons.exception.NoEncontradoException;
 import com.facturacion.commons.reactive.TrabajoBloqueante;
 import com.facturacion.commons.time.FechasSri;
 import com.facturacion.firma.application.dto.CertificadoMetadataResponse;
@@ -53,7 +53,7 @@ public class CertificadoService {
     @WithTransaction
     public Uni<CertificadoMetadataResponse> subirCertificado(UUID empresaId, byte[] contenidoP12, String contrasena) {
         return empresaRepository.findById(empresaId)
-            .onItem().ifNull().failWith(() -> new NotFoundException(FirmaError.EMPRESA_NO_ENCONTRADA, empresaId))
+            .onItem().ifNull().failWith(() -> new NoEncontradoException(FirmaError.EMPRESA_NO_ENCONTRADA, empresaId))
             .onItem().transformToUni(empresa -> validarYExtraerMetadata(contenidoP12, contrasena)
                 .onItem().transformToUni(metadata -> certificadoRepository.revocarActivosDelEmpresa(empresaId)
                     .chain(ignorado -> {
@@ -82,7 +82,7 @@ public class CertificadoService {
     public Uni<Void> revocarActivo(UUID empresaId) {
         return certificadoRepository.findActivoByEmpresaId(empresaId)
             .onItem().ifNull().failWith(
-                () -> new NotFoundException(FirmaError.CERTIFICADO_ACTIVO_NO_ENCONTRADO, empresaId))
+                () -> new NoEncontradoException(FirmaError.CERTIFICADO_ACTIVO_NO_ENCONTRADO, empresaId))
             .onItem().transformToUni(ignorado -> certificadoRepository.revocarActivosDelEmpresa(empresaId))
             .replaceWithVoid();
     }
@@ -91,7 +91,7 @@ public class CertificadoService {
     public Uni<CertificadoMetadataResponse> obtenerActivoPorEmpresa(UUID empresaId) {
         return certificadoRepository.findActivoByEmpresaId(empresaId)
             .onItem().ifNull().failWith(() ->
-                new NotFoundException(FirmaError.CERTIFICADO_ACTIVO_NO_ENCONTRADO, empresaId))
+                new NoEncontradoException(FirmaError.CERTIFICADO_ACTIVO_NO_ENCONTRADO, empresaId))
             .map(mapper::toResponse);
     }
 

@@ -4,7 +4,7 @@ import java.util.UUID;
 
 import io.smallrye.mutiny.Uni;
 
-import com.facturacion.commons.paging.PageResult;
+import com.facturacion.commons.paging.ResultadoPagina;
 import com.facturacion.inventario.domain.model.entity.MovimientoKardex;
 
 public interface MovimientoKardexRepository {
@@ -14,5 +14,5 @@ public interface MovimientoKardexRepository {
     /** El último movimiento registrado es la fuente de verdad del saldo actual (cantidad y costo promedio). */
     Uni<MovimientoKardex> findUltimoByItemId(UUID itemId);
 
-    Uni<PageResult<MovimientoKardex>> findPagedByItemId(UUID itemId, int page, int limit);
+    Uni<ResultadoPagina<MovimientoKardex>> findPagedByItemId(UUID itemId, int page, int limit);
 }

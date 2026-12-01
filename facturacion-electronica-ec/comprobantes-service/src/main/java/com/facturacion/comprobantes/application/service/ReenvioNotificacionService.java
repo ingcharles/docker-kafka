@@ -9,7 +9,7 @@ import io.quarkus.hibernate.reactive.panache.common.WithTransaction;
 import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.exception.ConflictoException;
-import com.facturacion.commons.exception.NotFoundException;
+import com.facturacion.commons.exception.NoEncontradoException;
 import com.facturacion.comprobantes.domain.model.entity.Comprobante;
 import com.facturacion.comprobantes.domain.model.enums.EstadoComprobante;
 import com.facturacion.comprobantes.domain.port.EventosSalientes;
@@ -42,7 +42,7 @@ public class ReenvioNotificacionService {
     public Uni<Void> reenviarCorreo(UUID comprobanteId, String empresaRuc) {
         return comprobanteRepository.findById(comprobanteId)
             .onItem().transform(comprobante -> comprobante != null && comprobante.getEmpresaRuc().equals(empresaRuc) ? comprobante : null)
-            .onItem().ifNull().failWith(() -> new NotFoundException(CodigoError.COMPROBANTE_NO_ENCONTRADO, comprobanteId))
+            .onItem().ifNull().failWith(() -> new NoEncontradoException(CodigoError.COMPROBANTE_NO_ENCONTRADO, comprobanteId))
             .onItem().invoke(ReenvioNotificacionService::exigirReenviable)
             .chain(comprobante -> salientes.registrar(eventos.construirEventoAutorizado(comprobante)));
     }

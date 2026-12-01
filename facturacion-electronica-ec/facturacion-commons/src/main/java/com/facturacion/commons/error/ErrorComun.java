@@ -2,7 +2,7 @@ package com.facturacion.commons.error;
 
 /**
  * Errores comunes a todos los microservicios (prefijo {@code GEN}). Las excepciones genéricas
- * ({@code NotFoundException}, {@code TokenInvalidoException}, {@code SinPermisoException}, {@code ConflictoException})
+ * ({@code NoEncontradoException}, {@code TokenInvalidoException}, {@code SinPermisoException}, {@code ConflictoException})
  * usan estas entradas cuando se construyen solo con un texto, de modo que TODA respuesta de error lleva un
  * {@code codigo}, también las que antes no lo tenían.
  */

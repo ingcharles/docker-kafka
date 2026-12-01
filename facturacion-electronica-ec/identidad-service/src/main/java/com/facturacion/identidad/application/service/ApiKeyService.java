@@ -17,7 +17,7 @@ import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.exception.ConflictoException;
 import com.facturacion.commons.exception.ErrorNegocioException;
-import com.facturacion.commons.exception.NotFoundException;
+import com.facturacion.commons.exception.NoEncontradoException;
 import com.facturacion.identidad.application.dto.ApiKeyCreadaResponse;
 import com.facturacion.identidad.application.dto.ApiKeyResponse;
 import com.facturacion.identidad.application.dto.CrearApiKeyRequest;
@@ -144,7 +144,7 @@ public class ApiKeyService {
         return establecimientoLocalRepository.findByRucAndCodigo(request.getRuc(), request.getEstablecimiento())
             .onItem().transformToUni(establecimiento -> {
                 if (establecimiento == null || !establecimiento.isActivo()) {
-                    return Uni.createFrom().failure(new NotFoundException(IdentidadError.ESTABLECIMIENTO_ACTIVO_NO_ENCONTRADO,
+                    return Uni.createFrom().failure(new NoEncontradoException(IdentidadError.ESTABLECIMIENTO_ACTIVO_NO_ENCONTRADO,
                         request.getEstablecimiento(), request.getRuc()));
                 }
                 if (request.getPuntoEmision() == null) {
@@ -154,7 +154,7 @@ public class ApiKeyService {
                         request.getEstablecimiento(), request.getPuntoEmision())
                     .onItem().transformToUni(puntoEmision -> {
                         if (puntoEmision == null || !puntoEmision.isActivo()) {
-                            return Uni.createFrom().failure(new NotFoundException(IdentidadError.PUNTO_EMISION_ACTIVO_NO_ENCONTRADO,
+                            return Uni.createFrom().failure(new NoEncontradoException(IdentidadError.PUNTO_EMISION_ACTIVO_NO_ENCONTRADO,
                                 request.getPuntoEmision(), request.getEstablecimiento(), request.getRuc()));
                         }
                         return Uni.createFrom().voidItem();
@@ -178,7 +178,7 @@ public class ApiKeyService {
         return apiKeyRepository.findById(apiKeyId)
             .onItem().transformToUni(apiKey -> {
                 if (apiKey == null || !apiKey.getUsuarioId().equals(usuarioId)) {
-                    return Uni.createFrom().failure(new NotFoundException(IdentidadError.API_KEY_NO_ENCONTRADA, apiKeyId));
+                    return Uni.createFrom().failure(new NoEncontradoException(IdentidadError.API_KEY_NO_ENCONTRADA, apiKeyId));
                 }
                 return revocarYAvisar(apiKey);
             });

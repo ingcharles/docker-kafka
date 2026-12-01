@@ -18,7 +18,7 @@ import com.facturacion.comprobantes.application.event.ComprobanteCreadoEventMess
 import com.facturacion.comprobantes.application.event.ItemCantidadEvento;
 import com.facturacion.comprobantes.domain.model.entity.Comprobante;
 import com.facturacion.comprobantes.domain.port.EventoSaliente;
-import com.facturacion.comprobantes.shared.constant.MessagingConstants;
+import com.facturacion.comprobantes.shared.constant.ConstantesMensajeria;
 
 /**
  * Arma los eventos que este servicio deja en el outbox (el relay los publica en Kafka). Un solo lugar para el
@@ -40,7 +40,7 @@ public class EventosComprobante {
         ComprobanteCreadoEventMessage mensaje = new ComprobanteCreadoEventMessage(
             UUID.randomUUID(),
             comprobante.getId(),
-            MessagingConstants.EVENT_TYPE_COMPROBANTE_CREADO,
+            ConstantesMensajeria.EVENT_TYPE_COMPROBANTE_CREADO,
             comprobante.getEmpresaRuc(),
             comprobante.getClaveAcceso(),
             comprobante.getAmbiente().name(),
@@ -49,8 +49,8 @@ public class EventosComprobante {
             comprobante.getTipoComprobante().name(),
             obtenerItemsDeInventario(comprobante),
             Instant.now());
-        return new EventoSaliente(comprobante.getId(), MessagingConstants.EVENT_TYPE_COMPROBANTE_CREADO,
-            MessagingConstants.COMPROBANTE_EVENTS_TOPIC, serializar(mensaje));
+        return new EventoSaliente(comprobante.getId(), ConstantesMensajeria.EVENT_TYPE_COMPROBANTE_CREADO,
+            ConstantesMensajeria.COMPROBANTE_EVENTS_TOPIC, serializar(mensaje));
     }
 
     /**
@@ -62,7 +62,7 @@ public class EventosComprobante {
         ComprobanteAutorizadoEventMessage mensaje = new ComprobanteAutorizadoEventMessage(
             UUID.randomUUID(),
             comprobante.getId(),
-            MessagingConstants.EVENT_TYPE_COMPROBANTE_AUTORIZADO,
+            ConstantesMensajeria.EVENT_TYPE_COMPROBANTE_AUTORIZADO,
             comprobante.getEmpresaRuc(),
             comprobante.getClaveAcceso(),
             comprobante.getTipoComprobante().name(),
@@ -74,8 +74,8 @@ public class EventosComprobante {
             Base64.getEncoder().encodeToString(comprobante.getRidePdf()),
             comprobante.getXmlAutorizado(),
             Instant.now());
-        return new EventoSaliente(comprobante.getId(), MessagingConstants.EVENT_TYPE_COMPROBANTE_AUTORIZADO,
-            MessagingConstants.COMPROBANTE_EVENTS_TOPIC, serializar(mensaje));
+        return new EventoSaliente(comprobante.getId(), ConstantesMensajeria.EVENT_TYPE_COMPROBANTE_AUTORIZADO,
+            ConstantesMensajeria.COMPROBANTE_EVENTS_TOPIC, serializar(mensaje));
     }
 
     /** Líneas que apuntan a un ítem de inventario: las demás (texto libre) no tienen stock que descontar. */

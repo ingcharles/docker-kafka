@@ -3,14 +3,14 @@ package com.facturacion.orquestacion.domain.service;
 import java.time.Duration;
 import java.time.Instant;
 
-import com.facturacion.orquestacion.domain.model.entity.SagaInstance;
-import com.facturacion.orquestacion.domain.model.enums.SagaState;
+import com.facturacion.orquestacion.domain.model.entity.InstanciaSaga;
+import com.facturacion.orquestacion.domain.model.enums.EstadoSaga;
 
 /**
  * Decide qué hacer con una saga que podría estar atascada. Es lógica pura (sin base de datos ni reloj propio) para
  * poder probarla: el watchdog solo la consulta y ejecuta la acción.
  * <p>
- * Una saga {@linkplain SagaState#esReintentable() reintentable} espera la respuesta de otro servicio. Si pasa el
+ * Una saga {@linkplain EstadoSaga#esReintentable() reintentable} espera la respuesta de otro servicio. Si pasa el
  * plazo de su estado desde la última actividad ({@code updatedAt}, que el reintento también renueva):
  * <ul>
  *   <li>con reintentos disponibles → {@link Accion#REINTENTAR} (volver a publicar el último comando);</li>
@@ -34,7 +34,7 @@ public final class PoliticaReintentoSaga {
     private PoliticaReintentoSaga() {
     }
 
-    public static Accion decidir(SagaInstance saga, Instant ahora, Plazos plazos) {
+    public static Accion decidir(InstanciaSaga saga, Instant ahora, Plazos plazos) {
         Duration plazo = obtenerPlazoDe(saga.getState(), plazos);
         if (plazo == null || saga.getUpdatedAt().plus(plazo).isAfter(ahora)) {
             return Accion.ESPERAR;
@@ -43,7 +43,7 @@ public final class PoliticaReintentoSaga {
     }
 
     /** Plazo de espera del estado, o {@code null} si el estado no se reintenta. */
-    private static Duration obtenerPlazoDe(SagaState estado, Plazos plazos) {
+    private static Duration obtenerPlazoDe(EstadoSaga estado, Plazos plazos) {
         if (!estado.esReintentable()) {
             return null;
         }

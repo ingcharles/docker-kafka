@@ -18,7 +18,7 @@ public class SagaResponse {
     private int reintentos;
     /** Reenvíos automáticos del correo hechos por el job; si llegó al máximo configurado, el job ya no la toca. */
     private int reintentosNotificacion;
-    private List<SagaStepResponse> steps;
+    private List<PasoSagaResponse> steps;
 
     public UUID getComprobanteId() {
         return comprobanteId;
@@ -100,11 +100,11 @@ public class SagaResponse {
         this.updatedAt = updatedAt;
     }
 
-    public List<SagaStepResponse> getSteps() {
+    public List<PasoSagaResponse> getSteps() {
         return steps;
     }
 
-    public void setSteps(List<SagaStepResponse> steps) {
+    public void setSteps(List<PasoSagaResponse> steps) {
         this.steps = steps;
     }
 }

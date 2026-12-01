@@ -26,7 +26,7 @@ import com.facturacion.commons.error.LogCodificado;
 import com.facturacion.commons.exception.ConflictoException;
 import com.facturacion.commons.exception.ErrorInternoException;
 import com.facturacion.commons.exception.ErrorNegocioException;
-import com.facturacion.commons.exception.NotFoundException;
+import com.facturacion.commons.exception.NoEncontradoException;
 import com.facturacion.sri.application.dto.EnvioSriResponse;
 import com.facturacion.sri.application.event.EnviarComprobanteCommand;
 import com.facturacion.sri.application.event.SriResultadoEventMessage;
@@ -43,7 +43,7 @@ import com.facturacion.sri.domain.port.RecepcionResultado;
 import com.facturacion.sri.domain.port.RecepcionSri;
 import com.facturacion.sri.domain.repository.ConfiguracionEmpresaLocalRepository;
 import com.facturacion.sri.domain.repository.EnvioSriRepository;
-import com.facturacion.sri.shared.constant.MessagingConstants;
+import com.facturacion.sri.shared.constant.ConstantesMensajeria;
 import com.facturacion.sri.shared.error.CodigoLog;
 import com.facturacion.sri.shared.error.SriError;
 
@@ -131,8 +131,8 @@ public class SriConectorService {
         envio.setCreadoEn(ahora);
         envio.setActualizadoEn(ahora);
 
-        String eventType = resultado.esRecibida() ? MessagingConstants.EVENT_TYPE_SRI_RECIBIDO
-            : MessagingConstants.EVENT_TYPE_SRI_RECHAZADO_RECEPCION;
+        String eventType = resultado.esRecibida() ? ConstantesMensajeria.EVENT_TYPE_SRI_RECIBIDO
+            : ConstantesMensajeria.EVENT_TYPE_SRI_RECHAZADO_RECEPCION;
         SriResultadoEventMessage mensaje = new SriResultadoEventMessage(UUID.randomUUID(), command.comprobanteId(),
             command.claveAcceso(), eventType, null, null, null, resultado.mensajes(), ahora);
 
@@ -144,7 +144,7 @@ public class SriConectorService {
 
         return envioSriRepository.persist(envio)
             .chain(guardado -> salientes.registrar(new EventoSaliente(command.comprobanteId(), eventType,
-                MessagingConstants.SRI_EVENTS_TOPIC, serializarAJson(mensaje))))
+                ConstantesMensajeria.SRI_EVENTS_TOPIC, serializarAJson(mensaje))))
             .replaceWithVoid();
     }
 
@@ -228,8 +228,8 @@ public class SriConectorService {
         envio.setFechaAutorizacion(resultado.fechaAutorizacion());
         envio.setMotivoRechazo(resultado.motivoRechazo());
 
-        String eventType = resultado.esAutorizado() ? MessagingConstants.EVENT_TYPE_SRI_AUTORIZADO
-            : MessagingConstants.EVENT_TYPE_SRI_NO_AUTORIZADO;
+        String eventType = resultado.esAutorizado() ? ConstantesMensajeria.EVENT_TYPE_SRI_AUTORIZADO
+            : ConstantesMensajeria.EVENT_TYPE_SRI_NO_AUTORIZADO;
         SriResultadoEventMessage mensaje = new SriResultadoEventMessage(UUID.randomUUID(), envio.getComprobanteId(),
             envio.getClaveAcceso(), eventType, resultado.xmlAutorizacionCompleto(), resultado.numeroAutorizacion(),
             resultado.fechaAutorizacion(), resultado.motivoRechazo(), Instant.now());
@@ -242,7 +242,7 @@ public class SriConectorService {
 
         return envioSriRepository.update(envio)
             .chain(guardado -> salientes.registrar(new EventoSaliente(envio.getComprobanteId(), eventType,
-                MessagingConstants.SRI_EVENTS_TOPIC, serializarAJson(mensaje))))
+                ConstantesMensajeria.SRI_EVENTS_TOPIC, serializarAJson(mensaje))))
             .replaceWithVoid();
     }
 
@@ -266,7 +266,7 @@ public class SriConectorService {
         return envioSriRepository.findByComprobanteId(comprobanteId)
             .onItem().transform(envio -> filtrarPorEmpresa(envio, empresaRuc))
             .onItem().ifNull().failWith(() ->
-                new NotFoundException(SriError.ENVIO_NO_ENCONTRADO_POR_COMPROBANTE, comprobanteId))
+                new NoEncontradoException(SriError.ENVIO_NO_ENCONTRADO_POR_COMPROBANTE, comprobanteId))
             .chain(envio -> envioSriRepository.findByIdBloqueado(envio.getId()))
             .chain(envio -> {
                 EstadoEnvioSri estadoAnterior = envio.getEstado();
@@ -284,7 +284,7 @@ public class SriConectorService {
         return envioSriRepository.findByComprobanteId(comprobanteId)
             .onItem().transform(envio -> filtrarPorEmpresa(envio, empresaRuc))
             .onItem().ifNull().failWith(() ->
-                new NotFoundException(SriError.ENVIO_NO_ENCONTRADO_POR_COMPROBANTE, comprobanteId));
+                new NoEncontradoException(SriError.ENVIO_NO_ENCONTRADO_POR_COMPROBANTE, comprobanteId));
     }
 
     @WithSession
@@ -292,7 +292,7 @@ public class SriConectorService {
         return envioSriRepository.findByComprobanteId(comprobanteId)
             .onItem().transform(envio -> filtrarPorEmpresa(envio, empresaRuc))
             .onItem().ifNull().failWith(() ->
-                new NotFoundException(SriError.ENVIO_NO_ENCONTRADO_POR_COMPROBANTE, comprobanteId))
+                new NoEncontradoException(SriError.ENVIO_NO_ENCONTRADO_POR_COMPROBANTE, comprobanteId))
             .map(mapper::toResponse);
     }
 
@@ -301,7 +301,7 @@ public class SriConectorService {
         return envioSriRepository.findByClaveAcceso(claveAcceso)
             .onItem().transform(envio -> filtrarPorEmpresa(envio, empresaRuc))
             .onItem().ifNull().failWith(() ->
-                new NotFoundException(SriError.ENVIO_NO_ENCONTRADO_POR_CLAVE, claveAcceso))
+                new NoEncontradoException(SriError.ENVIO_NO_ENCONTRADO_POR_CLAVE, claveAcceso))
             .map(mapper::toResponse);
     }
 

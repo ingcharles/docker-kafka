@@ -10,7 +10,7 @@ import jakarta.inject.Inject;
 import io.quarkus.panache.common.Page;
 import io.smallrye.mutiny.Uni;
 
-import com.facturacion.commons.paging.PageResult;
+import com.facturacion.commons.paging.ResultadoPagina;
 import com.facturacion.inventario.domain.model.entity.Categoria;
 import com.facturacion.inventario.domain.repository.CategoriaRepository;
 import com.facturacion.inventario.infrastructure.persistence.entity.CategoriaEntity;
@@ -52,14 +52,14 @@ public class CategoriaRepositoryImpl implements CategoriaRepository {
     }
 
     @Override
-    public Uni<PageResult<Categoria>> findPaged(int page, int limit, String ruc) {
+    public Uni<ResultadoPagina<Categoria>> findPaged(int page, int limit, String ruc) {
         var panacheQuery = repository.find("ruc = ?1 order by nombre", ruc).page(Page.of(page, limit));
         Uni<List<CategoriaEntity>> itemsUni = panacheQuery.list();
         Uni<Long> countUni = panacheQuery.count();
 
         return Uni.combine().all().unis(itemsUni, countUni)
             .asTuple()
-            .map(tuple -> new PageResult<>(
+            .map(tuple -> new ResultadoPagina<>(
                 tuple.getItem1().stream().map(mapper::toDomain).collect(Collectors.toList()),
                 tuple.getItem2()));
     }

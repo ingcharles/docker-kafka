@@ -28,12 +28,12 @@ import io.smallrye.mutiny.Uni;
 import com.facturacion.commons.limite.LimitadorDeUso;
 import com.facturacion.commons.limite.OperacionLimitada;
 import com.facturacion.commons.rest.Respuestas;
-import com.facturacion.commons.paging.PageRequest;
+import com.facturacion.commons.paging.PaginaRequest;
 import com.facturacion.commons.security.TokenPrincipal;
 import com.facturacion.orquestacion.application.dto.ReenvioMasivoResponse;
-import com.facturacion.orquestacion.application.service.SagaOrchestratorService;
-import com.facturacion.orquestacion.application.service.SagaQueryService;
-import com.facturacion.orquestacion.domain.model.enums.SagaState;
+import com.facturacion.orquestacion.application.service.OrquestadorSagaService;
+import com.facturacion.orquestacion.application.service.ConsultaSagaService;
+import com.facturacion.orquestacion.domain.model.enums.EstadoSaga;
 
 /**
  * Superficie de operación/observabilidad de la saga — permite leer la
@@ -47,16 +47,16 @@ import com.facturacion.orquestacion.domain.model.enums.SagaState;
 @Tag(name = "Sagas", description = "Instancias de saga — máquina de estados + línea de tiempo del flujo crear→firmar→enviar→autorizar→notificar")
 public class SagaResource {
 
-    private final SagaQueryService sagaQueryService;
-    private final SagaOrchestratorService sagaOrchestratorService;
+    private final ConsultaSagaService consultaSagaService;
+    private final OrquestadorSagaService orquestadorSagaService;
     private final TokenPrincipal tokenPrincipal;
     private final LimitadorDeUso limitador;
 
     @Inject
-    public SagaResource(SagaQueryService sagaQueryService, SagaOrchestratorService sagaOrchestratorService,
+    public SagaResource(ConsultaSagaService consultaSagaService, OrquestadorSagaService orquestadorSagaService,
             TokenPrincipal tokenPrincipal, LimitadorDeUso limitador) {
-        this.sagaQueryService = sagaQueryService;
-        this.sagaOrchestratorService = sagaOrchestratorService;
+        this.consultaSagaService = consultaSagaService;
+        this.orquestadorSagaService = orquestadorSagaService;
         this.tokenPrincipal = tokenPrincipal;
         this.limitador = limitador;
     }
@@ -68,15 +68,15 @@ public class SagaResource {
     @APIResponse(responseCode = "404", description = "No hay saga para ese comprobante")
     public Uni<Response> getByComprobanteId(
             @Parameter(description = "Id del comprobante", required = true) @PathParam("comprobanteId") UUID comprobanteId) {
-        return sagaQueryService.getByComprobanteId(comprobanteId, tokenPrincipal.getRuc())
+        return consultaSagaService.getByComprobanteId(comprobanteId, tokenPrincipal.getRuc())
             .map(response -> Response.ok(response).build());
     }
 
     @GET
     @Operation(summary = "Listar sagas", description = "Paginado, con filtro opcional por estado. Solo las sagas de la empresa de la api-key.")
     @APIResponse(responseCode = "200", description = "Listado")
-    public Uni<Response> list(@Valid @BeanParam PageRequest pageRequest, @QueryParam("state") SagaState state) {
-        return sagaQueryService.listPaged(pageRequest.getPage(), pageRequest.getLimit(), state, tokenPrincipal.getRuc())
+    public Uni<Response> list(@Valid @BeanParam PaginaRequest paginaRequest, @QueryParam("state") EstadoSaga state) {
+        return consultaSagaService.listPaged(paginaRequest.getPage(), paginaRequest.getLimit(), state, tokenPrincipal.getRuc())
             .map(paged -> Response.ok(paged).build());
     }
 
@@ -91,8 +91,8 @@ public class SagaResource {
     public Uni<Response> reintentar(
             @Parameter(description = "Id del comprobante", required = true) @PathParam("comprobanteId") UUID comprobanteId) {
         tokenPrincipal.exigirEscritura();
-        return sagaQueryService.getByComprobanteId(comprobanteId, tokenPrincipal.getRuc())
-            .chain(() -> sagaOrchestratorService.reintentarUltimoComando(comprobanteId))
+        return consultaSagaService.getByComprobanteId(comprobanteId, tokenPrincipal.getRuc())
+            .chain(() -> orquestadorSagaService.reintentarUltimoComando(comprobanteId))
             .map(resultadoVacio -> Respuestas.aceptado());
     }
 
@@ -108,7 +108,7 @@ public class SagaResource {
             @QueryParam("limite") @DefaultValue("100") @Min(1) @Max(500) int limite) {
         tokenPrincipal.exigirEscritura();
         return limitador.exigir(OperacionLimitada.REENVIO_CORREO, tokenPrincipal.getUsuarioId(), tokenPrincipal.getRuc())
-            .chain(() -> sagaOrchestratorService.reenviarNotificacionesFallidas(tokenPrincipal.getRuc(), limite))
+            .chain(() -> orquestadorSagaService.reenviarNotificacionesFallidas(tokenPrincipal.getRuc(), limite))
             .map(solicitados -> Respuestas.aceptado(new ReenvioMasivoResponse(solicitados)));
     }
 }

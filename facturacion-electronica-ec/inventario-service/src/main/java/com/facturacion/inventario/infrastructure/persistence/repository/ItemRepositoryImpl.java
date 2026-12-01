@@ -14,7 +14,7 @@ import jakarta.inject.Inject;
 import io.quarkus.panache.common.Page;
 import io.smallrye.mutiny.Uni;
 
-import com.facturacion.commons.paging.PageResult;
+import com.facturacion.commons.paging.ResultadoPagina;
 import com.facturacion.inventario.domain.model.entity.Item;
 import com.facturacion.inventario.domain.model.enums.TipoItem;
 import com.facturacion.inventario.domain.repository.ItemRepository;
@@ -60,7 +60,7 @@ public class ItemRepositoryImpl implements ItemRepository {
     }
 
     @Override
-    public Uni<PageResult<Item>> findPaged(int page, int limit, TipoItem tipo, UUID categoriaId, String ruc) {
+    public Uni<ResultadoPagina<Item>> findPaged(int page, int limit, TipoItem tipo, UUID categoriaId, String ruc) {
         StringBuilder query = new StringBuilder("1 = 1");
         Map<String, Object> parametros = new HashMap<>();
         if (tipo != null) {
@@ -82,7 +82,7 @@ public class ItemRepositoryImpl implements ItemRepository {
 
         return Uni.combine().all().unis(itemsUni, countUni)
             .asTuple()
-            .map(tuple -> new PageResult<>(
+            .map(tuple -> new ResultadoPagina<>(
                 tuple.getItem1().stream().map(mapper::toDomain).collect(Collectors.toList()),
                 tuple.getItem2()));
     }

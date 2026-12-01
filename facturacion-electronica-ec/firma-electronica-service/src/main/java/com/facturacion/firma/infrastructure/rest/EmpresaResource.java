@@ -34,8 +34,8 @@ import com.facturacion.commons.limite.OperacionLimitada;
 import com.facturacion.commons.exception.ErrorNegocioException;
 import com.facturacion.commons.reactive.TrabajoBloqueante;
 import com.facturacion.commons.rest.Respuestas;
-import com.facturacion.commons.paging.PageRequest;
-import com.facturacion.commons.paging.PagedResponse;
+import com.facturacion.commons.paging.PaginaRequest;
+import com.facturacion.commons.paging.PaginadoResponse;
 import com.facturacion.commons.security.PermiteSesion;
 import com.facturacion.commons.security.TokenPrincipal;
 import com.facturacion.firma.application.dto.ActualizarEmpresaRequest;
@@ -150,10 +150,10 @@ public class EmpresaResource {
     @GET
     @Operation(summary = "Listar empresas", description = "Paginado.")
     @APIResponse(responseCode = "200", description = "Listado")
-    public Uni<Response> listar(@Valid @BeanParam PageRequest pageRequest) {
+    public Uni<Response> listar(@Valid @BeanParam PaginaRequest paginaRequest) {
         // Solo la empresa de la api-key: este listado no cruza empresas.
-        return empresaService.listarDeLaEmpresa(tokenPrincipal.getRuc(), pageRequest.getPage(), pageRequest.getLimit())
-            .map((PagedResponse<EmpresaResponse> paged) -> Response.ok(paged).build());
+        return empresaService.listarDeLaEmpresa(tokenPrincipal.getRuc(), paginaRequest.getPage(), paginaRequest.getLimit())
+            .map((PaginadoResponse<EmpresaResponse> paged) -> Response.ok(paged).build());
     }
 
     @POST

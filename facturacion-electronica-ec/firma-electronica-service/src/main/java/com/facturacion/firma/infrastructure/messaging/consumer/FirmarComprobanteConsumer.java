@@ -24,11 +24,11 @@ import com.facturacion.firma.application.event.ComprobanteFirmadoEventMessage;
 import com.facturacion.firma.application.event.FirmarComprobanteCommand;
 import com.facturacion.firma.application.service.FirmaXadesService;
 import com.facturacion.firma.domain.model.entity.CertificadoDigital;
-import com.facturacion.firma.infrastructure.inbox.ProcessedMessageEntity;
-import com.facturacion.firma.infrastructure.inbox.ProcessedMessageRepository;
+import com.facturacion.firma.infrastructure.inbox.MensajeProcesadoEntity;
+import com.facturacion.firma.infrastructure.inbox.MensajeProcesadoRepository;
 import com.facturacion.firma.infrastructure.outbox.OutboxEventEntity;
 import com.facturacion.firma.infrastructure.outbox.OutboxEventRepository;
-import com.facturacion.firma.shared.constant.MessagingConstants;
+import com.facturacion.firma.shared.constant.ConstantesMensajeria;
 import com.facturacion.firma.shared.error.CodigoLog;
 import com.facturacion.firma.shared.error.FirmaError;
 
@@ -43,16 +43,16 @@ public class FirmarComprobanteConsumer {
     private static final Logger LOG = Logger.getLogger(FirmarComprobanteConsumer.class);
 
     private final FirmaXadesService firmaXadesService;
-    private final ProcessedMessageRepository processedMessageRepository;
+    private final MensajeProcesadoRepository mensajeProcesadoRepository;
     private final OutboxEventRepository outboxRepository;
     private final ObjectMapper objectMapper;
 
     @Inject
     public FirmarComprobanteConsumer(FirmaXadesService firmaXadesService,
-            ProcessedMessageRepository processedMessageRepository, OutboxEventRepository outboxRepository,
+            MensajeProcesadoRepository mensajeProcesadoRepository, OutboxEventRepository outboxRepository,
             ObjectMapper objectMapper) {
         this.firmaXadesService = firmaXadesService;
-        this.processedMessageRepository = processedMessageRepository;
+        this.mensajeProcesadoRepository = mensajeProcesadoRepository;
         this.outboxRepository = outboxRepository;
         this.objectMapper = objectMapper;
     }
@@ -68,7 +68,7 @@ public class FirmarComprobanteConsumer {
         }
         // Tres pasos y ninguna transacción abierta mientras se firma (CPU): una lectura corta del inbox, el certificado
         // (con su propia transacción corta) y, al final, una transacción corta con el resultado y la marca del inbox.
-        return Panache.withSession(() -> processedMessageRepository.esMensajeProcesado(command.eventId()))
+        return Panache.withSession(() -> mensajeProcesadoRepository.esMensajeProcesado(command.eventId()))
             .onItem().transformToUni(processed -> {
                 if (Boolean.TRUE.equals(processed)) {
                     LogCodificado.info(LOG, CodigoLog.COMANDO_DUPLICADO_DESCARTADO, "comprobanteId=" + command.comprobanteId(),
@@ -79,7 +79,7 @@ public class FirmarComprobanteConsumer {
                     .onItem().transformToUni(resultado -> Panache.withTransaction(
                         () -> registrarResultado(command, resultado.xmlFirmado() != null, resultado.xmlFirmado(),
                             resultado.motivoError())
-                            .chain(() -> processedMessageRepository.persist(ProcessedMessageEntity.of(command.eventId())))))
+                            .chain(() -> mensajeProcesadoRepository.persist(MensajeProcesadoEntity.of(command.eventId())))))
                     .replaceWithVoid();
             });
     }
@@ -113,12 +113,12 @@ public class FirmarComprobanteConsumer {
     private Uni<Void> registrarResultado(FirmarComprobanteCommand command, boolean exitoso, String xmlFirmado,
             String motivoError) {
         String tipoEvento = exitoso
-            ? MessagingConstants.EVENT_TYPE_COMPROBANTE_FIRMADO
-            : MessagingConstants.EVENT_TYPE_FIRMA_FALLIDA;
+            ? ConstantesMensajeria.EVENT_TYPE_COMPROBANTE_FIRMADO
+            : ConstantesMensajeria.EVENT_TYPE_FIRMA_FALLIDA;
         ComprobanteFirmadoEventMessage mensaje = new ComprobanteFirmadoEventMessage(
             UUID.randomUUID(), command.comprobanteId(), tipoEvento, xmlFirmado, motivoError, Instant.now());
         OutboxEventEntity evento = OutboxEventEntity.of(command.comprobanteId(), tipoEvento,
-            MessagingConstants.FIRMA_EVENTS_TOPIC, serializarAJson(mensaje));
+            ConstantesMensajeria.FIRMA_EVENTS_TOPIC, serializarAJson(mensaje));
         return outboxRepository.persist(evento).replaceWithVoid();
     }
 

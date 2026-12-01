@@ -31,7 +31,7 @@ import io.vertx.core.Vertx;
 import com.facturacion.commons.error.LogCodificado;
 import com.facturacion.firma.infrastructure.outbox.OutboxEventEntity;
 import com.facturacion.firma.infrastructure.outbox.OutboxEventRepository;
-import com.facturacion.firma.shared.constant.MessagingConstants;
+import com.facturacion.firma.shared.constant.ConstantesMensajeria;
 import com.facturacion.firma.shared.error.CodigoLog;
 
 /**
@@ -76,10 +76,10 @@ public class OutboxRelay {
     @PostConstruct
     void inicializar() {
         emittersByTopic = Map.of(
-            MessagingConstants.EMPRESA_EVENTS_TOPIC, empresaEventsEmitter,
-            MessagingConstants.FIRMA_EVENTS_TOPIC, firmaEventsEmitter,
-            MessagingConstants.ESTABLECIMIENTO_PUNTO_EMISION_EVENTS_TOPIC, establecimientoEventsEmitter,
-            MessagingConstants.CONFIGURACION_EMPRESA_EVENTS_TOPIC, configuracionEventsEmitter);
+            ConstantesMensajeria.EMPRESA_EVENTS_TOPIC, empresaEventsEmitter,
+            ConstantesMensajeria.FIRMA_EVENTS_TOPIC, firmaEventsEmitter,
+            ConstantesMensajeria.ESTABLECIMIENTO_PUNTO_EMISION_EVENTS_TOPIC, establecimientoEventsEmitter,
+            ConstantesMensajeria.CONFIGURACION_EMPRESA_EVENTS_TOPIC, configuracionEventsEmitter);
     }
 
     // "delayed" evita una carrera de arranque real: el primer tick del

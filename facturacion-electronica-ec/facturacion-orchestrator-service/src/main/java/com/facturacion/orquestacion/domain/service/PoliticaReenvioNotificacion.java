@@ -3,8 +3,8 @@ package com.facturacion.orquestacion.domain.service;
 import java.time.Duration;
 import java.time.Instant;
 
-import com.facturacion.orquestacion.domain.model.entity.SagaInstance;
-import com.facturacion.orquestacion.domain.model.enums.SagaState;
+import com.facturacion.orquestacion.domain.model.entity.InstanciaSaga;
+import com.facturacion.orquestacion.domain.model.enums.EstadoSaga;
 
 /**
  * Decide qué hace el job de reenvío de correos con una saga. Es lógica pura (sin base de datos ni reloj propio): el job
@@ -35,14 +35,14 @@ public final class PoliticaReenvioNotificacion {
     private PoliticaReenvioNotificacion() {
     }
 
-    public static Accion decidir(SagaInstance saga, Instant ahora, Plazos plazos) {
+    public static Accion decidir(InstanciaSaga saga, Instant ahora, Plazos plazos) {
         Instant ultimaActividad = saga.getUpdatedAt();
-        if (saga.getState() == SagaState.NOTIFICACION_FALLIDA) {
+        if (saga.getState() == EstadoSaga.NOTIFICACION_FALLIDA) {
             boolean quedanIntentos = saga.getReintentosNotificacion() < plazos.maxIntentos();
             boolean esperoLoSuficiente = !ultimaActividad.plus(plazos.esperaMinima()).isAfter(ahora);
             return quedanIntentos && esperoLoSuficiente ? Accion.REENVIAR : Accion.ESPERAR;
         }
-        if (saga.getState() == SagaState.AUTORIZADO && saga.isNotificacionEsperada()
+        if (saga.getState() == EstadoSaga.AUTORIZADO && saga.isNotificacionEsperada()
                 && !ultimaActividad.plus(plazos.plazoRespuesta()).isAfter(ahora)) {
             return Accion.DAR_POR_SIN_RESPUESTA;
         }

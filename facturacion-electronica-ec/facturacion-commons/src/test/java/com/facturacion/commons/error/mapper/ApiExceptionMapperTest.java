@@ -13,7 +13,7 @@ import com.facturacion.commons.error.ErrorComun;
 import com.facturacion.commons.exception.ConflictoException;
 import com.facturacion.commons.exception.ErrorInternoException;
 import com.facturacion.commons.exception.ErrorNegocioException;
-import com.facturacion.commons.exception.NotFoundException;
+import com.facturacion.commons.exception.NoEncontradoException;
 import com.facturacion.commons.exception.SinPermisoException;
 import com.facturacion.commons.exception.TokenInvalidoException;
 
@@ -22,7 +22,7 @@ class ApiExceptionMapperTest {
 
     @Test
     void testDeberiaResponderNotFoundConTextoLiteralComo404ConCodigoGenerico() {
-        ApiErrorResponse cuerpo = ApiExceptionMapper.construirCuerpo(new NotFoundException(ErrorComun.RECURSO_NO_ENCONTRADO, "Comprobante no encontrado: 7"));
+        ApiErrorResponse cuerpo = ApiExceptionMapper.construirCuerpo(new NoEncontradoException(ErrorComun.RECURSO_NO_ENCONTRADO, "Comprobante no encontrado: 7"));
         assertEquals(404, cuerpo.getStatus());
         assertEquals("Not Found", cuerpo.getError());
         assertEquals("Comprobante no encontrado: 7", cuerpo.getMessage());
