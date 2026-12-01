@@ -27,7 +27,7 @@ servicio el que responde `401`.
 | Ruta | Qué es |
 |---|---|
 | `docker-compose.yml` | WSO2 API Manager 4.3.0 de desarrollo (H2 interna; en producción es el de la plataforma) |
-| `openapi/*.yaml` | **Generado** de las clases `*Resource` (83 operaciones): lo que el gateway acepta. No se edita a mano |
+| `openapi/*.yaml` | **Generado** de las clases `*Resource` (84 operaciones): lo que el gateway acepta. No se edita a mano |
 | `openapi/servicios.tsv` | servicio → ruta base (`/identidad/api/v1`, …) |
 | `politicas.conf` | operaciones con límite propio (login, alta de usuarios, cambio de clave, api-keys → `sensible`; POST de comprobantes → `emision`). Ver [Límites](#límites) |
 | `env/<ambiente>.env` | URL de WSO2, destino de las APIs y **límites por minuto** de `desarrollo-local`, `pruebas` y `produccion` |

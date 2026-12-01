@@ -20,6 +20,18 @@ paths:
         - { name: comprobanteId, in: path, required: true, schema: { type: string } }
       responses:
         "200": { description: OK }
+  "/envios/comprobante/{comprobanteId}/reabrir-consulta":
+    post:
+      operationId: post_envios_comprobante_comprobanteid_reabrir_consulta
+      summary: "Reabrir la consulta de autorización de un envío que agotó sus intentos"
+      parameters:
+        - { name: comprobanteId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200": { description: OK }
   "/envios/comprobante/{comprobanteId}/xml":
     get:
       operationId: get_envios_comprobante_comprobanteid_xml
