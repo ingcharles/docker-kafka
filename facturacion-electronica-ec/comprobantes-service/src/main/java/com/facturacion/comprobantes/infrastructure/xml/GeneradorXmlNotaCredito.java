@@ -127,22 +127,22 @@ public class GeneradorXmlNotaCredito implements GeneradorXmlComprobante {
      */
     private Element construirDetalles(Document documento, Comprobante comprobante) {
         Element detalles = documento.createElement("detalles");
-        for (DetalleComprobante detalle : comprobante.getDetalles()) {
+        for (DetalleComprobante detalleComprobante : comprobante.getDetalles()) {
             Element detalle = documento.createElement("detalle");
-            XmlComprobanteUtil.agregarTexto(documento, detalle, "codigoInterno", detalle.getCodigoPrincipal());
-            if (detalle.getCodigoAuxiliar() != null && !detalle.getCodigoAuxiliar().isBlank()) {
-                XmlComprobanteUtil.agregarTexto(documento, detalle, "codigoAdicional", detalle.getCodigoAuxiliar());
+            XmlComprobanteUtil.agregarTexto(documento, detalle, "codigoInterno", detalleComprobante.getCodigoPrincipal());
+            if (detalleComprobante.getCodigoAuxiliar() != null && !detalleComprobante.getCodigoAuxiliar().isBlank()) {
+                XmlComprobanteUtil.agregarTexto(documento, detalle, "codigoAdicional", detalleComprobante.getCodigoAuxiliar());
             }
-            XmlComprobanteUtil.agregarTexto(documento, detalle, "descripcion", detalle.getDescripcion());
-            XmlComprobanteUtil.agregarTexto(documento, detalle, "cantidad", detalle.getCantidad().toPlainString());
-            XmlComprobanteUtil.agregarTexto(documento, detalle, "precioUnitario", XmlComprobanteUtil.formatearMonto(detalle.getPrecioUnitario()));
+            XmlComprobanteUtil.agregarTexto(documento, detalle, "descripcion", detalleComprobante.getDescripcion());
+            XmlComprobanteUtil.agregarTexto(documento, detalle, "cantidad", detalleComprobante.getCantidad().toPlainString());
+            XmlComprobanteUtil.agregarTexto(documento, detalle, "precioUnitario", XmlComprobanteUtil.formatearMonto(detalleComprobante.getPrecioUnitario()));
             XmlComprobanteUtil.agregarTexto(documento, detalle, "descuento",
-                XmlComprobanteUtil.formatearMonto(detalle.getDescuento() == null ? BigDecimal.ZERO : detalle.getDescuento()));
+                XmlComprobanteUtil.formatearMonto(detalleComprobante.getDescuento() == null ? BigDecimal.ZERO : detalleComprobante.getDescuento()));
             XmlComprobanteUtil.agregarTexto(documento, detalle, "precioTotalSinImpuesto",
-                XmlComprobanteUtil.formatearMonto(detalle.calcularPrecioTotalSinImpuesto()));
+                XmlComprobanteUtil.formatearMonto(detalleComprobante.calcularPrecioTotalSinImpuesto()));
 
             Element impuestos = documento.createElement("impuestos");
-            for (Impuesto impuestoDeLinea : detalle.getImpuestos()) {
+            for (Impuesto impuestoDeLinea : detalleComprobante.getImpuestos()) {
                 Element impuesto = documento.createElement("impuesto");
                 XmlComprobanteUtil.agregarTexto(documento, impuesto, "codigo", impuestoDeLinea.codigo());
                 XmlComprobanteUtil.agregarTexto(documento, impuesto, "codigoPorcentaje", impuestoDeLinea.codigoPorcentaje());

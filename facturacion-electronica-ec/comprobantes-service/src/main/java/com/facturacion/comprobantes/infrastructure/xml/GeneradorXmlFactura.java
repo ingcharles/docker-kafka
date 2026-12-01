@@ -129,8 +129,8 @@ public class GeneradorXmlFactura implements GeneradorXmlComprobante {
 
     private Element construirDetalles(Document documento, Comprobante comprobante) {
         Element detalles = documento.createElement("detalles");
-        for (DetalleComprobante detalle : comprobante.getDetalles()) {
-            detalles.appendChild(XmlComprobanteUtil.construirDetalle(documento, detalle));
+        for (DetalleComprobante detalleComprobante : comprobante.getDetalles()) {
+            detalles.appendChild(XmlComprobanteUtil.construirDetalle(documento, detalleComprobante));
         }
         return detalles;
     }

@@ -1,6 +1,7 @@
 package com.facturacion.identidad.application.service;
 
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -173,7 +174,7 @@ public class UsuarioService {
      */
     @WithTransaction
     public Uni<EmpresaRolResponse> agregarMiembro(UUID solicitanteId, String ruc, String email, String rolTexto) {
-        Rol rol = Rol.valueOf(rolTexto);
+        Rol rol = convertirARol(rolTexto);
         return exigirAdmin(solicitanteId, ruc)
             .onItem().transformToUni(ignorado -> usuarioRepository.findByEmail(normalizarEmail(email)))
             .onItem().ifNull().failWith(
@@ -236,7 +237,7 @@ public class UsuarioService {
     @WithTransaction
     public Uni<EmpresaRolResponse> cambiarRolMiembro(UUID solicitanteId, String ruc, UUID miembroId,
             String nuevoRolTexto) {
-        Rol nuevoRol = Rol.valueOf(nuevoRolTexto);
+        Rol nuevoRol = convertirARol(nuevoRolTexto);
         return exigirAdmin(solicitanteId, ruc)
             .onItem().transformToUni(ignorado -> empresaRolRepository.findByUsuarioIdAndRuc(miembroId, ruc))
             .onItem().ifNull().failWith(
@@ -294,5 +295,13 @@ public class UsuarioService {
                 }
                 return Uni.createFrom().voidItem();
             });
+    }
+
+    static Rol convertirARol(String texto) {
+        try {
+            return Rol.valueOf(texto);
+        } catch (IllegalArgumentException excepcion) {
+            throw new ErrorNegocioException(IdentidadError.ROL_INVALIDO, texto, Arrays.toString(Rol.values()));
+        }
     }
 }

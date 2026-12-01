@@ -124,10 +124,10 @@ public class GeneradorXmlNotaDebito implements GeneradorXmlComprobante {
 
     private Element construirMotivos(Document documento, Comprobante comprobante) {
         Element motivos = documento.createElement("motivos");
-        for (DetalleComprobante detalle : comprobante.getDetalles()) {
+        for (DetalleComprobante detalleComprobante : comprobante.getDetalles()) {
             Element motivo = documento.createElement("motivo");
-            XmlComprobanteUtil.agregarTexto(documento, motivo, "razon", detalle.getDescripcion());
-            XmlComprobanteUtil.agregarTexto(documento, motivo, "valor", XmlComprobanteUtil.formatearMonto(detalle.calcularPrecioTotalSinImpuesto()));
+            XmlComprobanteUtil.agregarTexto(documento, motivo, "razon", detalleComprobante.getDescripcion());
+            XmlComprobanteUtil.agregarTexto(documento, motivo, "valor", XmlComprobanteUtil.formatearMonto(detalleComprobante.calcularPrecioTotalSinImpuesto()));
             motivos.appendChild(motivo);
         }
         return motivos;

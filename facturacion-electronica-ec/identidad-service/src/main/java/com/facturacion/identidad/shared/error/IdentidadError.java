@@ -9,6 +9,7 @@ import com.facturacion.commons.error.ErrorCatalogo;
 public enum IdentidadError implements ErrorCatalogo {
 
     PUNTO_EMISION_SIN_ESTABLECIMIENTO("IDE-400-001", 400, "api_key.punto_emision_sin_establecimiento"),
+    ROL_INVALIDO("IDE-400-002", 400, "membresia.rol_invalido"),
     CREDENCIALES_INVALIDAS("IDE-401-001", 401, "credenciales.invalidas"),
     PASSWORD_ACTUAL_INCORRECTA("IDE-401-002", 401, "credenciales.password_actual_incorrecta"),
     AUTENTICACION_SATURADA("IDE-429-001", 429, "autenticacion.saturada"),

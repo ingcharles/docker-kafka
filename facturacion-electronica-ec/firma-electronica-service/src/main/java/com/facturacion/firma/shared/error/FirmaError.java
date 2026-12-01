@@ -34,6 +34,7 @@ public enum FirmaError implements ErrorCatalogo {
     FIRMA_NO_REALIZADA("FIR-400-013", 400, "firma.no_realizada"),
     LOGO_MUY_GRANDE("FIR-400-014", 400, "logo.muy_grande"),
     LOGO_TIPO_NO_ADMITIDO("FIR-400-015", 400, "logo.tipo_no_admitido"),
+    AMBIENTE_INVALIDO("FIR-400-016", 400, "empresa.ambiente_invalido"),
     PUNTO_EMISION_DUPLICADO("FIR-409-003", 409, "punto_emision.duplicado"),
     CONFIGURACION_DUPLICADA("FIR-409-004", 409, "configuracion.duplicada");
 

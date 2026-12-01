@@ -2,6 +2,7 @@ package com.facturacion.inventario.application.service;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -19,6 +20,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import com.facturacion.commons.error.ErrorComun;
 import com.facturacion.commons.exception.ErrorInternoException;
+import com.facturacion.commons.exception.ErrorNegocioException;
 import com.facturacion.commons.exception.NotFoundException;
 import com.facturacion.commons.paging.PageResult;
 import com.facturacion.commons.paging.PagedResponse;
@@ -87,7 +89,7 @@ public class ItemService {
      */
     @WithTransaction
     public Uni<ItemResponse> crear(@Valid CrearItemRequest request) {
-        TipoItem tipo = TipoItem.valueOf(request.getTipo());
+        TipoItem tipo = convertirATipoItem(request.getTipo());
         Instant ahora = Instant.now();
         Item item = new Item(UUID.randomUUID(), request.getRuc(), tipo, request.getCategoriaId(),
             request.getCodigoPrincipal(), request.getCodigoAuxiliar(), request.getDescripcion(),
@@ -221,5 +223,13 @@ public class ItemService {
                     .collect(Collectors.toList());
                 return PagedResponse.of(items, page, limit, pageResult.total());
             });
+    }
+
+    static TipoItem convertirATipoItem(String texto) {
+        try {
+            return TipoItem.valueOf(texto);
+        } catch (IllegalArgumentException excepcion) {
+            throw new ErrorNegocioException(CodigoError.TIPO_ITEM_INVALIDO, texto, Arrays.toString(TipoItem.values()));
+        }
     }
 }

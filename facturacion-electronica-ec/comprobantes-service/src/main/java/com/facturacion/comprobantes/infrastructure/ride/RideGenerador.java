@@ -134,7 +134,7 @@ public class RideGenerador implements GeneradorRide {
                 }
                 if (comprobante.getEstado() == EstadoComprobante.NO_AUTORIZADO && comprobante.getMotivoRechazo() != null) {
                     asegurarEspacio(lienzo, 30f);
-                    escribirTexto(lienzo.flujo, fuenteNegrita, 9, MARGEN, lienzo.y - 12,
+                    escribirTexto(lienzo.flujo, fuenteNegrita, 9, MARGEN, lienzo.posicionVertical - 12,
                         "NO AUTORIZADO: " + comprobante.getMotivoRechazo());
                 }
             }
@@ -152,7 +152,7 @@ public class RideGenerador implements GeneradorRide {
 
     private void dibujarEncabezado(Lienzo lienzo, Comprobante comprobante, float[] colorNumero, byte[] logo) throws IOException {
         PDPageContentStream flujoDeContenido = lienzo.flujo;
-        float arriba = lienzo.y;
+        float arriba = lienzo.posicionVertical;
         float xIzquierda = MARGEN;
         float xDerecha = MARGEN + ANCHO_COLUMNA_IZQUIERDA + SEPARACION;
 
@@ -181,7 +181,7 @@ public class RideGenerador implements GeneradorRide {
         dibujarCajaRedondeada(flujoDeContenido, xDerecha, arriba - altoDocumento, ANCHO_COLUMNA_DERECHA, altoDocumento);
         dibujarCajaDocumento(flujoDeContenido, comprobante, colorNumero, xDerecha, arriba);
 
-        lienzo.y = arriba - altoDocumento - 12;
+        lienzo.posicionVertical = arriba - altoDocumento - 12;
     }
 
     private void dibujarCajaEmisor(Lienzo lienzo, Comprobante comprobante, float posicionHorizontal, float arriba, byte[] logo) throws IOException {
@@ -373,7 +373,7 @@ public class RideGenerador implements GeneradorRide {
                 maximoLineas = Math.max(maximoLineas, lineas.size());
             }
             float alto = maximoLineas * INTERLINEA_TABLA + 6;
-            if (lienzo.y - alto < MARGEN + 10) {
+            if (lienzo.posicionVertical - alto < MARGEN + 10) {
                 lienzo.abrirPagina();
                 dibujarEncabezadoTabla(lienzo);
             }
@@ -386,26 +386,26 @@ public class RideGenerador implements GeneradorRide {
         float posicionHorizontal = MARGEN;
         flujoDeContenido.setLineWidth(0.8f);
         for (int indice = 0; indice < TITULOS_COLUMNAS.length; indice++) {
-            flujoDeContenido.addRect(posicionHorizontal, lienzo.y - ALTO_ENCABEZADO_TABLA, ANCHOS_COLUMNAS[indice], ALTO_ENCABEZADO_TABLA);
+            flujoDeContenido.addRect(posicionHorizontal, lienzo.posicionVertical - ALTO_ENCABEZADO_TABLA, ANCHOS_COLUMNAS[indice], ALTO_ENCABEZADO_TABLA);
             flujoDeContenido.stroke();
             List<String> lineas = ajustar(TITULOS_COLUMNAS[indice], fuenteNegrita, 8, ANCHOS_COLUMNAS[indice] - 6);
-            float yTexto = lienzo.y - ALTO_ENCABEZADO_TABLA / 2 - (lineas.size() * 9f) / 2 + 7;
+            float yTexto = lienzo.posicionVertical - ALTO_ENCABEZADO_TABLA / 2 - (lineas.size() * 9f) / 2 + 7;
             for (String linea : lineas) {
                 escribirTextoCentrado(flujoDeContenido, fuenteNegrita, 8, posicionHorizontal + ANCHOS_COLUMNAS[indice] / 2, yTexto, linea);
                 yTexto -= 9f;
             }
             posicionHorizontal += ANCHOS_COLUMNAS[indice];
         }
-        lienzo.y -= ALTO_ENCABEZADO_TABLA;
+        lienzo.posicionVertical -= ALTO_ENCABEZADO_TABLA;
     }
 
     private void dibujarFilaTabla(Lienzo lienzo, List<List<String>> lineasPorCelda, float alto) throws IOException {
         PDPageContentStream flujoDeContenido = lienzo.flujo;
         float posicionHorizontal = MARGEN;
         for (int indice = 0; indice < ANCHOS_COLUMNAS.length; indice++) {
-            flujoDeContenido.addRect(posicionHorizontal, lienzo.y - alto, ANCHOS_COLUMNAS[indice], alto);
+            flujoDeContenido.addRect(posicionHorizontal, lienzo.posicionVertical - alto, ANCHOS_COLUMNAS[indice], alto);
             flujoDeContenido.stroke();
-            float yTexto = lienzo.y - 9;
+            float yTexto = lienzo.posicionVertical - 9;
             boolean numerica = indice == 1 || indice >= 4;
             for (String linea : lineasPorCelda.get(indice)) {
                 if (numerica) {
@@ -417,7 +417,7 @@ public class RideGenerador implements GeneradorRide {
             }
             posicionHorizontal += ANCHOS_COLUMNAS[indice];
         }
-        lienzo.y -= alto;
+        lienzo.posicionVertical -= alto;
     }
 
     /** Código auxiliar (si existe) y los detalles adicionales de la línea ("Medida: UN, Centro Logistico: 23"). */
@@ -456,7 +456,7 @@ public class RideGenerador implements GeneradorRide {
         asegurarEspacio(lienzo, alto + 8);
 
         PDPageContentStream flujoDeContenido = lienzo.flujo;
-        float arriba = lienzo.y - 6;
+        float arriba = lienzo.posicionVertical - 6;
 
         if (!info.isEmpty()) {
             dibujarInformacionAdicional(flujoDeContenido, info, lineasInfo, MARGEN, arriba);
@@ -474,7 +474,7 @@ public class RideGenerador implements GeneradorRide {
             escribirTextoDerecha(flujoDeContenido, fuenteNormal, 8, xTotales + ANCHO_TOTALES - 4, posicionVertical - 9.5f, fila[1]);
             posicionVertical -= ALTO_FILA_TOTAL;
         }
-        lienzo.y = arriba - alto;
+        lienzo.posicionVertical = arriba - alto;
     }
 
     private void dibujarInformacionAdicional(PDPageContentStream flujoDeContenido, List<Fila> info, List<List<String>> lineasInfo,
@@ -536,7 +536,7 @@ public class RideGenerador implements GeneradorRide {
     // ---------------------------------------------------------------------------------------------------------------
 
     private void asegurarEspacio(Lienzo lienzo, float alto) throws IOException {
-        if (lienzo.y - alto < MARGEN) {
+        if (lienzo.posicionVertical - alto < MARGEN) {
             lienzo.abrirPagina();
         }
     }

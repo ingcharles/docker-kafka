@@ -1,6 +1,7 @@
 package com.facturacion.inventario.application.service;
 
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -13,6 +14,7 @@ import io.quarkus.hibernate.reactive.panache.common.WithSession;
 import io.quarkus.hibernate.reactive.panache.common.WithTransaction;
 import io.smallrye.mutiny.Uni;
 
+import com.facturacion.commons.exception.ErrorNegocioException;
 import com.facturacion.commons.exception.NotFoundException;
 import com.facturacion.commons.paging.PageResult;
 import com.facturacion.commons.paging.PagedResponse;
@@ -40,13 +42,13 @@ public class CategoriaService {
     @WithTransaction
     public Uni<CategoriaResponse> crear(String ruc, @Valid CrearCategoriaRequest request) {
         Categoria categoria = new Categoria(UUID.randomUUID(), ruc, request.getNombre(),
-            TipoCategoria.valueOf(request.getTipo()), request.getDescripcion(), true, Instant.now());
+            convertirATipoCategoria(request.getTipo()), request.getDescripcion(), true, Instant.now());
         return repository.persist(categoria).map(mapper::toResponse);
     }
 
     @WithTransaction
     public Uni<CategoriaResponse> actualizar(UUID id, @Valid ActualizarCategoriaRequest request) {
-        Categoria categoria = new Categoria(id, null, request.getNombre(), TipoCategoria.valueOf(request.getTipo()),
+        Categoria categoria = new Categoria(id, null, request.getNombre(), convertirATipoCategoria(request.getTipo()),
             request.getDescripcion(), request.isActiva(), null);
         return repository.update(categoria)
             .onItem().ifNull().failWith(() -> new NotFoundException(CodigoError.CATEGORIA_NO_ENCONTRADA, id))
@@ -69,5 +71,13 @@ public class CategoriaService {
                     .collect(Collectors.toList());
                 return PagedResponse.of(items, page, limit, pageResult.total());
             });
+    }
+
+    static TipoCategoria convertirATipoCategoria(String texto) {
+        try {
+            return TipoCategoria.valueOf(texto);
+        } catch (IllegalArgumentException excepcion) {
+            throw new ErrorNegocioException(CodigoError.TIPO_CATEGORIA_INVALIDO, texto, Arrays.toString(TipoCategoria.values()));
+        }
     }
 }

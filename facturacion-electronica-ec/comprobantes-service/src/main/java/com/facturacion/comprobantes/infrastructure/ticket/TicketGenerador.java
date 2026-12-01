@@ -199,19 +199,19 @@ public class TicketGenerador implements GeneradorTicket {
     private byte[] armarEscPos(List<Linea> lineas) {
         ByteArrayOutputStream flujoDeSalida = new ByteArrayOutputStream();
         flujoDeSalida.writeBytes(INICIAR);
-        for (Linea lineas : lineas) {
-            if (lineas.negrita()) {
+        for (Linea linea : lineas) {
+            if (linea.negrita()) {
                 flujoDeSalida.writeBytes(NEGRITA_SI);
             }
-            if (lineas.doble()) {
+            if (linea.doble()) {
                 flujoDeSalida.writeBytes(DOBLE_SI);
             }
-            flujoDeSalida.writeBytes(convertirAAscii(lineas.texto().stripTrailing()).getBytes(StandardCharsets.US_ASCII));
+            flujoDeSalida.writeBytes(convertirAAscii(linea.texto().stripTrailing()).getBytes(StandardCharsets.US_ASCII));
             flujoDeSalida.write(SALTO_DE_LINEA);
-            if (lineas.doble()) {
+            if (linea.doble()) {
                 flujoDeSalida.writeBytes(DOBLE_NO);
             }
-            if (lineas.negrita()) {
+            if (linea.negrita()) {
                 flujoDeSalida.writeBytes(NEGRITA_NO);
             }
         }

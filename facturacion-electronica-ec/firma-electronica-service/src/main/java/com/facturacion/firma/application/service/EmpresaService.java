@@ -1,6 +1,7 @@
 package com.facturacion.firma.application.service;
 
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
@@ -17,6 +18,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import com.facturacion.commons.error.ErrorComun;
 import com.facturacion.commons.exception.ErrorInternoException;
+import com.facturacion.commons.exception.ErrorNegocioException;
 import com.facturacion.commons.exception.NotFoundException;
 import com.facturacion.commons.paging.PagedResponse;
 import com.facturacion.firma.application.dto.ActualizarEmpresaRequest;
@@ -97,7 +99,7 @@ public class EmpresaService {
                     request.getNumeroContribuyenteEspecial(),
                     request.isEsGranContribuyente(),
                     request.getNumeroResolucionGranContribuyente(),
-                    AmbienteSri.valueOf(request.getAmbiente()),
+                    convertirAAmbiente(request.getAmbiente()),
                     request.getEstablecimientoDefecto(),
                     request.getPuntoEmisionDefecto(),
                     true,
@@ -171,7 +173,7 @@ public class EmpresaService {
                 existente.setNumeroContribuyenteEspecial(request.getNumeroContribuyenteEspecial());
                 existente.setEsGranContribuyente(request.isEsGranContribuyente());
                 existente.setNumeroResolucionGranContribuyente(request.getNumeroResolucionGranContribuyente());
-                existente.setAmbiente(AmbienteSri.valueOf(request.getAmbiente()));
+                existente.setAmbiente(convertirAAmbiente(request.getAmbiente()));
                 if (request.getEstablecimientoDefecto() != null) {
                     existente.setEstablecimientoDefecto(request.getEstablecimientoDefecto());
                 }
@@ -238,6 +240,14 @@ public class EmpresaService {
             return objectMapper.writeValueAsString(value);
         } catch (JsonProcessingException excepcion) {
             throw new ErrorInternoException(excepcion, ErrorComun.PAYLOAD_NO_SERIALIZABLE);
+        }
+    }
+
+    static AmbienteSri convertirAAmbiente(String texto) {
+        try {
+            return AmbienteSri.valueOf(texto);
+        } catch (IllegalArgumentException excepcion) {
+            throw new ErrorNegocioException(FirmaError.AMBIENTE_INVALIDO, texto, Arrays.toString(AmbienteSri.values()));
         }
     }
 }

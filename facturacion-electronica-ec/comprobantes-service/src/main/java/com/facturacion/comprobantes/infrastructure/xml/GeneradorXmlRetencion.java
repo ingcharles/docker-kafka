@@ -135,13 +135,13 @@ public class GeneradorXmlRetencion implements GeneradorXmlComprobante {
 
     private Element construirRetenciones(Document documento, DocumentoSustento documentoSustento) {
         Element retenciones = documento.createElement("retenciones");
-        for (Impuesto retencion : documentoSustento.retenciones()) {
+        for (Impuesto impuestoRetenido : documentoSustento.retenciones()) {
             Element retencion = documento.createElement("retencion");
-            XmlComprobanteUtil.agregarTexto(documento, retencion, "codigo", retencion.codigo());
-            XmlComprobanteUtil.agregarTexto(documento, retencion, "codigoRetencion", retencion.codigoRetencion());
-            XmlComprobanteUtil.agregarTexto(documento, retencion, "baseImponible", XmlComprobanteUtil.formatearMonto(retencion.baseImponible()));
-            XmlComprobanteUtil.agregarTexto(documento, retencion, "porcentajeRetener", retencion.tarifa().toPlainString());
-            XmlComprobanteUtil.agregarTexto(documento, retencion, "valorRetenido", XmlComprobanteUtil.formatearMonto(retencion.valor()));
+            XmlComprobanteUtil.agregarTexto(documento, retencion, "codigo", impuestoRetenido.codigo());
+            XmlComprobanteUtil.agregarTexto(documento, retencion, "codigoRetencion", impuestoRetenido.codigoRetencion());
+            XmlComprobanteUtil.agregarTexto(documento, retencion, "baseImponible", XmlComprobanteUtil.formatearMonto(impuestoRetenido.baseImponible()));
+            XmlComprobanteUtil.agregarTexto(documento, retencion, "porcentajeRetener", impuestoRetenido.tarifa().toPlainString());
+            XmlComprobanteUtil.agregarTexto(documento, retencion, "valorRetenido", XmlComprobanteUtil.formatearMonto(impuestoRetenido.valor()));
             retenciones.appendChild(retencion);
         }
         return retenciones;

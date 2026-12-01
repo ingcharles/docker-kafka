@@ -72,23 +72,23 @@ final class XmlComprobanteUtil {
     }
 
     /** {@code <detalle>} completo (código, descripción, cantidad, precio, descuento, impuestos) — Factura/Nota de Crédito/Liquidación de Compra comparten esta forma. */
-    static Element construirDetalle(Document documento, DetalleComprobante detalle) {
+    static Element construirDetalle(Document documento, DetalleComprobante detalleComprobante) {
         Element detalle = documento.createElement("detalle");
-        agregarTexto(documento, detalle, "codigoPrincipal", detalle.getCodigoPrincipal());
-        if (detalle.getCodigoAuxiliar() != null && !detalle.getCodigoAuxiliar().isBlank()) {
-            agregarTexto(documento, detalle, "codigoAuxiliar", detalle.getCodigoAuxiliar());
+        agregarTexto(documento, detalle, "codigoPrincipal", detalleComprobante.getCodigoPrincipal());
+        if (detalleComprobante.getCodigoAuxiliar() != null && !detalleComprobante.getCodigoAuxiliar().isBlank()) {
+            agregarTexto(documento, detalle, "codigoAuxiliar", detalleComprobante.getCodigoAuxiliar());
         }
-        agregarTexto(documento, detalle, "descripcion", detalle.getDescripcion());
-        agregarTexto(documento, detalle, "cantidad", detalle.getCantidad().toPlainString());
-        agregarTexto(documento, detalle, "precioUnitario", formatearMonto(detalle.getPrecioUnitario()));
-        if (detalle.getPrecioSinSubsidio() != null) {
-            agregarTexto(documento, detalle, "precioSinSubsidio", formatearMonto(detalle.getPrecioSinSubsidio()));
+        agregarTexto(documento, detalle, "descripcion", detalleComprobante.getDescripcion());
+        agregarTexto(documento, detalle, "cantidad", detalleComprobante.getCantidad().toPlainString());
+        agregarTexto(documento, detalle, "precioUnitario", formatearMonto(detalleComprobante.getPrecioUnitario()));
+        if (detalleComprobante.getPrecioSinSubsidio() != null) {
+            agregarTexto(documento, detalle, "precioSinSubsidio", formatearMonto(detalleComprobante.getPrecioSinSubsidio()));
         }
-        agregarTexto(documento, detalle, "descuento", formatearMonto(detalle.getDescuento() == null ? BigDecimal.ZERO : detalle.getDescuento()));
-        agregarTexto(documento, detalle, "precioTotalSinImpuesto", formatearMonto(detalle.calcularPrecioTotalSinImpuesto()));
-        if (detalle.getDetallesAdicionales() != null && !detalle.getDetallesAdicionales().isEmpty()) {
+        agregarTexto(documento, detalle, "descuento", formatearMonto(detalleComprobante.getDescuento() == null ? BigDecimal.ZERO : detalleComprobante.getDescuento()));
+        agregarTexto(documento, detalle, "precioTotalSinImpuesto", formatearMonto(detalleComprobante.calcularPrecioTotalSinImpuesto()));
+        if (detalleComprobante.getDetallesAdicionales() != null && !detalleComprobante.getDetallesAdicionales().isEmpty()) {
             Element adicionales = documento.createElement("detallesAdicionales");
-            for (CampoAdicional adicional : detalle.getDetallesAdicionales()) {
+            for (CampoAdicional adicional : detalleComprobante.getDetallesAdicionales()) {
                 Element detAdicional = documento.createElement("detAdicional");
                 detAdicional.setAttribute("nombre", adicional.nombre());
                 detAdicional.setAttribute("valor", adicional.valor());
@@ -98,7 +98,7 @@ final class XmlComprobanteUtil {
         }
 
         Element impuestos = documento.createElement("impuestos");
-        for (Impuesto impuestoDeLinea : detalle.getImpuestos()) {
+        for (Impuesto impuestoDeLinea : detalleComprobante.getImpuestos()) {
             Element impuesto = documento.createElement("impuesto");
             agregarTexto(documento, impuesto, "codigo", impuestoDeLinea.codigo());
             agregarTexto(documento, impuesto, "codigoPorcentaje", impuestoDeLinea.codigoPorcentaje());
@@ -114,7 +114,7 @@ final class XmlComprobanteUtil {
     /** Agrupa los impuestos de todas las líneas de detalle por código+código de porcentaje — para el {@code <totalConImpuestos>}/{@code <impuestos>} de encabezado. */
     static Map<String, List<Impuesto>> agruparImpuestos(Comprobante comprobante) {
         return comprobante.getDetalles().stream()
-            .flatMap(detalle -> detalle.getImpuestos().stream())
+            .flatMap(detalleComprobante -> detalleComprobante.getImpuestos().stream())
             .collect(Collectors.groupingBy(impuestoDeLinea -> impuestoDeLinea.codigo() + "|" + impuestoDeLinea.codigoPorcentaje()));
     }
 

@@ -135,6 +135,8 @@ Toda respuesta de error de los microservicios tiene el mismo cuerpo (`ApiErrorRe
 |---|---|---|
 | `INV-400-001` | 400 | La categoría es de tipo {0} y no admite ítems de tipo {1} |
 | `INV-400-002` | 400 | El ítem {0} es un SERVICIO — no maneja existencias ni kardex |
+| `INV-400-009` | 400 | El tipo de ítem {0} no es válido; los aceptados son: {1} |
+| `INV-400-010` | 400 | El tipo de categoría {0} no es válido; los aceptados son: {1} |
 | `INV-400-005` | 400 | El archivo de imagen está vacío |
 | `INV-400-006` | 400 | No se pudo leer el archivo de imagen subido |
 | `INV-400-007` | 400 | La imagen supera el tamaño máximo permitido de {0} MB |
@@ -163,6 +165,7 @@ Toda respuesta de error de los microservicios tiene el mismo cuerpo (`ApiErrorRe
 | `FIR-400-013` | 400 | No se pudo firmar el comprobante: {0} |
 | `FIR-400-014` | 400 | El logo pesa {0} KB; el máximo es {1} KB |
 | `FIR-400-015` | 400 | El logo debe ser una imagen PNG o JPEG |
+| `FIR-400-016` | 400 | El ambiente {0} no es válido; los aceptados son: {1} |
 | `FIR-404-001` | 404 | Empresa no encontrada: {0} |
 | `FIR-404-002` | 404 | Establecimiento no encontrado: {0} |
 | `FIR-404-003` | 404 | Punto de emisión no encontrado: {0} |
@@ -182,6 +185,7 @@ Toda respuesta de error de los microservicios tiene el mismo cuerpo (`ApiErrorRe
 | Código | HTTP | Mensaje (`{n}` = parámetro) |
 |---|---|---|
 | `IDE-400-001` | 400 | puntoEmision requiere que también se indique establecimiento |
+| `IDE-400-002` | 400 | El rol {0} no es válido; los aceptados son: {1} |
 | `IDE-401-001` | 401 | Email o contraseña incorrectos |
 | `IDE-401-002` | 401 | La contraseña actual no es correcta |
 | `IDE-429-001` | 429 | Hay demasiadas autenticaciones en curso: reintenta en unos segundos |
@@ -217,6 +221,7 @@ Toda respuesta de error de los microservicios tiene el mismo cuerpo (`ApiErrorRe
 | Código | HTTP | Mensaje (`{n}` = parámetro) |
 |---|---|---|
 | `SRI-400-001` | 400 | Comando de envío al SRI inválido: falta eventId o comprobanteId ({0}) |
+| `SRI-400-002` | 400 | El ambiente {0} del comando de envío no es válido; los aceptados son: {1} |
 | `SRI-404-001` | 404 | No hay ningún envío al SRI para el comprobante {0} |
 | `SRI-404-002` | 404 | No hay ningún envío al SRI con clave de acceso {0} |
 | `SRI-404-003` | 404 | EnvioSri no encontrado: {0} |

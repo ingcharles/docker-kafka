@@ -137,11 +137,11 @@ public class GeneradorXmlGuiaRemision implements GeneradorXmlComprobante {
             }
 
             Element detalles = documento.createElement("detalles");
-            for (DetalleComprobante detalle : detallesPorDestinatario.getOrDefault(destino.getId(), List.of())) {
+            for (DetalleComprobante detalleComprobante : detallesPorDestinatario.getOrDefault(destino.getId(), List.of())) {
                 Element detalle = documento.createElement("detalle");
-                XmlComprobanteUtil.agregarTexto(documento, detalle, "codigoInterno", detalle.getCodigoPrincipal());
-                XmlComprobanteUtil.agregarTexto(documento, detalle, "descripcion", detalle.getDescripcion());
-                XmlComprobanteUtil.agregarTexto(documento, detalle, "cantidad", detalle.getCantidad().toPlainString());
+                XmlComprobanteUtil.agregarTexto(documento, detalle, "codigoInterno", detalleComprobante.getCodigoPrincipal());
+                XmlComprobanteUtil.agregarTexto(documento, detalle, "descripcion", detalleComprobante.getDescripcion());
+                XmlComprobanteUtil.agregarTexto(documento, detalle, "cantidad", detalleComprobante.getCantidad().toPlainString());
                 detalles.appendChild(detalle);
             }
             destinatario.appendChild(detalles);

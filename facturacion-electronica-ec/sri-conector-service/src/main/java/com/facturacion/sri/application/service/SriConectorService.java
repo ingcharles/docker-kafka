@@ -2,6 +2,7 @@ package com.facturacion.sri.application.service;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -24,6 +25,7 @@ import com.facturacion.commons.error.ErrorComun;
 import com.facturacion.commons.error.LogCodificado;
 import com.facturacion.commons.exception.ConflictoException;
 import com.facturacion.commons.exception.ErrorInternoException;
+import com.facturacion.commons.exception.ErrorNegocioException;
 import com.facturacion.commons.exception.NotFoundException;
 import com.facturacion.sri.application.dto.EnvioSriResponse;
 import com.facturacion.sri.application.event.EnviarComprobanteCommand;
@@ -99,7 +101,7 @@ public class SriConectorService {
      * fue recibida; ese caso ya se trata como idempotente por la clave de acceso.
      */
     public Uni<RecepcionResultado> enviarARecepcion(EnviarComprobanteCommand command) {
-        AmbienteSri ambiente = AmbienteSri.valueOf(command.ambiente());
+        AmbienteSri ambiente = convertirAAmbiente(command.ambiente());
         return Panache.withSession(
                 () -> configuracionEmpresaLocalRepository.findByRucAndClave(command.empresaRuc(), CLAVE_URL_RECEPCION))
             .onItem().transformToUni(configuracion -> {
@@ -110,7 +112,7 @@ public class SriConectorService {
 
     /** Guarda el envío y su evento de salida. Exige una transacción abierta por quien lo llama (el consumidor la comparte con el inbox). */
     public Uni<Void> registrarRecepcion(EnviarComprobanteCommand command, RecepcionResultado resultado) {
-        return guardarResultadoRecepcion(command, AmbienteSri.valueOf(command.ambiente()), resultado);
+        return guardarResultadoRecepcion(command, convertirAAmbiente(command.ambiente()), resultado);
     }
 
     private Uni<Void> guardarResultadoRecepcion(EnviarComprobanteCommand command, AmbienteSri ambiente,
@@ -317,6 +319,14 @@ public class SriConectorService {
             return objectMapper.writeValueAsString(value);
         } catch (JsonProcessingException excepcion) {
             throw new ErrorInternoException(excepcion, ErrorComun.PAYLOAD_NO_SERIALIZABLE);
+        }
+    }
+
+    static AmbienteSri convertirAAmbiente(String texto) {
+        try {
+            return AmbienteSri.valueOf(texto);
+        } catch (IllegalArgumentException excepcion) {
+            throw new ErrorNegocioException(SriError.AMBIENTE_DEL_COMANDO_INVALIDO, texto, Arrays.toString(AmbienteSri.values()));
         }
     }
 }
