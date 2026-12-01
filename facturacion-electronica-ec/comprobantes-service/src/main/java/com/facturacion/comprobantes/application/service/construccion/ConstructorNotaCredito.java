@@ -58,7 +58,7 @@ public class ConstructorNotaCredito implements ConstructorComprobante<CrearNotaC
         return constructorDetalles.cargarItems(request.getDetalles(), request.getEmpresa().getRuc())
             .map(itemsPorId -> {
                 List<DetalleComprobante> detalles = request.getDetalles().stream()
-                    .map(det -> constructorDetalles.construir(det, itemsPorId, catalogos))
+                    .map(detalle -> constructorDetalles.construir(detalle, itemsPorId, catalogos))
                     .collect(Collectors.toList());
                 constructorDetalles.aplicarTotales(comprobante, detalles);
 

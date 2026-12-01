@@ -30,6 +30,6 @@ public enum TipoComprobante {
     }
 
     public static Optional<TipoComprobante> buscarPorCodigo(String codigo) {
-        return Arrays.stream(values()).filter(t -> t.codigo.equals(codigo)).findFirst();
+        return Arrays.stream(values()).filter(tipo -> tipo.codigo.equals(codigo)).findFirst();
     }
 }

@@ -35,7 +35,7 @@ class CodigoLogTest {
     @Test
     void testDeberiaNoAcumularMensajesSinUso() {
         Set<String> usadas = Arrays.stream(CodigoLog.values()).map(CodigoLog::claveMensaje).collect(Collectors.toSet());
-        Arrays.stream(NotificacionError.values()).forEach(e -> usadas.add(e.claveMensaje()));
+        Arrays.stream(NotificacionError.values()).forEach(error -> usadas.add(error.claveMensaje()));
         Set<String> sobrantes = new HashSet<>(Mensajes.listarClaves());
         sobrantes.removeAll(usadas);
         assertTrue(sobrantes.isEmpty(), "Claves sin código: " + sobrantes);

@@ -40,11 +40,11 @@ class ConstructorNotaDebitoTest {
     /** Repositorio de prueba: anota cada búsqueda y devuelve el documento indicado (o ninguno). */
     private ComprobanteRepository repositorio(Comprobante encontrado) {
         return (ComprobanteRepository) Proxy.newProxyInstance(getClass().getClassLoader(),
-            new Class<?>[] {ComprobanteRepository.class}, (proxy, metodo, args) -> {
+            new Class<?>[] {ComprobanteRepository.class}, (proxy, metodo, argumentos) -> {
                 if (!metodo.getName().equals("buscarParaModificar")) {
                     throw new UnsupportedOperationException(metodo.getName());
                 }
-                consultas.add(args[1] + " " + args[2] + "-" + args[3] + "-" + args[4]);
+                consultas.add(argumentos[1] + " " + argumentos[2] + "-" + argumentos[3] + "-" + argumentos[4]);
                 return Uni.createFrom().item(encontrado);
             });
     }

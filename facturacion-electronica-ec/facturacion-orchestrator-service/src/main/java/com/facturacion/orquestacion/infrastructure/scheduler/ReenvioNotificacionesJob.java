@@ -67,8 +67,8 @@ public class ReenvioNotificacionesJob {
             .onItem().transformToUniAndConcatenate(this::atender)
             .collect().asList()
             .invoke(acciones -> {
-                long reenviados = acciones.stream().filter(a -> a == Accion.REENVIAR).count();
-                long sinRespuesta = acciones.stream().filter(a -> a == Accion.DAR_POR_SIN_RESPUESTA).count();
+                long reenviados = acciones.stream().filter(accion -> accion == Accion.REENVIAR).count();
+                long sinRespuesta = acciones.stream().filter(accion -> accion == Accion.DAR_POR_SIN_RESPUESTA).count();
                 if (reenviados + sinRespuesta > 0) {
                     LogCodificado.info(LOG, CodigoError.REENVIO_NOTIFICACIONES_REVISADO, null, reenviados, sinRespuesta);
                 }

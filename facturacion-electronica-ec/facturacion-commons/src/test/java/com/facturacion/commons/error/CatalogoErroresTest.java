@@ -19,9 +19,9 @@ class CatalogoErroresTest {
     void testDeberiaExigirCodigosUnicosConFormatoYEstadoCoherente() {
         Set<String> vistos = new HashSet<>();
         for (ErrorComun error : ErrorComun.values()) {
-            Matcher m = FORMATO.matcher(error.codigo());
-            assertTrue(m.matches(), "Formato de código inválido: " + error.codigo());
-            assertEquals(Integer.parseInt(m.group(1)), error.estadoHttp(),
+            Matcher coincidencia = FORMATO.matcher(error.codigo());
+            assertTrue(coincidencia.matches(), "Formato de código inválido: " + error.codigo());
+            assertEquals(Integer.parseInt(coincidencia.group(1)), error.estadoHttp(),
                 "El estado del código no coincide con estadoHttp: " + error);
             assertTrue(vistos.add(error.codigo()), "Código repetido: " + error.codigo());
         }

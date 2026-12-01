@@ -57,17 +57,17 @@ public class LogFallosMensajeriaInterceptor {
         if (parametros == null || parametros.length == 0 || parametros[0] == null) {
             return null;
         }
-        StringBuilder ids = new StringBuilder();
+        StringBuilder identificadores = new StringBuilder();
         for (String nombre : new String[] {"eventId", "comprobanteId"}) {
             try {
                 Object valor = parametros[0].getClass().getMethod(nombre).invoke(parametros[0]);
                 if (valor != null) {
-                    ids.append(ids.length() == 0 ? "" : ", ").append(nombre).append('=').append(valor);
+                    identificadores.append(identificadores.length() == 0 ? "" : ", ").append(nombre).append('=').append(valor);
                 }
-            } catch (ReflectiveOperationException | RuntimeException e) {
+            } catch (ReflectiveOperationException | RuntimeException excepcion) {
                 // El mensaje no expone ese id: se omite.
             }
         }
-        return ids.length() == 0 ? null : ids.toString();
+        return identificadores.length() == 0 ? null : identificadores.toString();
     }
 }

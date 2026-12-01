@@ -55,7 +55,7 @@ class LimiteDeLoginTest {
     }
 
     private void fallar(String correo, int veces) {
-        for (int i = 0; i < veces; i++) {
+        for (int indice = 0; indice < veces; indice++) {
             assertThrows(IllegalStateException.class, () -> intentar(correo, false));
         }
     }

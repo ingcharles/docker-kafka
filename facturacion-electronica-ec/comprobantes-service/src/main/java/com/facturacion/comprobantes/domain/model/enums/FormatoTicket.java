@@ -50,6 +50,6 @@ public enum FormatoTicket {
     }
 
     public static Optional<FormatoTicket> buscarPorNombre(String nombre) {
-        return Arrays.stream(values()).filter(f -> f.nombre.equalsIgnoreCase(nombre)).findFirst();
+        return Arrays.stream(values()).filter(formato -> formato.nombre.equalsIgnoreCase(nombre)).findFirst();
     }
 }

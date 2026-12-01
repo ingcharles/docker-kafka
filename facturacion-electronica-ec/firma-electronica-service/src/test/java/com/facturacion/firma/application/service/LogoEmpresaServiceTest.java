@@ -50,8 +50,8 @@ class LogoEmpresaServiceTest {
         byte[] pasado = conCabecera(PNG, LogoEmpresaService.MAXIMO_BYTES + 1);
 
         assertEquals("image/png", LogoEmpresaService.detectarTipo(justo));
-        LogoInvalidoException e = assertThrows(LogoInvalidoException.class, () -> LogoEmpresaService.detectarTipo(pasado));
-        assertEquals(true, e.getMessage().contains("máximo"));
+        LogoInvalidoException excepcion = assertThrows(LogoInvalidoException.class, () -> LogoEmpresaService.detectarTipo(pasado));
+        assertEquals(true, excepcion.getMessage().contains("máximo"));
     }
 
     @Test

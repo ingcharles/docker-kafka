@@ -58,8 +58,8 @@ class TrabajoBloqueanteTest {
         try {
             Uni<String> ocupado = TrabajoBloqueante.ejecutar(() -> espera(liberar), ejecutor);
             Uni<String> enCola = TrabajoBloqueante.ejecutar(() -> espera(liberar), ejecutor);
-            CompletableFuture<String> a = ocupado.subscribeAsCompletionStage();
-            CompletableFuture<String> b = enCola.subscribeAsCompletionStage();
+            CompletableFuture<String> resultadoDelOcupado = ocupado.subscribeAsCompletionStage();
+            CompletableFuture<String> resultadoDelEnCola = enCola.subscribeAsCompletionStage();
 
             Exception rechazada = assertThrows(Exception.class, () -> TrabajoBloqueante
                 .ejecutar(() -> "sobra", ejecutor).await().atMost(ESPERA));
@@ -67,8 +67,8 @@ class TrabajoBloqueanteTest {
                 || rechazada.getCause() instanceof RejectedExecutionException, rechazada.toString());
 
             liberar.countDown();
-            assertEquals("fin", a.get(5, TimeUnit.SECONDS));
-            assertEquals("fin", b.get(5, TimeUnit.SECONDS));
+            assertEquals("fin", resultadoDelOcupado.get(5, TimeUnit.SECONDS));
+            assertEquals("fin", resultadoDelEnCola.get(5, TimeUnit.SECONDS));
         } finally {
             liberar.countDown();
             ejecutor.shutdownNow();
@@ -78,7 +78,7 @@ class TrabajoBloqueanteTest {
     private static String espera(CountDownLatch liberar) {
         try {
             liberar.await(5, TimeUnit.SECONDS);
-        } catch (InterruptedException e) {
+        } catch (InterruptedException excepcion) {
             Thread.currentThread().interrupt();
         }
         return "fin";

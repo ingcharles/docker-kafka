@@ -67,10 +67,10 @@ public class XsdValidador implements ValidadorXml {
         Validator validator = schema.newValidator();
         try {
             validator.validate(new StreamSource(new StringReader(xml)));
-        } catch (SAXException e) {
-            throw new ErrorNegocioException(CodigoError.XML_NO_CUMPLE_XSD, tipo.nombre(), e.getMessage());
-        } catch (IOException e) {
-            throw new ErrorInternoException(e, CodigoError.XSD_ERROR_DE_ENTRADA_SALIDA);
+        } catch (SAXException excepcion) {
+            throw new ErrorNegocioException(CodigoError.XML_NO_CUMPLE_XSD, tipo.nombre(), excepcion.getMessage());
+        } catch (IOException excepcion) {
+            throw new ErrorInternoException(excepcion, CodigoError.XSD_ERROR_DE_ENTRADA_SALIDA);
         }
     }
 
@@ -82,8 +82,8 @@ public class XsdValidador implements ValidadorXml {
         try {
             SchemaFactory factory = SchemaFactory.newInstance(XMLConstants.W3C_XML_SCHEMA_NS_URI);
             return factory.newSchema(recurso);
-        } catch (SAXException e) {
-            throw new ErrorInternoException(e, CodigoError.XSD_NO_COMPILABLE, archivo);
+        } catch (SAXException excepcion) {
+            throw new ErrorInternoException(excepcion, CodigoError.XSD_NO_COMPILABLE, archivo);
         }
     }
 }

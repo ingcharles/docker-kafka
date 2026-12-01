@@ -108,17 +108,17 @@ public class ComprobanteRepositoryImpl implements ComprobanteRepository {
     @Override
     public Uni<PageResult<Comprobante>> findPaged(int page, int limit, EstadoComprobante estado, String empresaRuc) {
         StringBuilder query = new StringBuilder("1 = 1");
-        Map<String, Object> params = new HashMap<>();
+        Map<String, Object> parametros = new HashMap<>();
         if (estado != null) {
             query.append(" and estado = :estado");
-            params.put("estado", estado.name());
+            parametros.put("estado", estado.name());
         }
         if (empresaRuc != null) {
             query.append(" and empresaRuc = :empresaRuc");
-            params.put("empresaRuc", empresaRuc);
+            parametros.put("empresaRuc", empresaRuc);
         }
 
-        var panacheQuery = repository.find(query.toString(), params).page(Page.of(page, limit));
+        var panacheQuery = repository.find(query.toString(), parametros).page(Page.of(page, limit));
         Uni<List<ComprobanteEntity>> itemsUni = panacheQuery.list();
         Uni<Long> countUni = panacheQuery.count();
 

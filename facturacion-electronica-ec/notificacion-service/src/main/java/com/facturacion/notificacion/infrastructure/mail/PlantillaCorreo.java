@@ -83,9 +83,9 @@ public class PlantillaCorreo implements ArmadorContenidoCorreo {
         if (propia != null) {
             try {
                 return armarConPlantillaDeLaEmpresa(propia, valores, fragmentoLogo);
-            } catch (RuntimeException e) {
+            } catch (RuntimeException excepcion) {
                 LogCodificado.warn(LOG, CodigoLog.PLANTILLA_EMPRESA_FALLIDA, "claveAcceso=" + comprobante.claveAcceso(),
-                    e.getClass().getSimpleName());
+                    excepcion.getClass().getSimpleName());
             }
         }
         return armarConPlantillaPorDefecto(tipo, valores, fragmentoLogo, ajustes.asunto());

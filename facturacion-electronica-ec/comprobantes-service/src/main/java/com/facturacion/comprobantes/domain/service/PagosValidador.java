@@ -45,30 +45,30 @@ public final class PagosValidador {
     public static void validar(List<Pago> pagos, BigDecimal importeTotal, boolean admitePlazo,
             Set<String> formasPagoVigentes) {
         BigDecimal suma = BigDecimal.ZERO;
-        for (int i = 0; i < pagos.size(); i++) {
-            Pago pago = pagos.get(i);
-            String ref = armarReferencia(i);
+        for (int indice = 0; indice < pagos.size(); indice++) {
+            Pago pago = pagos.get(indice);
+            String referencia = armarReferencia(indice);
 
             if (!formasPagoVigentes.contains(pago.formaPago())) {
-                throw new ErrorNegocioException(CodigoError.PAGO_FORMA_NO_VIGENTE, ref, pago.formaPago(),
+                throw new ErrorNegocioException(CodigoError.PAGO_FORMA_NO_VIGENTE, referencia, pago.formaPago(),
                     formasPagoVigentes);
             }
 
             boolean hayPlazo = hayTexto(pago.plazo());
             boolean hayUnidad = hayTexto(pago.unidadTiempo());
             if (!admitePlazo && (hayPlazo || hayUnidad)) {
-                throw new ErrorNegocioException(CodigoError.PAGO_RETENCION_SIN_PLAZO, ref);
+                throw new ErrorNegocioException(CodigoError.PAGO_RETENCION_SIN_PLAZO, referencia);
             }
             if (hayPlazo && !hayUnidad) {
-                throw new ErrorNegocioException(CodigoError.PAGO_PLAZO_SIN_UNIDAD, ref);
+                throw new ErrorNegocioException(CodigoError.PAGO_PLAZO_SIN_UNIDAD, referencia);
             }
             if (hayUnidad && !hayPlazo) {
-                throw new ErrorNegocioException(CodigoError.PAGO_UNIDAD_SIN_PLAZO, ref);
+                throw new ErrorNegocioException(CodigoError.PAGO_UNIDAD_SIN_PLAZO, referencia);
             }
             if (hayPlazo) {
-                validarPlazo(ref, pago.plazo());
+                validarPlazo(referencia, pago.plazo());
                 if (pago.unidadTiempo().length() > MAX_UNIDAD_TIEMPO) {
-                    throw new ErrorNegocioException(CodigoError.PAGO_UNIDAD_TIEMPO_LARGA, ref, MAX_UNIDAD_TIEMPO);
+                    throw new ErrorNegocioException(CodigoError.PAGO_UNIDAD_TIEMPO_LARGA, referencia, MAX_UNIDAD_TIEMPO);
                 }
             }
 
@@ -85,13 +85,13 @@ public final class PagosValidador {
     /** Anexo 11 — solo aplica a Factura. {@code compradorDireccion} es {@code direccionComprador} del XML. */
     public static void validarFacturaNegociable(List<Pago> pagos, String compradorDireccion) {
         String endoso = FormaPagoSri.ENDOSO_TITULOS.codigo();
-        for (int i = 0; i < pagos.size(); i++) {
-            Pago pago = pagos.get(i);
+        for (int indice = 0; indice < pagos.size(); indice++) {
+            Pago pago = pagos.get(indice);
             if (!endoso.equals(pago.formaPago())) {
                 continue;
             }
             if (!hayTexto(pago.plazo()) || !hayTexto(pago.unidadTiempo())) {
-                throw new ErrorNegocioException(CodigoError.NEGOCIABLE_SIN_PLAZO, armarReferencia(i), endoso);
+                throw new ErrorNegocioException(CodigoError.NEGOCIABLE_SIN_PLAZO, armarReferencia(indice), endoso);
             }
             if (!hayTexto(compradorDireccion)) {
                 throw new ErrorNegocioException(CodigoError.NEGOCIABLE_SIN_DIRECCION, endoso);
@@ -99,15 +99,15 @@ public final class PagosValidador {
         }
     }
 
-    private static void validarPlazo(String ref, String plazo) {
+    private static void validarPlazo(String referencia, String plazo) {
         BigDecimal valor;
         try {
             valor = new BigDecimal(plazo.trim());
-        } catch (NumberFormatException e) {
-            throw new ErrorNegocioException(CodigoError.PAGO_PLAZO_NO_NUMERICO, ref, plazo);
+        } catch (NumberFormatException excepcion) {
+            throw new ErrorNegocioException(CodigoError.PAGO_PLAZO_NO_NUMERICO, referencia, plazo);
         }
         if (valor.signum() < 0 || valor.stripTrailingZeros().scale() > MAX_DECIMALES_PLAZO) {
-            throw new ErrorNegocioException(CodigoError.PAGO_PLAZO_FUERA_DE_RANGO, ref, plazo);
+            throw new ErrorNegocioException(CodigoError.PAGO_PLAZO_FUERA_DE_RANGO, referencia, plazo);
         }
     }
 
@@ -119,7 +119,7 @@ public final class PagosValidador {
         return monto.setScale(2, RoundingMode.HALF_UP);
     }
 
-    private static boolean hayTexto(String s) {
-        return s != null && !s.isBlank();
+    private static boolean hayTexto(String texto) {
+        return texto != null && !texto.isBlank();
     }
 }

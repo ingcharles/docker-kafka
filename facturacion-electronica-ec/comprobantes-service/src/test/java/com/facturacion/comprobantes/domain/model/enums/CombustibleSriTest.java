@@ -34,10 +34,10 @@ class CombustibleSriTest {
     @Test
     void testDeberiaRechazarLaVentaDeCombustibleSinPlacaConElCodigoDeLaLinea() {
         for (String placa : new String[] {null, "", "  "}) {
-            ErrorNegocioException e = assertThrows(ErrorNegocioException.class, () ->
+            ErrorNegocioException excepcion = assertThrows(ErrorNegocioException.class, () ->
                 CombustibleSri.exigirPlacaSiHayCombustible(List.of(linea("TABLET02"), linea("0103")), placa));
 
-            assertEquals(CodigoError.COMBUSTIBLE_SIN_PLACA, e.getError());
+            assertEquals(CodigoError.COMBUSTIBLE_SIN_PLACA, excepcion.getError());
         }
     }
 

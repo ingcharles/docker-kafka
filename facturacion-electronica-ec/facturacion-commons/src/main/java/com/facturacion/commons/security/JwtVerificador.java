@@ -125,9 +125,9 @@ public class JwtVerificador {
         try {
             claims = Jwts.parser().verifyWith(clavePublica).requireIssuer(EMISOR).build().parseSignedClaims(token)
                 .getPayload();
-        } catch (JwtException | IllegalArgumentException e) {
-            LogCodificado.debug(LOG, CodigoLogComun.TOKEN_RECHAZADO, null, e.getMessage());
-            throw new TokenInvalidoException(e, ErrorComun.TOKEN_EXPIRADO_O_INVALIDO);
+        } catch (JwtException | IllegalArgumentException excepcion) {
+            LogCodificado.debug(LOG, CodigoLogComun.TOKEN_RECHAZADO, null, excepcion.getMessage());
+            throw new TokenInvalidoException(excepcion, ErrorComun.TOKEN_EXPIRADO_O_INVALIDO);
         }
         // La firma, el emisor y el vencimiento ya son válidos; falta saber si identidad-service la revocó antes de que venza.
         if (revocaciones.esRevocada(claims.getId())) {
@@ -143,7 +143,7 @@ public class JwtVerificador {
     private UUID leerUsuarioId(Claims claims) {
         try {
             return UUID.fromString(claims.getSubject());
-        } catch (IllegalArgumentException | NullPointerException e) {
+        } catch (IllegalArgumentException | NullPointerException excepcion) {
             throw crearRechazo("el subject no es un usuario válido");
         }
     }

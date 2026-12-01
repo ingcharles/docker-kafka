@@ -43,7 +43,7 @@ public final class CorreosValidador {
         if (correos.size() > maximo) {
             throw new ErrorNegocioException(CodigoError.CORREOS_EXCEDEN_MAXIMO, campo, maximo, correos.size());
         }
-        if (correos.stream().map(c -> c.toLowerCase(Locale.ROOT)).distinct().count() != correos.size()) {
+        if (correos.stream().map(correo -> correo.toLowerCase(Locale.ROOT)).distinct().count() != correos.size()) {
             throw new ErrorNegocioException(CodigoError.CORREOS_REPETIDOS, campo);
         }
         String normalizado = ListaCorreos.unir(correos);

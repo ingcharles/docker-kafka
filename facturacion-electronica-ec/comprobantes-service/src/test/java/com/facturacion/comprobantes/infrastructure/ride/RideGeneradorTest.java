@@ -51,36 +51,36 @@ class RideGeneradorTest {
     }
 
     private static Comprobante factura(List<DetalleComprobante> detalles) {
-        Comprobante c = new Comprobante();
-        c.setId(UUID.randomUUID());
-        c.setTipoComprobante(TipoComprobante.FACTURA);
-        c.setClaveAcceso(CLAVE);
-        c.setAmbiente(AmbienteSri.PRODUCCION);
-        c.setEstablecimiento("023");
-        c.setPuntoEmision("919");
-        c.setSecuencial("000194068");
-        c.setEmpresaRuc("0190072002001");
-        c.setEmpresaRazonSocial("EMPRESA DE PRUEBA E HIJOS CIA LTDA");
-        c.setEmpresaDireccionMatriz("AV. PRINCIPAL S/N Y SECUNDARIA");
-        c.setDireccionEstablecimiento("AV 10 DE AGOSTO S/N");
-        c.setEmpresaObligadoContabilidad(true);
-        c.setEmpresaContribuyenteEspecial(true);
-        c.setEmpresaNumeroContribuyenteEspecial("3517");
-        c.setFechaEmision(Instant.parse("2026-11-14T15:00:00Z"));
-        c.setCompradorIdentificacion("1722039953");
-        c.setCompradorRazonSocial("ANCHUNDIA VALENCIA CARLOS EDUARDO");
-        c.setNumeroAutorizacion(CLAVE);
-        c.setFechaAutorizacion(Instant.parse("2026-11-14T22:42:40Z"));
-        c.setProveedorRuc("0190072002001");
-        c.setSubtotalSinImpuestos(new BigDecimal("13.25"));
-        c.setTotalDescuento(new BigDecimal("0.41"));
-        c.setImporteTotal(new BigDecimal("15.24"));
-        c.setMoneda("DOLAR");
-        c.setEstado(EstadoComprobante.AUTORIZADO);
-        c.setDetalles(detalles);
-        c.setPagos(List.of(new Pago("19", new BigDecimal("15.24"), null, null)));
-        c.setCamposAdicionales(List.of(new CampoAdicional("Lugar Venta", "CORAL 10 DE AGOSTO")));
-        return c;
+        Comprobante comprobante = new Comprobante();
+        comprobante.setId(UUID.randomUUID());
+        comprobante.setTipoComprobante(TipoComprobante.FACTURA);
+        comprobante.setClaveAcceso(CLAVE);
+        comprobante.setAmbiente(AmbienteSri.PRODUCCION);
+        comprobante.setEstablecimiento("023");
+        comprobante.setPuntoEmision("919");
+        comprobante.setSecuencial("000194068");
+        comprobante.setEmpresaRuc("0190072002001");
+        comprobante.setEmpresaRazonSocial("EMPRESA DE PRUEBA E HIJOS CIA LTDA");
+        comprobante.setEmpresaDireccionMatriz("AV. PRINCIPAL S/N Y SECUNDARIA");
+        comprobante.setDireccionEstablecimiento("AV 10 DE AGOSTO S/N");
+        comprobante.setEmpresaObligadoContabilidad(true);
+        comprobante.setEmpresaContribuyenteEspecial(true);
+        comprobante.setEmpresaNumeroContribuyenteEspecial("3517");
+        comprobante.setFechaEmision(Instant.parse("2026-11-14T15:00:00Z"));
+        comprobante.setCompradorIdentificacion("1722039953");
+        comprobante.setCompradorRazonSocial("ANCHUNDIA VALENCIA CARLOS EDUARDO");
+        comprobante.setNumeroAutorizacion(CLAVE);
+        comprobante.setFechaAutorizacion(Instant.parse("2026-11-14T22:42:40Z"));
+        comprobante.setProveedorRuc("0190072002001");
+        comprobante.setSubtotalSinImpuestos(new BigDecimal("13.25"));
+        comprobante.setTotalDescuento(new BigDecimal("0.41"));
+        comprobante.setImporteTotal(new BigDecimal("15.24"));
+        comprobante.setMoneda("DOLAR");
+        comprobante.setEstado(EstadoComprobante.AUTORIZADO);
+        comprobante.setDetalles(detalles);
+        comprobante.setPagos(List.of(new Pago("19", new BigDecimal("15.24"), null, null)));
+        comprobante.setCamposAdicionales(List.of(new CampoAdicional("Lugar Venta", "CORAL 10 DE AGOSTO")));
+        return comprobante;
     }
 
     private static CatalogosSriAFecha catalogos() {
@@ -104,11 +104,11 @@ class RideGeneradorTest {
 
     @Test
     void testDeberiaGenerarLaFacturaConLosBloquesDelFormatoDelSri() throws IOException {
-        Comprobante c = factura(List.of(
+        Comprobante comprobante = factura(List.of(
             detalle("5JNJ00K", "CARRITO BASICO HOT WHEELS C4982", "5", "1.99", "0.30", "9.65", "15", "4", "1.45"),
             detalle("X0E0447", "POWERADE FRUTOS TROPICALES 600ML", "1", "0.5704", "0.02", "0.55", "15", "4", "0.08")));
 
-        byte[] pdf = generador.generar(c, null, null, catalogos());
+        byte[] pdf = generador.generar(comprobante, null, null, catalogos());
         String texto = extraerTexto(pdf);
 
         assertEquals(1, contarPaginas(pdf));
@@ -129,13 +129,13 @@ class RideGeneradorTest {
         DetalleComprobante linea = detalle("5JNJ00K", "CARRITO BASICO", "5", "1.99", "0.30", "9.65", "15", "4", "1.45");
         linea.setDetallesAdicionales(List.of(new CampoAdicional("Medida", "UN"),
             new CampoAdicional("Centro Logistico", "23")));
-        Comprobante c = factura(List.of(linea));
-        c.setEmpresaAgenteRetencion("3257");
-        c.setEmpresaRegimenRimpe(RegimenRimpe.NEGOCIO_POPULAR);
-        c.setEmpresaEsGranContribuyente(true);
-        c.setEmpresaNumeroResolucionGranContribuyente("NAC-GCFOIOC21-00000868-E");
+        Comprobante comprobante = factura(List.of(linea));
+        comprobante.setEmpresaAgenteRetencion("3257");
+        comprobante.setEmpresaRegimenRimpe(RegimenRimpe.NEGOCIO_POPULAR);
+        comprobante.setEmpresaEsGranContribuyente(true);
+        comprobante.setEmpresaNumeroResolucionGranContribuyente("NAC-GCFOIOC21-00000868-E");
 
-        String texto = extraerTexto(generador.generar(c, null, null, catalogos()));
+        String texto = extraerTexto(generador.generar(comprobante, null, null, catalogos()));
 
         for (String esperado : new String[] {"Agente de Retención Resolución No. 3257",
             "CONTRIBUYENTE NEGOCIO POPULAR - RÉGIMEN RIMPE", "Gran Contribuyente:", "NAC-GCFOIOC21-00000868-E",
@@ -156,12 +156,12 @@ class RideGeneradorTest {
 
     @Test
     void testDeberiaSepararLosTotalesPorTarifaDeIva() throws IOException {
-        Comprobante c = factura(List.of(
+        Comprobante comprobante = factura(List.of(
             detalle("A", "Con IVA 15", "1", "10.00", "0", "10.00", "15", "4", "1.50"),
             detalle("B", "Con IVA 5", "1", "2.00", "0", "2.00", "5", "5", "0.10"),
             detalle("C", "Tarifa cero", "1", "1.00", "0", "1.00", "0", "0", "0.00")));
 
-        String texto = extraerTexto(generador.generar(c, null, null, catalogos()));
+        String texto = extraerTexto(generador.generar(comprobante, null, null, catalogos()));
 
         for (String esperado : new String[] {"SUBTOTAL 15%", "SUBTOTAL 5%", "SUBTOTAL 0%", "IVA 15%", "IVA 5%", "ICE",
             "PROPINA"}) {
@@ -172,8 +172,8 @@ class RideGeneradorTest {
     @Test
     void testDeberiaContinuarUnDetalleLargoEnOtraPaginaRepitiendoElEncabezadoDeLaTabla() throws IOException {
         List<DetalleComprobante> detalles = new ArrayList<>();
-        for (int i = 0; i < 80; i++) {
-            detalles.add(detalle("COD" + i, "Producto numero " + i + " con una descripcion bastante larga para que "
+        for (int indice = 0; indice < 80; indice++) {
+            detalles.add(detalle("COD" + indice, "Producto numero " + indice + " con una descripcion bastante larga para que "
                 + "ocupe mas de una linea dentro de la celda", "1", "1.00", "0", "1.00", "15", "4", "0.15"));
         }
 
@@ -188,17 +188,17 @@ class RideGeneradorTest {
 
     @Test
     void testDeberiaTratarElColorDelNumeroComoOpcionalSinRomperElPdfSiEsInvalido() {
-        Comprobante c = factura(List.of(detalle("A", "Producto", "1", "1.00", "0", "1.00", "15", "4", "0.15")));
-        assertTrue(generador.generar(c, "#1A73E8", null, catalogos()).length > 0);
-        assertTrue(generador.generar(c, "no-es-un-color", null, catalogos()).length > 0);
+        Comprobante comprobante = factura(List.of(detalle("A", "Producto", "1", "1.00", "0", "1.00", "15", "4", "0.15")));
+        assertTrue(generador.generar(comprobante, "#1A73E8", null, catalogos()).length > 0);
+        assertTrue(generador.generar(comprobante, "no-es-un-color", null, catalogos()).length > 0);
     }
 
     private static byte[] logoPng() throws IOException {
         BufferedImage imagen = new BufferedImage(120, 60, BufferedImage.TYPE_INT_RGB);
-        Graphics2D g = imagen.createGraphics();
-        g.setColor(Color.BLUE);
-        g.fillRect(0, 0, 120, 60);
-        g.dispose();
+        Graphics2D graficos = imagen.createGraphics();
+        graficos.setColor(Color.BLUE);
+        graficos.fillRect(0, 0, 120, 60);
+        graficos.dispose();
         ByteArrayOutputStream salida = new ByteArrayOutputStream();
         ImageIO.write(imagen, "png", salida);
         return salida.toByteArray();
@@ -216,11 +216,11 @@ class RideGeneradorTest {
 
     @Test
     void testDeberiaDibujarElLogoEnElRecuadroDelEmisorEnLugarDelNombreComercial() throws IOException {
-        Comprobante c = factura(List.of(detalle("A", "Producto", "1", "1.00", "0", "1.00", "15", "4", "0.15")));
-        c.setEmpresaNombreComercial("MARCA COMERCIAL");
+        Comprobante comprobante = factura(List.of(detalle("A", "Producto", "1", "1.00", "0", "1.00", "15", "4", "0.15")));
+        comprobante.setEmpresaNombreComercial("MARCA COMERCIAL");
 
-        byte[] conLogo = generador.generar(c, null, logoPng(), catalogos());
-        byte[] sinLogo = generador.generar(c, null, null, catalogos());
+        byte[] conLogo = generador.generar(comprobante, null, logoPng(), catalogos());
+        byte[] sinLogo = generador.generar(comprobante, null, null, catalogos());
 
         assertEquals(1, imagenesEnLaPrimeraPagina(conLogo));
         assertEquals(0, imagenesEnLaPrimeraPagina(sinLogo));
@@ -230,9 +230,9 @@ class RideGeneradorTest {
 
     @Test
     void testDeberiaGenerarElRideSinLogoSiElLogoNoEsUnaImagen() throws IOException {
-        Comprobante c = factura(List.of(detalle("A", "Producto", "1", "1.00", "0", "1.00", "15", "4", "0.15")));
+        Comprobante comprobante = factura(List.of(detalle("A", "Producto", "1", "1.00", "0", "1.00", "15", "4", "0.15")));
 
-        byte[] pdf = generador.generar(c, null, "esto no es una imagen".getBytes(), catalogos());
+        byte[] pdf = generador.generar(comprobante, null, "esto no es una imagen".getBytes(), catalogos());
 
         assertEquals(0, imagenesEnLaPrimeraPagina(pdf));
         assertTrue(extraerTexto(pdf).contains("VALOR TOTAL"));
@@ -263,26 +263,26 @@ class RideGeneradorTest {
     }
 
     private static Comprobante notaSobreFactura(TipoComprobante tipo, String motivo) {
-        Comprobante c = factura(List.of(
+        Comprobante comprobante = factura(List.of(
             detalle("5JNJ00K", "CARRITO BASICO", "5", "1.99", "0.30", "9.65", "15", "4", "1.45")));
-        c.setTipoComprobante(tipo);
-        c.setCompradorRazonSocial("CONSUMIDOR DE PRUEBA");
-        c.setDocModificadoTipo(TipoComprobante.FACTURA.codigo());
-        c.setDocModificadoNumero("001-001-000000015");
-        c.setDocModificadoFecha(Instant.parse("2026-11-13T15:00:00Z"));
-        c.setMotivo(motivo);
-        return c;
+        comprobante.setTipoComprobante(tipo);
+        comprobante.setCompradorRazonSocial("CONSUMIDOR DE PRUEBA");
+        comprobante.setDocModificadoTipo(TipoComprobante.FACTURA.codigo());
+        comprobante.setDocModificadoNumero("001-001-000000015");
+        comprobante.setDocModificadoFecha(Instant.parse("2026-11-13T15:00:00Z"));
+        comprobante.setMotivo(motivo);
+        return comprobante;
     }
 
     /** La última fila del recuadro del comprador queda dentro del borde, con holgura, aunque haya filas de más. */
-    private void verificarUltimaFilaDentroDelBorde(Comprobante c, int filas, String etiquetaUltimaFila)
+    private void verificarUltimaFilaDentroDelBorde(Comprobante comprobante, int filas, String etiquetaUltimaFila)
             throws IOException {
-        byte[] pdf = generador.generar(c, null, null, catalogos());
+        byte[] pdf = generador.generar(comprobante, null, null, catalogos());
 
         assertTrue(extraerTexto(pdf).contains(etiquetaUltimaFila), "Falta la fila " + etiquetaUltimaFila);
         float baselineUltimaFila = baselineDe(pdf, etiquetaUltimaFila);
         List<List<String>> lineasPorFila = new ArrayList<>();
-        for (int i = 0; i < filas; i++) {
+        for (int indice = 0; indice < filas; indice++) {
             lineasPorFila.add(List.of("")); // una línea por fila: los valores de la prueba son cortos
         }
         float bordeInferior = RideGenerador.ALTO_PAGINA - RideGenerador.MARGEN - RideGenerador.ALTO_CAJA_EMISOR

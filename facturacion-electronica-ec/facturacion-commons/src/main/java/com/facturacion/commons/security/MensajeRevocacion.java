@@ -24,8 +24,8 @@ public record MensajeRevocacion(String jti, Instant venceEn) {
         try {
             return new MensajeRevocacion(texto.substring(0, corte),
                 Instant.ofEpochSecond(Long.parseLong(texto.substring(corte + 1))));
-        } catch (NumberFormatException e) {
-            throw new IllegalArgumentException("Vencimiento inválido en el mensaje de revocación: " + texto, e);
+        } catch (NumberFormatException excepcion) {
+            throw new IllegalArgumentException("Vencimiento inválido en el mensaje de revocación: " + texto, excepcion);
         }
     }
 }

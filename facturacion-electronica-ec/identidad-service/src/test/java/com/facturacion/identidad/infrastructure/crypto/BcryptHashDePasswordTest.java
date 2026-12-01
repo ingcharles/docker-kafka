@@ -43,18 +43,18 @@ class BcryptHashDePasswordTest {
     void testDeberiaResponderUn429EnVezDeEncolarSinLimiteConTodosLosHilosOcupadosYLaColaLlena() throws Exception {
         BcryptHashDePassword pequeno = new BcryptHashDePassword(1, 1);
         List<CompletableFuture<String>> pedidos = new ArrayList<>();
-        for (int i = 0; i < 6; i++) {
-            pedidos.add(pequeno.generar("clave-" + i).subscribeAsCompletionStage());
+        for (int indice = 0; indice < 6; indice++) {
+            pedidos.add(pequeno.generar("clave-" + indice).subscribeAsCompletionStage());
         }
 
         int rechazados = 0;
         for (CompletableFuture<String> pedido : pedidos) {
             try {
                 pedido.get(15, TimeUnit.SECONDS);
-            } catch (ExecutionException e) {
-                assertTrue(e.getCause() instanceof ErrorNegocioException, e.getCause().toString());
-                assertEquals(IdentidadError.AUTENTICACION_SATURADA, ((ErrorNegocioException) e.getCause()).getError());
-                assertEquals(429, ((ErrorNegocioException) e.getCause()).getError().estadoHttp());
+            } catch (ExecutionException excepcion) {
+                assertTrue(excepcion.getCause() instanceof ErrorNegocioException, excepcion.getCause().toString());
+                assertEquals(IdentidadError.AUTENTICACION_SATURADA, ((ErrorNegocioException) excepcion.getCause()).getError());
+                assertEquals(429, ((ErrorNegocioException) excepcion.getCause()).getError().estadoHttp());
                 rechazados++;
             }
         }

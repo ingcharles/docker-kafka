@@ -57,8 +57,8 @@ public interface DetalleComprobanteMapper {
     default String escribirDetallesAdicionales(List<CampoAdicional> detalles) {
         try {
             return JSON.writeValueAsString(detalles == null ? List.of() : detalles);
-        } catch (JsonProcessingException e) {
-            throw new ErrorInternoException(e, CodigoError.DETALLES_ADICIONALES_NO_SERIALIZABLES);
+        } catch (JsonProcessingException excepcion) {
+            throw new ErrorInternoException(excepcion, CodigoError.DETALLES_ADICIONALES_NO_SERIALIZABLES);
         }
     }
 
@@ -69,8 +69,8 @@ public interface DetalleComprobanteMapper {
         try {
             return JSON.readValue(detallesJson, new TypeReference<List<CampoAdicional>>() {
             });
-        } catch (Exception e) {
-            throw new ErrorInternoException(e, CodigoError.DETALLES_ADICIONALES_NO_LEIBLES);
+        } catch (Exception excepcion) {
+            throw new ErrorInternoException(excepcion, CodigoError.DETALLES_ADICIONALES_NO_LEIBLES);
         }
     }
 
@@ -79,11 +79,11 @@ public interface DetalleComprobanteMapper {
         if (impuestos == null) {
             return filas;
         }
-        for (int i = 0; i < impuestos.size(); i++) {
-            Impuesto impuesto = impuestos.get(i);
+        for (int indice = 0; indice < impuestos.size(); indice++) {
+            Impuesto impuesto = impuestos.get(indice);
             DetalleImpuestoEntity fila = new DetalleImpuestoEntity();
             fila.id = UUID.randomUUID();
-            fila.orden = i;
+            fila.orden = indice;
             fila.codigo = impuesto.codigo();
             fila.codigoPorcentaje = impuesto.codigoPorcentaje();
             fila.tarifa = impuesto.tarifa();

@@ -20,12 +20,12 @@ class PoliticaReenvioNotificacionTest {
         new PoliticaReenvioNotificacion.Plazos(Duration.ofMinutes(15), Duration.ofMinutes(10), 3);
 
     private SagaInstance saga(SagaState estado, long minutosQuieta, int intentos, boolean notificacionEsperada) {
-        SagaInstance s = SagaInstance.iniciar(UUID.randomUUID(), "1722039953001", "1".repeat(49), "PRUEBAS",
+        SagaInstance saga = SagaInstance.iniciar(UUID.randomUUID(), "1722039953001", "1".repeat(49), "PRUEBAS",
             notificacionEsperada);
-        s.setState(estado);
-        s.setUpdatedAt(AHORA.minus(Duration.ofMinutes(minutosQuieta)));
-        s.setReintentosNotificacion(intentos);
-        return s;
+        saga.setState(estado);
+        saga.setUpdatedAt(AHORA.minus(Duration.ofMinutes(minutosQuieta)));
+        saga.setReintentosNotificacion(intentos);
+        return saga;
     }
 
     @Test

@@ -74,8 +74,8 @@ public class TicketGenerador implements GeneradorTicket {
     }
 
     @Override
-    public byte[] generar(Comprobante c, FormatoTicket formato, AnchoTicket ancho, CatalogosSriAFecha catalogos) {
-        List<Linea> lineas = armar(c, ancho.columnas(), catalogos);
+    public byte[] generar(Comprobante comprobante, FormatoTicket formato, AnchoTicket ancho, CatalogosSriAFecha catalogos) {
+        List<Linea> lineas = armar(comprobante, ancho.columnas(), catalogos);
         return formato == FormatoTicket.ESCPOS ? armarEscPos(lineas) : armarTexto(lineas);
     }
 
@@ -83,106 +83,106 @@ public class TicketGenerador implements GeneradorTicket {
     // Contenido
     // ---------------------------------------------------------------------------------------------------------------
 
-    List<Linea> armar(Comprobante c, int columnas, CatalogosSriAFecha catalogos) {
-        List<Linea> l = new ArrayList<>();
+    List<Linea> armar(Comprobante comprobante, int columnas, CatalogosSriAFecha catalogos) {
+        List<Linea> lineas = new ArrayList<>();
         String raya = String.valueOf(CARACTER_RAYA).repeat(columnas);
 
-        partir(c.getEmpresaRazonSocial(), columnas).forEach(t -> l.add(Linea.crearNegrita(centrar(t, columnas))));
-        l.add(Linea.crearNormal(centrar(TextoTicket.RUC.texto() + c.getEmpresaRuc(), columnas)));
-        String direccion = c.getDireccionEstablecimiento() != null ? c.getDireccionEstablecimiento()
-            : c.getEmpresaDireccionMatriz();
+        partir(comprobante.getEmpresaRazonSocial(), columnas).forEach(fragmento -> lineas.add(Linea.crearNegrita(centrar(fragmento, columnas))));
+        lineas.add(Linea.crearNormal(centrar(TextoTicket.RUC.texto() + comprobante.getEmpresaRuc(), columnas)));
+        String direccion = comprobante.getDireccionEstablecimiento() != null ? comprobante.getDireccionEstablecimiento()
+            : comprobante.getEmpresaDireccionMatriz();
         if (direccion != null && !direccion.isBlank()) {
-            partir(direccion, columnas).forEach(t -> l.add(Linea.crearNormal(centrar(t, columnas))));
+            partir(direccion, columnas).forEach(fragmento -> lineas.add(Linea.crearNormal(centrar(fragmento, columnas))));
         }
-        l.add(Linea.crearNormal(raya));
+        lineas.add(Linea.crearNormal(raya));
 
-        partir(c.getTipoComprobante().nombre(), columnas).forEach(t -> l.add(Linea.crearNegrita(t)));
-        l.add(Linea.crearNegrita(TextoTicket.NUMERO.texto() + c.getEstablecimiento() + SEPARADOR_NUMERO_DOCUMENTO
-            + c.getPuntoEmision() + SEPARADOR_NUMERO_DOCUMENTO + c.getSecuencial()));
-        l.add(Linea.crearNormal(TextoTicket.FECHA.texto() + FechasSri.formatearFechaHoraCorta(c.getFechaEmision())));
-        if (c.getDocModificadoNumero() != null) {
-            String modifica = TipoComprobante.buscarPorCodigo(c.getDocModificadoTipo()).map(TipoComprobante::nombre)
+        partir(comprobante.getTipoComprobante().nombre(), columnas).forEach(fragmento -> lineas.add(Linea.crearNegrita(fragmento)));
+        lineas.add(Linea.crearNegrita(TextoTicket.NUMERO.texto() + comprobante.getEstablecimiento() + SEPARADOR_NUMERO_DOCUMENTO
+            + comprobante.getPuntoEmision() + SEPARADOR_NUMERO_DOCUMENTO + comprobante.getSecuencial()));
+        lineas.add(Linea.crearNormal(TextoTicket.FECHA.texto() + FechasSri.formatearFechaHoraCorta(comprobante.getFechaEmision())));
+        if (comprobante.getDocModificadoNumero() != null) {
+            String modifica = TipoComprobante.buscarPorCodigo(comprobante.getDocModificadoTipo()).map(TipoComprobante::nombre)
                 .orElse(TextoTicket.DOCUMENTO_GENERICO.texto());
-            partir(TextoTicket.MODIFICA.texto() + modifica + CARACTER_ESPACIO + c.getDocModificadoNumero(), columnas)
-                .forEach(t -> l.add(Linea.crearNormal(t)));
+            partir(TextoTicket.MODIFICA.texto() + modifica + CARACTER_ESPACIO + comprobante.getDocModificadoNumero(), columnas)
+                .forEach(fragmento -> lineas.add(Linea.crearNormal(fragmento)));
         }
-        agregarComprador(l, c, columnas);
-        l.add(Linea.crearNormal(raya));
+        agregarComprador(lineas, comprobante, columnas);
+        lineas.add(Linea.crearNormal(raya));
 
-        for (DetalleComprobante d : c.getDetalles()) {
-            partir(d.getDescripcion(), columnas).forEach(t -> l.add(Linea.crearNormal(t)));
-            l.addAll(armarDosColumnas(SANGRIA_LINEA + formatearCantidad(d.getCantidad()) + SEPARADOR_CANTIDAD_PRECIO
-                + formatearPrecio(d.getPrecioUnitario()), formatearDinero(d.calcularPrecioTotalSinImpuesto()), columnas));
+        for (DetalleComprobante detalle : comprobante.getDetalles()) {
+            partir(detalle.getDescripcion(), columnas).forEach(fragmento -> lineas.add(Linea.crearNormal(fragmento)));
+            lineas.addAll(armarDosColumnas(SANGRIA_LINEA + formatearCantidad(detalle.getCantidad()) + SEPARADOR_CANTIDAD_PRECIO
+                + formatearPrecio(detalle.getPrecioUnitario()), formatearDinero(detalle.calcularPrecioTotalSinImpuesto()), columnas));
         }
-        l.add(Linea.crearNormal(raya));
+        lineas.add(Linea.crearNormal(raya));
 
-        for (TotalesComprobante.Total total : TotalesComprobante.calcular(c)) {
+        for (TotalesComprobante.Total total : TotalesComprobante.calcular(comprobante)) {
             boolean esTotal = total.tipo() == EtiquetaTotal.VALOR_TOTAL;
             if (total.valor().signum() == 0 && !esTotal) {
                 continue;
             }
             List<Linea> fila = armarDosColumnas(total.etiqueta(), formatearDinero(total.valor()), columnas);
-            l.addAll(esTotal ? fila.stream().map(f -> Linea.crearNegrita(f.texto())).toList() : fila);
+            lineas.addAll(esTotal ? fila.stream().map(linea -> Linea.crearNegrita(linea.texto())).toList() : fila);
         }
-        agregarPagos(l, c, columnas, catalogos);
-        l.add(Linea.crearNormal(raya));
+        agregarPagos(lineas, comprobante, columnas, catalogos);
+        lineas.add(Linea.crearNormal(raya));
 
-        agregarAutorizacion(l, c, columnas);
-        l.add(Linea.crearNormal(""));
-        l.add(Linea.crearNormal(centrar(TextoTicket.AGRADECIMIENTO.texto(), columnas)));
-        return l;
+        agregarAutorizacion(lineas, comprobante, columnas);
+        lineas.add(Linea.crearNormal(""));
+        lineas.add(Linea.crearNormal(centrar(TextoTicket.AGRADECIMIENTO.texto(), columnas)));
+        return lineas;
     }
 
-    private void agregarComprador(List<Linea> l, Comprobante c, int columnas) {
-        if (c.getCompradorRazonSocial() == null && c.getCompradorIdentificacion() == null) {
+    private void agregarComprador(List<Linea> lineas, Comprobante comprobante, int columnas) {
+        if (comprobante.getCompradorRazonSocial() == null && comprobante.getCompradorIdentificacion() == null) {
             return;
         }
-        if (TipoIdentificacionSri.CONSUMIDOR_FINAL.codigo().equals(c.getCompradorTipoIdentificacion())) {
-            l.add(Linea.crearNormal(TextoTicket.CLIENTE.texto() + TextoTicket.CONSUMIDOR_FINAL.texto()));
+        if (TipoIdentificacionSri.CONSUMIDOR_FINAL.codigo().equals(comprobante.getCompradorTipoIdentificacion())) {
+            lineas.add(Linea.crearNormal(TextoTicket.CLIENTE.texto() + TextoTicket.CONSUMIDOR_FINAL.texto()));
             return;
         }
-        if (c.getCompradorRazonSocial() != null) {
-            partir(TextoTicket.CLIENTE.texto() + c.getCompradorRazonSocial(), columnas)
-                .forEach(t -> l.add(Linea.crearNormal(t)));
+        if (comprobante.getCompradorRazonSocial() != null) {
+            partir(TextoTicket.CLIENTE.texto() + comprobante.getCompradorRazonSocial(), columnas)
+                .forEach(fragmento -> lineas.add(Linea.crearNormal(fragmento)));
         }
-        if (c.getCompradorIdentificacion() != null) {
-            l.add(Linea.crearNormal(TextoTicket.IDENTIFICACION.texto() + c.getCompradorIdentificacion()));
-        }
-    }
-
-    private void agregarPagos(List<Linea> l, Comprobante c, int columnas, CatalogosSriAFecha catalogos) {
-        if (c.getPagos() == null || c.getPagos().isEmpty()) {
-            return;
-        }
-        l.add(Linea.crearNormal(""));
-        l.add(Linea.crearNegrita(TextoTicket.FORMA_DE_PAGO.texto()));
-        for (Pago pago : c.getPagos()) {
-            l.addAll(armarDosColumnas(catalogos.obtenerDescripcionFormaPago(pago.formaPago()), formatearDinero(pago.total()), columnas));
+        if (comprobante.getCompradorIdentificacion() != null) {
+            lineas.add(Linea.crearNormal(TextoTicket.IDENTIFICACION.texto() + comprobante.getCompradorIdentificacion()));
         }
     }
 
-    private void agregarAutorizacion(List<Linea> l, Comprobante c, int columnas) {
-        EstadoComprobante estado = c.getEstado();
+    private void agregarPagos(List<Linea> lineas, Comprobante comprobante, int columnas, CatalogosSriAFecha catalogos) {
+        if (comprobante.getPagos() == null || comprobante.getPagos().isEmpty()) {
+            return;
+        }
+        lineas.add(Linea.crearNormal(""));
+        lineas.add(Linea.crearNegrita(TextoTicket.FORMA_DE_PAGO.texto()));
+        for (Pago pago : comprobante.getPagos()) {
+            lineas.addAll(armarDosColumnas(catalogos.obtenerDescripcionFormaPago(pago.formaPago()), formatearDinero(pago.total()), columnas));
+        }
+    }
+
+    private void agregarAutorizacion(List<Linea> lineas, Comprobante comprobante, int columnas) {
+        EstadoComprobante estado = comprobante.getEstado();
         if (estado == EstadoComprobante.AUTORIZADO || estado == EstadoComprobante.NOTIFICADO) {
-            l.add(Linea.crearNegrita(centrar(TextoTicket.AUTORIZADO.texto(), columnas)));
-            if (c.getFechaAutorizacion() != null) {
-                l.add(Linea.crearNormal(TextoTicket.FECHA_AUTORIZACION.texto()
-                    + FechasSri.formatearFechaHoraCorta(c.getFechaAutorizacion())));
+            lineas.add(Linea.crearNegrita(centrar(TextoTicket.AUTORIZADO.texto(), columnas)));
+            if (comprobante.getFechaAutorizacion() != null) {
+                lineas.add(Linea.crearNormal(TextoTicket.FECHA_AUTORIZACION.texto()
+                    + FechasSri.formatearFechaHoraCorta(comprobante.getFechaAutorizacion())));
             }
-            l.add(Linea.crearNormal(TextoTicket.NUMERO_AUTORIZACION.texto()));
-            partirParejo(c.getNumeroAutorizacion() != null ? c.getNumeroAutorizacion() : c.getClaveAcceso(), columnas)
-                .forEach(t -> l.add(Linea.crearNormal(t)));
+            lineas.add(Linea.crearNormal(TextoTicket.NUMERO_AUTORIZACION.texto()));
+            partirParejo(comprobante.getNumeroAutorizacion() != null ? comprobante.getNumeroAutorizacion() : comprobante.getClaveAcceso(), columnas)
+                .forEach(fragmento -> lineas.add(Linea.crearNormal(fragmento)));
         } else if (estado == EstadoComprobante.BORRADOR || estado == EstadoComprobante.FIRMADO) {
-            l.add(Linea.crearNegrita(centrar(TextoTicket.EN_PROCESO.texto(), columnas)));
-            l.add(Linea.crearNormal(TextoTicket.CLAVE_DE_ACCESO.texto()));
-            partirParejo(c.getClaveAcceso(), columnas).forEach(t -> l.add(Linea.crearNormal(t)));
+            lineas.add(Linea.crearNegrita(centrar(TextoTicket.EN_PROCESO.texto(), columnas)));
+            lineas.add(Linea.crearNormal(TextoTicket.CLAVE_DE_ACCESO.texto()));
+            partirParejo(comprobante.getClaveAcceso(), columnas).forEach(fragmento -> lineas.add(Linea.crearNormal(fragmento)));
         } else {
-            l.add(Linea.crearNegrita(centrar(TextoTicket.NO_AUTORIZADO.texto(), columnas)));
-            l.add(Linea.crearNormal(centrar(TextoTicket.SIN_VALOR.texto(), columnas)));
+            lineas.add(Linea.crearNegrita(centrar(TextoTicket.NO_AUTORIZADO.texto(), columnas)));
+            lineas.add(Linea.crearNormal(centrar(TextoTicket.SIN_VALOR.texto(), columnas)));
         }
-        if (c.getAmbiente() == AmbienteSri.PRUEBAS) {
-            l.add(Linea.crearNegrita(centrar(TextoTicket.AMBIENTE_PRUEBAS.texto(), columnas)));
-            l.add(Linea.crearNormal(centrar(TextoTicket.SIN_VALIDEZ_TRIBUTARIA.texto(), columnas)));
+        if (comprobante.getAmbiente() == AmbienteSri.PRUEBAS) {
+            lineas.add(Linea.crearNegrita(centrar(TextoTicket.AMBIENTE_PRUEBAS.texto(), columnas)));
+            lineas.add(Linea.crearNormal(centrar(TextoTicket.SIN_VALIDEZ_TRIBUTARIA.texto(), columnas)));
         }
     }
 
@@ -191,45 +191,45 @@ public class TicketGenerador implements GeneradorTicket {
     // ---------------------------------------------------------------------------------------------------------------
 
     private byte[] armarTexto(List<Linea> lineas) {
-        StringBuilder sb = new StringBuilder();
-        lineas.forEach(l -> sb.append(l.texto().stripTrailing()).append(SALTO_DE_LINEA));
-        return sb.toString().getBytes(StandardCharsets.UTF_8);
+        StringBuilder constructorDeTexto = new StringBuilder();
+        lineas.forEach(linea -> constructorDeTexto.append(linea.texto().stripTrailing()).append(SALTO_DE_LINEA));
+        return constructorDeTexto.toString().getBytes(StandardCharsets.UTF_8);
     }
 
     private byte[] armarEscPos(List<Linea> lineas) {
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        out.writeBytes(INICIAR);
-        for (Linea l : lineas) {
-            if (l.negrita()) {
-                out.writeBytes(NEGRITA_SI);
+        ByteArrayOutputStream flujoDeSalida = new ByteArrayOutputStream();
+        flujoDeSalida.writeBytes(INICIAR);
+        for (Linea lineas : lineas) {
+            if (lineas.negrita()) {
+                flujoDeSalida.writeBytes(NEGRITA_SI);
             }
-            if (l.doble()) {
-                out.writeBytes(DOBLE_SI);
+            if (lineas.doble()) {
+                flujoDeSalida.writeBytes(DOBLE_SI);
             }
-            out.writeBytes(convertirAAscii(l.texto().stripTrailing()).getBytes(StandardCharsets.US_ASCII));
-            out.write(SALTO_DE_LINEA);
-            if (l.doble()) {
-                out.writeBytes(DOBLE_NO);
+            flujoDeSalida.writeBytes(convertirAAscii(lineas.texto().stripTrailing()).getBytes(StandardCharsets.US_ASCII));
+            flujoDeSalida.write(SALTO_DE_LINEA);
+            if (lineas.doble()) {
+                flujoDeSalida.writeBytes(DOBLE_NO);
             }
-            if (l.negrita()) {
-                out.writeBytes(NEGRITA_NO);
+            if (lineas.negrita()) {
+                flujoDeSalida.writeBytes(NEGRITA_NO);
             }
         }
-        for (int i = 0; i < LINEAS_EN_BLANCO_ANTES_DE_CORTAR; i++) {
-            out.write(SALTO_DE_LINEA);
+        for (int indice = 0; indice < LINEAS_EN_BLANCO_ANTES_DE_CORTAR; indice++) {
+            flujoDeSalida.write(SALTO_DE_LINEA);
         }
-        out.writeBytes(CORTAR);
-        return out.toByteArray();
+        flujoDeSalida.writeBytes(CORTAR);
+        return flujoDeSalida.toByteArray();
     }
 
     /** Sin tildes ni eñes: cualquier otro carácter que no sea ASCII imprimible se cambia por "?". */
     static String convertirAAscii(String texto) {
         String sinMarcas = Normalizer.normalize(texto, Normalizer.Form.NFD).replaceAll(MARCAS_DIACRITICAS, "");
-        StringBuilder sb = new StringBuilder(sinMarcas.length());
+        StringBuilder constructorDeTexto = new StringBuilder(sinMarcas.length());
         for (char ch : sinMarcas.toCharArray()) {
-            sb.append(ch >= PRIMER_ASCII_IMPRIMIBLE && ch <= ULTIMO_ASCII_IMPRIMIBLE ? ch : REEMPLAZO_NO_ASCII);
+            constructorDeTexto.append(ch >= PRIMER_ASCII_IMPRIMIBLE && ch <= ULTIMO_ASCII_IMPRIMIBLE ? ch : REEMPLAZO_NO_ASCII);
         }
-        return sb.toString();
+        return constructorDeTexto.toString();
     }
 
     // ---------------------------------------------------------------------------------------------------------------
@@ -296,8 +296,8 @@ public class TicketGenerador implements GeneradorTicket {
         if (partes.isEmpty()) {
             partes = List.of("");
         }
-        for (int i = 0; i < partes.size() - 1; i++) {
-            lineas.add(Linea.crearNormal(partes.get(i)));
+        for (int indice = 0; indice < partes.size() - 1; indice++) {
+            lineas.add(Linea.crearNormal(partes.get(indice)));
         }
         String ultimo = partes.get(partes.size() - 1);
         int relleno = Math.max(ancho - ultimo.length() - derecha.length(), ESPACIO_MINIMO_ENTRE_COLUMNAS);

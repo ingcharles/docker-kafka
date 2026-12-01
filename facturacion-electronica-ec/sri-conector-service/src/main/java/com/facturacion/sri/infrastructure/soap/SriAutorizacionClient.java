@@ -92,14 +92,14 @@ public class SriAutorizacionClient implements AutorizacionSri {
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             LogCodificado.info(LOG, CodigoLog.HTTP_AUTORIZACION, "claveAcceso=" + claveAcceso, response.statusCode());
             return parsear(response.body());
-        } catch (Exception e) {
-            throw new ErrorInternoException(e, SriError.WS_AUTORIZACION_NO_DISPONIBLE, url);
+        } catch (Exception excepcion) {
+            throw new ErrorInternoException(excepcion, SriError.WS_AUTORIZACION_NO_DISPONIBLE, url);
         }
     }
 
     private AutorizacionResultado parsear(String cuerpoXml) throws Exception {
-        Document doc = SoapXmlUtil.parsear(cuerpoXml);
-        NodeList autorizaciones = doc.getElementsByTagName("autorizacion");
+        Document documento = SoapXmlUtil.parsear(cuerpoXml);
+        NodeList autorizaciones = documento.getElementsByTagName("autorizacion");
         if (autorizaciones.getLength() == 0) {
             // numeroComprobantes=0: el SRI todavía no tiene nada que decir de esta
             // clave (no llegó a procesarla, o Recepción todavía no la propagó
@@ -114,15 +114,15 @@ public class SriAutorizacionClient implements AutorizacionSri {
         // El <comprobante> interno llega como texto (ver el porqué en
         // desanidarComprobante) — se desanida antes de guardar para que
         // xml_autorizado quede como XML legible, sin &lt;/&gt;.
-        SoapXmlUtil.desanidarComprobante(doc, autorizacion);
+        SoapXmlUtil.desanidarComprobante(documento, autorizacion);
         String xmlAutorizacionCompleto = SoapXmlUtil.serializarElemento(autorizacion);
 
         String motivoRechazo = null;
         if (!"AUTORIZADO".equalsIgnoreCase(estado)) {
             StringBuilder mensajes = new StringBuilder();
             NodeList nodosMensaje = autorizacion.getElementsByTagName("mensaje");
-            for (int i = 0; i < nodosMensaje.getLength(); i++) {
-                Element mensaje = (Element) nodosMensaje.item(i);
+            for (int indice = 0; indice < nodosMensaje.getLength(); indice++) {
+                Element mensaje = (Element) nodosMensaje.item(indice);
                 String texto = SoapXmlUtil.obtenerTextoHijo(mensaje, "mensaje");
                 if (texto != null) {
                     if (mensajes.length() > 0) {

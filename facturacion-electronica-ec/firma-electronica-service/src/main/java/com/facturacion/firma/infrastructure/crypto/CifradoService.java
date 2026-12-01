@@ -55,8 +55,8 @@ public class CifradoService implements Cifrador {
             System.arraycopy(iv, 0, resultado, 0, iv.length);
             System.arraycopy(textoCifrado, 0, resultado, iv.length, textoCifrado.length);
             return resultado;
-        } catch (GeneralSecurityException e) {
-            throw new ErrorInternoException(e, FirmaError.CIFRADO_FALLIDO);
+        } catch (GeneralSecurityException excepcion) {
+            throw new ErrorInternoException(excepcion, FirmaError.CIFRADO_FALLIDO);
         }
     }
 
@@ -67,16 +67,16 @@ public class CifradoService implements Cifrador {
             Cipher cipher = Cipher.getInstance(ALGORITMO);
             cipher.init(Cipher.DECRYPT_MODE, claveAes, new GCMParameterSpec(TAMANO_TAG_BITS, iv));
             return cipher.doFinal(textoCifrado);
-        } catch (GeneralSecurityException e) {
-            throw new ErrorInternoException(e, FirmaError.DESCIFRADO_FALLIDO);
+        } catch (GeneralSecurityException excepcion) {
+            throw new ErrorInternoException(excepcion, FirmaError.DESCIFRADO_FALLIDO);
         }
     }
 
     private static byte[] derivarClave(String claveMaestra) {
         try {
             return MessageDigest.getInstance("SHA-256").digest(claveMaestra.getBytes(StandardCharsets.UTF_8));
-        } catch (GeneralSecurityException e) {
-            throw new ErrorInternoException(e, FirmaError.CLAVE_CIFRADO_NO_DERIVABLE);
+        } catch (GeneralSecurityException excepcion) {
+            throw new ErrorInternoException(excepcion, FirmaError.CLAVE_CIFRADO_NO_DERIVABLE);
         }
     }
 }

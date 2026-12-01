@@ -153,10 +153,10 @@ public final class XadesBesFirmador {
             signature.sign(contexto);
 
             return serializar(documento);
-        } catch (CertificadoInvalidoException e) {
-            throw e;
-        } catch (Exception e) {
-            throw new CertificadoInvalidoException(FirmaError.FIRMA_NO_REALIZADA, e, e.getMessage());
+        } catch (CertificadoInvalidoException excepcion) {
+            throw excepcion;
+        } catch (Exception excepcion) {
+            throw new CertificadoInvalidoException(FirmaError.FIRMA_NO_REALIZADA, excepcion, excepcion.getMessage());
         }
     }
 
@@ -186,11 +186,11 @@ public final class XadesBesFirmador {
         Element signingCertificate = documento.createElementNS(XADES_NS, "etsi:SigningCertificate");
         signedSignatureProperties.appendChild(signingCertificate);
 
-        Element cert = documento.createElementNS(XADES_NS, "etsi:Cert");
-        signingCertificate.appendChild(cert);
+        Element elementoCertificado = documento.createElementNS(XADES_NS, "etsi:Cert");
+        signingCertificate.appendChild(elementoCertificado);
 
         Element certDigest = documento.createElementNS(XADES_NS, "etsi:CertDigest");
-        cert.appendChild(certDigest);
+        elementoCertificado.appendChild(certDigest);
 
         Element digestMethod = documento.createElementNS(XMLDSIG_NS, "ds:DigestMethod");
         digestMethod.setAttribute("Algorithm", DigestMethod.SHA1);
@@ -202,7 +202,7 @@ public final class XadesBesFirmador {
         certDigest.appendChild(digestValue);
 
         Element issuerSerial = documento.createElementNS(XADES_NS, "etsi:IssuerSerial");
-        cert.appendChild(issuerSerial);
+        elementoCertificado.appendChild(issuerSerial);
 
         Element issuerName = documento.createElementNS(XMLDSIG_NS, "ds:X509IssuerName");
         issuerName.setTextContent(certificado.getIssuerX500Principal().getName());
@@ -252,8 +252,8 @@ public final class XadesBesFirmador {
         transformer.setOutputProperty(OutputKeys.ENCODING, "UTF-8");
         StringWriter writer = new StringWriter();
         transformer.transform(new DOMSource(documento), new StreamResult(writer));
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        out.write(writer.toString().getBytes(StandardCharsets.UTF_8));
-        return out.toByteArray();
+        ByteArrayOutputStream flujoDeSalida = new ByteArrayOutputStream();
+        flujoDeSalida.write(writer.toString().getBytes(StandardCharsets.UTF_8));
+        return flujoDeSalida.toByteArray();
     }
 }

@@ -57,11 +57,11 @@ public interface ComprobanteMapper {
         if (pagos == null) {
             return filas;
         }
-        for (int i = 0; i < pagos.size(); i++) {
-            Pago pago = pagos.get(i);
+        for (int indice = 0; indice < pagos.size(); indice++) {
+            Pago pago = pagos.get(indice);
             ComprobantePagoEntity fila = new ComprobantePagoEntity();
             fila.id = UUID.randomUUID();
-            fila.orden = i;
+            fila.orden = indice;
             fila.formaPago = pago.formaPago();
             fila.total = pago.total();
             fila.plazo = pago.plazo() == null || pago.plazo().isBlank() ? null : new BigDecimal(pago.plazo().trim());
@@ -87,8 +87,8 @@ public interface ComprobanteMapper {
     default String escribirCamposAdicionales(List<CampoAdicional> campos) {
         try {
             return JSON.writeValueAsString(campos == null ? List.of() : campos);
-        } catch (JsonProcessingException e) {
-            throw new ErrorInternoException(e, CodigoError.CAMPOS_ADICIONALES_NO_SERIALIZABLES);
+        } catch (JsonProcessingException excepcion) {
+            throw new ErrorInternoException(excepcion, CodigoError.CAMPOS_ADICIONALES_NO_SERIALIZABLES);
         }
     }
 
@@ -99,8 +99,8 @@ public interface ComprobanteMapper {
         try {
             return JSON.readValue(camposAdicionalesJson, new TypeReference<List<CampoAdicional>>() {
             });
-        } catch (Exception e) {
-            throw new ErrorInternoException(e, CodigoError.CAMPOS_ADICIONALES_NO_LEIBLES);
+        } catch (Exception excepcion) {
+            throw new ErrorInternoException(excepcion, CodigoError.CAMPOS_ADICIONALES_NO_LEIBLES);
         }
     }
 

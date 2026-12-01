@@ -14,12 +14,12 @@ import com.facturacion.comprobantes.shared.error.CodigoError;
 class ReenvioNotificacionServiceTest {
 
     private static Comprobante comprobante(EstadoComprobante estado, byte[] ride, String xml, String correo) {
-        Comprobante c = new Comprobante();
-        c.setEstado(estado);
-        c.setRidePdf(ride);
-        c.setXmlAutorizado(xml);
-        c.setCompradorCorreo(correo);
-        return c;
+        Comprobante comprobante = new Comprobante();
+        comprobante.setEstado(estado);
+        comprobante.setRidePdf(ride);
+        comprobante.setXmlAutorizado(xml);
+        comprobante.setCompradorCorreo(correo);
+        return comprobante;
     }
 
     @Test
@@ -33,28 +33,28 @@ class ReenvioNotificacionServiceTest {
 
     @Test
     void testDeberiaRechazarElReenvioDeUnComprobanteSinAutorizar() {
-        ConflictoException e = assertThrows(ConflictoException.class, () -> ReenvioNotificacionService
+        ConflictoException excepcion = assertThrows(ConflictoException.class, () -> ReenvioNotificacionService
             .exigirReenviable(comprobante(EstadoComprobante.FIRMADO, null, null, "a@b.com")));
 
-        assertEquals(CodigoError.REENVIO_NO_AUTORIZADO, e.getError());
+        assertEquals(CodigoError.REENVIO_NO_AUTORIZADO, excepcion.getError());
     }
 
     @Test
     void testDeberiaRechazarElReenvioSiElComprobanteNoTieneRide() {
-        ConflictoException e = assertThrows(ConflictoException.class, () -> ReenvioNotificacionService
+        ConflictoException excepcion = assertThrows(ConflictoException.class, () -> ReenvioNotificacionService
             .exigirReenviable(comprobante(EstadoComprobante.AUTORIZADO, null, "<autorizacion/>", "a@b.com")));
 
-        assertEquals(CodigoError.REENVIO_NO_AUTORIZADO, e.getError());
+        assertEquals(CodigoError.REENVIO_NO_AUTORIZADO, excepcion.getError());
     }
 
     @Test
     void testDeberiaRechazarElReenvioSiElReceptorNoTieneCorreo() {
         byte[] ride = {1};
         for (String correo : new String[] {null, "  "}) {
-            ConflictoException e = assertThrows(ConflictoException.class, () -> ReenvioNotificacionService
+            ConflictoException excepcion = assertThrows(ConflictoException.class, () -> ReenvioNotificacionService
                 .exigirReenviable(comprobante(EstadoComprobante.AUTORIZADO, ride, "<autorizacion/>", correo)));
 
-            assertEquals(CodigoError.REENVIO_SIN_CORREO, e.getError());
+            assertEquals(CodigoError.REENVIO_SIN_CORREO, excepcion.getError());
         }
     }
 }

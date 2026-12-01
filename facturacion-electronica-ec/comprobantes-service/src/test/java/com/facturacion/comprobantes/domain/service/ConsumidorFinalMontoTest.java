@@ -28,8 +28,8 @@ class ConsumidorFinalMontoTest {
 
     @Test
     void testDeberiaRechazarConsumidorFinalPorEncimaDeCincuentaDolares() {
-        ErrorNegocioException e = assertThrows(ErrorNegocioException.class, () -> validar("07", "50.01"));
-        assertEquals(CodigoError.CONSUMIDOR_FINAL_EXCEDE_MONTO, e.getCodigo());
+        ErrorNegocioException excepcion = assertThrows(ErrorNegocioException.class, () -> validar("07", "50.01"));
+        assertEquals(CodigoError.CONSUMIDOR_FINAL_EXCEDE_MONTO, excepcion.getCodigo());
     }
 
     @Test

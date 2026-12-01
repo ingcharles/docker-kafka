@@ -49,7 +49,7 @@ public class CatalogoResource {
     public CatalogoResource(CatalogoAdminService service,
             @ConfigProperty(name = "catalogos.admin.token") Optional<String> tokenAdmin) {
         this.service = service;
-        this.tokenAdmin = tokenAdmin.filter(t -> !t.isBlank());
+        this.tokenAdmin = tokenAdmin.filter(token -> !token.isBlank());
     }
 
     @GET
@@ -62,14 +62,14 @@ public class CatalogoResource {
     @Path("/{catalogo}")
     public Uni<List<Map<String, Object>>> listar(@PathParam("catalogo") String catalogo,
             @QueryParam("vigentes") boolean vigentes, @QueryParam("fecha") String fecha) {
-        CatalogoDef def = obtenerDefinicion(catalogo);
+        CatalogoDef definicion = obtenerDefinicion(catalogo);
         LocalDate dia;
         try {
             dia = fecha == null || fecha.isBlank() ? null : LocalDate.parse(fecha);
-        } catch (DateTimeParseException e) {
+        } catch (DateTimeParseException excepcion) {
             throw new ErrorNegocioException(CodigoError.FECHA_INVALIDA, fecha);
         }
-        return service.listar(def, vigentes, dia);
+        return service.listar(definicion, vigentes, dia);
     }
 
     /** Crea o actualiza una fila por su clave. Dar de baja = mandar {@code "activo": false}. */

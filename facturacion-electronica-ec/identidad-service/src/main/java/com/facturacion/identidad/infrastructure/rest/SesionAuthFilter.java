@@ -46,9 +46,9 @@ public class SesionAuthFilter implements ContainerRequestFilter {
         try {
             UUID usuarioId = jwtService.validarTokenSesion(header.substring("Bearer ".length()));
             sesionActual.setUsuarioId(usuarioId);
-        } catch (TokenInvalidoException e) {
+        } catch (TokenInvalidoException excepcion) {
             requestContext.abortWith(Response.status(Response.Status.UNAUTHORIZED)
-                .entity(e.getMessage()).build());
+                .entity(excepcion.getMessage()).build());
         }
     }
 }

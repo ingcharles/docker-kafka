@@ -141,10 +141,10 @@ public class CertificadoService {
                 Instant hasta = certificado.getNotAfter().toInstant();
                 exigirVigente(desde, hasta, Instant.now());
                 return new MetadataCertificado(alias, huella, desde, hasta);
-            } catch (CertificadoInvalidoException e) {
-                throw e;
-            } catch (Exception e) {
-                throw new CertificadoInvalidoException(FirmaError.CERTIFICADO_INVALIDO, e);
+            } catch (CertificadoInvalidoException excepcion) {
+                throw excepcion;
+            } catch (Exception excepcion) {
+                throw new CertificadoInvalidoException(FirmaError.CERTIFICADO_INVALIDO, excepcion);
             }
         });
     }

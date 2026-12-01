@@ -103,7 +103,7 @@ class PlantillaCorreoServiceTest {
         List<VariablePlantillaResponse> variables = servicio.listarVariables();
 
         assertEquals(VariableCorreo.values().length, variables.size());
-        assertTrue(variables.stream().anyMatch(v -> v.marcador().equals("{{numero}}") && !v.descripcion().isBlank()));
-        assertTrue(variables.stream().anyMatch(v -> v.marcador().equals("{{logo}}")));
+        assertTrue(variables.stream().anyMatch(variable -> variable.marcador().equals("{{numero}}") && !variable.descripcion().isBlank()));
+        assertTrue(variables.stream().anyMatch(variable -> variable.marcador().equals("{{logo}}")));
     }
 }

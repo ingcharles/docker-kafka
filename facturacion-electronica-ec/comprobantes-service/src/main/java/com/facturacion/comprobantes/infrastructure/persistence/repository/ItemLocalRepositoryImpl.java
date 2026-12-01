@@ -52,11 +52,11 @@ public class ItemLocalRepositoryImpl implements ItemLocalRepository {
     }
 
     @Override
-    public Uni<Map<UUID, ItemLocal>> findByIdsAndRuc(Set<UUID> ids, String ruc) {
-        if (ids.isEmpty()) {
+    public Uni<Map<UUID, ItemLocal>> findByIdsAndRuc(Set<UUID> identificadores, String ruc) {
+        if (identificadores.isEmpty()) {
             return Uni.createFrom().item(Map.of());
         }
-        return repository.list("id in ?1 and ruc = ?2", ids, ruc)
+        return repository.list("id in ?1 and ruc = ?2", identificadores, ruc)
             .map(entities -> entities.stream()
                 .map(mapper::toDomain)
                 .collect(Collectors.toMap(ItemLocal::getId, item -> item)));

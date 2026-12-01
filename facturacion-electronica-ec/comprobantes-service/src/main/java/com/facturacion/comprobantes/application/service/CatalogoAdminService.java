@@ -54,42 +54,42 @@ public class CatalogoAdminService {
     }
 
     /** @param soloVigentes si es true: activo y vigente en {@code fecha} (hoy si es null). */
-    public Uni<List<Map<String, Object>>> listar(CatalogoDef def, boolean soloVigentes, LocalDate fecha) {
-        StringBuilder sql = new StringBuilder("select ").append(construirColumnasSelect(def)).append(" from ")
-            .append(def.nombre());
-        Tuple params = Tuple.tuple();
+    public Uni<List<Map<String, Object>>> listar(CatalogoDef definicion, boolean soloVigentes, LocalDate fecha) {
+        StringBuilder sql = new StringBuilder("select ").append(construirColumnasSelect(definicion)).append(" from ")
+            .append(definicion.nombre());
+        Tuple parametros = Tuple.tuple();
         if (soloVigentes) {
             sql.append(" where activo = true");
-            if (def.tieneVigencia()) {
+            if (definicion.tieneVigencia()) {
                 sql.append(" and vigente_desde <= $1::text::date and (vigente_hasta is null or vigente_hasta >= $1::text::date)");
-                params.addString((fecha == null ? FechasSri.obtenerHoy() : fecha).toString());
+                parametros.addString((fecha == null ? FechasSri.obtenerHoy() : fecha).toString());
             }
         }
-        sql.append(" order by ").append(def.listarClaves().stream().map(Columna::nombre).collect(Collectors.joining(", ")));
-        Uni<RowSet<Row>> consulta = params.size() == 0
+        sql.append(" order by ").append(definicion.listarClaves().stream().map(Columna::nombre).collect(Collectors.joining(", ")));
+        Uni<RowSet<Row>> consulta = parametros.size() == 0
             ? pool.query(sql.toString()).execute()
-            : pool.preparedQuery(sql.toString()).execute(params);
+            : pool.preparedQuery(sql.toString()).execute(parametros);
         return consulta.map(filas -> {
             List<Map<String, Object>> resultado = new ArrayList<>();
-            filas.forEach(fila -> resultado.add(convertirAMapa(def, fila)));
+            filas.forEach(fila -> resultado.add(convertirAMapa(definicion, fila)));
             return resultado;
         });
     }
 
     /** Valida, hace upsert por clave y devuelve la fila tal como quedó guardada. */
-    public Uni<Map<String, Object>> guardar(CatalogoDef def, Map<String, Object> body) {
-        Map<String, Object> valores = def.validar(body);
-        Tuple params = Tuple.tuple();
-        for (Columna c : def.columnas()) {
-            Object valor = valores.get(c.nombre());
-            if (c.tipo() == Tipo.BOOLEANO) {
-                params.addBoolean((Boolean) valor);
+    public Uni<Map<String, Object>> guardar(CatalogoDef definicion, Map<String, Object> body) {
+        Map<String, Object> valores = definicion.validar(body);
+        Tuple parametros = Tuple.tuple();
+        for (Columna columna : definicion.columnas()) {
+            Object valor = valores.get(columna.nombre());
+            if (columna.tipo() == Tipo.BOOLEANO) {
+                parametros.addBoolean((Boolean) valor);
             } else {
-                params.addString((String) valor);
+                parametros.addString((String) valor);
             }
         }
-        return pool.preparedQuery(armarUpsertSql(def)).execute(params)
-            .map(filas -> convertirAMapa(def, filas.iterator().next()))
+        return pool.preparedQuery(armarUpsertSql(definicion)).execute(parametros)
+            .map(filas -> convertirAMapa(definicion, filas.iterator().next()))
             .onFailure(PgException.class).transform(CatalogoAdminService::traducir);
     }
 
@@ -98,39 +98,39 @@ public class CatalogoAdminService {
      * {@code ::text} y de ahí se convierte. Con un simple {@code $n::numeric} el cliente de Postgres esperaría un
      * tipo numérico y rechazaría el String. Estático y sin estado para poder probar el SQL generado.
      */
-    static String armarUpsertSql(CatalogoDef def) {
-        List<Columna> columnas = def.columnas();
+    static String armarUpsertSql(CatalogoDef definicion) {
+        List<Columna> columnas = definicion.columnas();
         String insertCols = columnas.stream().map(Columna::nombre).collect(Collectors.joining(", "));
         StringBuilder placeholders = new StringBuilder();
-        for (int i = 0; i < columnas.size(); i++) {
-            if (i > 0) {
+        for (int indice = 0; indice < columnas.size(); indice++) {
+            if (indice > 0) {
                 placeholders.append(", ");
             }
-            placeholders.append('$').append(i + 1).append(switch (columnas.get(i).tipo()) {
+            placeholders.append('$').append(indice + 1).append(switch (columnas.get(indice).tipo()) {
                 case DECIMAL -> "::text::numeric";
                 case FECHA -> "::text::date";
                 default -> "";
             });
         }
-        String claves = def.listarClaves().stream().map(Columna::nombre).collect(Collectors.joining(", "));
-        String actualizar = columnas.stream().filter(c -> !c.clave())
-            .map(c -> c.nombre() + " = EXCLUDED." + c.nombre()).collect(Collectors.joining(", "));
-        return "insert into " + def.nombre() + " (" + insertCols + ") values (" + placeholders
+        String claves = definicion.listarClaves().stream().map(Columna::nombre).collect(Collectors.joining(", "));
+        String actualizar = columnas.stream().filter(columna -> !columna.clave())
+            .map(columna -> columna.nombre() + " = EXCLUDED." + columna.nombre()).collect(Collectors.joining(", "));
+        return "insert into " + definicion.nombre() + " (" + insertCols + ") values (" + placeholders
             + ") on conflict (" + claves + ") do update set " + actualizar + ", actualizado_en = now()"
-            + " returning " + construirColumnasSelect(def);
+            + " returning " + construirColumnasSelect(definicion);
     }
 
-    private static String construirColumnasSelect(CatalogoDef def) {
-        return def.columnas().stream().map(c -> switch (c.tipo()) {
-            case DECIMAL, FECHA -> c.nombre() + "::text as " + c.nombre();
-            default -> c.nombre();
+    private static String construirColumnasSelect(CatalogoDef definicion) {
+        return definicion.columnas().stream().map(columna -> switch (columna.tipo()) {
+            case DECIMAL, FECHA -> columna.nombre() + "::text as " + columna.nombre();
+            default -> columna.nombre();
         }).collect(Collectors.joining(", "));
     }
 
-    private static Map<String, Object> convertirAMapa(CatalogoDef def, Row fila) {
+    private static Map<String, Object> convertirAMapa(CatalogoDef definicion, Row fila) {
         Map<String, Object> mapa = new LinkedHashMap<>();
-        for (Columna c : def.columnas()) {
-            mapa.put(c.nombre(), c.tipo() == Tipo.BOOLEANO ? fila.getBoolean(c.nombre()) : fila.getString(c.nombre()));
+        for (Columna columna : definicion.columnas()) {
+            mapa.put(columna.nombre(), columna.tipo() == Tipo.BOOLEANO ? fila.getBoolean(columna.nombre()) : fila.getString(columna.nombre()));
         }
         return mapa;
     }

@@ -43,19 +43,19 @@ final class XmlComprobanteUtil {
         return builder.newDocument();
     }
 
-    static String serializar(Document doc) throws Exception {
+    static String serializar(Document documento) throws Exception {
         Transformer transformer = TransformerFactory.newInstance().newTransformer();
         transformer.setOutputProperty(OutputKeys.ENCODING, "UTF-8");
         transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "no");
         StringWriter writer = new StringWriter();
-        transformer.transform(new DOMSource(doc), new StreamResult(writer));
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        out.write(writer.toString().getBytes(StandardCharsets.UTF_8));
-        return out.toString(StandardCharsets.UTF_8);
+        transformer.transform(new DOMSource(documento), new StreamResult(writer));
+        ByteArrayOutputStream flujoDeSalida = new ByteArrayOutputStream();
+        flujoDeSalida.write(writer.toString().getBytes(StandardCharsets.UTF_8));
+        return flujoDeSalida.toString(StandardCharsets.UTF_8);
     }
 
-    static void agregarTexto(Document doc, Element padre, String etiqueta, String valor) {
-        Element elemento = doc.createElement(etiqueta);
+    static void agregarTexto(Document documento, Element padre, String etiqueta, String valor) {
+        Element elemento = documento.createElement(etiqueta);
         elemento.setTextContent(valor);
         padre.appendChild(elemento);
     }
@@ -65,31 +65,31 @@ final class XmlComprobanteUtil {
     }
 
     /** dirEstablecimiento es obligatorio en NC/ND/Retención pero este servicio no rastrea establecimientos aparte — se usa la matriz como valor por defecto. */
-    static String obtenerDireccionEstablecimiento(Comprobante c) {
-        return c.getDireccionEstablecimiento() != null && !c.getDireccionEstablecimiento().isBlank()
-            ? c.getDireccionEstablecimiento()
-            : c.getEmpresaDireccionMatriz();
+    static String obtenerDireccionEstablecimiento(Comprobante comprobante) {
+        return comprobante.getDireccionEstablecimiento() != null && !comprobante.getDireccionEstablecimiento().isBlank()
+            ? comprobante.getDireccionEstablecimiento()
+            : comprobante.getEmpresaDireccionMatriz();
     }
 
     /** {@code <detalle>} completo (código, descripción, cantidad, precio, descuento, impuestos) — Factura/Nota de Crédito/Liquidación de Compra comparten esta forma. */
-    static Element construirDetalle(Document doc, DetalleComprobante d) {
-        Element detalle = doc.createElement("detalle");
-        agregarTexto(doc, detalle, "codigoPrincipal", d.getCodigoPrincipal());
-        if (d.getCodigoAuxiliar() != null && !d.getCodigoAuxiliar().isBlank()) {
-            agregarTexto(doc, detalle, "codigoAuxiliar", d.getCodigoAuxiliar());
+    static Element construirDetalle(Document documento, DetalleComprobante detalle) {
+        Element detalle = documento.createElement("detalle");
+        agregarTexto(documento, detalle, "codigoPrincipal", detalle.getCodigoPrincipal());
+        if (detalle.getCodigoAuxiliar() != null && !detalle.getCodigoAuxiliar().isBlank()) {
+            agregarTexto(documento, detalle, "codigoAuxiliar", detalle.getCodigoAuxiliar());
         }
-        agregarTexto(doc, detalle, "descripcion", d.getDescripcion());
-        agregarTexto(doc, detalle, "cantidad", d.getCantidad().toPlainString());
-        agregarTexto(doc, detalle, "precioUnitario", formatearMonto(d.getPrecioUnitario()));
-        if (d.getPrecioSinSubsidio() != null) {
-            agregarTexto(doc, detalle, "precioSinSubsidio", formatearMonto(d.getPrecioSinSubsidio()));
+        agregarTexto(documento, detalle, "descripcion", detalle.getDescripcion());
+        agregarTexto(documento, detalle, "cantidad", detalle.getCantidad().toPlainString());
+        agregarTexto(documento, detalle, "precioUnitario", formatearMonto(detalle.getPrecioUnitario()));
+        if (detalle.getPrecioSinSubsidio() != null) {
+            agregarTexto(documento, detalle, "precioSinSubsidio", formatearMonto(detalle.getPrecioSinSubsidio()));
         }
-        agregarTexto(doc, detalle, "descuento", formatearMonto(d.getDescuento() == null ? BigDecimal.ZERO : d.getDescuento()));
-        agregarTexto(doc, detalle, "precioTotalSinImpuesto", formatearMonto(d.calcularPrecioTotalSinImpuesto()));
-        if (d.getDetallesAdicionales() != null && !d.getDetallesAdicionales().isEmpty()) {
-            Element adicionales = doc.createElement("detallesAdicionales");
-            for (CampoAdicional adicional : d.getDetallesAdicionales()) {
-                Element detAdicional = doc.createElement("detAdicional");
+        agregarTexto(documento, detalle, "descuento", formatearMonto(detalle.getDescuento() == null ? BigDecimal.ZERO : detalle.getDescuento()));
+        agregarTexto(documento, detalle, "precioTotalSinImpuesto", formatearMonto(detalle.calcularPrecioTotalSinImpuesto()));
+        if (detalle.getDetallesAdicionales() != null && !detalle.getDetallesAdicionales().isEmpty()) {
+            Element adicionales = documento.createElement("detallesAdicionales");
+            for (CampoAdicional adicional : detalle.getDetallesAdicionales()) {
+                Element detAdicional = documento.createElement("detAdicional");
                 detAdicional.setAttribute("nombre", adicional.nombre());
                 detAdicional.setAttribute("valor", adicional.valor());
                 adicionales.appendChild(detAdicional);
@@ -97,14 +97,14 @@ final class XmlComprobanteUtil {
             detalle.appendChild(adicionales);
         }
 
-        Element impuestos = doc.createElement("impuestos");
-        for (Impuesto imp : d.getImpuestos()) {
-            Element impuesto = doc.createElement("impuesto");
-            agregarTexto(doc, impuesto, "codigo", imp.codigo());
-            agregarTexto(doc, impuesto, "codigoPorcentaje", imp.codigoPorcentaje());
-            agregarTexto(doc, impuesto, "tarifa", imp.tarifa().toPlainString());
-            agregarTexto(doc, impuesto, "baseImponible", formatearMonto(imp.baseImponible()));
-            agregarTexto(doc, impuesto, "valor", formatearMonto(imp.valor()));
+        Element impuestos = documento.createElement("impuestos");
+        for (Impuesto impuestoDeLinea : detalle.getImpuestos()) {
+            Element impuesto = documento.createElement("impuesto");
+            agregarTexto(documento, impuesto, "codigo", impuestoDeLinea.codigo());
+            agregarTexto(documento, impuesto, "codigoPorcentaje", impuestoDeLinea.codigoPorcentaje());
+            agregarTexto(documento, impuesto, "tarifa", impuestoDeLinea.tarifa().toPlainString());
+            agregarTexto(documento, impuesto, "baseImponible", formatearMonto(impuestoDeLinea.baseImponible()));
+            agregarTexto(documento, impuesto, "valor", formatearMonto(impuestoDeLinea.valor()));
             impuestos.appendChild(impuesto);
         }
         detalle.appendChild(impuestos);
@@ -112,10 +112,10 @@ final class XmlComprobanteUtil {
     }
 
     /** Agrupa los impuestos de todas las líneas de detalle por código+código de porcentaje — para el {@code <totalConImpuestos>}/{@code <impuestos>} de encabezado. */
-    static Map<String, List<Impuesto>> agruparImpuestos(Comprobante c) {
-        return c.getDetalles().stream()
-            .flatMap(d -> d.getImpuestos().stream())
-            .collect(Collectors.groupingBy(imp -> imp.codigo() + "|" + imp.codigoPorcentaje()));
+    static Map<String, List<Impuesto>> agruparImpuestos(Comprobante comprobante) {
+        return comprobante.getDetalles().stream()
+            .flatMap(detalle -> detalle.getImpuestos().stream())
+            .collect(Collectors.groupingBy(impuestoDeLinea -> impuestoDeLinea.codigo() + "|" + impuestoDeLinea.codigoPorcentaje()));
     }
 
     /**
@@ -123,12 +123,12 @@ final class XmlComprobanteUtil {
      * (Anexo 22: leyenda del régimen), en ese orden y al final de {@code <infoTributaria>}. Solo se escriben los que
      * aplican a la empresa.
      */
-    static void agregarAgenteYRegimen(Document doc, Element info, Comprobante c) {
-        if (c.getEmpresaAgenteRetencion() != null && !c.getEmpresaAgenteRetencion().isBlank()) {
-            agregarTexto(doc, info, "agenteRetencion", c.getEmpresaAgenteRetencion());
+    static void agregarAgenteYRegimen(Document documento, Element info, Comprobante comprobante) {
+        if (comprobante.getEmpresaAgenteRetencion() != null && !comprobante.getEmpresaAgenteRetencion().isBlank()) {
+            agregarTexto(documento, info, "agenteRetencion", comprobante.getEmpresaAgenteRetencion());
         }
-        if (c.getEmpresaRegimenRimpe() != null) {
-            agregarTexto(doc, info, "contribuyenteRimpe", c.getEmpresaRegimenRimpe().leyenda());
+        if (comprobante.getEmpresaRegimenRimpe() != null) {
+            agregarTexto(documento, info, "contribuyenteRimpe", comprobante.getEmpresaRegimenRimpe().leyenda());
         }
     }
 
@@ -143,31 +143,31 @@ final class XmlComprobanteUtil {
      * {@code null} si no hay nada que agregar (el tag completo es opcional
      * en el XSD del SRI).
      */
-    static Element construirInfoAdicional(Document doc, Comprobante c) {
-        boolean hayGranContribuyente = c.isEmpresaEsGranContribuyente()
-            && c.getEmpresaNumeroResolucionGranContribuyente() != null
-            && !c.getEmpresaNumeroResolucionGranContribuyente().isBlank();
-        boolean hayProveedorRuc = c.getProveedorRuc() != null && !c.getProveedorRuc().isBlank();
-        boolean hayCamposAdicionales = c.getCamposAdicionales() != null && !c.getCamposAdicionales().isEmpty();
+    static Element construirInfoAdicional(Document documento, Comprobante comprobante) {
+        boolean hayGranContribuyente = comprobante.isEmpresaEsGranContribuyente()
+            && comprobante.getEmpresaNumeroResolucionGranContribuyente() != null
+            && !comprobante.getEmpresaNumeroResolucionGranContribuyente().isBlank();
+        boolean hayProveedorRuc = comprobante.getProveedorRuc() != null && !comprobante.getProveedorRuc().isBlank();
+        boolean hayCamposAdicionales = comprobante.getCamposAdicionales() != null && !comprobante.getCamposAdicionales().isEmpty();
         if (!hayGranContribuyente && !hayProveedorRuc && !hayCamposAdicionales) {
             return null;
         }
-        Element infoAdicional = doc.createElement("infoAdicional");
+        Element infoAdicional = documento.createElement("infoAdicional");
         if (hayGranContribuyente) {
-            Element campo = doc.createElement("campoAdicional");
+            Element campo = documento.createElement("campoAdicional");
             campo.setAttribute("nombre", "Gran Contribuyente");
-            campo.setTextContent(c.getEmpresaNumeroResolucionGranContribuyente());
+            campo.setTextContent(comprobante.getEmpresaNumeroResolucionGranContribuyente());
             infoAdicional.appendChild(campo);
         }
         if (hayProveedorRuc) {
-            Element campo = doc.createElement("campoAdicional");
+            Element campo = documento.createElement("campoAdicional");
             campo.setAttribute("nombre", "RUC Proveedor");
-            campo.setTextContent(c.getProveedorRuc());
+            campo.setTextContent(comprobante.getProveedorRuc());
             infoAdicional.appendChild(campo);
         }
         if (hayCamposAdicionales) {
-            for (CampoAdicional campoAdicional : c.getCamposAdicionales()) {
-                Element campo = doc.createElement("campoAdicional");
+            for (CampoAdicional campoAdicional : comprobante.getCamposAdicionales()) {
+                Element campo = documento.createElement("campoAdicional");
                 campo.setAttribute("nombre", campoAdicional.nombre());
                 campo.setTextContent(campoAdicional.valor());
                 infoAdicional.appendChild(campo);
@@ -177,17 +177,17 @@ final class XmlComprobanteUtil {
     }
 
     /** {@code <pagos>} — solo Factura, Nota de Débito y Liquidación de Compra lo llevan (ver {@code Pago}). */
-    static Element construirPagos(Document doc, List<Pago> pagos) {
-        Element pagosEl = doc.createElement("pagos");
+    static Element construirPagos(Document documento, List<Pago> pagos) {
+        Element pagosEl = documento.createElement("pagos");
         for (Pago pago : pagos) {
-            Element pagoEl = doc.createElement("pago");
-            agregarTexto(doc, pagoEl, "formaPago", pago.formaPago());
-            agregarTexto(doc, pagoEl, "total", formatearMonto(pago.total()));
+            Element pagoEl = documento.createElement("pago");
+            agregarTexto(documento, pagoEl, "formaPago", pago.formaPago());
+            agregarTexto(documento, pagoEl, "total", formatearMonto(pago.total()));
             if (pago.plazo() != null && !pago.plazo().isBlank()) {
-                agregarTexto(doc, pagoEl, "plazo", pago.plazo());
+                agregarTexto(documento, pagoEl, "plazo", pago.plazo());
             }
             if (pago.unidadTiempo() != null && !pago.unidadTiempo().isBlank()) {
-                agregarTexto(doc, pagoEl, "unidadTiempo", pago.unidadTiempo());
+                agregarTexto(documento, pagoEl, "unidadTiempo", pago.unidadTiempo());
             }
             pagosEl.appendChild(pagoEl);
         }

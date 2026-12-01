@@ -32,15 +32,15 @@ class ApiKeyServiceRevocacionTest {
         new ApiKeyService(repositorio, null, null, null, null, null, publicador, 365);
 
     private ApiKey key(UUID dueno, String ruc, Instant vence, boolean revocada) {
-        ApiKey k = new ApiKey();
-        k.setId(UUID.randomUUID());
-        k.setUsuarioId(dueno);
-        k.setRuc(ruc);
-        k.setJti(UUID.randomUUID().toString());
-        k.setFechaExpiracion(vence);
-        k.setRevocada(revocada);
-        repositorio.guardados.put(k.getId(), k);
-        return k;
+        ApiKey apiKey = new ApiKey();
+        apiKey.setId(UUID.randomUUID());
+        apiKey.setUsuarioId(dueno);
+        apiKey.setRuc(ruc);
+        apiKey.setJti(UUID.randomUUID().toString());
+        apiKey.setFechaExpiracion(vence);
+        apiKey.setRevocada(revocada);
+        repositorio.guardados.put(apiKey.getId(), apiKey);
+        return apiKey;
     }
 
     private static <T> T esperar(Uni<T> uni) {
@@ -50,21 +50,21 @@ class ApiKeyServiceRevocacionTest {
     @Test
     void testDeberiaRevocarUnaKeyVigenteYPublicarSuJtiConSuVencimiento() {
         Instant vence = Instant.now().plusSeconds(3600);
-        ApiKey k = key(usuario, "1722039953001", vence, false);
+        ApiKey apiKey = key(usuario, "1722039953001", vence, false);
 
-        esperar(servicio.revocar(usuario, k.getId()));
+        esperar(servicio.revocar(usuario, apiKey.getId()));
 
-        assertEquals(List.of(k.getId()), repositorio.revocadas);
+        assertEquals(List.of(apiKey.getId()), repositorio.revocadas);
         assertEquals(1, publicador.avisos.size());
-        assertEquals(k.getJti(), publicador.avisos.get(0).jti());
+        assertEquals(apiKey.getJti(), publicador.avisos.get(0).jti());
         assertEquals(vence, publicador.avisos.get(0).venceEn());
     }
 
     @Test
     void testDeberiaReenviarElAvisoSinMarcarDeNuevoAlRevocarDosVeces() {
-        ApiKey k = key(usuario, "1722039953001", Instant.now().plusSeconds(3600), true);
+        ApiKey apiKey = key(usuario, "1722039953001", Instant.now().plusSeconds(3600), true);
 
-        esperar(servicio.revocar(usuario, k.getId()));
+        esperar(servicio.revocar(usuario, apiKey.getId()));
 
         assertTrue(repositorio.revocadas.isEmpty(), "ya estaba marcada");
         assertEquals(1, publicador.avisos.size(), "por si el aviso anterior no llegó");
@@ -94,15 +94,15 @@ class ApiKeyServiceRevocacionTest {
     @Test
     void testDeberiaRevocarTodasLasKeysVigentesDeEseRucYSoloDeEseAlQuitarElAcceso() {
         Instant vence = Instant.now().plusSeconds(3600);
-        ApiKey a = key(usuario, "1722039953001", vence, false);
-        ApiKey b = key(usuario, "1722039953001", vence, false);
+        ApiKey primeraApiKey = key(usuario, "1722039953001", vence, false);
+        ApiKey segundaApiKey = key(usuario, "1722039953001", vence, false);
         ApiKey otroRuc = key(usuario, "0190072002001", vence, false);
         ApiKey yaRevocada = key(usuario, "1722039953001", vence, true);
 
         esperar(servicio.revocarDeUsuarioEnRuc(usuario, "1722039953001"));
 
         assertEquals(2, repositorio.revocadas.size());
-        assertTrue(repositorio.revocadas.containsAll(List.of(a.getId(), b.getId())));
+        assertTrue(repositorio.revocadas.containsAll(List.of(primeraApiKey.getId(), segundaApiKey.getId())));
         assertEquals(2, publicador.avisos.size());
         assertTrue(!repositorio.revocadas.contains(otroRuc.getId()));
         assertTrue(!repositorio.revocadas.contains(yaRevocada.getId()));
@@ -110,13 +110,13 @@ class ApiKeyServiceRevocacionTest {
 
     @Test
     void testDeberiaPropagarElErrorParaRevertirLaTransaccionSiElAvisoNoSale() {
-        ApiKey k = key(usuario, "1722039953001", Instant.now().plusSeconds(3600), false);
+        ApiKey apiKey = key(usuario, "1722039953001", Instant.now().plusSeconds(3600), false);
         publicador.falla = true;
 
-        CompletionException e = assertThrows(CompletionException.class,
-            () -> servicio.revocar(usuario, k.getId()).subscribeAsCompletionStage().join());
+        CompletionException excepcion = assertThrows(CompletionException.class,
+            () -> servicio.revocar(usuario, apiKey.getId()).subscribeAsCompletionStage().join());
 
-        assertTrue(e.getCause() instanceof IllegalStateException);
+        assertTrue(excepcion.getCause() instanceof IllegalStateException);
     }
 
     private static final class FakeApiKeys implements ApiKeyRepository {
@@ -152,10 +152,10 @@ class ApiKeyServiceRevocacionTest {
         @Override
         public Uni<List<ApiKey>> findVigentesByUsuarioIdAndRuc(UUID usuarioId, String ruc) {
             List<ApiKey> vigentes = new ArrayList<>();
-            for (ApiKey k : guardados.values()) {
-                if (k.getUsuarioId().equals(usuarioId) && k.getRuc().equals(ruc) && !k.isRevocada()
-                        && k.getFechaExpiracion().isAfter(Instant.now())) {
-                    vigentes.add(k);
+            for (ApiKey apiKey : guardados.values()) {
+                if (apiKey.getUsuarioId().equals(usuarioId) && apiKey.getRuc().equals(ruc) && !apiKey.isRevocada()
+                        && apiKey.getFechaExpiracion().isAfter(Instant.now())) {
+                    vigentes.add(apiKey);
                 }
             }
             return Uni.createFrom().item(vigentes);

@@ -126,7 +126,7 @@ public class ImagenResource {
     private byte[] leerArchivo(SubirImagenRequest form) {
         try {
             return Files.readAllBytes(form.archivo.uploadedFile());
-        } catch (Exception e) {
+        } catch (Exception excepcion) {
             throw new ErrorNegocioException(CodigoError.ARCHIVO_IMAGEN_ILEGIBLE);
         }
     }

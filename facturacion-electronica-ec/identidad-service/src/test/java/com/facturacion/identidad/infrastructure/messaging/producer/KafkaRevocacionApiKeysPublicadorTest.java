@@ -37,7 +37,7 @@ class KafkaRevocacionApiKeysPublicadorTest {
             Thread productor = new Thread(() -> {
                 try {
                     Thread.sleep(200);
-                } catch (InterruptedException e) {
+                } catch (InterruptedException excepcion) {
                     Thread.currentThread().interrupt();
                 }
                 mensaje.ack();
@@ -55,7 +55,7 @@ class KafkaRevocacionApiKeysPublicadorTest {
         }
 
         @Override
-        public void error(Exception e) {
+        public void error(Exception excepcion) {
         }
 
         @Override
@@ -83,7 +83,7 @@ class KafkaRevocacionApiKeysPublicadorTest {
                 hiloDelContexto.complete(Thread.currentThread().getName());
                 publicador.publicar("jti-1", Instant.now().plusSeconds(60))
                     .subscribe().with(
-                        v -> hiloDeLaContinuacion.complete(Thread.currentThread().getName()),
+                        resultadoVacio -> hiloDeLaContinuacion.complete(Thread.currentThread().getName()),
                         hiloDeLaContinuacion::completeExceptionally);
             });
 
@@ -122,7 +122,7 @@ class KafkaRevocacionApiKeysPublicadorTest {
         }
 
         @Override
-        public void error(Exception e) {
+        public void error(Exception excepcion) {
         }
 
         @Override
@@ -141,9 +141,9 @@ class KafkaRevocacionApiKeysPublicadorTest {
         KafkaRevocacionApiKeysPublicador publicador =
             new KafkaRevocacionApiKeysPublicador(new EmisorSinRespuesta(), Duration.ofMillis(200));
 
-        CompletionException e = assertThrows(CompletionException.class, () -> publicador
+        CompletionException excepcion = assertThrows(CompletionException.class, () -> publicador
             .publicar("jti-3", Instant.now().plusSeconds(60)).subscribeAsCompletionStage().join());
 
-        assertTrue(e.getCause() instanceof TimeoutException, e.getCause().toString());
+        assertTrue(excepcion.getCause() instanceof TimeoutException, excepcion.getCause().toString());
     }
 }

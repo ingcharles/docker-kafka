@@ -120,9 +120,9 @@ public class JwtService implements EmisorTokens {
         try {
             return Jwts.parser().verifyWith(clavePublica).requireIssuer(JwtVerificador.EMISOR).build()
                 .parseSignedClaims(token).getPayload();
-        } catch (JwtException | IllegalArgumentException e) {
+        } catch (JwtException | IllegalArgumentException excepcion) {
             // El detalle de JJWT (firma, vencimiento, formato) no se devuelve al cliente.
-            throw new TokenInvalidoException(e, ErrorComun.TOKEN_EXPIRADO_O_INVALIDO);
+            throw new TokenInvalidoException(excepcion, ErrorComun.TOKEN_EXPIRADO_O_INVALIDO);
         }
     }
 }

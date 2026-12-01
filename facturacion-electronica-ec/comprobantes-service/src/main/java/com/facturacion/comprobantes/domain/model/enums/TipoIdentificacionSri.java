@@ -44,11 +44,11 @@ public enum TipoIdentificacionSri {
     }
 
     public static Optional<TipoIdentificacionSri> buscarPorCodigo(String codigo) {
-        return Arrays.stream(values()).filter(t -> t.codigo.equals(codigo)).findFirst();
+        return Arrays.stream(values()).filter(tipo -> tipo.codigo.equals(codigo)).findFirst();
     }
 
     /** El tipo cuyo número es exactamente {@code identificacion} (hoy solo el consumidor final). */
     public static Optional<TipoIdentificacionSri> buscarPorNumeroFijo(String identificacion) {
-        return Arrays.stream(values()).filter(t -> identificacion.equals(t.numeroFijo)).findFirst();
+        return Arrays.stream(values()).filter(tipo -> identificacion.equals(tipo.numeroFijo)).findFirst();
     }
 }

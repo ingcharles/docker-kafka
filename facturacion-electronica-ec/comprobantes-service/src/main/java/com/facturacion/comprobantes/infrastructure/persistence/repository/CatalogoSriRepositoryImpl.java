@@ -50,31 +50,31 @@ public class CatalogoSriRepositoryImpl implements CatalogoSriRepository {
                                 .flatMap(retenciones -> SustentoTributarioEntity.<SustentoTributarioEntity>listAll()
                                     .map(sustentos -> new CatalogosSriAFecha(fecha,
                                         mapear(formasPago, CatalogoSriRepositoryImpl::convertirFormaPago),
-                                        mapear(impuestos, e -> new ImpuestoRow(e.codigo, e.descripcion, e.activo)),
+                                        mapear(impuestos, entidad -> new ImpuestoRow(entidad.codigo, entidad.descripcion, entidad.activo)),
                                         mapear(tarifas, CatalogoSriRepositoryImpl::convertirTarifa),
-                                        mapear(tipos, e -> new TipoIdentificacionRow(e.codigo, e.descripcion,
-                                            e.soloFactura, e.activo)),
+                                        mapear(tipos, entidad -> new TipoIdentificacionRow(entidad.codigo, entidad.descripcion,
+                                            entidad.soloFactura, entidad.activo)),
                                         mapear(impuestosRetencion,
-                                            e -> new ImpuestoRow(e.codigo, e.descripcion, e.activo)),
+                                            entidad -> new ImpuestoRow(entidad.codigo, entidad.descripcion, entidad.activo)),
                                         mapear(retenciones, CatalogoSriRepositoryImpl::convertirRetencion),
-                                        mapear(sustentos, e -> new SustentoRow(e.codigo, e.descripcion, e.activo))))))))));
+                                        mapear(sustentos, entidad -> new SustentoRow(entidad.codigo, entidad.descripcion, entidad.activo))))))))));
     }
 
     private static <E, R> List<R> mapear(List<E> entidades, Function<E, R> mapeo) {
         return entidades.stream().map(mapeo).toList();
     }
 
-    private static FormaPagoRow convertirFormaPago(FormaPagoEntity e) {
-        return new FormaPagoRow(e.codigo, e.descripcion, e.vigenteDesde, e.vigenteHasta, e.activo);
+    private static FormaPagoRow convertirFormaPago(FormaPagoEntity entidad) {
+        return new FormaPagoRow(entidad.codigo, entidad.descripcion, entidad.vigenteDesde, entidad.vigenteHasta, entidad.activo);
     }
 
-    private static TarifaRow convertirTarifa(TarifaImpuestoEntity e) {
-        return new TarifaRow(e.impuestoCodigo, e.codigoPorcentaje, e.descripcion, e.tarifa,
-            TipoTarifa.valueOf(e.tipoTarifa), e.vigenteDesde, e.vigenteHasta, e.activo);
+    private static TarifaRow convertirTarifa(TarifaImpuestoEntity entidad) {
+        return new TarifaRow(entidad.impuestoCodigo, entidad.codigoPorcentaje, entidad.descripcion, entidad.tarifa,
+            TipoTarifa.valueOf(entidad.tipoTarifa), entidad.vigenteDesde, entidad.vigenteHasta, entidad.activo);
     }
 
-    private static RetencionRow convertirRetencion(RetencionEntity e) {
-        return new RetencionRow(e.impuestoCodigo, e.codigo, e.vigenteDesde, e.descripcion, e.porcentaje,
-            e.vigenteHasta, e.activo);
+    private static RetencionRow convertirRetencion(RetencionEntity entidad) {
+        return new RetencionRow(entidad.impuestoCodigo, entidad.codigo, entidad.vigenteDesde, entidad.descripcion, entidad.porcentaje,
+            entidad.vigenteHasta, entidad.activo);
     }
 }

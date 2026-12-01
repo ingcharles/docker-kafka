@@ -41,10 +41,10 @@ public class ReenvioNotificacionService {
     @WithTransaction
     public Uni<Void> reenviarCorreo(UUID comprobanteId, String empresaRuc) {
         return comprobanteRepository.findById(comprobanteId)
-            .onItem().transform(c -> c != null && c.getEmpresaRuc().equals(empresaRuc) ? c : null)
+            .onItem().transform(comprobante -> comprobante != null && comprobante.getEmpresaRuc().equals(empresaRuc) ? comprobante : null)
             .onItem().ifNull().failWith(() -> new NotFoundException(CodigoError.COMPROBANTE_NO_ENCONTRADO, comprobanteId))
             .onItem().invoke(ReenvioNotificacionService::exigirReenviable)
-            .chain(c -> salientes.registrar(eventos.construirEventoAutorizado(c)));
+            .chain(comprobante -> salientes.registrar(eventos.construirEventoAutorizado(comprobante)));
     }
 
     /** Solo se reenvía lo que el SRI ya autorizó, que tiene RIDE y un correo del receptor al cual enviarlo. */

@@ -105,8 +105,8 @@ public class LogoEmpresaService {
         if (contenido.length < firma.length) {
             return false;
         }
-        for (int i = 0; i < firma.length; i++) {
-            if (contenido[i] != firma[i]) {
+        for (int indice = 0; indice < firma.length; indice++) {
+            if (contenido[indice] != firma[indice]) {
                 return false;
             }
         }

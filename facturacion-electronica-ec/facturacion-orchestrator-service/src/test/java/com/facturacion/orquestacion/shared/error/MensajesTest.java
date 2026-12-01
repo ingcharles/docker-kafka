@@ -28,7 +28,7 @@ class MensajesTest {
     void testDeberiaNoAcumularMensajesSinUso() {
         Set<String> usadas = Arrays.stream(CodigoError.values()).map(CodigoError::claveMensaje)
             .collect(Collectors.toSet());
-        Arrays.stream(OrquestacionError.values()).forEach(e -> usadas.add(e.claveMensaje()));
+        Arrays.stream(OrquestacionError.values()).forEach(error -> usadas.add(error.claveMensaje()));
         Set<String> sobrantes = new HashSet<>(Mensajes.listarClaves());
         sobrantes.removeAll(usadas);
         assertTrue(sobrantes.isEmpty(), "Claves sin código de error: " + sobrantes);

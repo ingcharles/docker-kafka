@@ -19,5 +19,5 @@ public interface ItemLocalRepository {
      * {@code ruc} indicado (el catálogo es multi-tenant, una empresa nunca
      * puede facturar con el ítem de otro).
      */
-    Uni<Map<UUID, ItemLocal>> findByIdsAndRuc(Set<UUID> ids, String ruc);
+    Uni<Map<UUID, ItemLocal>> findByIdsAndRuc(Set<UUID> identificadores, String ruc);
 }

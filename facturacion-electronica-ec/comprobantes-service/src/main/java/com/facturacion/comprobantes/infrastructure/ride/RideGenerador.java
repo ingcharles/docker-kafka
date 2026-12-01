@@ -90,7 +90,7 @@ public class RideGenerador implements GeneradorRide {
     private static final class Lienzo implements AutoCloseable {
         private final PDDocument documento;
         private PDPageContentStream flujo;
-        private float y;
+        private float posicionVertical;
 
         Lienzo(PDDocument documento) throws IOException {
             this.documento = documento;
@@ -104,7 +104,7 @@ public class RideGenerador implements GeneradorRide {
             PDPage pagina = new PDPage(PDRectangle.A4);
             documento.addPage(pagina);
             flujo = new PDPageContentStream(documento, pagina);
-            y = ALTO_PAGINA - MARGEN;
+            posicionVertical = ALTO_PAGINA - MARGEN;
         }
 
         @Override
@@ -124,25 +124,25 @@ public class RideGenerador implements GeneradorRide {
      *                  {@code null} o no es un hex válido se usa el rojo por defecto.
      */
     @Override
-    public byte[] generar(Comprobante c, String colorRide, byte[] logo, CatalogosSriAFecha catalogos) {
+    public byte[] generar(Comprobante comprobante, String colorRide, byte[] logo, CatalogosSriAFecha catalogos) {
         try (PDDocument documento = new PDDocument()) {
             try (Lienzo lienzo = new Lienzo(documento)) {
-                dibujarEncabezado(lienzo, c, interpretarColor(colorRide), logo);
-                if (c.getDetalles() != null && !c.getDetalles().isEmpty()) {
-                    dibujarTablaDetalle(lienzo, c);
-                    dibujarInformacionYTotales(lienzo, c, catalogos);
+                dibujarEncabezado(lienzo, comprobante, interpretarColor(colorRide), logo);
+                if (comprobante.getDetalles() != null && !comprobante.getDetalles().isEmpty()) {
+                    dibujarTablaDetalle(lienzo, comprobante);
+                    dibujarInformacionYTotales(lienzo, comprobante, catalogos);
                 }
-                if (c.getEstado() == EstadoComprobante.NO_AUTORIZADO && c.getMotivoRechazo() != null) {
+                if (comprobante.getEstado() == EstadoComprobante.NO_AUTORIZADO && comprobante.getMotivoRechazo() != null) {
                     asegurarEspacio(lienzo, 30f);
                     escribirTexto(lienzo.flujo, fuenteNegrita, 9, MARGEN, lienzo.y - 12,
-                        "NO AUTORIZADO: " + c.getMotivoRechazo());
+                        "NO AUTORIZADO: " + comprobante.getMotivoRechazo());
                 }
             }
             ByteArrayOutputStream salida = new ByteArrayOutputStream();
             documento.save(salida);
             return salida.toByteArray();
-        } catch (IOException e) {
-            throw new ErrorInternoException(e, CodigoError.RIDE_NO_GENERADO, c.getId());
+        } catch (IOException excepcion) {
+            throw new ErrorInternoException(excepcion, CodigoError.RIDE_NO_GENERADO, comprobante.getId());
         }
     }
 
@@ -150,15 +150,15 @@ public class RideGenerador implements GeneradorRide {
     // Encabezado: recuadro del emisor, recuadro del comprador y recuadro del documento
     // ---------------------------------------------------------------------------------------------------------------
 
-    private void dibujarEncabezado(Lienzo l, Comprobante c, float[] colorNumero, byte[] logo) throws IOException {
-        PDPageContentStream cs = l.flujo;
-        float arriba = l.y;
+    private void dibujarEncabezado(Lienzo lienzo, Comprobante comprobante, float[] colorNumero, byte[] logo) throws IOException {
+        PDPageContentStream flujoDeContenido = lienzo.flujo;
+        float arriba = lienzo.y;
         float xIzquierda = MARGEN;
         float xDerecha = MARGEN + ANCHO_COLUMNA_IZQUIERDA + SEPARACION;
 
-        List<Fila> filasComprador = construirFilasComprador(c);
+        List<Fila> filasComprador = construirFilasComprador(comprobante);
         // Etiquetas cortas (Fecha Emisión, Cédula/RUC, Razón Social) dejan más ancho al valor; las de una nota de crédito/débito son largas.
-        float anchoEtiquetaComprador = c.getDocModificadoNumero() == null ? 88f : ANCHO_ETIQUETA_EMISOR;
+        float anchoEtiquetaComprador = comprobante.getDocModificadoNumero() == null ? 88f : ANCHO_ETIQUETA_EMISOR;
         float anchoValorComprador = ANCHO_COLUMNA_IZQUIERDA - 16 - anchoEtiquetaComprador;
         List<List<String>> lineasComprador = new ArrayList<>();
         for (Fila fila : filasComprador) {
@@ -168,63 +168,63 @@ public class RideGenerador implements GeneradorRide {
         float altoIzquierda = ALTO_CAJA_EMISOR + SEPARACION_CAJAS + altoComprador;
         float altoDocumento = Math.max(ALTO_MINIMO_CAJA_DOCUMENTO, altoIzquierda);
 
-        dibujarCajaEmisor(l, c, xIzquierda, arriba, logo);
+        dibujarCajaEmisor(lienzo, comprobante, xIzquierda, arriba, logo);
 
         float yComprador = arriba - ALTO_CAJA_EMISOR - SEPARACION_CAJAS;
-        dibujarCajaRedondeada(cs, xIzquierda, yComprador - altoComprador, ANCHO_COLUMNA_IZQUIERDA, altoComprador);
-        float y = yComprador - MARGEN_SUPERIOR_COMPRADOR;
-        for (int i = 0; i < filasComprador.size(); i++) {
-            y = dibujarFilaLineas(cs, xIzquierda + 8, y, anchoEtiquetaComprador, filasComprador.get(i).etiqueta(),
-                lineasComprador.get(i), TAMANO_COMPRADOR);
+        dibujarCajaRedondeada(flujoDeContenido, xIzquierda, yComprador - altoComprador, ANCHO_COLUMNA_IZQUIERDA, altoComprador);
+        float posicionVertical = yComprador - MARGEN_SUPERIOR_COMPRADOR;
+        for (int indice = 0; indice < filasComprador.size(); indice++) {
+            posicionVertical = dibujarFilaLineas(flujoDeContenido, xIzquierda + 8, posicionVertical, anchoEtiquetaComprador, filasComprador.get(indice).etiqueta(),
+                lineasComprador.get(indice), TAMANO_COMPRADOR);
         }
 
-        dibujarCajaRedondeada(cs, xDerecha, arriba - altoDocumento, ANCHO_COLUMNA_DERECHA, altoDocumento);
-        dibujarCajaDocumento(cs, c, colorNumero, xDerecha, arriba);
+        dibujarCajaRedondeada(flujoDeContenido, xDerecha, arriba - altoDocumento, ANCHO_COLUMNA_DERECHA, altoDocumento);
+        dibujarCajaDocumento(flujoDeContenido, comprobante, colorNumero, xDerecha, arriba);
 
-        l.y = arriba - altoDocumento - 12;
+        lienzo.y = arriba - altoDocumento - 12;
     }
 
-    private void dibujarCajaEmisor(Lienzo l, Comprobante c, float x, float arriba, byte[] logo) throws IOException {
-        PDPageContentStream cs = l.flujo;
-        dibujarCajaRedondeada(cs, x, arriba - ALTO_CAJA_EMISOR, ANCHO_COLUMNA_IZQUIERDA, ALTO_CAJA_EMISOR);
-        float centro = x + ANCHO_COLUMNA_IZQUIERDA / 2;
-        float y = arriba - 36;
-        PDImageXObject imagen = cargarLogo(l.documento, logo);
+    private void dibujarCajaEmisor(Lienzo lienzo, Comprobante comprobante, float posicionHorizontal, float arriba, byte[] logo) throws IOException {
+        PDPageContentStream flujoDeContenido = lienzo.flujo;
+        dibujarCajaRedondeada(flujoDeContenido, posicionHorizontal, arriba - ALTO_CAJA_EMISOR, ANCHO_COLUMNA_IZQUIERDA, ALTO_CAJA_EMISOR);
+        float centro = posicionHorizontal + ANCHO_COLUMNA_IZQUIERDA / 2;
+        float posicionVertical = arriba - 36;
+        PDImageXObject imagen = cargarLogo(lienzo.documento, logo);
         if (imagen != null) {
-            dibujarLogo(cs, imagen, x, arriba);
-        } else if (c.getEmpresaNombreComercial() != null && !c.getEmpresaNombreComercial().isBlank()) {
+            dibujarLogo(flujoDeContenido, imagen, posicionHorizontal, arriba);
+        } else if (comprobante.getEmpresaNombreComercial() != null && !comprobante.getEmpresaNombreComercial().isBlank()) {
             // Sin logo: el nombre comercial ocupa el espacio de la marca.
-            for (String linea : ajustar(c.getEmpresaNombreComercial(), fuenteNegrita, 15, ANCHO_COLUMNA_IZQUIERDA - 24)) {
-                escribirTextoCentrado(cs, fuenteNegrita, 15, centro, y, linea);
-                y -= 18;
+            for (String linea : ajustar(comprobante.getEmpresaNombreComercial(), fuenteNegrita, 15, ANCHO_COLUMNA_IZQUIERDA - 24)) {
+                escribirTextoCentrado(flujoDeContenido, fuenteNegrita, 15, centro, posicionVertical, linea);
+                posicionVertical -= 18;
             }
         }
         // Con logo, la razón social empieza debajo de la imagen (que llega hasta arriba - 96).
-        y = Math.min(y, imagen != null ? arriba - 112 : arriba - 100);
-        for (String linea : ajustar(c.getEmpresaRazonSocial(), fuenteNegrita, 10.5f, ANCHO_COLUMNA_IZQUIERDA - 20)) {
-            escribirTextoCentrado(cs, fuenteNegrita, 10.5f, centro, y, linea);
-            y -= 13;
+        posicionVertical = Math.min(posicionVertical, imagen != null ? arriba - 112 : arriba - 100);
+        for (String linea : ajustar(comprobante.getEmpresaRazonSocial(), fuenteNegrita, 10.5f, ANCHO_COLUMNA_IZQUIERDA - 20)) {
+            escribirTextoCentrado(flujoDeContenido, fuenteNegrita, 10.5f, centro, posicionVertical, linea);
+            posicionVertical -= 13;
         }
-        y -= 8;
+        posicionVertical -= 8;
         List<Fila> datos = new ArrayList<>();
-        datos.add(new Fila("Dirección Matriz:", c.getEmpresaDireccionMatriz()));
-        if (c.getDireccionEstablecimiento() != null && !c.getDireccionEstablecimiento().isBlank()) {
-            datos.add(new Fila("Dirección Sucursal:", c.getDireccionEstablecimiento()));
+        datos.add(new Fila("Dirección Matriz:", comprobante.getEmpresaDireccionMatriz()));
+        if (comprobante.getDireccionEstablecimiento() != null && !comprobante.getDireccionEstablecimiento().isBlank()) {
+            datos.add(new Fila("Dirección Sucursal:", comprobante.getDireccionEstablecimiento()));
         }
-        if (c.isEmpresaContribuyenteEspecial() && c.getEmpresaNumeroContribuyenteEspecial() != null) {
-            datos.add(new Fila("Contribuyente Especial Nro:", c.getEmpresaNumeroContribuyenteEspecial()));
+        if (comprobante.isEmpresaContribuyenteEspecial() && comprobante.getEmpresaNumeroContribuyenteEspecial() != null) {
+            datos.add(new Fila("Contribuyente Especial Nro:", comprobante.getEmpresaNumeroContribuyenteEspecial()));
         }
-        datos.add(new Fila("Obligado A Llevar Contabilidad:", c.isEmpresaObligadoContabilidad() ? "SI" : "NO"));
+        datos.add(new Fila("Obligado A Llevar Contabilidad:", comprobante.isEmpresaObligadoContabilidad() ? "SI" : "NO"));
         // Anexo 21 y Anexo 22: la leyenda va completa en negrita, sin valor aparte.
-        if (c.getEmpresaAgenteRetencion() != null && !c.getEmpresaAgenteRetencion().isBlank()) {
-            datos.add(new Fila("Agente de Retención Resolución No. " + c.getEmpresaAgenteRetencion(), ""));
+        if (comprobante.getEmpresaAgenteRetencion() != null && !comprobante.getEmpresaAgenteRetencion().isBlank()) {
+            datos.add(new Fila("Agente de Retención Resolución No. " + comprobante.getEmpresaAgenteRetencion(), ""));
         }
-        if (c.getEmpresaRegimenRimpe() != null) {
-            datos.add(new Fila(c.getEmpresaRegimenRimpe().leyenda(), ""));
+        if (comprobante.getEmpresaRegimenRimpe() != null) {
+            datos.add(new Fila(comprobante.getEmpresaRegimenRimpe().leyenda(), ""));
         }
         for (Fila dato : datos) {
             List<String> lineas = ajustar(dato.valor(), fuenteNormal, 7, ANCHO_COLUMNA_IZQUIERDA - 16 - ANCHO_ETIQUETA_EMISOR);
-            y = dibujarFilaLineas(cs, x + 8, y, ANCHO_ETIQUETA_EMISOR, dato.etiqueta(), lineas.isEmpty() ? List.of("") : lineas, 7);
+            posicionVertical = dibujarFilaLineas(flujoDeContenido, posicionHorizontal + 8, posicionVertical, ANCHO_ETIQUETA_EMISOR, dato.etiqueta(), lineas.isEmpty() ? List.of("") : lineas, 7);
         }
     }
 
@@ -235,80 +235,80 @@ public class RideGenerador implements GeneradorRide {
         }
         try {
             return PDImageXObject.createFromByteArray(documento, logo, "logo");
-        } catch (IOException | RuntimeException e) {
+        } catch (IOException | RuntimeException excepcion) {
             return null;
         }
     }
 
     /** Centrado en la parte alta del recuadro del emisor, a escala: nunca deformado y sin pasar de 2x su tamaño. */
-    private void dibujarLogo(PDPageContentStream cs, PDImageXObject imagen, float x, float arriba) throws IOException {
+    private void dibujarLogo(PDPageContentStream flujoDeContenido, PDImageXObject imagen, float posicionHorizontal, float arriba) throws IOException {
         float anchoMaximo = ANCHO_COLUMNA_IZQUIERDA - 28;
         float altoMaximo = 84f;
         float escala = Math.min(2f, Math.min(anchoMaximo / imagen.getWidth(), altoMaximo / imagen.getHeight()));
         float ancho = imagen.getWidth() * escala;
         float alto = imagen.getHeight() * escala;
-        cs.drawImage(imagen, x + (ANCHO_COLUMNA_IZQUIERDA - ancho) / 2, arriba - 12 - alto, ancho, alto);
+        flujoDeContenido.drawImage(imagen, posicionHorizontal + (ANCHO_COLUMNA_IZQUIERDA - ancho) / 2, arriba - 12 - alto, ancho, alto);
     }
 
-    private void dibujarCajaDocumento(PDPageContentStream cs, Comprobante c, float[] colorNumero, float x,
+    private void dibujarCajaDocumento(PDPageContentStream flujoDeContenido, Comprobante comprobante, float[] colorNumero, float posicionHorizontal,
             float arriba) throws IOException {
-        float centro = x + ANCHO_COLUMNA_DERECHA / 2;
-        float y = arriba - 30;
-        escribirTextoCentrado(cs, fuenteNegrita, 15, centro, y, "R.U.C.:  " + c.getEmpresaRuc());
-        y -= 32;
-        String tipo = obtenerEtiquetaTipo(c);
-        escribirTextoCentrado(cs, fuenteNegrita, calcularTamanoQueCabe(fuenteNegrita, tipo, 24, ANCHO_COLUMNA_DERECHA - 20), centro, y, tipo);
-        y -= 28;
-        cs.setNonStrokingColor(colorNumero[0], colorNumero[1], colorNumero[2]);
-        escribirTextoCentrado(cs, fuenteNegrita, 15, centro, y,
-            "No. " + c.getEstablecimiento() + "-" + c.getPuntoEmision() + "-" + c.getSecuencial());
-        cs.setNonStrokingColor(0f, 0f, 0f);
-        y -= 28;
-        escribirTextoCentrado(cs, fuenteNegrita, 10, centro, y, "NÚMERO DE AUTORIZACIÓN");
-        y -= 13;
-        if (c.getNumeroAutorizacion() != null) {
-            escribirTextoCentrado(cs, fuenteNormal, 7.5f, centro, y, c.getNumeroAutorizacion());
+        float centro = posicionHorizontal + ANCHO_COLUMNA_DERECHA / 2;
+        float posicionVertical = arriba - 30;
+        escribirTextoCentrado(flujoDeContenido, fuenteNegrita, 15, centro, posicionVertical, "R.U.C.:  " + comprobante.getEmpresaRuc());
+        posicionVertical -= 32;
+        String tipo = obtenerEtiquetaTipo(comprobante);
+        escribirTextoCentrado(flujoDeContenido, fuenteNegrita, calcularTamanoQueCabe(fuenteNegrita, tipo, 24, ANCHO_COLUMNA_DERECHA - 20), centro, posicionVertical, tipo);
+        posicionVertical -= 28;
+        flujoDeContenido.setNonStrokingColor(colorNumero[0], colorNumero[1], colorNumero[2]);
+        escribirTextoCentrado(flujoDeContenido, fuenteNegrita, 15, centro, posicionVertical,
+            "No. " + comprobante.getEstablecimiento() + "-" + comprobante.getPuntoEmision() + "-" + comprobante.getSecuencial());
+        flujoDeContenido.setNonStrokingColor(0f, 0f, 0f);
+        posicionVertical -= 28;
+        escribirTextoCentrado(flujoDeContenido, fuenteNegrita, 10, centro, posicionVertical, "NÚMERO DE AUTORIZACIÓN");
+        posicionVertical -= 13;
+        if (comprobante.getNumeroAutorizacion() != null) {
+            escribirTextoCentrado(flujoDeContenido, fuenteNormal, 7.5f, centro, posicionVertical, comprobante.getNumeroAutorizacion());
         }
-        y -= 24;
-        float xValor = x + 128;
-        escribirTexto(cs, fuenteNegrita, 8.5f, x + 10, y, "FECHA Y HORA DE");
-        escribirTexto(cs, fuenteNegrita, 8.5f, x + 10, y - 10, "AUTORIZACIÓN:");
-        if (c.getFechaAutorizacion() != null) {
-            escribirTexto(cs, fuenteNormal, 9, xValor, y - 5,
-                FechasSri.formatearFechaHora(c.getFechaAutorizacion()));
+        posicionVertical -= 24;
+        float xValor = posicionHorizontal + 128;
+        escribirTexto(flujoDeContenido, fuenteNegrita, 8.5f, posicionHorizontal + 10, posicionVertical, "FECHA Y HORA DE");
+        escribirTexto(flujoDeContenido, fuenteNegrita, 8.5f, posicionHorizontal + 10, posicionVertical - 10, "AUTORIZACIÓN:");
+        if (comprobante.getFechaAutorizacion() != null) {
+            escribirTexto(flujoDeContenido, fuenteNormal, 9, xValor, posicionVertical - 5,
+                FechasSri.formatearFechaHora(comprobante.getFechaAutorizacion()));
         }
-        y -= 26;
-        escribirTexto(cs, fuenteNegrita, 8.5f, x + 10, y, "AMBIENTE:");
-        escribirTexto(cs, fuenteNormal, 9, xValor, y, c.getAmbiente() == AmbienteSri.PRUEBAS ? "PRUEBAS" : "PRODUCCION");
-        y -= 13;
-        escribirTexto(cs, fuenteNegrita, 8.5f, x + 10, y, "EMISIÓN:");
-        escribirTexto(cs, fuenteNormal, 9, xValor, y, "NORMAL");
-        y -= 22;
-        escribirTextoCentrado(cs, fuenteNegrita, 10, centro, y, "CLAVE DE ACCESO");
-        y -= 6;
-        dibujarCodigoBarras(cs, c.getClaveAcceso(), x + 12, y, ANCHO_COLUMNA_DERECHA - 24, ALTO_CODIGO_BARRAS);
-        y -= ALTO_CODIGO_BARRAS + 10;
-        escribirTextoCentrado(cs, fuenteNormal, 7.5f, centro, y, c.getClaveAcceso());
+        posicionVertical -= 26;
+        escribirTexto(flujoDeContenido, fuenteNegrita, 8.5f, posicionHorizontal + 10, posicionVertical, "AMBIENTE:");
+        escribirTexto(flujoDeContenido, fuenteNormal, 9, xValor, posicionVertical, comprobante.getAmbiente() == AmbienteSri.PRUEBAS ? "PRUEBAS" : "PRODUCCION");
+        posicionVertical -= 13;
+        escribirTexto(flujoDeContenido, fuenteNegrita, 8.5f, posicionHorizontal + 10, posicionVertical, "EMISIÓN:");
+        escribirTexto(flujoDeContenido, fuenteNormal, 9, xValor, posicionVertical, "NORMAL");
+        posicionVertical -= 22;
+        escribirTextoCentrado(flujoDeContenido, fuenteNegrita, 10, centro, posicionVertical, "CLAVE DE ACCESO");
+        posicionVertical -= 6;
+        dibujarCodigoBarras(flujoDeContenido, comprobante.getClaveAcceso(), posicionHorizontal + 12, posicionVertical, ANCHO_COLUMNA_DERECHA - 24, ALTO_CODIGO_BARRAS);
+        posicionVertical -= ALTO_CODIGO_BARRAS + 10;
+        escribirTextoCentrado(flujoDeContenido, fuenteNormal, 7.5f, centro, posicionVertical, comprobante.getClaveAcceso());
     }
 
-    private List<Fila> construirFilasComprador(Comprobante c) {
+    private List<Fila> construirFilasComprador(Comprobante comprobante) {
         List<Fila> filas = new ArrayList<>();
-        filas.add(new Fila("Fecha Emisión:", FechasSri.formatearFecha(c.getFechaEmision())));
-        if (c.getCompradorIdentificacion() != null) {
-            filas.add(new Fila("Cédula/RUC:", c.getCompradorIdentificacion()));
+        filas.add(new Fila("Fecha Emisión:", FechasSri.formatearFecha(comprobante.getFechaEmision())));
+        if (comprobante.getCompradorIdentificacion() != null) {
+            filas.add(new Fila("Cédula/RUC:", comprobante.getCompradorIdentificacion()));
         }
-        if (c.getCompradorRazonSocial() != null) {
-            filas.add(new Fila("Razón Social:", c.getCompradorRazonSocial()));
+        if (comprobante.getCompradorRazonSocial() != null) {
+            filas.add(new Fila("Razón Social:", comprobante.getCompradorRazonSocial()));
         }
-        if (c.getDocModificadoNumero() != null) {
+        if (comprobante.getDocModificadoNumero() != null) {
             filas.add(new Fila("Comprobante que se modifica:",
-                obtenerNombreTipoDocumento(c.getDocModificadoTipo()) + " " + c.getDocModificadoNumero()));
-            if (c.getDocModificadoFecha() != null) {
+                obtenerNombreTipoDocumento(comprobante.getDocModificadoTipo()) + " " + comprobante.getDocModificadoNumero()));
+            if (comprobante.getDocModificadoFecha() != null) {
                 filas.add(new Fila("Fecha Emisión (a modificar):",
-                    FechasSri.formatearFecha(c.getDocModificadoFecha())));
+                    FechasSri.formatearFecha(comprobante.getDocModificadoFecha())));
             }
-            if (c.getMotivo() != null && !c.getMotivo().isBlank()) {
-                filas.add(new Fila("Razón de Modificación:", c.getMotivo()));
+            if (comprobante.getMotivo() != null && !comprobante.getMotivo().isBlank()) {
+                filas.add(new Fila("Razón de Modificación:", comprobante.getMotivo()));
             }
         }
         return filas;
@@ -321,113 +321,113 @@ public class RideGenerador implements GeneradorRide {
         return TipoComprobante.buscarPorCodigo(codigo).map(TipoComprobante::nombre).orElse(codigo);
     }
 
-    private String obtenerEtiquetaTipo(Comprobante c) {
-        return c.getTipoComprobante().nombre();
+    private String obtenerEtiquetaTipo(Comprobante comprobante) {
+        return comprobante.getTipoComprobante().nombre();
     }
 
     /** Code 128 (el código de barras de la clave de acceso): cada módulo encendido es una barra negra. */
-    private void dibujarCodigoBarras(PDPageContentStream cs, String clave, float x, float arriba, float ancho,
+    private void dibujarCodigoBarras(PDPageContentStream flujoDeContenido, String clave, float posicionHorizontal, float arriba, float ancho,
             float alto) throws IOException {
         if (clave == null || clave.isBlank()) {
             return;
         }
         boolean[] modulos = new Code128Writer().encode(clave);
         float modulo = ancho / modulos.length;
-        cs.setNonStrokingColor(0f, 0f, 0f);
-        int i = 0;
-        while (i < modulos.length) {
-            if (!modulos[i]) {
-                i++;
+        flujoDeContenido.setNonStrokingColor(0f, 0f, 0f);
+        int indice = 0;
+        while (indice < modulos.length) {
+            if (!modulos[indice]) {
+                indice++;
                 continue;
             }
-            int inicio = i;
-            while (i < modulos.length && modulos[i]) {
-                i++;
+            int inicio = indice;
+            while (indice < modulos.length && modulos[indice]) {
+                indice++;
             }
-            cs.addRect(x + inicio * modulo, arriba - alto, (i - inicio) * modulo, alto);
+            flujoDeContenido.addRect(posicionHorizontal + inicio * modulo, arriba - alto, (indice - inicio) * modulo, alto);
         }
-        cs.fill();
+        flujoDeContenido.fill();
     }
 
     // ---------------------------------------------------------------------------------------------------------------
     // Tabla del detalle
     // ---------------------------------------------------------------------------------------------------------------
 
-    private void dibujarTablaDetalle(Lienzo l, Comprobante c) throws IOException {
-        dibujarEncabezadoTabla(l);
-        for (DetalleComprobante d : c.getDetalles()) {
+    private void dibujarTablaDetalle(Lienzo lienzo, Comprobante comprobante) throws IOException {
+        dibujarEncabezadoTabla(lienzo);
+        for (DetalleComprobante detalle : comprobante.getDetalles()) {
             String[] celdas = {
-                reemplazarNuloPorVacio(d.getCodigoPrincipal()),
-                formatearNumero(d.getCantidad(), 4),
-                reemplazarNuloPorVacio(d.getDescripcion()),
-                armarDetalleAdicional(d),
-                formatearNumero(d.getPrecioUnitario(), 4),
-                formatearDinero(d.getDescuento()),
-                formatearDinero(d.calcularPrecioTotalSinImpuesto())
+                reemplazarNuloPorVacio(detalle.getCodigoPrincipal()),
+                formatearNumero(detalle.getCantidad(), 4),
+                reemplazarNuloPorVacio(detalle.getDescripcion()),
+                armarDetalleAdicional(detalle),
+                formatearNumero(detalle.getPrecioUnitario(), 4),
+                formatearDinero(detalle.getDescuento()),
+                formatearDinero(detalle.calcularPrecioTotalSinImpuesto())
             };
             List<List<String>> lineasPorCelda = new ArrayList<>();
             int maximoLineas = 1;
-            for (int i = 0; i < celdas.length; i++) {
-                List<String> lineas = ajustar(celdas[i], fuenteNormal, TAMANO_TABLA, ANCHOS_COLUMNAS[i] - 8);
+            for (int indice = 0; indice < celdas.length; indice++) {
+                List<String> lineas = ajustar(celdas[indice], fuenteNormal, TAMANO_TABLA, ANCHOS_COLUMNAS[indice] - 8);
                 lineasPorCelda.add(lineas);
                 maximoLineas = Math.max(maximoLineas, lineas.size());
             }
             float alto = maximoLineas * INTERLINEA_TABLA + 6;
-            if (l.y - alto < MARGEN + 10) {
-                l.abrirPagina();
-                dibujarEncabezadoTabla(l);
+            if (lienzo.y - alto < MARGEN + 10) {
+                lienzo.abrirPagina();
+                dibujarEncabezadoTabla(lienzo);
             }
-            dibujarFilaTabla(l, lineasPorCelda, alto);
+            dibujarFilaTabla(lienzo, lineasPorCelda, alto);
         }
     }
 
-    private void dibujarEncabezadoTabla(Lienzo l) throws IOException {
-        PDPageContentStream cs = l.flujo;
-        float x = MARGEN;
-        cs.setLineWidth(0.8f);
-        for (int i = 0; i < TITULOS_COLUMNAS.length; i++) {
-            cs.addRect(x, l.y - ALTO_ENCABEZADO_TABLA, ANCHOS_COLUMNAS[i], ALTO_ENCABEZADO_TABLA);
-            cs.stroke();
-            List<String> lineas = ajustar(TITULOS_COLUMNAS[i], fuenteNegrita, 8, ANCHOS_COLUMNAS[i] - 6);
-            float yTexto = l.y - ALTO_ENCABEZADO_TABLA / 2 - (lineas.size() * 9f) / 2 + 7;
+    private void dibujarEncabezadoTabla(Lienzo lienzo) throws IOException {
+        PDPageContentStream flujoDeContenido = lienzo.flujo;
+        float posicionHorizontal = MARGEN;
+        flujoDeContenido.setLineWidth(0.8f);
+        for (int indice = 0; indice < TITULOS_COLUMNAS.length; indice++) {
+            flujoDeContenido.addRect(posicionHorizontal, lienzo.y - ALTO_ENCABEZADO_TABLA, ANCHOS_COLUMNAS[indice], ALTO_ENCABEZADO_TABLA);
+            flujoDeContenido.stroke();
+            List<String> lineas = ajustar(TITULOS_COLUMNAS[indice], fuenteNegrita, 8, ANCHOS_COLUMNAS[indice] - 6);
+            float yTexto = lienzo.y - ALTO_ENCABEZADO_TABLA / 2 - (lineas.size() * 9f) / 2 + 7;
             for (String linea : lineas) {
-                escribirTextoCentrado(cs, fuenteNegrita, 8, x + ANCHOS_COLUMNAS[i] / 2, yTexto, linea);
+                escribirTextoCentrado(flujoDeContenido, fuenteNegrita, 8, posicionHorizontal + ANCHOS_COLUMNAS[indice] / 2, yTexto, linea);
                 yTexto -= 9f;
             }
-            x += ANCHOS_COLUMNAS[i];
+            posicionHorizontal += ANCHOS_COLUMNAS[indice];
         }
-        l.y -= ALTO_ENCABEZADO_TABLA;
+        lienzo.y -= ALTO_ENCABEZADO_TABLA;
     }
 
-    private void dibujarFilaTabla(Lienzo l, List<List<String>> lineasPorCelda, float alto) throws IOException {
-        PDPageContentStream cs = l.flujo;
-        float x = MARGEN;
-        for (int i = 0; i < ANCHOS_COLUMNAS.length; i++) {
-            cs.addRect(x, l.y - alto, ANCHOS_COLUMNAS[i], alto);
-            cs.stroke();
-            float yTexto = l.y - 9;
-            boolean numerica = i == 1 || i >= 4;
-            for (String linea : lineasPorCelda.get(i)) {
+    private void dibujarFilaTabla(Lienzo lienzo, List<List<String>> lineasPorCelda, float alto) throws IOException {
+        PDPageContentStream flujoDeContenido = lienzo.flujo;
+        float posicionHorizontal = MARGEN;
+        for (int indice = 0; indice < ANCHOS_COLUMNAS.length; indice++) {
+            flujoDeContenido.addRect(posicionHorizontal, lienzo.y - alto, ANCHOS_COLUMNAS[indice], alto);
+            flujoDeContenido.stroke();
+            float yTexto = lienzo.y - 9;
+            boolean numerica = indice == 1 || indice >= 4;
+            for (String linea : lineasPorCelda.get(indice)) {
                 if (numerica) {
-                    escribirTextoDerecha(cs, fuenteNormal, TAMANO_TABLA, x + ANCHOS_COLUMNAS[i] - 4, yTexto, linea);
+                    escribirTextoDerecha(flujoDeContenido, fuenteNormal, TAMANO_TABLA, posicionHorizontal + ANCHOS_COLUMNAS[indice] - 4, yTexto, linea);
                 } else {
-                    escribirTexto(cs, fuenteNormal, TAMANO_TABLA, x + 4, yTexto, linea);
+                    escribirTexto(flujoDeContenido, fuenteNormal, TAMANO_TABLA, posicionHorizontal + 4, yTexto, linea);
                 }
                 yTexto -= INTERLINEA_TABLA;
             }
-            x += ANCHOS_COLUMNAS[i];
+            posicionHorizontal += ANCHOS_COLUMNAS[indice];
         }
-        l.y -= alto;
+        lienzo.y -= alto;
     }
 
     /** Código auxiliar (si existe) y los detalles adicionales de la línea ("Medida: UN, Centro Logistico: 23"). */
-    private String armarDetalleAdicional(DetalleComprobante d) {
+    private String armarDetalleAdicional(DetalleComprobante detalle) {
         List<String> partes = new ArrayList<>();
-        if (d.getCodigoAuxiliar() != null && !d.getCodigoAuxiliar().isBlank()) {
-            partes.add("Cod. Auxiliar: " + d.getCodigoAuxiliar());
+        if (detalle.getCodigoAuxiliar() != null && !detalle.getCodigoAuxiliar().isBlank()) {
+            partes.add("Cod. Auxiliar: " + detalle.getCodigoAuxiliar());
         }
-        if (d.getDetallesAdicionales() != null) {
-            d.getDetallesAdicionales().forEach(adicional -> partes.add(adicional.nombre() + ": " + reemplazarNuloPorVacio(adicional.valor())));
+        if (detalle.getDetallesAdicionales() != null) {
+            detalle.getDetallesAdicionales().forEach(adicional -> partes.add(adicional.nombre() + ": " + reemplazarNuloPorVacio(adicional.valor())));
         }
         return String.join(", ", partes);
     }
@@ -436,9 +436,9 @@ public class RideGenerador implements GeneradorRide {
     // Información adicional (izquierda) y totales (derecha)
     // ---------------------------------------------------------------------------------------------------------------
 
-    private void dibujarInformacionYTotales(Lienzo l, Comprobante c, CatalogosSriAFecha catalogos) throws IOException {
-        List<Fila> info = construirInformacionAdicional(c, catalogos);
-        List<String[]> totales = construirTotales(c);
+    private void dibujarInformacionYTotales(Lienzo lienzo, Comprobante comprobante, CatalogosSriAFecha catalogos) throws IOException {
+        List<Fila> info = construirInformacionAdicional(comprobante, catalogos);
+        List<String[]> totales = construirTotales(comprobante);
 
         float altoInfo = 0;
         List<List<String>> lineasInfo = new ArrayList<>();
@@ -453,72 +453,72 @@ public class RideGenerador implements GeneradorRide {
         }
         float altoTotales = totales.size() * ALTO_FILA_TOTAL;
         float alto = Math.max(altoInfo, altoTotales);
-        asegurarEspacio(l, alto + 8);
+        asegurarEspacio(lienzo, alto + 8);
 
-        PDPageContentStream cs = l.flujo;
-        float arriba = l.y - 6;
+        PDPageContentStream flujoDeContenido = lienzo.flujo;
+        float arriba = lienzo.y - 6;
 
         if (!info.isEmpty()) {
-            dibujarInformacionAdicional(cs, info, lineasInfo, MARGEN, arriba);
+            dibujarInformacionAdicional(flujoDeContenido, info, lineasInfo, MARGEN, arriba);
         }
 
         float xTotales = MARGEN + ANCHO_UTIL - ANCHO_TOTALES;
-        cs.setLineWidth(0.8f);
-        float y = arriba;
+        flujoDeContenido.setLineWidth(0.8f);
+        float posicionVertical = arriba;
         for (String[] fila : totales) {
-            cs.addRect(xTotales, y - ALTO_FILA_TOTAL, ANCHO_ETIQUETA_TOTAL, ALTO_FILA_TOTAL);
-            cs.addRect(xTotales + ANCHO_ETIQUETA_TOTAL, y - ALTO_FILA_TOTAL, ANCHO_TOTALES - ANCHO_ETIQUETA_TOTAL,
+            flujoDeContenido.addRect(xTotales, posicionVertical - ALTO_FILA_TOTAL, ANCHO_ETIQUETA_TOTAL, ALTO_FILA_TOTAL);
+            flujoDeContenido.addRect(xTotales + ANCHO_ETIQUETA_TOTAL, posicionVertical - ALTO_FILA_TOTAL, ANCHO_TOTALES - ANCHO_ETIQUETA_TOTAL,
                 ALTO_FILA_TOTAL);
-            cs.stroke();
-            escribirTexto(cs, fuenteNegrita, 7, xTotales + 4, y - 9.5f, fila[0]);
-            escribirTextoDerecha(cs, fuenteNormal, 8, xTotales + ANCHO_TOTALES - 4, y - 9.5f, fila[1]);
-            y -= ALTO_FILA_TOTAL;
+            flujoDeContenido.stroke();
+            escribirTexto(flujoDeContenido, fuenteNegrita, 7, xTotales + 4, posicionVertical - 9.5f, fila[0]);
+            escribirTextoDerecha(flujoDeContenido, fuenteNormal, 8, xTotales + ANCHO_TOTALES - 4, posicionVertical - 9.5f, fila[1]);
+            posicionVertical -= ALTO_FILA_TOTAL;
         }
-        l.y = arriba - alto;
+        lienzo.y = arriba - alto;
     }
 
-    private void dibujarInformacionAdicional(PDPageContentStream cs, List<Fila> info, List<List<String>> lineasInfo,
-            float x, float arriba) throws IOException {
+    private void dibujarInformacionAdicional(PDPageContentStream flujoDeContenido, List<Fila> info, List<List<String>> lineasInfo,
+            float posicionHorizontal, float arriba) throws IOException {
         float ancho = ANCHO_INFO_ADICIONAL - 40;
-        float y = arriba - 14;
-        escribirTextoCentrado(cs, fuenteNegrita, 11, x + ancho / 2, y, "Información Adicional");
-        cs.setLineWidth(1.2f);
-        cs.moveTo(x, y - 6);
-        cs.lineTo(x + ancho, y - 6);
-        cs.stroke();
-        y -= 22;
-        for (int i = 0; i < info.size(); i++) {
-            y = dibujarFilaLineas(cs, x, y, ANCHO_ETIQUETA_INFO, info.get(i).etiqueta(), lineasInfo.get(i), 8);
-            cs.setLineWidth(0.4f);
-            cs.setLineDashPattern(new float[] {1f, 1.5f}, 0);
-            cs.moveTo(x, y + 8.5f);
-            cs.lineTo(x + ancho, y + 8.5f);
-            cs.stroke();
-            cs.setLineDashPattern(new float[] {}, 0);
-            y -= 1;
+        float posicionVertical = arriba - 14;
+        escribirTextoCentrado(flujoDeContenido, fuenteNegrita, 11, posicionHorizontal + ancho / 2, posicionVertical, "Información Adicional");
+        flujoDeContenido.setLineWidth(1.2f);
+        flujoDeContenido.moveTo(posicionHorizontal, posicionVertical - 6);
+        flujoDeContenido.lineTo(posicionHorizontal + ancho, posicionVertical - 6);
+        flujoDeContenido.stroke();
+        posicionVertical -= 22;
+        for (int indice = 0; indice < info.size(); indice++) {
+            posicionVertical = dibujarFilaLineas(flujoDeContenido, posicionHorizontal, posicionVertical, ANCHO_ETIQUETA_INFO, info.get(indice).etiqueta(), lineasInfo.get(indice), 8);
+            flujoDeContenido.setLineWidth(0.4f);
+            flujoDeContenido.setLineDashPattern(new float[] {1f, 1.5f}, 0);
+            flujoDeContenido.moveTo(posicionHorizontal, posicionVertical + 8.5f);
+            flujoDeContenido.lineTo(posicionHorizontal + ancho, posicionVertical + 8.5f);
+            flujoDeContenido.stroke();
+            flujoDeContenido.setLineDashPattern(new float[] {}, 0);
+            posicionVertical -= 1;
         }
     }
 
     /** Forma de pago, RUC proveedor (Anexo 26), Gran Contribuyente (Anexo 24) y los campos adicionales del llamador, en ese orden. */
-    private List<Fila> construirInformacionAdicional(Comprobante c, CatalogosSriAFecha catalogos) {
+    private List<Fila> construirInformacionAdicional(Comprobante comprobante, CatalogosSriAFecha catalogos) {
         List<Fila> filas = new ArrayList<>();
-        if (c.getPagos() != null) {
+        if (comprobante.getPagos() != null) {
             boolean primera = true;
-            for (var pago : c.getPagos()) {
+            for (var pago : comprobante.getPagos()) {
                 filas.add(new Fila(primera ? "Forma de Pago:" : "",
                     catalogos.obtenerDescripcionFormaPago(pago.formaPago()) + " " + formatearDinero(pago.total())));
                 primera = false;
             }
         }
-        if (c.getProveedorRuc() != null && !c.getProveedorRuc().isBlank()) {
-            filas.add(new Fila("RUC Proveedor:", c.getProveedorRuc()));
+        if (comprobante.getProveedorRuc() != null && !comprobante.getProveedorRuc().isBlank()) {
+            filas.add(new Fila("RUC Proveedor:", comprobante.getProveedorRuc()));
         }
-        if (c.isEmpresaEsGranContribuyente() && c.getEmpresaNumeroResolucionGranContribuyente() != null
-                && !c.getEmpresaNumeroResolucionGranContribuyente().isBlank()) {
-            filas.add(new Fila("Gran Contribuyente:", c.getEmpresaNumeroResolucionGranContribuyente()));
+        if (comprobante.isEmpresaEsGranContribuyente() && comprobante.getEmpresaNumeroResolucionGranContribuyente() != null
+                && !comprobante.getEmpresaNumeroResolucionGranContribuyente().isBlank()) {
+            filas.add(new Fila("Gran Contribuyente:", comprobante.getEmpresaNumeroResolucionGranContribuyente()));
         }
-        if (c.getCamposAdicionales() != null) {
-            for (var campo : c.getCamposAdicionales()) {
+        if (comprobante.getCamposAdicionales() != null) {
+            for (var campo : comprobante.getCamposAdicionales()) {
                 filas.add(new Fila(campo.nombre() + ":", reemplazarNuloPorVacio(campo.valor())));
             }
         }
@@ -526,48 +526,48 @@ public class RideGenerador implements GeneradorRide {
     }
 
     /** Resumen de totales del RIDE: las filas salen de {@link TotalesComprobante} (compartido con el ticket). */
-    private List<String[]> construirTotales(Comprobante c) {
-        return TotalesComprobante.calcular(c).stream()
-            .map(t -> new String[] {t.etiqueta(), formatearDinero(t.valor())}).toList();
+    private List<String[]> construirTotales(Comprobante comprobante) {
+        return TotalesComprobante.calcular(comprobante).stream()
+            .map(total -> new String[] {total.etiqueta(), formatearDinero(total.valor())}).toList();
     }
 
     // ---------------------------------------------------------------------------------------------------------------
     // Dibujo y formato
     // ---------------------------------------------------------------------------------------------------------------
 
-    private void asegurarEspacio(Lienzo l, float alto) throws IOException {
-        if (l.y - alto < MARGEN) {
-            l.abrirPagina();
+    private void asegurarEspacio(Lienzo lienzo, float alto) throws IOException {
+        if (lienzo.y - alto < MARGEN) {
+            lienzo.abrirPagina();
         }
     }
 
-    private void dibujarCajaRedondeada(PDPageContentStream cs, float x, float y, float ancho, float alto) throws IOException {
-        float r = RADIO_ESQUINA;
-        float k = 0.5523f * r;
-        cs.setLineWidth(0.9f);
-        cs.moveTo(x + r, y);
-        cs.lineTo(x + ancho - r, y);
-        cs.curveTo(x + ancho - r + k, y, x + ancho, y + r - k, x + ancho, y + r);
-        cs.lineTo(x + ancho, y + alto - r);
-        cs.curveTo(x + ancho, y + alto - r + k, x + ancho - r + k, y + alto, x + ancho - r, y + alto);
-        cs.lineTo(x + r, y + alto);
-        cs.curveTo(x + r - k, y + alto, x, y + alto - r + k, x, y + alto - r);
-        cs.lineTo(x, y + r);
-        cs.curveTo(x, y + r - k, x + r - k, y, x + r, y);
-        cs.closePath();
-        cs.stroke();
+    private void dibujarCajaRedondeada(PDPageContentStream flujoDeContenido, float posicionHorizontal, float posicionVertical, float ancho, float alto) throws IOException {
+        float radioEsquina = RADIO_ESQUINA;
+        float factorCurvaBezier = 0.5523f * radioEsquina;
+        flujoDeContenido.setLineWidth(0.9f);
+        flujoDeContenido.moveTo(posicionHorizontal + radioEsquina, posicionVertical);
+        flujoDeContenido.lineTo(posicionHorizontal + ancho - radioEsquina, posicionVertical);
+        flujoDeContenido.curveTo(posicionHorizontal + ancho - radioEsquina + factorCurvaBezier, posicionVertical, posicionHorizontal + ancho, posicionVertical + radioEsquina - factorCurvaBezier, posicionHorizontal + ancho, posicionVertical + radioEsquina);
+        flujoDeContenido.lineTo(posicionHorizontal + ancho, posicionVertical + alto - radioEsquina);
+        flujoDeContenido.curveTo(posicionHorizontal + ancho, posicionVertical + alto - radioEsquina + factorCurvaBezier, posicionHorizontal + ancho - radioEsquina + factorCurvaBezier, posicionVertical + alto, posicionHorizontal + ancho - radioEsquina, posicionVertical + alto);
+        flujoDeContenido.lineTo(posicionHorizontal + radioEsquina, posicionVertical + alto);
+        flujoDeContenido.curveTo(posicionHorizontal + radioEsquina - factorCurvaBezier, posicionVertical + alto, posicionHorizontal, posicionVertical + alto - radioEsquina + factorCurvaBezier, posicionHorizontal, posicionVertical + alto - radioEsquina);
+        flujoDeContenido.lineTo(posicionHorizontal, posicionVertical + radioEsquina);
+        flujoDeContenido.curveTo(posicionHorizontal, posicionVertical + radioEsquina - factorCurvaBezier, posicionHorizontal + radioEsquina - factorCurvaBezier, posicionVertical, posicionHorizontal + radioEsquina, posicionVertical);
+        flujoDeContenido.closePath();
+        flujoDeContenido.stroke();
     }
 
     /** Etiqueta en negrita y, a su derecha, el valor ya partido en líneas; devuelve la y de la fila siguiente. */
-    private float dibujarFilaLineas(PDPageContentStream cs, float x, float y, float anchoEtiqueta, String etiqueta,
+    private float dibujarFilaLineas(PDPageContentStream flujoDeContenido, float posicionHorizontal, float posicionVertical, float anchoEtiqueta, String etiqueta,
             List<String> lineas, float tamano) throws IOException {
-        escribirTexto(cs, fuenteNegrita, tamano, x, y, etiqueta);
+        escribirTexto(flujoDeContenido, fuenteNegrita, tamano, posicionHorizontal, posicionVertical, etiqueta);
         float interlinea = tamano + INTERLINEA_ADICIONAL;
         for (String linea : lineas) {
-            escribirTexto(cs, fuenteNormal, tamano, x + anchoEtiqueta, y, linea);
-            y -= interlinea;
+            escribirTexto(flujoDeContenido, fuenteNormal, tamano, posicionHorizontal + anchoEtiqueta, posicionVertical, linea);
+            posicionVertical -= interlinea;
         }
-        return y - SEPARACION_FILAS;
+        return posicionVertical - SEPARACION_FILAS;
     }
 
     /** Lo que baja {@link #filaLineas} al dibujar una fila de {@code lineas} líneas: la medida y el dibujo usan la misma cuenta. */
@@ -584,23 +584,23 @@ public class RideGenerador implements GeneradorRide {
         return Math.max(ALTO_MINIMO_CAJA_COMPRADOR, alto);
     }
 
-    private void escribirTexto(PDPageContentStream cs, PDFont fuente, float tamano, float x, float y, String texto)
+    private void escribirTexto(PDPageContentStream flujoDeContenido, PDFont fuente, float tamano, float posicionHorizontal, float posicionVertical, String texto)
             throws IOException {
-        cs.setFont(fuente, tamano);
-        cs.beginText();
-        cs.newLineAtOffset(x, y);
-        cs.showText(sanear(texto));
-        cs.endText();
+        flujoDeContenido.setFont(fuente, tamano);
+        flujoDeContenido.beginText();
+        flujoDeContenido.newLineAtOffset(posicionHorizontal, posicionVertical);
+        flujoDeContenido.showText(sanear(texto));
+        flujoDeContenido.endText();
     }
 
-    private void escribirTextoCentrado(PDPageContentStream cs, PDFont fuente, float tamano, float centro, float y,
+    private void escribirTextoCentrado(PDPageContentStream flujoDeContenido, PDFont fuente, float tamano, float centro, float posicionVertical,
             String texto) throws IOException {
-        escribirTexto(cs, fuente, tamano, centro - medirAnchoTexto(fuente, tamano, sanear(texto)) / 2, y, texto);
+        escribirTexto(flujoDeContenido, fuente, tamano, centro - medirAnchoTexto(fuente, tamano, sanear(texto)) / 2, posicionVertical, texto);
     }
 
-    private void escribirTextoDerecha(PDPageContentStream cs, PDFont fuente, float tamano, float derecha, float y,
+    private void escribirTextoDerecha(PDPageContentStream flujoDeContenido, PDFont fuente, float tamano, float derecha, float posicionVertical,
             String texto) throws IOException {
-        escribirTexto(cs, fuente, tamano, derecha - medirAnchoTexto(fuente, tamano, sanear(texto)), y, texto);
+        escribirTexto(flujoDeContenido, fuente, tamano, derecha - medirAnchoTexto(fuente, tamano, sanear(texto)), posicionVertical, texto);
     }
 
     /** El mayor tamano (hasta {@code maximo}) con el que el texto cabe en {@code ancho}; los nombres largos se achican. */
@@ -654,11 +654,11 @@ public class RideGenerador implements GeneradorRide {
 
     /** PDFBox (fuentes estándar WinAnsi) no soporta todo Unicode — se filtra a caracteres representables. */
     private String sanear(String texto) {
-        StringBuilder sb = new StringBuilder(texto.length());
+        StringBuilder constructorDeTexto = new StringBuilder(texto.length());
         for (char ch : texto.toCharArray()) {
-            sb.append(ch >= 32 && ch < 256 ? ch : '?');
+            constructorDeTexto.append(ch >= 32 && ch < 256 ? ch : '?');
         }
-        return sb.toString();
+        return constructorDeTexto.toString();
     }
 
     private String reemplazarNuloPorVacio(String valor) {
@@ -679,11 +679,11 @@ public class RideGenerador implements GeneradorRide {
     }
 
     /** Rojo por defecto si {@code hex} es {@code null} o no es un color RGB válido de 6 dígitos (con o sin '#'). */
-    private float[] interpretarColor(String hex) {
-        if (hex == null) {
+    private float[] interpretarColor(String colorHexadecimal) {
+        if (colorHexadecimal == null) {
             return COLOR_NUMERO_POR_DEFECTO;
         }
-        String limpio = hex.startsWith("#") ? hex.substring(1) : hex;
+        String limpio = colorHexadecimal.startsWith("#") ? colorHexadecimal.substring(1) : colorHexadecimal;
         if (!limpio.matches("[0-9a-fA-F]{6}")) {
             return COLOR_NUMERO_POR_DEFECTO;
         }

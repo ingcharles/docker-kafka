@@ -94,7 +94,7 @@ public class ConstructorComun {
             return List.of(new Pago(FormaPagoSri.SIN_UTILIZACION_SISTEMA_FINANCIERO.codigo(), importeTotal, null, null));
         }
         List<Pago> pagos = pagosRequest.stream()
-            .map(p -> new Pago(p.getFormaPago(), p.getTotal(), p.getPlazo(), p.getUnidadTiempo()))
+            .map(pago -> new Pago(pago.getFormaPago(), pago.getTotal(), pago.getPlazo(), pago.getUnidadTiempo()))
             .collect(Collectors.toList());
         PagosValidador.validar(pagos, importeTotal, admitePlazo, catalogos.obtenerFormasPagoVigentes());
         return pagos;
@@ -108,7 +108,7 @@ public class ConstructorComun {
     public void validarFechaDocSustento(String ddMmAaaa) {
         try {
             FechasSri.leerFecha(ddMmAaaa);
-        } catch (DateTimeParseException e) {
+        } catch (DateTimeParseException excepcion) {
             throw new ErrorNegocioException(CodigoError.FECHA_DOC_SUSTENTO_INVALIDA, ddMmAaaa);
         }
     }
@@ -118,7 +118,7 @@ public class ConstructorComun {
             return List.of();
         }
         return camposRequest.stream()
-            .map(c -> new CampoAdicional(c.getNombre(), c.getValor()))
+            .map(campoAdicional -> new CampoAdicional(campoAdicional.getNombre(), campoAdicional.getValor()))
             .collect(Collectors.toList());
     }
 
@@ -133,7 +133,7 @@ public class ConstructorComun {
         }
         try {
             return FechasSri.obtenerInicioDelDia(ddMmAaaa);
-        } catch (DateTimeParseException e) {
+        } catch (DateTimeParseException excepcion) {
             throw new ErrorNegocioException(CodigoError.FECHA_DOCUMENTO_INVALIDA, ddMmAaaa);
         }
     }
@@ -142,7 +142,7 @@ public class ConstructorComun {
     private static AmbienteSri convertirAmbiente(String texto) {
         try {
             return AmbienteSri.valueOf(texto);
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException excepcion) {
             throw new ErrorNegocioException(CodigoError.AMBIENTE_INVALIDO, texto);
         }
     }

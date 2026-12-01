@@ -32,7 +32,7 @@ public final class IdentificacionValidador {
     public static void validarMontoConsumidorFinal(String codigoTipo, BigDecimal importeTotal, BigDecimal montoMaximo,
             String campo) {
         boolean esConsumidorFinal = TipoIdentificacionSri.buscarPorCodigo(codigoTipo)
-            .filter(t -> t == TipoIdentificacionSri.CONSUMIDOR_FINAL).isPresent();
+            .filter(tipoEncontrado -> tipoEncontrado == TipoIdentificacionSri.CONSUMIDOR_FINAL).isPresent();
         if (esConsumidorFinal && importeTotal != null && importeTotal.compareTo(montoMaximo) > 0) {
             throw new ErrorNegocioException(CodigoError.CONSUMIDOR_FINAL_EXCEDE_MONTO, campo,
                 montoMaximo.toPlainString(), importeTotal.toPlainString());
@@ -53,16 +53,16 @@ public final class IdentificacionValidador {
         if (tipo.isEmpty()) {
             return;
         }
-        TipoIdentificacionSri t = tipo.get();
-        if (t.numeroFijo().isPresent() && !t.numeroFijo().get().equals(identificacion)) {
-            throw new ErrorNegocioException(CodigoError.IDENTIFICACION_FIJA_INCORRECTA, campo, t.codigo(), t.name(),
-                t.numeroFijo().get());
+        TipoIdentificacionSri tipoIdentificacion = tipo.get();
+        if (tipoIdentificacion.numeroFijo().isPresent() && !tipoIdentificacion.numeroFijo().get().equals(identificacion)) {
+            throw new ErrorNegocioException(CodigoError.IDENTIFICACION_FIJA_INCORRECTA, campo, tipoIdentificacion.codigo(), tipoIdentificacion.name(),
+                tipoIdentificacion.numeroFijo().get());
         }
-        if (t.numeroFijo().isEmpty() && t.longitudExacta() > 0
-            && (identificacion.length() != t.longitudExacta()
+        if (tipoIdentificacion.numeroFijo().isEmpty() && tipoIdentificacion.longitudExacta() > 0
+            && (identificacion.length() != tipoIdentificacion.longitudExacta()
                 || !identificacion.chars().allMatch(Character::isDigit))) {
-            throw new ErrorNegocioException(CodigoError.IDENTIFICACION_LONGITUD_INVALIDA, campo, t.name(),
-                t.longitudExacta(), identificacion);
+            throw new ErrorNegocioException(CodigoError.IDENTIFICACION_LONGITUD_INVALIDA, campo, tipoIdentificacion.name(),
+                tipoIdentificacion.longitudExacta(), identificacion);
         }
     }
 }

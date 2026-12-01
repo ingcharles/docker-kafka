@@ -97,8 +97,8 @@ public class EventosComprobante {
     private String serializar(Object valor) {
         try {
             return objectMapper.writeValueAsString(valor);
-        } catch (JsonProcessingException e) {
-            throw new ErrorInternoException(e, ErrorComun.PAYLOAD_NO_SERIALIZABLE);
+        } catch (JsonProcessingException excepcion) {
+            throw new ErrorInternoException(excepcion, ErrorComun.PAYLOAD_NO_SERIALIZABLE);
         }
     }
 }

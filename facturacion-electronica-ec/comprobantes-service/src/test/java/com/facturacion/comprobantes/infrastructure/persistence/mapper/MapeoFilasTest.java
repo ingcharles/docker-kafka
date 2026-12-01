@@ -36,9 +36,9 @@ class MapeoFilasTest {
 
         List<ComprobantePagoEntity> filas = comprobanteMapper.escribirPagos(pagos);
 
-        assertEquals(List.of(0, 1, 2), filas.stream().map(f -> f.orden).toList());
-        assertTrue(filas.stream().allMatch(f -> f.id != null), "todas las filas tienen id");
-        assertEquals(3, new HashSet<>(filas.stream().map(f -> f.id).toList()).size(), "ids únicos");
+        assertEquals(List.of(0, 1, 2), filas.stream().map(fila -> fila.orden).toList());
+        assertTrue(filas.stream().allMatch(fila -> fila.id != null), "todas las filas tienen id");
+        assertEquals(3, new HashSet<>(filas.stream().map(fila -> fila.id).toList()).size(), "ids únicos");
         assertEquals(0, new BigDecimal("30").compareTo(filas.get(1).plazo));
         assertNull(filas.get(0).plazo);
         assertEquals(pagos, comprobanteMapper.leerPagos(filas));
@@ -76,7 +76,7 @@ class MapeoFilasTest {
 
         List<DetalleImpuestoEntity> filas = detalleMapper.escribirImpuestos(impuestos);
 
-        assertEquals(List.of(0, 1), filas.stream().map(f -> f.orden).toList());
+        assertEquals(List.of(0, 1), filas.stream().map(fila -> fila.orden).toList());
         // la base se conserva sin redondear (numeric(22,8) en la base)
         assertEquals(0, new BigDecimal("100.12345678").compareTo(filas.get(0).baseImponible));
         assertNull(filas.get(0).docSustentoFecha);

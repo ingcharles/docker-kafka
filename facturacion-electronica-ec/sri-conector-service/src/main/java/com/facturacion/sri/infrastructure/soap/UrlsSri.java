@@ -43,7 +43,7 @@ final class UrlsSri {
         URI uri;
         try {
             uri = URI.create(url);
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException excepcion) {
             return false;
         }
         if (hostsPermitidos.contains("*")) {
@@ -54,13 +54,13 @@ final class UrlsSri {
         }
         String host = uri.getHost().toLowerCase(Locale.ROOT);
         for (String patron : hostsPermitidos) {
-            String p = patron.trim().toLowerCase(Locale.ROOT);
-            if (p.startsWith("*.")) {
-                String dominio = p.substring(2);
+            String patronEnMinusculas = patron.trim().toLowerCase(Locale.ROOT);
+            if (patronEnMinusculas.startsWith("*.")) {
+                String dominio = patronEnMinusculas.substring(2);
                 if (host.equals(dominio) || host.endsWith("." + dominio)) {
                     return true;
                 }
-            } else if (host.equals(p)) {
+            } else if (host.equals(patronEnMinusculas)) {
                 return true;
             }
         }

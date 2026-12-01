@@ -33,6 +33,6 @@ public enum Catalogo {
     }
 
     public static Optional<Catalogo> buscarPorNombre(String nombre) {
-        return Arrays.stream(values()).filter(c -> c.nombre.equals(nombre)).findFirst();
+        return Arrays.stream(values()).filter(catalogo -> catalogo.nombre.equals(nombre)).findFirst();
     }
 }

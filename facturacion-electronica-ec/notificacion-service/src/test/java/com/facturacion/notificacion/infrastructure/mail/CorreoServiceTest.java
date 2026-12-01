@@ -41,11 +41,11 @@ class CorreoServiceTest {
     /** Mailer de prueba: o contesta enseguida o no contesta nunca (un SMTP colgado). */
     private CorreoService servicio(boolean contesta) {
         ReactiveMailer mailer = (ReactiveMailer) Proxy.newProxyInstance(getClass().getClassLoader(),
-            new Class<?>[] {ReactiveMailer.class}, (proxy, metodo, args) -> {
+            new Class<?>[] {ReactiveMailer.class}, (proxy, metodo, argumentos) -> {
                 if (!metodo.getName().equals("send")) {
                     throw new UnsupportedOperationException(metodo.getName());
                 }
-                for (Object mail : (Mail[]) args[0]) {
+                for (Object mail : (Mail[]) argumentos[0]) {
                     enviados.add((Mail) mail);
                 }
                 return contesta ? Uni.createFrom().voidItem() : Uni.createFrom().nothing();
@@ -154,9 +154,9 @@ class CorreoServiceTest {
 
     @Test
     void testDeberiaFallarElEnvioAlVencerElPlazoSiElSmtpNoContesta() {
-        CompletionException e = assertThrows(CompletionException.class, () -> enviar(servicio(false),
+        CompletionException excepcion = assertThrows(CompletionException.class, () -> enviar(servicio(false),
             CorreoSalida.Ajustes.ninguno()).subscribeAsCompletionStage().join());
 
-        assertTrue(e.getCause() instanceof TimeoutException, e.getCause().toString());
+        assertTrue(excepcion.getCause() instanceof TimeoutException, excepcion.getCause().toString());
     }
 }

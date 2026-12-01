@@ -83,6 +83,6 @@ public class AccesoEmpresa {
                 ? Uni.createFrom().failure(new NotFoundException(CodigoError.IMAGEN_NO_ENCONTRADA, imagenId))
                 : exigirItem(imagen.getItemId())
                     .onFailure(NotFoundException.class)
-                    .transform(e -> new NotFoundException(CodigoError.IMAGEN_NO_ENCONTRADA, imagenId)));
+                    .transform(falla -> new NotFoundException(CodigoError.IMAGEN_NO_ENCONTRADA, imagenId)));
     }
 }

@@ -38,110 +38,110 @@ public class GeneradorXmlRetencion implements GeneradorXmlComprobante {
     }
 
     @Override
-    public String generar(Comprobante c) {
+    public String generar(Comprobante comprobante) {
         try {
-            Document doc = XmlComprobanteUtil.crearDocumento();
+            Document documento = XmlComprobanteUtil.crearDocumento();
 
-            Element raiz = doc.createElement("comprobanteRetencion");
+            Element raiz = documento.createElement("comprobanteRetencion");
             raiz.setAttribute("id", "comprobante");
             raiz.setAttribute("version", VERSION_XSD);
-            doc.appendChild(raiz);
+            documento.appendChild(raiz);
 
-            raiz.appendChild(construirInfoTributaria(doc, c));
-            raiz.appendChild(construirInfoCompRetencion(doc, c));
-            raiz.appendChild(construirDocsSustento(doc, c));
-            Element infoAdicional = XmlComprobanteUtil.construirInfoAdicional(doc, c);
+            raiz.appendChild(construirInfoTributaria(documento, comprobante));
+            raiz.appendChild(construirInfoCompRetencion(documento, comprobante));
+            raiz.appendChild(construirDocsSustento(documento, comprobante));
+            Element infoAdicional = XmlComprobanteUtil.construirInfoAdicional(documento, comprobante);
             if (infoAdicional != null) {
                 raiz.appendChild(infoAdicional);
             }
 
-            return XmlComprobanteUtil.serializar(doc);
-        } catch (Exception e) {
-            throw new ErrorInternoException(e, CodigoError.XML_NO_GENERADO, c.getTipoComprobante().nombre(), c.getId());
+            return XmlComprobanteUtil.serializar(documento);
+        } catch (Exception excepcion) {
+            throw new ErrorInternoException(excepcion, CodigoError.XML_NO_GENERADO, comprobante.getTipoComprobante().nombre(), comprobante.getId());
         }
     }
 
-    private Element construirInfoTributaria(Document doc, Comprobante c) {
-        Element info = doc.createElement("infoTributaria");
-        XmlComprobanteUtil.agregarTexto(doc, info, "ambiente", c.getAmbiente().codigo());
-        XmlComprobanteUtil.agregarTexto(doc, info, "tipoEmision", "1");
-        XmlComprobanteUtil.agregarTexto(doc, info, "razonSocial", c.getEmpresaRazonSocial());
-        if (c.getEmpresaNombreComercial() != null && !c.getEmpresaNombreComercial().isBlank()) {
-            XmlComprobanteUtil.agregarTexto(doc, info, "nombreComercial", c.getEmpresaNombreComercial());
+    private Element construirInfoTributaria(Document documento, Comprobante comprobante) {
+        Element info = documento.createElement("infoTributaria");
+        XmlComprobanteUtil.agregarTexto(documento, info, "ambiente", comprobante.getAmbiente().codigo());
+        XmlComprobanteUtil.agregarTexto(documento, info, "tipoEmision", "1");
+        XmlComprobanteUtil.agregarTexto(documento, info, "razonSocial", comprobante.getEmpresaRazonSocial());
+        if (comprobante.getEmpresaNombreComercial() != null && !comprobante.getEmpresaNombreComercial().isBlank()) {
+            XmlComprobanteUtil.agregarTexto(documento, info, "nombreComercial", comprobante.getEmpresaNombreComercial());
         }
-        XmlComprobanteUtil.agregarTexto(doc, info, "ruc", c.getEmpresaRuc());
-        XmlComprobanteUtil.agregarTexto(doc, info, "claveAcceso", c.getClaveAcceso());
-        XmlComprobanteUtil.agregarTexto(doc, info, "codDoc", TipoComprobante.RETENCION.codigo());
-        XmlComprobanteUtil.agregarTexto(doc, info, "estab", c.getEstablecimiento());
-        XmlComprobanteUtil.agregarTexto(doc, info, "ptoEmi", c.getPuntoEmision());
-        XmlComprobanteUtil.agregarTexto(doc, info, "secuencial", c.getSecuencial());
-        XmlComprobanteUtil.agregarTexto(doc, info, "dirMatriz", c.getEmpresaDireccionMatriz());
-        XmlComprobanteUtil.agregarAgenteYRegimen(doc, info, c);
+        XmlComprobanteUtil.agregarTexto(documento, info, "ruc", comprobante.getEmpresaRuc());
+        XmlComprobanteUtil.agregarTexto(documento, info, "claveAcceso", comprobante.getClaveAcceso());
+        XmlComprobanteUtil.agregarTexto(documento, info, "codDoc", TipoComprobante.RETENCION.codigo());
+        XmlComprobanteUtil.agregarTexto(documento, info, "estab", comprobante.getEstablecimiento());
+        XmlComprobanteUtil.agregarTexto(documento, info, "ptoEmi", comprobante.getPuntoEmision());
+        XmlComprobanteUtil.agregarTexto(documento, info, "secuencial", comprobante.getSecuencial());
+        XmlComprobanteUtil.agregarTexto(documento, info, "dirMatriz", comprobante.getEmpresaDireccionMatriz());
+        XmlComprobanteUtil.agregarAgenteYRegimen(documento, info, comprobante);
         return info;
     }
 
-    private Element construirInfoCompRetencion(Document doc, Comprobante c) {
-        Element info = doc.createElement("infoCompRetencion");
-        XmlComprobanteUtil.agregarTexto(doc, info, "fechaEmision",
-            FechasSri.formatearFecha(c.getFechaEmision()));
-        XmlComprobanteUtil.agregarTexto(doc, info, "dirEstablecimiento", XmlComprobanteUtil.obtenerDireccionEstablecimiento(c));
-        if (c.isEmpresaContribuyenteEspecial() && c.getEmpresaNumeroContribuyenteEspecial() != null) {
-            XmlComprobanteUtil.agregarTexto(doc, info, "contribuyenteEspecial", c.getEmpresaNumeroContribuyenteEspecial());
+    private Element construirInfoCompRetencion(Document documento, Comprobante comprobante) {
+        Element info = documento.createElement("infoCompRetencion");
+        XmlComprobanteUtil.agregarTexto(documento, info, "fechaEmision",
+            FechasSri.formatearFecha(comprobante.getFechaEmision()));
+        XmlComprobanteUtil.agregarTexto(documento, info, "dirEstablecimiento", XmlComprobanteUtil.obtenerDireccionEstablecimiento(comprobante));
+        if (comprobante.isEmpresaContribuyenteEspecial() && comprobante.getEmpresaNumeroContribuyenteEspecial() != null) {
+            XmlComprobanteUtil.agregarTexto(documento, info, "contribuyenteEspecial", comprobante.getEmpresaNumeroContribuyenteEspecial());
         }
-        XmlComprobanteUtil.agregarTexto(doc, info, "obligadoContabilidad", c.isEmpresaObligadoContabilidad() ? "SI" : "NO");
-        XmlComprobanteUtil.agregarTexto(doc, info, "tipoIdentificacionSujetoRetenido", c.getCompradorTipoIdentificacion());
-        XmlComprobanteUtil.agregarTexto(doc, info, "parteRel",
-            c.getParteRelacionada() == null ? "NO" : c.getParteRelacionada());
-        XmlComprobanteUtil.agregarTexto(doc, info, "razonSocialSujetoRetenido", c.getCompradorRazonSocial());
-        XmlComprobanteUtil.agregarTexto(doc, info, "identificacionSujetoRetenido", c.getCompradorIdentificacion());
-        XmlComprobanteUtil.agregarTexto(doc, info, "periodoFiscal", c.getPeriodoFiscal());
+        XmlComprobanteUtil.agregarTexto(documento, info, "obligadoContabilidad", comprobante.isEmpresaObligadoContabilidad() ? "SI" : "NO");
+        XmlComprobanteUtil.agregarTexto(documento, info, "tipoIdentificacionSujetoRetenido", comprobante.getCompradorTipoIdentificacion());
+        XmlComprobanteUtil.agregarTexto(documento, info, "parteRel",
+            comprobante.getParteRelacionada() == null ? "NO" : comprobante.getParteRelacionada());
+        XmlComprobanteUtil.agregarTexto(documento, info, "razonSocialSujetoRetenido", comprobante.getCompradorRazonSocial());
+        XmlComprobanteUtil.agregarTexto(documento, info, "identificacionSujetoRetenido", comprobante.getCompradorIdentificacion());
+        XmlComprobanteUtil.agregarTexto(documento, info, "periodoFiscal", comprobante.getPeriodoFiscal());
         return info;
     }
 
-    private Element construirDocsSustento(Document doc, Comprobante c) {
-        Element docsSustento = doc.createElement("docsSustento");
-        for (DocumentoSustento ds : c.getDocumentosSustento()) {
-            Element docSustento = doc.createElement("docSustento");
-            XmlComprobanteUtil.agregarTexto(doc, docSustento, "codSustento", ds.codSustento());
-            XmlComprobanteUtil.agregarTexto(doc, docSustento, "codDocSustento", ds.docSustentoCodigo());
-            XmlComprobanteUtil.agregarTexto(doc, docSustento, "numDocSustento", ds.docSustentoNumero());
-            XmlComprobanteUtil.agregarTexto(doc, docSustento, "fechaEmisionDocSustento", ds.docSustentoFecha());
-            XmlComprobanteUtil.agregarTexto(doc, docSustento, "pagoLocExt", ds.pagoLocExt());
-            XmlComprobanteUtil.agregarTexto(doc, docSustento, "totalSinImpuestos",
-                XmlComprobanteUtil.formatearMonto(ds.totalSinImpuestos()));
-            XmlComprobanteUtil.agregarTexto(doc, docSustento, "importeTotal",
-                XmlComprobanteUtil.formatearMonto(ds.importeTotal()));
-            docSustento.appendChild(construirImpuestosDocSustento(doc, ds));
-            docSustento.appendChild(construirRetenciones(doc, ds));
-            docSustento.appendChild(XmlComprobanteUtil.construirPagos(doc, ds.pagos()));
+    private Element construirDocsSustento(Document documento, Comprobante comprobante) {
+        Element docsSustento = documento.createElement("docsSustento");
+        for (DocumentoSustento documentoSustento : comprobante.getDocumentosSustento()) {
+            Element docSustento = documento.createElement("docSustento");
+            XmlComprobanteUtil.agregarTexto(documento, docSustento, "codSustento", documentoSustento.codSustento());
+            XmlComprobanteUtil.agregarTexto(documento, docSustento, "codDocSustento", documentoSustento.docSustentoCodigo());
+            XmlComprobanteUtil.agregarTexto(documento, docSustento, "numDocSustento", documentoSustento.docSustentoNumero());
+            XmlComprobanteUtil.agregarTexto(documento, docSustento, "fechaEmisionDocSustento", documentoSustento.docSustentoFecha());
+            XmlComprobanteUtil.agregarTexto(documento, docSustento, "pagoLocExt", documentoSustento.pagoLocExt());
+            XmlComprobanteUtil.agregarTexto(documento, docSustento, "totalSinImpuestos",
+                XmlComprobanteUtil.formatearMonto(documentoSustento.totalSinImpuestos()));
+            XmlComprobanteUtil.agregarTexto(documento, docSustento, "importeTotal",
+                XmlComprobanteUtil.formatearMonto(documentoSustento.importeTotal()));
+            docSustento.appendChild(construirImpuestosDocSustento(documento, documentoSustento));
+            docSustento.appendChild(construirRetenciones(documento, documentoSustento));
+            docSustento.appendChild(XmlComprobanteUtil.construirPagos(documento, documentoSustento.pagos()));
             docsSustento.appendChild(docSustento);
         }
         return docsSustento;
     }
 
-    private Element construirImpuestosDocSustento(Document doc, DocumentoSustento ds) {
-        Element impuestosDocSustento = doc.createElement("impuestosDocSustento");
-        for (ImpuestoDocSustento imp : ds.impuestos()) {
-            Element impuesto = doc.createElement("impuestoDocSustento");
-            XmlComprobanteUtil.agregarTexto(doc, impuesto, "codImpuestoDocSustento", imp.codigo());
-            XmlComprobanteUtil.agregarTexto(doc, impuesto, "codigoPorcentaje", imp.codigoPorcentaje());
-            XmlComprobanteUtil.agregarTexto(doc, impuesto, "baseImponible", XmlComprobanteUtil.formatearMonto(imp.baseImponible()));
-            XmlComprobanteUtil.agregarTexto(doc, impuesto, "tarifa", imp.tarifa().toPlainString());
-            XmlComprobanteUtil.agregarTexto(doc, impuesto, "valorImpuesto", XmlComprobanteUtil.formatearMonto(imp.valor()));
+    private Element construirImpuestosDocSustento(Document documento, DocumentoSustento documentoSustento) {
+        Element impuestosDocSustento = documento.createElement("impuestosDocSustento");
+        for (ImpuestoDocSustento impuestoSustentado : documentoSustento.impuestos()) {
+            Element impuesto = documento.createElement("impuestoDocSustento");
+            XmlComprobanteUtil.agregarTexto(documento, impuesto, "codImpuestoDocSustento", impuestoSustentado.codigo());
+            XmlComprobanteUtil.agregarTexto(documento, impuesto, "codigoPorcentaje", impuestoSustentado.codigoPorcentaje());
+            XmlComprobanteUtil.agregarTexto(documento, impuesto, "baseImponible", XmlComprobanteUtil.formatearMonto(impuestoSustentado.baseImponible()));
+            XmlComprobanteUtil.agregarTexto(documento, impuesto, "tarifa", impuestoSustentado.tarifa().toPlainString());
+            XmlComprobanteUtil.agregarTexto(documento, impuesto, "valorImpuesto", XmlComprobanteUtil.formatearMonto(impuestoSustentado.valor()));
             impuestosDocSustento.appendChild(impuesto);
         }
         return impuestosDocSustento;
     }
 
-    private Element construirRetenciones(Document doc, DocumentoSustento ds) {
-        Element retenciones = doc.createElement("retenciones");
-        for (Impuesto ret : ds.retenciones()) {
-            Element retencion = doc.createElement("retencion");
-            XmlComprobanteUtil.agregarTexto(doc, retencion, "codigo", ret.codigo());
-            XmlComprobanteUtil.agregarTexto(doc, retencion, "codigoRetencion", ret.codigoRetencion());
-            XmlComprobanteUtil.agregarTexto(doc, retencion, "baseImponible", XmlComprobanteUtil.formatearMonto(ret.baseImponible()));
-            XmlComprobanteUtil.agregarTexto(doc, retencion, "porcentajeRetener", ret.tarifa().toPlainString());
-            XmlComprobanteUtil.agregarTexto(doc, retencion, "valorRetenido", XmlComprobanteUtil.formatearMonto(ret.valor()));
+    private Element construirRetenciones(Document documento, DocumentoSustento documentoSustento) {
+        Element retenciones = documento.createElement("retenciones");
+        for (Impuesto retencion : documentoSustento.retenciones()) {
+            Element retencion = documento.createElement("retencion");
+            XmlComprobanteUtil.agregarTexto(documento, retencion, "codigo", retencion.codigo());
+            XmlComprobanteUtil.agregarTexto(documento, retencion, "codigoRetencion", retencion.codigoRetencion());
+            XmlComprobanteUtil.agregarTexto(documento, retencion, "baseImponible", XmlComprobanteUtil.formatearMonto(retencion.baseImponible()));
+            XmlComprobanteUtil.agregarTexto(documento, retencion, "porcentajeRetener", retencion.tarifa().toPlainString());
+            XmlComprobanteUtil.agregarTexto(documento, retencion, "valorRetenido", XmlComprobanteUtil.formatearMonto(retencion.valor()));
             retenciones.appendChild(retencion);
         }
         return retenciones;

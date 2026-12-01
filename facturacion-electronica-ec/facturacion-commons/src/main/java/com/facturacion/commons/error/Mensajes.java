@@ -24,8 +24,8 @@ public final class Mensajes {
 
     public static String obtenerTexto(MensajeCatalogo entrada, Object... parametros) {
         String texto = obtenerPlantilla(entrada.claveMensaje());
-        for (int i = 0; i < parametros.length; i++) {
-            texto = texto.replace("{" + i + "}", String.valueOf(parametros[i]));
+        for (int indice = 0; indice < parametros.length; indice++) {
+            texto = texto.replace("{" + indice + "}", String.valueOf(parametros[indice]));
         }
         return texto;
     }
@@ -60,7 +60,7 @@ public final class Mensajes {
         ClassLoader contexto = Thread.currentThread().getContextClassLoader();
         try {
             return ResourceBundle.getBundle(nombre, Locale.ROOT, contexto != null ? contexto : Mensajes.class.getClassLoader());
-        } catch (MissingResourceException e) {
+        } catch (MissingResourceException excepcion) {
             return null;
         }
     }

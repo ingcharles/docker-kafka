@@ -60,7 +60,7 @@ public final class HtmlATexto {
     private static String convertirACaracter(String numero, int base) {
         try {
             return new String(Character.toChars(Integer.parseInt(numero, base)));
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException excepcion) {
             return VACIO;
         }
     }

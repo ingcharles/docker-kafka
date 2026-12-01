@@ -62,11 +62,11 @@ public class UsuarioRepositoryImpl implements UsuarioRepository {
     }
 
     @Override
-    public Uni<List<Usuario>> findByIds(List<UUID> ids) {
-        if (ids.isEmpty()) {
+    public Uni<List<Usuario>> findByIds(List<UUID> identificadores) {
+        if (identificadores.isEmpty()) {
             return Uni.createFrom().item(List.of());
         }
-        return repository.<UsuarioEntity>find("id in ?1", ids).list()
+        return repository.<UsuarioEntity>find("id in ?1", identificadores).list()
             .map(entities -> entities.stream().map(mapper::toDomain).collect(Collectors.toList()));
     }
 }

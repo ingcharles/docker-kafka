@@ -255,11 +255,11 @@ public class ComprobanteResource {
             @Parameter(description = "Id del comprobante", required = true) @PathParam("id") UUID id,
             @Parameter(description = "generado | firmado | autorizado")
             @QueryParam("tipo") @DefaultValue("generado") String tipo) {
-        return consultaService.obtenerDominioPorId(id, tokenPrincipal.getRuc()).map((Comprobante c) -> {
+        return consultaService.obtenerDominioPorId(id, tokenPrincipal.getRuc()).map((Comprobante comprobante) -> {
             String xml = switch (tipo) {
-                case "firmado" -> c.getXmlFirmado();
-                case "autorizado" -> c.getXmlAutorizado();
-                default -> c.getXmlGenerado();
+                case "firmado" -> comprobante.getXmlFirmado();
+                case "autorizado" -> comprobante.getXmlAutorizado();
+                default -> comprobante.getXmlGenerado();
             };
             if (xml == null) {
                 return Response.status(Response.Status.NOT_FOUND).build();
@@ -277,12 +277,12 @@ public class ComprobanteResource {
     @APIResponse(responseCode = "404", description = "Comprobante no encontrado, o todavía no está autorizado")
     public Uni<Response> obtenerRide(
             @Parameter(description = "Id del comprobante", required = true) @PathParam("id") UUID id) {
-        return consultaService.obtenerDominioPorId(id, tokenPrincipal.getRuc()).map((Comprobante c) -> {
-            if (c.getRidePdf() == null) {
+        return consultaService.obtenerDominioPorId(id, tokenPrincipal.getRuc()).map((Comprobante comprobante) -> {
+            if (comprobante.getRidePdf() == null) {
                 return Response.status(Response.Status.NOT_FOUND).build();
             }
-            return Response.ok(c.getRidePdf())
-                .header("Content-Disposition", "inline; filename=\"" + c.getClaveAcceso() + ".pdf\"")
+            return Response.ok(comprobante.getRidePdf())
+                .header("Content-Disposition", "inline; filename=\"" + comprobante.getClaveAcceso() + ".pdf\"")
                 .build();
         });
     }
@@ -323,6 +323,6 @@ public class ComprobanteResource {
         tokenPrincipal.exigirEscritura();
         return exigirLimite(OperacionLimitada.REENVIO_CORREO)
             .chain(() -> reenvioService.reenviarCorreo(id, tokenPrincipal.getRuc()))
-            .map(v -> Respuestas.aceptado());
+            .map(resultadoVacio -> Respuestas.aceptado());
     }
 }

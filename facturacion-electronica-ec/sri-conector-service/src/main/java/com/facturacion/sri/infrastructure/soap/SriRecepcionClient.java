@@ -107,8 +107,8 @@ public class SriRecepcionClient implements RecepcionSri {
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
             LogCodificado.info(LOG, CodigoLog.HTTP_RECEPCION, null, response.statusCode(), ambiente);
             return parsear(response.body());
-        } catch (Exception e) {
-            throw new ErrorInternoException(e, SriError.WS_RECEPCION_NO_DISPONIBLE, url);
+        } catch (Exception excepcion) {
+            throw new ErrorInternoException(excepcion, SriError.WS_RECEPCION_NO_DISPONIBLE, url);
         }
     }
 
@@ -116,14 +116,14 @@ public class SriRecepcionClient implements RecepcionSri {
     private static final Set<String> IDENTIFICADORES_YA_REGISTRADA = Set.of("43", "70");
 
     static RecepcionResultado parsear(String cuerpoXml) throws Exception {
-        Document doc = SoapXmlUtil.parsear(cuerpoXml);
-        String estado = SoapXmlUtil.obtenerTexto(doc, "estado");
+        Document documento = SoapXmlUtil.parsear(cuerpoXml);
+        String estado = SoapXmlUtil.obtenerTexto(documento, "estado");
 
         StringBuilder mensajes = new StringBuilder();
         boolean claveYaRegistrada = false;
-        NodeList nodosMensaje = doc.getElementsByTagName("mensaje");
-        for (int i = 0; i < nodosMensaje.getLength(); i++) {
-            Element mensaje = (Element) nodosMensaje.item(i);
+        NodeList nodosMensaje = documento.getElementsByTagName("mensaje");
+        for (int indice = 0; indice < nodosMensaje.getLength(); indice++) {
+            Element mensaje = (Element) nodosMensaje.item(indice);
             String texto = SoapXmlUtil.obtenerTextoHijo(mensaje, "mensaje");
             String infoAdicional = SoapXmlUtil.obtenerTextoHijo(mensaje, "informacionAdicional");
             String identificador = SoapXmlUtil.obtenerTextoHijo(mensaje, "identificador");

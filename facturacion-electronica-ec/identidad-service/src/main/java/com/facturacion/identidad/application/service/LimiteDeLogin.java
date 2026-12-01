@@ -44,8 +44,8 @@ public class LimiteDeLogin {
         try {
             MessageDigest digest = MessageDigest.getInstance(ALGORITMO_HUELLA);
             return HexFormat.of().formatHex(digest.digest(texto.getBytes(StandardCharsets.UTF_8)));
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("La JVM no ofrece " + ALGORITMO_HUELLA, e);
+        } catch (NoSuchAlgorithmException excepcion) {
+            throw new IllegalStateException("La JVM no ofrece " + ALGORITMO_HUELLA, excepcion);
         }
     }
 }

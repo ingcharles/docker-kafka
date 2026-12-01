@@ -62,21 +62,21 @@ public class ItemRepositoryImpl implements ItemRepository {
     @Override
     public Uni<PageResult<Item>> findPaged(int page, int limit, TipoItem tipo, UUID categoriaId, String ruc) {
         StringBuilder query = new StringBuilder("1 = 1");
-        Map<String, Object> params = new HashMap<>();
+        Map<String, Object> parametros = new HashMap<>();
         if (tipo != null) {
             query.append(" and tipo = :tipo");
-            params.put("tipo", tipo.name());
+            parametros.put("tipo", tipo.name());
         }
         if (categoriaId != null) {
             query.append(" and categoriaId = :categoriaId");
-            params.put("categoriaId", categoriaId);
+            parametros.put("categoriaId", categoriaId);
         }
         if (ruc != null) {
             query.append(" and ruc = :ruc");
-            params.put("ruc", ruc);
+            parametros.put("ruc", ruc);
         }
 
-        var panacheQuery = repository.find(query.toString(), params).page(Page.of(page, limit));
+        var panacheQuery = repository.find(query.toString(), parametros).page(Page.of(page, limit));
         Uni<List<ItemEntity>> itemsUni = panacheQuery.list();
         Uni<Long> countUni = panacheQuery.count();
 

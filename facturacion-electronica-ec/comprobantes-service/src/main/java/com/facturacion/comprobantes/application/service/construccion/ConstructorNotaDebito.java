@@ -79,16 +79,16 @@ public class ConstructorNotaDebito implements ConstructorComprobante<CrearNotaDe
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         List<DetalleComprobante> detalles = new ArrayList<>();
-        for (int i = 0; i < request.getMotivos().size(); i++) {
-            MotivoNotaDebitoRequest motivoRequest = request.getMotivos().get(i);
+        for (int indice = 0; indice < request.getMotivos().size(); indice++) {
+            MotivoNotaDebitoRequest motivoRequest = request.getMotivos().get(indice);
             DetalleComprobante detalle = new DetalleComprobante();
             detalle.setId(UUID.randomUUID());
-            detalle.setCodigoPrincipal("MOTIVO-" + (i + 1));
+            detalle.setCodigoPrincipal("MOTIVO-" + (indice + 1));
             detalle.setDescripcion(motivoRequest.getRazon());
             detalle.setCantidad(BigDecimal.ONE);
             detalle.setPrecioUnitario(motivoRequest.getValor());
             detalle.setDescuento(BigDecimal.ZERO);
-            detalle.setImpuestos(i == 0 ? impuestosEncabezado : List.of());
+            detalle.setImpuestos(indice == 0 ? impuestosEncabezado : List.of());
             detalles.add(detalle);
         }
 

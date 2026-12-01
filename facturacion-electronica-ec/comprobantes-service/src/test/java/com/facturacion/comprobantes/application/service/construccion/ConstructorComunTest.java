@@ -30,17 +30,17 @@ class ConstructorComunTest {
     @Test
     void testDeberiaAceptarElCorreoHastaElMaximoPorDefectoYNormalizarLaLista() {
         assertEquals("a@x.com,b@x.com,c@x.com", comun.armarCorreos("a@x.com, b@x.com ,c@x.com", "compradorCorreo"));
-        ErrorNegocioException e = assertThrows(ErrorNegocioException.class,
+        ErrorNegocioException excepcion = assertThrows(ErrorNegocioException.class,
             () -> comun.armarCorreos("a@x.com,b@x.com,c@x.com,d@x.com", "compradorCorreo"));
-        assertEquals(CodigoError.CORREOS_EXCEDEN_MAXIMO, e.getCodigo());
+        assertEquals(CodigoError.CORREOS_EXCEDEN_MAXIMO, excepcion.getCodigo());
         assertNull(comun.armarCorreos(null, "compradorCorreo"));
     }
 
     @Test
     void testDeberiaRechazarUnaFechaQueNoExisteEnElCalendarioEnVezDeCorregirla() {
         // antes "31/02/2026" se aceptaba y quedaba como 28/02/2026 sin avisar
-        ErrorNegocioException e = assertThrows(ErrorNegocioException.class, () -> comun.convertirFecha("31/02/2026"));
-        assertEquals(CodigoError.FECHA_DOCUMENTO_INVALIDA, e.getCodigo());
+        ErrorNegocioException excepcion = assertThrows(ErrorNegocioException.class, () -> comun.convertirFecha("31/02/2026"));
+        assertEquals(CodigoError.FECHA_DOCUMENTO_INVALIDA, excepcion.getCodigo());
     }
 
     @Test

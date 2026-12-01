@@ -10,9 +10,9 @@ class PagedResponseTest {
 
     @Test
     void testDeberiaCalcularElTotalDePaginasRedondeandoHaciaArriba() {
-        PagedResponse<String> r = PagedResponse.of(List.of("a"), 0, 20, 41);
-        assertEquals(3, r.getTotalPages());
-        assertEquals(41, r.getTotal());
+        PagedResponse<String> respuestaPaginada = PagedResponse.of(List.of("a"), 0, 20, 41);
+        assertEquals(3, respuestaPaginada.getTotalPages());
+        assertEquals(41, respuestaPaginada.getTotal());
     }
 
     @Test

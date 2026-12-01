@@ -27,8 +27,8 @@ class JwtServiceTest {
     private static KeyPair par() {
         try {
             return KeyPairGenerator.getInstance("Ed25519").generateKeyPair();
-        } catch (Exception e) {
-            throw new IllegalStateException(e);
+        } catch (Exception excepcion) {
+            throw new IllegalStateException(excepcion);
         }
     }
 
@@ -62,8 +62,8 @@ class JwtServiceTest {
     @Test
     void testDeberiaRechazarUnTokenFirmadoConOtraLlave() {
         String token = servicio(par(), 8).generarTokenSesion(UUID.randomUUID(), "a@x.com");
-        TokenInvalidoException e = assertThrows(TokenInvalidoException.class, () -> jwt.validarTokenSesion(token));
-        assertEquals("Token inválido o expirado", e.getMessage());
+        TokenInvalidoException excepcion = assertThrows(TokenInvalidoException.class, () -> jwt.validarTokenSesion(token));
+        assertEquals("Token inválido o expirado", excepcion.getMessage());
     }
 
     @Test

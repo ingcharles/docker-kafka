@@ -39,7 +39,7 @@ public final class TotalesComprobante {
     private TotalesComprobante() {
     }
 
-    public static List<Total> calcular(Comprobante c) {
+    public static List<Total> calcular(Comprobante comprobante) {
         Map<BigDecimal, BigDecimal> baseIvaPorTarifa = new TreeMap<>(Comparator.reverseOrder());
         Map<BigDecimal, BigDecimal> valorIvaPorTarifa = new TreeMap<>(Comparator.reverseOrder());
         BigDecimal noObjeto = BigDecimal.ZERO;
@@ -47,29 +47,29 @@ public final class TotalesComprobante {
         BigDecimal ice = BigDecimal.ZERO;
         BigDecimal irbpnr = BigDecimal.ZERO;
         baseIvaPorTarifa.put(BigDecimal.ZERO, BigDecimal.ZERO);
-        for (DetalleComprobante d : c.getDetalles()) {
-            if (d.getImpuestos() == null) {
+        for (DetalleComprobante detalle : comprobante.getDetalles()) {
+            if (detalle.getImpuestos() == null) {
                 continue;
             }
             // En el XML la base del IVA incluye el ICE de la línea; en el resumen impreso el "SUBTOTAL IVA" es solo el
             // precio de los productos (Tabla 21: el IVA se calcula sobre subtotal + valor ICE).
-            BigDecimal iceDeLinea = d.getImpuestos().stream().filter(i -> ImpuestoSri.ICE.esCodigo(i.codigo()))
-                .map(i -> i.valor() == null ? BigDecimal.ZERO : i.valor()).reduce(BigDecimal.ZERO, BigDecimal::add);
-            for (Impuesto i : d.getImpuestos()) {
-                BigDecimal base = i.baseImponible() == null ? BigDecimal.ZERO : i.baseImponible();
-                BigDecimal valor = i.valor() == null ? BigDecimal.ZERO : i.valor();
-                if (ImpuestoSri.ICE.esCodigo(i.codigo())) {
+            BigDecimal iceDeLinea = detalle.getImpuestos().stream().filter(impuesto -> ImpuestoSri.ICE.esCodigo(impuesto.codigo()))
+                .map(impuesto -> impuesto.valor() == null ? BigDecimal.ZERO : impuesto.valor()).reduce(BigDecimal.ZERO, BigDecimal::add);
+            for (Impuesto impuesto : detalle.getImpuestos()) {
+                BigDecimal base = impuesto.baseImponible() == null ? BigDecimal.ZERO : impuesto.baseImponible();
+                BigDecimal valor = impuesto.valor() == null ? BigDecimal.ZERO : impuesto.valor();
+                if (ImpuestoSri.ICE.esCodigo(impuesto.codigo())) {
                     ice = ice.add(valor);
-                } else if (ImpuestoSri.IRBPNR.esCodigo(i.codigo())) {
+                } else if (ImpuestoSri.IRBPNR.esCodigo(impuesto.codigo())) {
                     irbpnr = irbpnr.add(valor);
-                } else if (ImpuestoSri.IVA.esCodigo(i.codigo())) {
+                } else if (ImpuestoSri.IVA.esCodigo(impuesto.codigo())) {
                     base = base.subtract(iceDeLinea);
-                    if (CodigoIva.NO_OBJETO.esCodigo(i.codigoPorcentaje())) {
+                    if (CodigoIva.NO_OBJETO.esCodigo(impuesto.codigoPorcentaje())) {
                         noObjeto = noObjeto.add(base);
-                    } else if (CodigoIva.EXENTO.esCodigo(i.codigoPorcentaje())) {
+                    } else if (CodigoIva.EXENTO.esCodigo(impuesto.codigoPorcentaje())) {
                         exento = exento.add(base);
                     } else {
-                        BigDecimal tarifa = normalizarTarifa(i.tarifa());
+                        BigDecimal tarifa = normalizarTarifa(impuesto.tarifa());
                         baseIvaPorTarifa.merge(tarifa, base, BigDecimal::add);
                         valorIvaPorTarifa.merge(tarifa, valor, BigDecimal::add);
                     }
@@ -85,8 +85,8 @@ public final class TotalesComprobante {
         if (exento.signum() != 0) {
             filas.add(new Total(EtiquetaTotal.SUBTOTAL_EXENTO_IVA, null, exento));
         }
-        filas.add(new Total(EtiquetaTotal.SUBTOTAL_SIN_IMPUESTOS, null, c.getSubtotalSinImpuestos()));
-        filas.add(new Total(EtiquetaTotal.DESCUENTO, null, c.getTotalDescuento()));
+        filas.add(new Total(EtiquetaTotal.SUBTOTAL_SIN_IMPUESTOS, null, comprobante.getSubtotalSinImpuestos()));
+        filas.add(new Total(EtiquetaTotal.DESCUENTO, null, comprobante.getTotalDescuento()));
         filas.add(new Total(EtiquetaTotal.ICE, null, ice));
         if (irbpnr.signum() != 0) {
             filas.add(new Total(EtiquetaTotal.IRBPNR, null, irbpnr));
@@ -97,7 +97,7 @@ public final class TotalesComprobante {
             }
         });
         filas.add(new Total(EtiquetaTotal.PROPINA, null, BigDecimal.ZERO));
-        filas.add(new Total(EtiquetaTotal.VALOR_TOTAL, null, c.getImporteTotal()));
+        filas.add(new Total(EtiquetaTotal.VALOR_TOTAL, null, comprobante.getImporteTotal()));
         return filas;
     }
 

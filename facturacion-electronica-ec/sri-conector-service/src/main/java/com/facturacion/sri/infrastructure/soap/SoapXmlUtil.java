@@ -40,16 +40,16 @@ final class SoapXmlUtil {
     }
 
     /** Primer elemento con esa etiqueta en todo el documento (namespaces no importan acá: el SRI no los usa para calificar los hijos). */
-    static String obtenerTexto(Document doc, String etiqueta) {
-        NodeList nodos = doc.getElementsByTagName(etiqueta);
+    static String obtenerTexto(Document documento, String etiqueta) {
+        NodeList nodos = documento.getElementsByTagName(etiqueta);
         return nodos.getLength() == 0 ? null : nodos.item(0).getTextContent().trim();
     }
 
     /** Texto del primer hijo directo de {@code padre} con esa etiqueta, o null si no existe. */
     static String obtenerTextoHijo(Element padre, String etiqueta) {
         NodeList hijos = padre.getElementsByTagName(etiqueta);
-        for (int i = 0; i < hijos.getLength(); i++) {
-            Node hijo = hijos.item(i);
+        for (int indice = 0; indice < hijos.getLength(); indice++) {
+            Node hijo = hijos.item(indice);
             if (hijo.getParentNode() == padre) {
                 String texto = hijo.getTextContent();
                 return texto == null ? null : texto.trim();
@@ -77,7 +77,7 @@ final class SoapXmlUtil {
      * reemplaza el nodo de texto por el elemento raíz real — así
      * {@code <comprobante>} queda con hijos XML genuinos en vez de texto escapado.
      */
-    static void desanidarComprobante(Document doc, Element autorizacion) throws Exception {
+    static void desanidarComprobante(Document documento, Element autorizacion) throws Exception {
         NodeList comprobantes = autorizacion.getElementsByTagName("comprobante");
         if (comprobantes.getLength() == 0) {
             return;
@@ -88,7 +88,7 @@ final class SoapXmlUtil {
             return;
         }
         Document docInterno = parsear(xmlInterno);
-        Node raizImportada = doc.importNode(docInterno.getDocumentElement(), true);
+        Node raizImportada = documento.importNode(docInterno.getDocumentElement(), true);
 
         while (comprobanteElemento.hasChildNodes()) {
             comprobanteElemento.removeChild(comprobanteElemento.getFirstChild());
@@ -101,8 +101,8 @@ final class SoapXmlUtil {
         transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
         StringWriter writer = new StringWriter();
         transformer.transform(new DOMSource(elemento), new StreamResult(writer));
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        out.write(writer.toString().getBytes(StandardCharsets.UTF_8));
-        return out.toString(StandardCharsets.UTF_8);
+        ByteArrayOutputStream flujoDeSalida = new ByteArrayOutputStream();
+        flujoDeSalida.write(writer.toString().getBytes(StandardCharsets.UTF_8));
+        return flujoDeSalida.toString(StandardCharsets.UTF_8);
     }
 }

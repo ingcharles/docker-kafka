@@ -39,8 +39,8 @@ public record LogoEmpresa(byte[] datos, String tipoContenido) {
         if (datos.length < firma.length) {
             return false;
         }
-        for (int i = 0; i < firma.length; i++) {
-            if ((datos[i] & 0xFF) != firma[i]) {
+        for (int indice = 0; indice < firma.length; indice++) {
+            if ((datos[indice] & 0xFF) != firma[indice]) {
                 return false;
             }
         }

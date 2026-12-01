@@ -55,10 +55,10 @@ public class ConstructorDetalles {
         BigDecimal subtotal = detalles.stream().map(DetalleComprobante::calcularPrecioTotalSinImpuesto)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         BigDecimal totalDescuento = detalles.stream()
-            .map(d -> d.getDescuento() == null ? BigDecimal.ZERO : d.getDescuento())
+            .map(detalle -> detalle.getDescuento() == null ? BigDecimal.ZERO : detalle.getDescuento())
             .reduce(BigDecimal.ZERO, BigDecimal::add);
         BigDecimal totalImpuestos = detalles.stream()
-            .flatMap(d -> d.getImpuestos().stream())
+            .flatMap(detalle -> detalle.getImpuestos().stream())
             .map(Impuesto::valor)
             .reduce(BigDecimal.ZERO, BigDecimal::add);
 
@@ -78,11 +78,11 @@ public class ConstructorDetalles {
      */
     public Uni<Map<UUID, ItemLocal>> cargarItems(List<DetalleComprobanteRequest> detalles,
             String ruc) {
-        Set<UUID> ids = detalles.stream()
-            .filter(d -> d.getItemId() != null)
+        Set<UUID> identificadores = detalles.stream()
+            .filter(detalle -> detalle.getItemId() != null)
             .map(DetalleComprobanteRequest::getItemId)
             .collect(Collectors.toSet());
-        return itemLocalRepository.findByIdsAndRuc(ids, ruc);
+        return itemLocalRepository.findByIdsAndRuc(identificadores, ruc);
     }
 
     public DetalleComprobante construir(DetalleComprobanteRequest request, Map<UUID, ItemLocal> itemsPorId,
@@ -131,9 +131,9 @@ public class ConstructorDetalles {
         List<CampoAdicional> detalles = new ArrayList<>();
         if (request.getDetallesAdicionales() != null) {
             request.getDetallesAdicionales()
-                .forEach(d -> detalles.add(new CampoAdicional(d.getNombre(), d.getValor())));
+                .forEach(campoAdicional -> detalles.add(new CampoAdicional(campoAdicional.getNombre(), campoAdicional.getValor())));
         }
-        boolean hayMedida = detalles.stream().anyMatch(d -> "Medida".equalsIgnoreCase(d.nombre()));
+        boolean hayMedida = detalles.stream().anyMatch(campoAdicional -> "Medida".equalsIgnoreCase(campoAdicional.nombre()));
         if (item != null && item.getUnidadMedida() != null && !item.getUnidadMedida().isBlank() && !hayMedida
                 && detalles.size() < MAX_DETALLES_ADICIONALES) {
             detalles.add(0, new CampoAdicional("Medida", item.getUnidadMedida()));
@@ -192,22 +192,22 @@ public class ConstructorDetalles {
             List<TarifaDeImpuesto> tarifas) {
         List<Impuesto> sinIva = new ArrayList<>();
         BigDecimal valorIce = BigDecimal.ZERO;
-        for (TarifaDeImpuesto t : tarifas) {
-            if (ImpuestoSri.IVA.esCodigo(t.codigo())) {
+        for (TarifaDeImpuesto tarifa : tarifas) {
+            if (ImpuestoSri.IVA.esCodigo(tarifa.codigo())) {
                 continue;
             }
-            Impuesto calculado = calcularNoIva(t, baseImponible, cantidad);
+            Impuesto calculado = calcularNoIva(tarifa, baseImponible, cantidad);
             sinIva.add(calculado);
-            if (ImpuestoSri.ICE.esCodigo(t.codigo())) {
+            if (ImpuestoSri.ICE.esCodigo(tarifa.codigo())) {
                 valorIce = valorIce.add(calculado.valor());
             }
         }
         BigDecimal baseIva = baseImponible.add(valorIce);
         List<Impuesto> impuestos = new ArrayList<>();
-        for (TarifaDeImpuesto t : tarifas) {
-            if (ImpuestoSri.IVA.esCodigo(t.codigo())) {
-                impuestos.add(new Impuesto(t.codigo(), t.codigoPorcentaje(), t.tarifa(), baseIva,
-                    calcularPorcentaje(baseIva, t.tarifa())));
+        for (TarifaDeImpuesto tarifa : tarifas) {
+            if (ImpuestoSri.IVA.esCodigo(tarifa.codigo())) {
+                impuestos.add(new Impuesto(tarifa.codigo(), tarifa.codigoPorcentaje(), tarifa.tarifa(), baseIva,
+                    calcularPorcentaje(baseIva, tarifa.tarifa())));
             } else {
                 impuestos.add(sinIva.remove(0));
             }
@@ -215,14 +215,14 @@ public class ConstructorDetalles {
         return impuestos;
     }
 
-    private static Impuesto calcularNoIva(TarifaDeImpuesto t, BigDecimal baseLinea, BigDecimal cantidad) {
-        if (t.tipo() == TipoTarifa.ESPECIFICA) {
-            BigDecimal unidades = t.baseIndicada() != null ? t.baseIndicada() : cantidad;
-            return new Impuesto(t.codigo(), t.codigoPorcentaje(), t.tarifa(), unidades,
-                unidades.multiply(t.tarifa()).setScale(DECIMALES_DINERO, RoundingMode.HALF_UP));
+    private static Impuesto calcularNoIva(TarifaDeImpuesto tarifa, BigDecimal baseLinea, BigDecimal cantidad) {
+        if (tarifa.tipo() == TipoTarifa.ESPECIFICA) {
+            BigDecimal unidades = tarifa.baseIndicada() != null ? tarifa.baseIndicada() : cantidad;
+            return new Impuesto(tarifa.codigo(), tarifa.codigoPorcentaje(), tarifa.tarifa(), unidades,
+                unidades.multiply(tarifa.tarifa()).setScale(DECIMALES_DINERO, RoundingMode.HALF_UP));
         }
-        BigDecimal base = t.baseIndicada() != null ? t.baseIndicada() : baseLinea;
-        return new Impuesto(t.codigo(), t.codigoPorcentaje(), t.tarifa(), base, calcularPorcentaje(base, t.tarifa()));
+        BigDecimal base = tarifa.baseIndicada() != null ? tarifa.baseIndicada() : baseLinea;
+        return new Impuesto(tarifa.codigo(), tarifa.codigoPorcentaje(), tarifa.tarifa(), base, calcularPorcentaje(base, tarifa.tarifa()));
     }
 
     private static BigDecimal calcularPorcentaje(BigDecimal base, BigDecimal tarifa) {

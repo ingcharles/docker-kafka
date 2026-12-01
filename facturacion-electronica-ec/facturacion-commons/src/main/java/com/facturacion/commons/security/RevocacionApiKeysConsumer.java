@@ -34,9 +34,9 @@ public class RevocacionApiKeysConsumer {
         try {
             MensajeRevocacion revocacion = MensajeRevocacion.parsear(mensaje);
             revocaciones.revocar(revocacion.jti(), revocacion.venceEn());
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException excepcion) {
             // Un mensaje ilegible no debe detener el canal: se descarta y queda en el log.
-            LogCodificado.warn(LOG, CodigoLogComun.REVOCACION_IGNORADA, null, e.getMessage());
+            LogCodificado.warn(LOG, CodigoLogComun.REVOCACION_IGNORADA, null, excepcion.getMessage());
         }
     }
 }

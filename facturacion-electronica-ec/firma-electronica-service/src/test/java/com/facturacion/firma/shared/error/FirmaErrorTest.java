@@ -50,8 +50,8 @@ class FirmaErrorTest {
         assertEquals("Ya existe un establecimiento activo con el código 001 para esta empresa", codigo.getMessage());
         assertEquals(409, codigo.getError().estadoHttp());
 
-        CertificadoInvalidoException cert = new CertificadoInvalidoException(FirmaError.CERTIFICADO_INVALIDO, new RuntimeException());
-        assertEquals("El archivo no es un .p12 válido o la contraseña dada no lo abre", cert.getMessage());
-        assertEquals(400, cert.getError().estadoHttp());
+        CertificadoInvalidoException excepcionDeCertificado = new CertificadoInvalidoException(FirmaError.CERTIFICADO_INVALIDO, new RuntimeException());
+        assertEquals("El archivo no es un .p12 válido o la contraseña dada no lo abre", excepcionDeCertificado.getMessage());
+        assertEquals(400, excepcionDeCertificado.getError().estadoHttp());
     }
 }

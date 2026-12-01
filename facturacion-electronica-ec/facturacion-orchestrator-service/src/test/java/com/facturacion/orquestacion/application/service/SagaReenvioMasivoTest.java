@@ -57,8 +57,8 @@ class SagaReenvioMasivoTest {
         assertEquals(SagaState.NOTIFICADO, sagas.estado(notificada));
         assertEquals(SagaState.NOTIFICACION_FALLIDA, sagas.estado(deOtraEmpresa));
         assertEquals(2, salientes.eventos.size());
-        assertTrue(salientes.eventos.stream().allMatch(e -> e.topic().equals(MessagingConstants.COMPROBANTE_COMMANDS_TOPIC)
-            && e.payload().contains("\"tipoComando\":\"" + MessagingConstants.COMANDO_REENVIAR_NOTIFICACION + "\"")));
+        assertTrue(salientes.eventos.stream().allMatch(evento -> evento.topic().equals(MessagingConstants.COMPROBANTE_COMMANDS_TOPIC)
+            && evento.payload().contains("\"tipoComando\":\"" + MessagingConstants.COMANDO_REENVIAR_NOTIFICACION + "\"")));
     }
 
     @Test
@@ -72,7 +72,7 @@ class SagaReenvioMasivoTest {
 
     @Test
     void testDeberiaAcotarElLoteConElLimiteYReenviarElRestoEnLaSiguienteLlamada() {
-        for (int i = 0; i < 3; i++) {
+        for (int indice = 0; indice < 3; indice++) {
             saga(RUC, SagaState.NOTIFICACION_FALLIDA);
         }
 

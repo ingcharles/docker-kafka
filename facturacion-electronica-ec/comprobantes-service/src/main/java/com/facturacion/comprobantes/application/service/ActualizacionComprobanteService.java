@@ -110,8 +110,8 @@ public class ActualizacionComprobanteService {
     private Uni<ResultadoComando> reenviarNotificacion(Comprobante comprobante) {
         try {
             ReenvioNotificacionService.exigirReenviable(comprobante);
-        } catch (ConflictoException e) {
-            LogCodificado.warn(LOG, CodigoLog.REENVIO_NO_APLICA, "comprobanteId=" + comprobante.getId(), e.getMessage());
+        } catch (ConflictoException excepcion) {
+            LogCodificado.warn(LOG, CodigoLog.REENVIO_NO_APLICA, "comprobanteId=" + comprobante.getId(), excepcion.getMessage());
             return Uni.createFrom().item(ResultadoComando.REENVIO_NO_APLICA);
         }
         return salientes.registrar(eventos.construirEventoAutorizado(comprobante))
@@ -167,7 +167,7 @@ public class ActualizacionComprobanteService {
         }
         try {
             return Base64.getDecoder().decode(base64);
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException excepcion) {
             LogCodificado.warn(LOG, CodigoLog.LOGO_NO_VALIDO, null);
             return null;
         }

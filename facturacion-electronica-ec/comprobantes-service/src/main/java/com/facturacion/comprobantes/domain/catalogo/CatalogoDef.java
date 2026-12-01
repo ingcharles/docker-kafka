@@ -120,7 +120,7 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
             Columna.activo())));
 
     public static Optional<CatalogoDef> buscar(String nombre) {
-        return Catalogo.buscarPorNombre(nombre).flatMap(c -> TODOS.stream().filter(d -> d.catalogo == c).findFirst());
+        return Catalogo.buscarPorNombre(nombre).flatMap(catalogo -> TODOS.stream().filter(definicion -> definicion.catalogo == catalogo).findFirst());
     }
 
     /** Nombre de cable del catálogo (también el nombre de su tabla). */
@@ -133,7 +133,7 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
     }
 
     public boolean tieneVigencia() {
-        return columnas.stream().anyMatch(c -> c.nombre.equals(COL_VIGENTE_HASTA));
+        return columnas.stream().anyMatch(columna -> columna.nombre.equals(COL_VIGENTE_HASTA));
     }
 
     /**
@@ -146,7 +146,7 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
             throw new ErrorNegocioException(CodigoError.CUERPO_OBLIGATORIO);
         }
         for (String campo : body.keySet()) {
-            if (columnas.stream().noneMatch(c -> c.nombre.equals(campo))) {
+            if (columnas.stream().noneMatch(columna -> columna.nombre.equals(campo))) {
                 throw new ErrorNegocioException(CodigoError.CAMPO_DESCONOCIDO, campo, nombre(),
                     columnas.stream().map(Columna::nombre).toList());
             }
@@ -170,8 +170,8 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
             }
             try {
                 valores.put(columna.nombre, normalizar(columna, crudo));
-            } catch (ErrorNegocioException e) {
-                errores.add(e.getMessage());
+            } catch (ErrorNegocioException excepcion) {
+                errores.add(excepcion.getMessage());
             }
         }
         if (!errores.isEmpty()) {
@@ -181,40 +181,40 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
         return valores;
     }
 
-    private static Object normalizar(Columna c, Object crudo) {
-        switch (c.tipo) {
+    private static Object normalizar(Columna columna, Object crudo) {
+        switch (columna.tipo) {
             case TEXTO -> {
                 String texto = crudo.toString().trim();
-                if (texto.isEmpty() || texto.length() > c.maxLong) {
-                    throw new ErrorNegocioException(CodigoError.CAMPO_LONGITUD, c.nombre, c.maxLong);
+                if (texto.isEmpty() || texto.length() > columna.maxLong) {
+                    throw new ErrorNegocioException(CodigoError.CAMPO_LONGITUD, columna.nombre, columna.maxLong);
                 }
                 return texto;
             }
             case DECIMAL -> {
                 try {
                     return new BigDecimal(crudo.toString().trim()).toPlainString();
-                } catch (NumberFormatException e) {
-                    throw new ErrorNegocioException(CodigoError.CAMPO_NUMERICO, c.nombre);
+                } catch (NumberFormatException excepcion) {
+                    throw new ErrorNegocioException(CodigoError.CAMPO_NUMERICO, columna.nombre);
                 }
             }
             case FECHA -> {
                 try {
                     return LocalDate.parse(crudo.toString().trim()).toString();
-                } catch (DateTimeParseException e) {
-                    throw new ErrorNegocioException(CodigoError.CAMPO_FECHA, c.nombre);
+                } catch (DateTimeParseException excepcion) {
+                    throw new ErrorNegocioException(CodigoError.CAMPO_FECHA, columna.nombre);
                 }
             }
             case BOOLEANO -> {
-                if (crudo instanceof Boolean b) {
-                    return b;
+                if (crudo instanceof Boolean valorBooleano) {
+                    return valorBooleano;
                 }
                 String texto = crudo.toString().trim().toLowerCase();
                 if (texto.equals("true") || texto.equals("false")) {
                     return Boolean.valueOf(texto);
                 }
-                throw new ErrorNegocioException(CodigoError.CAMPO_BOOLEANO, c.nombre);
+                throw new ErrorNegocioException(CodigoError.CAMPO_BOOLEANO, columna.nombre);
             }
-            default -> throw new IllegalStateException("Tipo de columna no soportado: " + c.tipo);
+            default -> throw new IllegalStateException("Tipo de columna no soportado: " + columna.tipo);
         }
     }
 
@@ -234,7 +234,7 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
 
     private void validarTipoTarifa(Map<String, Object> valores) {
         Object tipo = valores.get(COL_TIPO_TARIFA);
-        if (tipo != null && Arrays.stream(TipoTarifa.values()).noneMatch(t -> t.name().equals(tipo))) {
+        if (tipo != null && Arrays.stream(TipoTarifa.values()).noneMatch(tipoTarifa -> tipoTarifa.name().equals(tipo))) {
             throw ErrorNegocioException.crearConDetalles(CodigoError.CAMPOS_INVALIDOS, List.of(Mensajes.obtenerTexto(
                 CodigoError.CAMPO_VALOR_NO_PERMITIDO, COL_TIPO_TARIFA, Arrays.toString(TipoTarifa.values()))), nombre());
         }

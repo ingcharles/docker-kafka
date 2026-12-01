@@ -56,7 +56,7 @@ public final class ClaveAcceso {
             return FechasSri.formatearFecha(LocalDate.of(Integer.parseInt(claveAcceso.substring(INICIO_ANIO, FIN_FECHA)),
                 Integer.parseInt(claveAcceso.substring(INICIO_MES, INICIO_ANIO)),
                 Integer.parseInt(claveAcceso.substring(INICIO_DIA, INICIO_MES))));
-        } catch (DateTimeException e) {
+        } catch (DateTimeException excepcion) {
             return null;
         }
     }

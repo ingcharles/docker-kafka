@@ -84,7 +84,7 @@ class SagaInventarioTest {
     }
 
     private boolean salioComando(String tipoComando) {
-        return salientes.eventos.stream().anyMatch(e -> e.payload().contains("\"tipoComando\":\"" + tipoComando + "\""));
+        return salientes.eventos.stream().anyMatch(evento -> evento.payload().contains("\"tipoComando\":\"" + tipoComando + "\""));
     }
 
     @Test
@@ -308,18 +308,18 @@ class SagaInventarioTest {
         @Override
         public Uni<PageResult<SagaInstance>> findPaged(int page, int limit, SagaState state, String empresaRuc) {
             List<SagaInstance> items = datos.values().stream()
-                .filter(s -> s.getState() == state && (empresaRuc == null || empresaRuc.equals(s.getEmpresaRuc())))
+                .filter(saga -> saga.getState() == state && (empresaRuc == null || empresaRuc.equals(saga.getEmpresaRuc())))
                 .limit(limit).toList();
             return Uni.createFrom().item(new PageResult<>(items, items.size()));
         }
 
         @Override
-        public Uni<SagaInstance> transicionarEstado(UUID id, SagaState to, String motivo, SagaState... permitidos) {
+        public Uni<SagaInstance> transicionarEstado(UUID id, SagaState estadoDestino, String motivo, SagaState... permitidos) {
             SagaInstance saga = datos.get(id);
             if (saga == null || !List.of(permitidos).contains(saga.getState())) {
                 return Uni.createFrom().nullItem();
             }
-            saga.setState(to);
+            saga.setState(estadoDestino);
             if (motivo != null) {
                 saga.setFailureReason(motivo);
             }
@@ -327,10 +327,10 @@ class SagaInventarioTest {
         }
 
         @Override
-        public Uni<SagaInstance> transicionarEstadoLimpiandoMotivo(UUID id, SagaState to, SagaState... permitidos) {
-            return transicionarEstado(id, to, null, permitidos).invoke(s -> {
-                if (s != null) {
-                    s.setFailureReason(null);
+        public Uni<SagaInstance> transicionarEstadoLimpiandoMotivo(UUID id, SagaState estadoDestino, SagaState... permitidos) {
+            return transicionarEstado(id, estadoDestino, null, permitidos).invoke(saga -> {
+                if (saga != null) {
+                    saga.setFailureReason(null);
                 }
             });
         }
@@ -349,10 +349,10 @@ class SagaInventarioTest {
         public Uni<List<SagaInstance>> findPendientesDeNotificacion(Instant fallidasAntesDe,
                 Instant sinRespuestaAntesDe, int maxIntentos, int limite) {
             List<SagaInstance> items = datos.values().stream()
-                .filter(s -> (s.getState() == SagaState.NOTIFICACION_FALLIDA && s.getReintentosNotificacion() < maxIntentos
-                        && !s.getUpdatedAt().isAfter(fallidasAntesDe))
-                    || (s.getState() == SagaState.AUTORIZADO && s.isNotificacionEsperada()
-                        && !s.getUpdatedAt().isAfter(sinRespuestaAntesDe)))
+                .filter(saga -> (saga.getState() == SagaState.NOTIFICACION_FALLIDA && saga.getReintentosNotificacion() < maxIntentos
+                        && !saga.getUpdatedAt().isAfter(fallidasAntesDe))
+                    || (saga.getState() == SagaState.AUTORIZADO && saga.isNotificacionEsperada()
+                        && !saga.getUpdatedAt().isAfter(sinRespuestaAntesDe)))
                 .sorted(Comparator.comparing(SagaInstance::getUpdatedAt))
                 .limit(limite).toList();
             return Uni.createFrom().item(items);
@@ -376,7 +376,7 @@ class SagaInventarioTest {
         final List<SagaStep> pasos = new ArrayList<>();
 
         boolean hayNota(String codigo) {
-            return pasos.stream().anyMatch(p -> "NOTA".equals(p.getStatus()) && codigo.equals(p.getStepName()));
+            return pasos.stream().anyMatch(paso -> "NOTA".equals(paso.getStatus()) && codigo.equals(paso.getStepName()));
         }
 
         @Override
@@ -387,21 +387,21 @@ class SagaInventarioTest {
 
         @Override
         public Uni<List<SagaStep>> findBySagaId(UUID sagaId) {
-            return Uni.createFrom().item(pasos.stream().filter(p -> p.getSagaId().equals(sagaId)).toList());
+            return Uni.createFrom().item(pasos.stream().filter(paso -> paso.getSagaId().equals(sagaId)).toList());
         }
 
         @Override
         public Uni<SagaStep> findLastSent(UUID sagaId) {
             return Uni.createFrom().item(pasos.stream()
-                .filter(p -> p.getSagaId().equals(sagaId) && "SENT".equals(p.getStatus()))
+                .filter(paso -> paso.getSagaId().equals(sagaId) && "SENT".equals(paso.getStatus()))
                 .reduce((primero, segundo) -> segundo).orElse(null));
         }
 
         @Override
         public Uni<SagaStep> findUltimaNota(UUID sagaId, String codigo) {
             return Uni.createFrom().item(pasos.stream()
-                .filter(p -> p.getSagaId().equals(sagaId) && "NOTA".equals(p.getStatus())
-                    && codigo.equals(p.getStepName()))
+                .filter(paso -> paso.getSagaId().equals(sagaId) && "NOTA".equals(paso.getStatus())
+                    && codigo.equals(paso.getStepName()))
                 .reduce((primero, segundo) -> segundo).orElse(null));
         }
     }

@@ -36,8 +36,8 @@ public class HuellaSolicitudSha256 implements CalculadorHuella {
         try {
             byte[] json = objectMapper.writeValueAsString(solicitud).getBytes(StandardCharsets.UTF_8);
             return HexFormat.of().formatHex(MessageDigest.getInstance(ALGORITMO).digest(json));
-        } catch (JsonProcessingException | NoSuchAlgorithmException e) {
-            throw new ErrorInternoException(e, ErrorComun.ERROR_INTERNO);
+        } catch (JsonProcessingException | NoSuchAlgorithmException excepcion) {
+            throw new ErrorInternoException(excepcion, ErrorComun.ERROR_INTERNO);
         }
     }
 }

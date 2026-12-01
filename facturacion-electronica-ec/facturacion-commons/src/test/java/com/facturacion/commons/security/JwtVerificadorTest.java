@@ -35,8 +35,8 @@ class JwtVerificadorTest {
     private static KeyPair par() {
         try {
             return KeyPairGenerator.getInstance("Ed25519").generateKeyPair();
-        } catch (Exception e) {
-            throw new IllegalStateException(e);
+        } catch (Exception excepcion) {
+            throw new IllegalStateException(excepcion);
         }
     }
 
@@ -61,18 +61,18 @@ class JwtVerificadorTest {
     }
 
     private void rechaza(String token) {
-        TokenInvalidoException e = assertThrows(TokenInvalidoException.class, () -> verificador.verificar(token));
-        assertEquals("Token inválido o expirado", e.getMessage());
+        TokenInvalidoException excepcion = assertThrows(TokenInvalidoException.class, () -> verificador.verificar(token));
+        assertEquals("Token inválido o expirado", excepcion.getMessage());
     }
 
     @Test
     void testDeberiaDevolverElPrincipalConSuUnicaEmpresaYRolParaUnaApiKeyValida() {
-        TokenPrincipal p = verificador.verificar(apiKey(Instant.now().plusSeconds(60)));
-        assertEquals(usuario, p.getUsuarioId());
-        assertEquals("1722039953001", p.getRuc());
-        assertEquals("ADMIN", p.getRol());
-        assertEquals("001", p.getEstablecimiento());
-        assertNull(p.getPuntoEmision());
+        TokenPrincipal principal = verificador.verificar(apiKey(Instant.now().plusSeconds(60)));
+        assertEquals(usuario, principal.getUsuarioId());
+        assertEquals("1722039953001", principal.getRuc());
+        assertEquals("ADMIN", principal.getRol());
+        assertEquals("001", principal.getEstablecimiento());
+        assertNull(principal.getPuntoEmision());
     }
 
     @Test
@@ -144,10 +144,10 @@ class JwtVerificadorTest {
 
     @Test
     void testDeberiaAceptarUnaSesionSinRucSoloEnLosEndpointsQuePermitenSesion() {
-        TokenPrincipal p = verificador.verificarApiKeyOSesion(sesion());
-        assertEquals(usuario, p.getUsuarioId());
-        assertNull(p.getRuc());
-        assertNull(p.getRol());
+        TokenPrincipal principal = verificador.verificarApiKeyOSesion(sesion());
+        assertEquals(usuario, principal.getUsuarioId());
+        assertNull(principal.getRuc());
+        assertNull(principal.getRol());
     }
 
     @Test
@@ -170,8 +170,8 @@ class JwtVerificadorTest {
 
         revocaciones.revocar("jti-revocado", vence);
 
-        TokenInvalidoException e = assertThrows(TokenInvalidoException.class, () -> verificador.verificar(revocada));
-        assertEquals("La api-key fue revocada", e.getMessage());
+        TokenInvalidoException excepcion = assertThrows(TokenInvalidoException.class, () -> verificador.verificar(revocada));
+        assertEquals("La api-key fue revocada", excepcion.getMessage());
         assertEquals(usuario, verificador.verificar(otra).getUsuarioId());
     }
 }

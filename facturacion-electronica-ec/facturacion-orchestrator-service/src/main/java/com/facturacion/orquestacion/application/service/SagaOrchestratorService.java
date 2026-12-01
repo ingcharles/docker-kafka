@@ -591,16 +591,16 @@ public class SagaOrchestratorService {
     private <T> T leerJson(String json, Class<T> tipo) {
         try {
             return objectMapper.readValue(json, tipo);
-        } catch (JsonProcessingException e) {
-            throw new ErrorInternoException(e, OrquestacionError.PAYLOAD_SAGA_NO_LEIBLE);
+        } catch (JsonProcessingException excepcion) {
+            throw new ErrorInternoException(excepcion, OrquestacionError.PAYLOAD_SAGA_NO_LEIBLE);
         }
     }
 
     private String serializarAJson(Object value) {
         try {
             return objectMapper.writeValueAsString(value);
-        } catch (JsonProcessingException e) {
-            throw new ErrorInternoException(e, ErrorComun.PAYLOAD_NO_SERIALIZABLE);
+        } catch (JsonProcessingException excepcion) {
+            throw new ErrorInternoException(excepcion, ErrorComun.PAYLOAD_NO_SERIALIZABLE);
         }
     }
 }

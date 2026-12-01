@@ -33,7 +33,7 @@ public final class EstadoSql {
     /** El primer estado SQL que aparezca en la excepción o en sus causas. */
     public static Optional<String> buscarEn(Throwable falla) {
         Throwable actual = falla;
-        for (int i = 0; actual != null && i < PROFUNDIDAD_MAXIMA; i++) {
+        for (int indice = 0; actual != null && indice < PROFUNDIDAD_MAXIMA; indice++) {
             Optional<String> estado = leerDe(actual);
             if (estado.isPresent()) {
                 return estado;
@@ -61,7 +61,7 @@ public final class EstadoSql {
                         return Optional.of(texto);
                     }
                 }
-            } catch (ReflectiveOperationException | RuntimeException e) {
+            } catch (ReflectiveOperationException | RuntimeException excepcion) {
                 // esa excepción no tiene el método (o no se pudo llamar): se prueba con la siguiente causa
                 continue;
             }

@@ -51,8 +51,8 @@ public final class ClaveAccesoGenerador {
     static String calcularDigitoVerificadorModulo11(String cadena48Digitos) {
         int suma = 0;
         int peso = 2;
-        for (int i = cadena48Digitos.length() - 1; i >= 0; i--) {
-            int digito = Character.getNumericValue(cadena48Digitos.charAt(i));
+        for (int indice = cadena48Digitos.length() - 1; indice >= 0; indice--) {
+            int digito = Character.getNumericValue(cadena48Digitos.charAt(indice));
             suma += digito * peso;
             peso = (peso == 7) ? 2 : peso + 1;
         }

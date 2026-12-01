@@ -123,9 +123,9 @@ class SagaReenvioAutomaticoTest {
         UUID elegible1 = saga(SagaState.NOTIFICACION_FALLIDA, 60, 0);
         UUID elegible2 = saga(SagaState.NOTIFICACION_FALLIDA, 50, 1);
 
-        List<UUID> ids = pendientes(2);
+        List<UUID> identificadores = pendientes(2);
 
-        assertEquals(List.of(elegible1, elegible2), ids);
+        assertEquals(List.of(elegible1, elegible2), identificadores);
         assertEquals(Accion.ESPERAR, atender(agotada1));
         assertEquals(Accion.ESPERAR, atender(agotada2));
         assertEquals(SagaState.NOTIFICACION_FALLIDA, sagas.estado(agotada1));
@@ -133,7 +133,7 @@ class SagaReenvioAutomaticoTest {
 
     @Test
     void testDeberiaLimitarElLoteAVeinteYDejarElRestoParaElSiguienteCiclo() {
-        for (int i = 0; i < 25; i++) {
+        for (int indice = 0; indice < 25; indice++) {
             saga(SagaState.NOTIFICACION_FALLIDA, 60, 0);
         }
 

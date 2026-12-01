@@ -35,7 +35,7 @@ class LogFallosMensajeriaInterceptorTest {
     private static InvocationContext contexto(Object[] parametros, Object resultado, Exception falla) throws Exception {
         Method metodo = metodo();
         return (InvocationContext) Proxy.newProxyInstance(LogFallosMensajeriaInterceptorTest.class.getClassLoader(),
-            new Class<?>[] {InvocationContext.class}, (proxy, m, args) -> switch (m.getName()) {
+            new Class<?>[] {InvocationContext.class}, (proxy, metodoInvocado, argumentos) -> switch (metodoInvocado.getName()) {
                 case "proceed" -> {
                     if (falla != null) {
                         throw falla;
@@ -59,10 +59,10 @@ class LogFallosMensajeriaInterceptorTest {
         UUID evento = UUID.randomUUID();
         UUID comprobante = UUID.randomUUID();
 
-        String ids = LogFallosMensajeriaInterceptor.extraerIdsDelMensaje(
+        String identificadores = LogFallosMensajeriaInterceptor.extraerIdsDelMensaje(
             new Object[] {new Mensaje(evento, comprobante, "<xml-con-datos/>")});
 
-        assertEquals("eventId=" + evento + ", comprobanteId=" + comprobante, ids);
+        assertEquals("eventId=" + evento + ", comprobanteId=" + comprobante, identificadores);
     }
 
     @Test

@@ -25,7 +25,7 @@ class ApiKeyAuthFilterTest {
     /** Una petición sin cabecera Authorization. */
     private static ContainerRequestContext sinCabecera() {
         return (ContainerRequestContext) Proxy.newProxyInstance(ApiKeyAuthFilterTest.class.getClassLoader(),
-            new Class<?>[] {ContainerRequestContext.class}, (proxy, metodo, args) -> {
+            new Class<?>[] {ContainerRequestContext.class}, (proxy, metodo, argumentos) -> {
                 if (metodo.getName().equals("getHeaderString")) {
                     return null;
                 }

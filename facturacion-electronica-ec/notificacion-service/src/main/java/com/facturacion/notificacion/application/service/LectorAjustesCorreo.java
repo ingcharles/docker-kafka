@@ -72,7 +72,7 @@ public class LectorAjustesCorreo {
     private static LogoEmpresa leerLogo(String base64, String empresaRuc) {
         try {
             return LogoEmpresa.crearDesdeBase64(base64).orElse(null);
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException excepcion) {
             LogCodificado.warn(LOG, CodigoLog.LOGO_NO_VALIDO, "empresa=" + empresaRuc);
             return null;
         }

@@ -21,5 +21,5 @@ public interface UsuarioRepository {
     Uni<Boolean> existsByEmail(String email);
 
     /** Una sola consulta para varios ids — usado al enriquecer un listado de miembros de una empresa, evita N+1. */
-    Uni<List<Usuario>> findByIds(List<UUID> ids);
+    Uni<List<Usuario>> findByIds(List<UUID> identificadores);
 }

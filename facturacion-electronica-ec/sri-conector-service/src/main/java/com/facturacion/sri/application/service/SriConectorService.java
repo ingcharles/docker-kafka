@@ -197,7 +197,7 @@ public class SriConectorService {
         }
         try {
             return Integer.parseInt(configuracion.getValor().trim());
-        } catch (NumberFormatException e) {
+        } catch (NumberFormatException excepcion) {
             return maxIntentosAutorizacion;
         }
     }
@@ -315,8 +315,8 @@ public class SriConectorService {
     private String serializarAJson(Object value) {
         try {
             return objectMapper.writeValueAsString(value);
-        } catch (JsonProcessingException e) {
-            throw new ErrorInternoException(e, ErrorComun.PAYLOAD_NO_SERIALIZABLE);
+        } catch (JsonProcessingException excepcion) {
+            throw new ErrorInternoException(excepcion, ErrorComun.PAYLOAD_NO_SERIALIZABLE);
         }
     }
 }

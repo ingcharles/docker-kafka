@@ -45,7 +45,7 @@ public class ComprobanteConsultaService {
     @WithSession
     public Uni<Comprobante> obtenerDominioPorId(UUID id, String empresaRuc) {
         return comprobanteRepository.findById(id)
-            .onItem().transform(c -> filtrarPorEmpresa(c, empresaRuc))
+            .onItem().transform(comprobante -> filtrarPorEmpresa(comprobante, empresaRuc))
             .onItem().ifNull().failWith(() -> new NotFoundException(CodigoError.COMPROBANTE_NO_ENCONTRADO, id));
     }
 

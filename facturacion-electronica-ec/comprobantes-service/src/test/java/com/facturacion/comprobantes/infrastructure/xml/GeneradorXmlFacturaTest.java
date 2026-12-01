@@ -33,39 +33,39 @@ class GeneradorXmlFacturaTest {
         DetalleComprobante detalle = new DetalleComprobante(UUID.randomUUID(), null, "5JNJ00K", null,
             "CARRITO BASICO", new BigDecimal("5"), new BigDecimal("1.99"), new BigDecimal("0.30"),
             List.of(new Impuesto("2", "4", new BigDecimal("15"), new BigDecimal("9.65"), new BigDecimal("1.45"))));
-        Comprobante c = new Comprobante();
-        c.setId(UUID.randomUUID());
-        c.setTipoComprobante(TipoComprobante.FACTURA);
-        c.setClaveAcceso(CLAVE);
-        c.setAmbiente(AmbienteSri.PRUEBAS);
-        c.setEstablecimiento("023");
-        c.setPuntoEmision("919");
-        c.setSecuencial("000194068");
-        c.setEmpresaRuc("0190072002001");
-        c.setEmpresaRazonSocial("EMPRESA DE PRUEBA CIA LTDA");
-        c.setEmpresaDireccionMatriz("AV. PRINCIPAL S/N");
-        c.setEmpresaObligadoContabilidad(true);
-        c.setFechaEmision(Instant.parse("2026-11-14T15:00:00Z"));
-        c.setCompradorTipoIdentificacion("05");
-        c.setCompradorIdentificacion("1710034065");
-        c.setCompradorRazonSocial("CONSUMIDOR DE PRUEBA");
-        c.setSubtotalSinImpuestos(new BigDecimal("9.65"));
-        c.setTotalDescuento(new BigDecimal("0.30"));
-        c.setImporteTotal(new BigDecimal("11.10"));
-        c.setMoneda("DOLAR");
-        c.setEstado(EstadoComprobante.BORRADOR);
-        c.setDetalles(List.of(detalle));
-        c.setPagos(List.of(new Pago("01", new BigDecimal("11.10"), null, null)));
-        return c;
+        Comprobante comprobante = new Comprobante();
+        comprobante.setId(UUID.randomUUID());
+        comprobante.setTipoComprobante(TipoComprobante.FACTURA);
+        comprobante.setClaveAcceso(CLAVE);
+        comprobante.setAmbiente(AmbienteSri.PRUEBAS);
+        comprobante.setEstablecimiento("023");
+        comprobante.setPuntoEmision("919");
+        comprobante.setSecuencial("000194068");
+        comprobante.setEmpresaRuc("0190072002001");
+        comprobante.setEmpresaRazonSocial("EMPRESA DE PRUEBA CIA LTDA");
+        comprobante.setEmpresaDireccionMatriz("AV. PRINCIPAL S/N");
+        comprobante.setEmpresaObligadoContabilidad(true);
+        comprobante.setFechaEmision(Instant.parse("2026-11-14T15:00:00Z"));
+        comprobante.setCompradorTipoIdentificacion("05");
+        comprobante.setCompradorIdentificacion("1710034065");
+        comprobante.setCompradorRazonSocial("CONSUMIDOR DE PRUEBA");
+        comprobante.setSubtotalSinImpuestos(new BigDecimal("9.65"));
+        comprobante.setTotalDescuento(new BigDecimal("0.30"));
+        comprobante.setImporteTotal(new BigDecimal("11.10"));
+        comprobante.setMoneda("DOLAR");
+        comprobante.setEstado(EstadoComprobante.BORRADOR);
+        comprobante.setDetalles(List.of(detalle));
+        comprobante.setPagos(List.of(new Pago("01", new BigDecimal("11.10"), null, null)));
+        return comprobante;
     }
 
     @Test
     void testDeberiaEscribirAgenteDeRetencionYRegimenRimpeAlFinalDeInfoTributariaEnEseOrden() {
-        Comprobante c = factura();
-        c.setEmpresaAgenteRetencion("3257");
-        c.setEmpresaRegimenRimpe(RegimenRimpe.RIMPE);
+        Comprobante comprobante = factura();
+        comprobante.setEmpresaAgenteRetencion("3257");
+        comprobante.setEmpresaRegimenRimpe(RegimenRimpe.RIMPE);
 
-        String xml = generador.generar(c);
+        String xml = generador.generar(comprobante);
 
         assertTrue(xml.contains("<agenteRetencion>3257</agenteRetencion>"));
         assertTrue(xml.contains("<contribuyenteRimpe>CONTRIBUYENTE RÉGIMEN RIMPE</contribuyenteRimpe>"));
@@ -77,10 +77,10 @@ class GeneradorXmlFacturaTest {
 
     @Test
     void testDeberiaUsarLaLeyendaPropiaDeNegocioPopularYValidarContraElXsd() {
-        Comprobante c = factura();
-        c.setEmpresaRegimenRimpe(RegimenRimpe.NEGOCIO_POPULAR);
+        Comprobante comprobante = factura();
+        comprobante.setEmpresaRegimenRimpe(RegimenRimpe.NEGOCIO_POPULAR);
 
-        String xml = generador.generar(c);
+        String xml = generador.generar(comprobante);
 
         assertTrue(xml.contains("<contribuyenteRimpe>CONTRIBUYENTE NEGOCIO POPULAR - RÉGIMEN RIMPE</contribuyenteRimpe>"));
         assertDoesNotThrow(() -> validador.validar(TipoComprobante.FACTURA, xml));
@@ -88,10 +88,10 @@ class GeneradorXmlFacturaTest {
 
     @Test
     void testDeberiaEscribirLaPlacaEntreMonedaYPagosYValidarContraElXsd() {
-        Comprobante c = factura();
-        c.setPlaca("PCM4567");
+        Comprobante comprobante = factura();
+        comprobante.setPlaca("PCM4567");
 
-        String xml = generador.generar(c);
+        String xml = generador.generar(comprobante);
 
         assertTrue(xml.contains("<placa>PCM4567</placa>"));
         assertTrue(xml.indexOf("<moneda>") < xml.indexOf("<placa>"));
@@ -101,10 +101,10 @@ class GeneradorXmlFacturaTest {
 
     @Test
     void testDeberiaEscribirElPrecioSinSubsidioEntrePrecioUnitarioYDescuentoYValidarContraElXsd() {
-        Comprobante c = factura();
-        c.getDetalles().get(0).setPrecioSinSubsidio(new BigDecimal("2.50"));
+        Comprobante comprobante = factura();
+        comprobante.getDetalles().get(0).setPrecioSinSubsidio(new BigDecimal("2.50"));
 
-        String xml = generador.generar(c);
+        String xml = generador.generar(comprobante);
 
         assertTrue(xml.contains("<precioSinSubsidio>2.50</precioSinSubsidio>"));
         assertTrue(xml.indexOf("<precioUnitario>") < xml.indexOf("<precioSinSubsidio>"));
@@ -135,13 +135,13 @@ class GeneradorXmlFacturaTest {
 
     @Test
     void testDeberiaEscribirGranContribuyenteComoCampoAdicionalConLaLeyendaComoNombreYLaResolucionComoValor() {
-        Comprobante c = factura();
-        c.setEmpresaEsGranContribuyente(true);
-        c.setEmpresaNumeroResolucionGranContribuyente("NAC-GCFOIOC21-00000868-E");
-        c.setProveedorRuc("1719369561001");
-        c.setCamposAdicionales(List.of(new CampoAdicional("Lugar Venta", "CORAL")));
+        Comprobante comprobante = factura();
+        comprobante.setEmpresaEsGranContribuyente(true);
+        comprobante.setEmpresaNumeroResolucionGranContribuyente("NAC-GCFOIOC21-00000868-E");
+        comprobante.setProveedorRuc("1719369561001");
+        comprobante.setCamposAdicionales(List.of(new CampoAdicional("Lugar Venta", "CORAL")));
 
-        String xml = generador.generar(c);
+        String xml = generador.generar(comprobante);
 
         assertTrue(xml.contains("<campoAdicional nombre=\"Gran Contribuyente\">NAC-GCFOIOC21-00000868-E</campoAdicional>"));
         assertTrue(xml.contains("<campoAdicional nombre=\"RUC Proveedor\">1719369561001</campoAdicional>"));
@@ -152,11 +152,11 @@ class GeneradorXmlFacturaTest {
 
     @Test
     void testDeberiaEscribirLosDetallesAdicionalesDeLaLineaEntreElPrecioTotalYLosImpuestos() {
-        Comprobante c = factura();
-        c.getDetalles().get(0).setDetallesAdicionales(
+        Comprobante comprobante = factura();
+        comprobante.getDetalles().get(0).setDetallesAdicionales(
             List.of(new CampoAdicional("Medida", "UN"), new CampoAdicional("Centro Logistico", "23")));
 
-        String xml = generador.generar(c);
+        String xml = generador.generar(comprobante);
 
         assertTrue(xml.contains("<detAdicional nombre=\"Medida\" valor=\"UN\"/>"));
         assertTrue(xml.contains("<detAdicional nombre=\"Centro Logistico\" valor=\"23\"/>"));

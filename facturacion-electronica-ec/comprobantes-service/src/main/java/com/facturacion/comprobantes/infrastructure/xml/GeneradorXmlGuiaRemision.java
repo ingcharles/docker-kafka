@@ -38,110 +38,110 @@ public class GeneradorXmlGuiaRemision implements GeneradorXmlComprobante {
     }
 
     @Override
-    public String generar(Comprobante c) {
+    public String generar(Comprobante comprobante) {
         try {
-            Document doc = XmlComprobanteUtil.crearDocumento();
+            Document documento = XmlComprobanteUtil.crearDocumento();
 
-            Element raiz = doc.createElement("guiaRemision");
+            Element raiz = documento.createElement("guiaRemision");
             raiz.setAttribute("id", "comprobante");
             raiz.setAttribute("version", VERSION_XSD);
-            doc.appendChild(raiz);
+            documento.appendChild(raiz);
 
-            raiz.appendChild(construirInfoTributaria(doc, c));
-            raiz.appendChild(construirInfoGuiaRemision(doc, c));
-            raiz.appendChild(construirDestinatarios(doc, c));
-            Element infoAdicional = XmlComprobanteUtil.construirInfoAdicional(doc, c);
+            raiz.appendChild(construirInfoTributaria(documento, comprobante));
+            raiz.appendChild(construirInfoGuiaRemision(documento, comprobante));
+            raiz.appendChild(construirDestinatarios(documento, comprobante));
+            Element infoAdicional = XmlComprobanteUtil.construirInfoAdicional(documento, comprobante);
             if (infoAdicional != null) {
                 raiz.appendChild(infoAdicional);
             }
 
-            return XmlComprobanteUtil.serializar(doc);
-        } catch (Exception e) {
-            throw new ErrorInternoException(e, CodigoError.XML_NO_GENERADO, c.getTipoComprobante().nombre(), c.getId());
+            return XmlComprobanteUtil.serializar(documento);
+        } catch (Exception excepcion) {
+            throw new ErrorInternoException(excepcion, CodigoError.XML_NO_GENERADO, comprobante.getTipoComprobante().nombre(), comprobante.getId());
         }
     }
 
-    private Element construirInfoTributaria(Document doc, Comprobante c) {
-        Element info = doc.createElement("infoTributaria");
-        XmlComprobanteUtil.agregarTexto(doc, info, "ambiente", c.getAmbiente().codigo());
-        XmlComprobanteUtil.agregarTexto(doc, info, "tipoEmision", "1");
-        XmlComprobanteUtil.agregarTexto(doc, info, "razonSocial", c.getEmpresaRazonSocial());
-        if (c.getEmpresaNombreComercial() != null && !c.getEmpresaNombreComercial().isBlank()) {
-            XmlComprobanteUtil.agregarTexto(doc, info, "nombreComercial", c.getEmpresaNombreComercial());
+    private Element construirInfoTributaria(Document documento, Comprobante comprobante) {
+        Element info = documento.createElement("infoTributaria");
+        XmlComprobanteUtil.agregarTexto(documento, info, "ambiente", comprobante.getAmbiente().codigo());
+        XmlComprobanteUtil.agregarTexto(documento, info, "tipoEmision", "1");
+        XmlComprobanteUtil.agregarTexto(documento, info, "razonSocial", comprobante.getEmpresaRazonSocial());
+        if (comprobante.getEmpresaNombreComercial() != null && !comprobante.getEmpresaNombreComercial().isBlank()) {
+            XmlComprobanteUtil.agregarTexto(documento, info, "nombreComercial", comprobante.getEmpresaNombreComercial());
         }
-        XmlComprobanteUtil.agregarTexto(doc, info, "ruc", c.getEmpresaRuc());
-        XmlComprobanteUtil.agregarTexto(doc, info, "claveAcceso", c.getClaveAcceso());
-        XmlComprobanteUtil.agregarTexto(doc, info, "codDoc", TipoComprobante.GUIA_REMISION.codigo());
-        XmlComprobanteUtil.agregarTexto(doc, info, "estab", c.getEstablecimiento());
-        XmlComprobanteUtil.agregarTexto(doc, info, "ptoEmi", c.getPuntoEmision());
-        XmlComprobanteUtil.agregarTexto(doc, info, "secuencial", c.getSecuencial());
-        XmlComprobanteUtil.agregarTexto(doc, info, "dirMatriz", c.getEmpresaDireccionMatriz());
-        XmlComprobanteUtil.agregarAgenteYRegimen(doc, info, c);
+        XmlComprobanteUtil.agregarTexto(documento, info, "ruc", comprobante.getEmpresaRuc());
+        XmlComprobanteUtil.agregarTexto(documento, info, "claveAcceso", comprobante.getClaveAcceso());
+        XmlComprobanteUtil.agregarTexto(documento, info, "codDoc", TipoComprobante.GUIA_REMISION.codigo());
+        XmlComprobanteUtil.agregarTexto(documento, info, "estab", comprobante.getEstablecimiento());
+        XmlComprobanteUtil.agregarTexto(documento, info, "ptoEmi", comprobante.getPuntoEmision());
+        XmlComprobanteUtil.agregarTexto(documento, info, "secuencial", comprobante.getSecuencial());
+        XmlComprobanteUtil.agregarTexto(documento, info, "dirMatriz", comprobante.getEmpresaDireccionMatriz());
+        XmlComprobanteUtil.agregarAgenteYRegimen(documento, info, comprobante);
         return info;
     }
 
-    private Element construirInfoGuiaRemision(Document doc, Comprobante c) {
-        Element info = doc.createElement("infoGuiaRemision");
-        XmlComprobanteUtil.agregarTexto(doc, info, "dirEstablecimiento", XmlComprobanteUtil.obtenerDireccionEstablecimiento(c));
-        XmlComprobanteUtil.agregarTexto(doc, info, "dirPartida", c.getDirPartida());
-        XmlComprobanteUtil.agregarTexto(doc, info, "razonSocialTransportista", c.getTransportistaRazonSocial());
-        XmlComprobanteUtil.agregarTexto(doc, info, "tipoIdentificacionTransportista", c.getTransportistaTipoIdentificacion());
-        XmlComprobanteUtil.agregarTexto(doc, info, "rucTransportista", c.getTransportistaRuc());
-        XmlComprobanteUtil.agregarTexto(doc, info, "obligadoContabilidad", c.isEmpresaObligadoContabilidad() ? "SI" : "NO");
-        if (c.isEmpresaContribuyenteEspecial() && c.getEmpresaNumeroContribuyenteEspecial() != null) {
-            XmlComprobanteUtil.agregarTexto(doc, info, "contribuyenteEspecial", c.getEmpresaNumeroContribuyenteEspecial());
+    private Element construirInfoGuiaRemision(Document documento, Comprobante comprobante) {
+        Element info = documento.createElement("infoGuiaRemision");
+        XmlComprobanteUtil.agregarTexto(documento, info, "dirEstablecimiento", XmlComprobanteUtil.obtenerDireccionEstablecimiento(comprobante));
+        XmlComprobanteUtil.agregarTexto(documento, info, "dirPartida", comprobante.getDirPartida());
+        XmlComprobanteUtil.agregarTexto(documento, info, "razonSocialTransportista", comprobante.getTransportistaRazonSocial());
+        XmlComprobanteUtil.agregarTexto(documento, info, "tipoIdentificacionTransportista", comprobante.getTransportistaTipoIdentificacion());
+        XmlComprobanteUtil.agregarTexto(documento, info, "rucTransportista", comprobante.getTransportistaRuc());
+        XmlComprobanteUtil.agregarTexto(documento, info, "obligadoContabilidad", comprobante.isEmpresaObligadoContabilidad() ? "SI" : "NO");
+        if (comprobante.isEmpresaContribuyenteEspecial() && comprobante.getEmpresaNumeroContribuyenteEspecial() != null) {
+            XmlComprobanteUtil.agregarTexto(documento, info, "contribuyenteEspecial", comprobante.getEmpresaNumeroContribuyenteEspecial());
         }
-        XmlComprobanteUtil.agregarTexto(doc, info, "fechaIniTransporte",
-            FechasSri.formatearFecha(c.getFechaIniTransporte()));
-        XmlComprobanteUtil.agregarTexto(doc, info, "fechaFinTransporte",
-            FechasSri.formatearFecha(c.getFechaFinTransporte()));
+        XmlComprobanteUtil.agregarTexto(documento, info, "fechaIniTransporte",
+            FechasSri.formatearFecha(comprobante.getFechaIniTransporte()));
+        XmlComprobanteUtil.agregarTexto(documento, info, "fechaFinTransporte",
+            FechasSri.formatearFecha(comprobante.getFechaFinTransporte()));
         // Obligatorio siempre en Guía de Remisión (confirmado con un
         // rechazo real de Recepción) — a diferencia de Factura, donde solo
         // es obligatorio para empresas que venden combustibles.
-        XmlComprobanteUtil.agregarTexto(doc, info, "placa", c.getPlaca());
+        XmlComprobanteUtil.agregarTexto(documento, info, "placa", comprobante.getPlaca());
         return info;
     }
 
-    private Element construirDestinatarios(Document doc, Comprobante c) {
-        Map<UUID, List<DetalleComprobante>> detallesPorDestinatario = c.getDetalles().stream()
+    private Element construirDestinatarios(Document documento, Comprobante comprobante) {
+        Map<UUID, List<DetalleComprobante>> detallesPorDestinatario = comprobante.getDetalles().stream()
             .collect(Collectors.groupingBy(DetalleComprobante::getDestinatarioId));
 
-        Element destinatarios = doc.createElement("destinatarios");
-        for (DestinatarioGuiaRemision destino : c.getDestinatarios()) {
-            Element destinatario = doc.createElement("destinatario");
-            XmlComprobanteUtil.agregarTexto(doc, destinatario, "identificacionDestinatario", destino.getIdentificacion());
-            XmlComprobanteUtil.agregarTexto(doc, destinatario, "razonSocialDestinatario", destino.getRazonSocial());
-            XmlComprobanteUtil.agregarTexto(doc, destinatario, "dirDestinatario", destino.getDireccion());
-            XmlComprobanteUtil.agregarTexto(doc, destinatario, "motivoTraslado", destino.getMotivoTraslado());
+        Element destinatarios = documento.createElement("destinatarios");
+        for (DestinatarioGuiaRemision destino : comprobante.getDestinatarios()) {
+            Element destinatario = documento.createElement("destinatario");
+            XmlComprobanteUtil.agregarTexto(documento, destinatario, "identificacionDestinatario", destino.getIdentificacion());
+            XmlComprobanteUtil.agregarTexto(documento, destinatario, "razonSocialDestinatario", destino.getRazonSocial());
+            XmlComprobanteUtil.agregarTexto(documento, destinatario, "dirDestinatario", destino.getDireccion());
+            XmlComprobanteUtil.agregarTexto(documento, destinatario, "motivoTraslado", destino.getMotivoTraslado());
             if (destino.getDocAduaneroUnico() != null && !destino.getDocAduaneroUnico().isBlank()) {
-                XmlComprobanteUtil.agregarTexto(doc, destinatario, "docAduaneroUnico", destino.getDocAduaneroUnico());
+                XmlComprobanteUtil.agregarTexto(documento, destinatario, "docAduaneroUnico", destino.getDocAduaneroUnico());
             }
             if (destino.getCodEstabDestino() != null && !destino.getCodEstabDestino().isBlank()) {
-                XmlComprobanteUtil.agregarTexto(doc, destinatario, "codEstabDestino", destino.getCodEstabDestino());
+                XmlComprobanteUtil.agregarTexto(documento, destinatario, "codEstabDestino", destino.getCodEstabDestino());
             }
             if (destino.getRuta() != null && !destino.getRuta().isBlank()) {
-                XmlComprobanteUtil.agregarTexto(doc, destinatario, "ruta", destino.getRuta());
+                XmlComprobanteUtil.agregarTexto(documento, destinatario, "ruta", destino.getRuta());
             }
             if (destino.getCodDocSustento() != null && !destino.getCodDocSustento().isBlank()) {
-                XmlComprobanteUtil.agregarTexto(doc, destinatario, "codDocSustento", destino.getCodDocSustento());
+                XmlComprobanteUtil.agregarTexto(documento, destinatario, "codDocSustento", destino.getCodDocSustento());
             }
             if (destino.getNumDocSustento() != null && !destino.getNumDocSustento().isBlank()) {
-                XmlComprobanteUtil.agregarTexto(doc, destinatario, "numDocSustento", destino.getNumDocSustento());
+                XmlComprobanteUtil.agregarTexto(documento, destinatario, "numDocSustento", destino.getNumDocSustento());
             }
             if (destino.getNumAutDocSustento() != null && !destino.getNumAutDocSustento().isBlank()) {
-                XmlComprobanteUtil.agregarTexto(doc, destinatario, "numAutDocSustento", destino.getNumAutDocSustento());
+                XmlComprobanteUtil.agregarTexto(documento, destinatario, "numAutDocSustento", destino.getNumAutDocSustento());
             }
             if (destino.getFechaEmisionDocSustento() != null) {
-                XmlComprobanteUtil.agregarTexto(doc, destinatario, "fechaEmisionDocSustento",
+                XmlComprobanteUtil.agregarTexto(documento, destinatario, "fechaEmisionDocSustento",
                     FechasSri.formatearFecha(destino.getFechaEmisionDocSustento()));
             }
 
-            Element detalles = doc.createElement("detalles");
-            for (DetalleComprobante d : detallesPorDestinatario.getOrDefault(destino.getId(), List.of())) {
-                Element detalle = doc.createElement("detalle");
-                XmlComprobanteUtil.agregarTexto(doc, detalle, "codigoInterno", d.getCodigoPrincipal());
-                XmlComprobanteUtil.agregarTexto(doc, detalle, "descripcion", d.getDescripcion());
-                XmlComprobanteUtil.agregarTexto(doc, detalle, "cantidad", d.getCantidad().toPlainString());
+            Element detalles = documento.createElement("detalles");
+            for (DetalleComprobante detalle : detallesPorDestinatario.getOrDefault(destino.getId(), List.of())) {
+                Element detalle = documento.createElement("detalle");
+                XmlComprobanteUtil.agregarTexto(documento, detalle, "codigoInterno", detalle.getCodigoPrincipal());
+                XmlComprobanteUtil.agregarTexto(documento, detalle, "descripcion", detalle.getDescripcion());
+                XmlComprobanteUtil.agregarTexto(documento, detalle, "cantidad", detalle.getCantidad().toPlainString());
                 detalles.appendChild(detalle);
             }
             destinatario.appendChild(detalles);

@@ -12,8 +12,8 @@ class LogoEmpresaTest {
 
     private static String base64(int... bytes) {
         byte[] datos = new byte[bytes.length];
-        for (int i = 0; i < bytes.length; i++) {
-            datos[i] = (byte) bytes[i];
+        for (int indice = 0; indice < bytes.length; indice++) {
+            datos[indice] = (byte) bytes[indice];
         }
         return Base64.getEncoder().encodeToString(datos);
     }

@@ -163,8 +163,8 @@ public class PuntoEmisionService {
     private String serializarAJson(Object value) {
         try {
             return objectMapper.writeValueAsString(value);
-        } catch (JsonProcessingException e) {
-            throw new ErrorInternoException(e, ErrorComun.PAYLOAD_NO_SERIALIZABLE);
+        } catch (JsonProcessingException excepcion) {
+            throw new ErrorInternoException(excepcion, ErrorComun.PAYLOAD_NO_SERIALIZABLE);
         }
     }
 }

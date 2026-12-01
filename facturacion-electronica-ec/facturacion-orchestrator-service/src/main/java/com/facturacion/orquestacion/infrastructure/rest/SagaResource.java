@@ -93,7 +93,7 @@ public class SagaResource {
         tokenPrincipal.exigirEscritura();
         return sagaQueryService.getByComprobanteId(comprobanteId, tokenPrincipal.getRuc())
             .chain(() -> sagaOrchestratorService.reintentarUltimoComando(comprobanteId))
-            .map(v -> Respuestas.aceptado());
+            .map(resultadoVacio -> Respuestas.aceptado());
     }
 
     @POST

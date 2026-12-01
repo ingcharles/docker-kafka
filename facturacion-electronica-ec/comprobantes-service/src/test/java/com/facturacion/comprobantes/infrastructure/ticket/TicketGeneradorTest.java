@@ -37,53 +37,53 @@ class TicketGeneradorTest {
         List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
 
     private static DetalleComprobante detalle(String descripcion, String cantidad, String precio, Impuesto... impuestos) {
-        DetalleComprobante d = new DetalleComprobante();
-        d.setDescripcion(descripcion);
-        d.setCantidad(new BigDecimal(cantidad));
-        d.setPrecioUnitario(new BigDecimal(precio));
-        d.setDescuento(BigDecimal.ZERO);
-        d.setImpuestos(List.of(impuestos));
-        return d;
+        DetalleComprobante detalle = new DetalleComprobante();
+        detalle.setDescripcion(descripcion);
+        detalle.setCantidad(new BigDecimal(cantidad));
+        detalle.setPrecioUnitario(new BigDecimal(precio));
+        detalle.setDescuento(BigDecimal.ZERO);
+        detalle.setImpuestos(List.of(impuestos));
+        return detalle;
     }
 
     /** Factura de la prueba F09: 2 x 10,00 con ICE 75 % e IVA 15 % sobre base + ICE = 40,25. */
     private Comprobante factura(EstadoComprobante estado, AmbienteSri ambiente) {
-        Comprobante c = new Comprobante();
-        c.setTipoComprobante(TipoComprobante.FACTURA);
-        c.setClaveAcceso(CLAVE);
-        c.setAmbiente(ambiente);
-        c.setEstablecimiento("001");
-        c.setPuntoEmision("001");
-        c.setSecuencial("000000049");
-        c.setEmpresaRuc("1722039953001");
-        c.setEmpresaRazonSocial("EMPRESA DE PRUEBA SOCIEDAD ANONIMA");
-        c.setEmpresaDireccionMatriz("Llano Chico, Quito");
-        c.setFechaEmision(Instant.parse("2026-11-18T14:30:00Z"));
-        c.setCompradorTipoIdentificacion("05");
-        c.setCompradorIdentificacion("1710034065");
-        c.setCompradorRazonSocial("Consumidor de Prueba");
-        c.setSubtotalSinImpuestos(new BigDecimal("20.00"));
-        c.setTotalDescuento(BigDecimal.ZERO);
-        c.setImporteTotal(new BigDecimal("40.25"));
-        c.setEstado(estado);
-        c.setDetalles(List.of(detalle("Bebida alcoholica con ICE (botella 750 ml)", "2", "10.00",
+        Comprobante comprobante = new Comprobante();
+        comprobante.setTipoComprobante(TipoComprobante.FACTURA);
+        comprobante.setClaveAcceso(CLAVE);
+        comprobante.setAmbiente(ambiente);
+        comprobante.setEstablecimiento("001");
+        comprobante.setPuntoEmision("001");
+        comprobante.setSecuencial("000000049");
+        comprobante.setEmpresaRuc("1722039953001");
+        comprobante.setEmpresaRazonSocial("EMPRESA DE PRUEBA SOCIEDAD ANONIMA");
+        comprobante.setEmpresaDireccionMatriz("Llano Chico, Quito");
+        comprobante.setFechaEmision(Instant.parse("2026-11-18T14:30:00Z"));
+        comprobante.setCompradorTipoIdentificacion("05");
+        comprobante.setCompradorIdentificacion("1710034065");
+        comprobante.setCompradorRazonSocial("Consumidor de Prueba");
+        comprobante.setSubtotalSinImpuestos(new BigDecimal("20.00"));
+        comprobante.setTotalDescuento(BigDecimal.ZERO);
+        comprobante.setImporteTotal(new BigDecimal("40.25"));
+        comprobante.setEstado(estado);
+        comprobante.setDetalles(List.of(detalle("Bebida alcoholica con ICE (botella 750 ml)", "2", "10.00",
             new Impuesto("3", "3031", new BigDecimal("75"), new BigDecimal("20.00"), new BigDecimal("15.00")),
             new Impuesto("2", "4", new BigDecimal("15"), new BigDecimal("35.00"), new BigDecimal("5.25")))));
-        c.setPagos(List.of(new Pago("01", new BigDecimal("40.25"), null, null)));
-        return c;
+        comprobante.setPagos(List.of(new Pago("01", new BigDecimal("40.25"), null, null)));
+        return comprobante;
     }
 
-    private String texto(Comprobante c, AnchoTicket ancho) {
-        return new String(generador.generar(c, FormatoTicket.TEXTO, ancho, catalogos), StandardCharsets.UTF_8);
+    private String texto(Comprobante comprobante, AnchoTicket ancho) {
+        return new String(generador.generar(comprobante, FormatoTicket.TEXTO, ancho, catalogos), StandardCharsets.UTF_8);
     }
 
     @Test
     void testDeberiaIncluirLosDatosMinimosParaElCliente() {
-        Comprobante c = factura(EstadoComprobante.AUTORIZADO, AmbienteSri.PRODUCCION);
-        c.setNumeroAutorizacion(CLAVE);
-        c.setFechaAutorizacion(Instant.parse("2026-11-18T14:31:00Z"));
+        Comprobante comprobante = factura(EstadoComprobante.AUTORIZADO, AmbienteSri.PRODUCCION);
+        comprobante.setNumeroAutorizacion(CLAVE);
+        comprobante.setFechaAutorizacion(Instant.parse("2026-11-18T14:31:00Z"));
 
-        String ticket = texto(c, ANCHO_80);
+        String ticket = texto(comprobante, ANCHO_80);
 
         assertTrue(ticket.contains("EMPRESA DE PRUEBA SOCIEDAD ANONIMA"));
         assertTrue(ticket.contains("RUC 1722039953001"));
@@ -103,19 +103,19 @@ class TicketGeneradorTest {
         String ticket = texto(factura(EstadoComprobante.AUTORIZADO, AmbienteSri.PRODUCCION), ANCHO_80);
 
         assertTrue(ticket.contains("SUBTOTAL 15%"));
-        assertTrue(ticket.lines().anyMatch(l -> l.startsWith("SUBTOTAL 15%") && l.endsWith("20.00")));
-        assertTrue(ticket.lines().anyMatch(l -> l.startsWith("ICE") && l.endsWith("15.00")));
-        assertTrue(ticket.lines().anyMatch(l -> l.startsWith("IVA 15%") && l.endsWith("5.25")));
-        assertTrue(ticket.lines().anyMatch(l -> l.startsWith("VALOR TOTAL") && l.endsWith("40.25")));
-        assertFalse(ticket.lines().anyMatch(l -> l.startsWith("DESCUENTO")), "las filas en cero no se imprimen");
+        assertTrue(ticket.lines().anyMatch(linea -> linea.startsWith("SUBTOTAL 15%") && linea.endsWith("20.00")));
+        assertTrue(ticket.lines().anyMatch(linea -> linea.startsWith("ICE") && linea.endsWith("15.00")));
+        assertTrue(ticket.lines().anyMatch(linea -> linea.startsWith("IVA 15%") && linea.endsWith("5.25")));
+        assertTrue(ticket.lines().anyMatch(linea -> linea.startsWith("VALOR TOTAL") && linea.endsWith("40.25")));
+        assertFalse(ticket.lines().anyMatch(linea -> linea.startsWith("DESCUENTO")), "las filas en cero no se imprimen");
     }
 
     @Test
     void testDeberiaNoPasarDelAnchoDelPapelEnNingunaLinea() {
         for (AnchoTicket ancho : List.of(ANCHO_58, ANCHO_80)) {
             String ticket = texto(factura(EstadoComprobante.AUTORIZADO, AmbienteSri.PRODUCCION), ancho);
-            ticket.lines().forEach(l -> assertTrue(l.length() <= ancho.columnas(),
-                ancho + ": \"" + l + "\" mide " + l.length()));
+            ticket.lines().forEach(linea -> assertTrue(linea.length() <= ancho.columnas(),
+                ancho + ": \"" + linea + "\" mide " + linea.length()));
         }
     }
 
@@ -140,12 +140,12 @@ class TicketGeneradorTest {
 
     @Test
     void testDeberiaOmitirLaIdentificacionDelConsumidorFinal() {
-        Comprobante c = factura(EstadoComprobante.AUTORIZADO, AmbienteSri.PRODUCCION);
-        c.setCompradorTipoIdentificacion("07");
-        c.setCompradorIdentificacion("9999999999999");
-        c.setCompradorRazonSocial("CONSUMIDOR FINAL");
+        Comprobante comprobante = factura(EstadoComprobante.AUTORIZADO, AmbienteSri.PRODUCCION);
+        comprobante.setCompradorTipoIdentificacion("07");
+        comprobante.setCompradorIdentificacion("9999999999999");
+        comprobante.setCompradorRazonSocial("CONSUMIDOR FINAL");
 
-        String ticket = texto(c, ANCHO_80);
+        String ticket = texto(comprobante, ANCHO_80);
 
         assertTrue(ticket.contains("Cliente: CONSUMIDOR FINAL"));
         assertFalse(ticket.contains("9999999999999"));
@@ -153,10 +153,10 @@ class TicketGeneradorTest {
 
     @Test
     void testDeberiaGenerarEscposQueInicializaYCortaElPapelUsandoSoloAscii() {
-        Comprobante c = factura(EstadoComprobante.AUTORIZADO, AmbienteSri.PRODUCCION);
-        c.setEmpresaRazonSocial("CAFETERÍA EL ÁNGEL Ñ");
+        Comprobante comprobante = factura(EstadoComprobante.AUTORIZADO, AmbienteSri.PRODUCCION);
+        comprobante.setEmpresaRazonSocial("CAFETERÍA EL ÁNGEL Ñ");
 
-        byte[] bytes = generador.generar(c, FormatoTicket.ESCPOS, ANCHO_80, catalogos);
+        byte[] bytes = generador.generar(comprobante, FormatoTicket.ESCPOS, ANCHO_80, catalogos);
 
         assertEquals(0x1B, bytes[0]);
         assertEquals(0x40, bytes[1]);
@@ -164,19 +164,19 @@ class TicketGeneradorTest {
         assertEquals(0x56, bytes[bytes.length - 3]);
         String sinComandos = new String(bytes, StandardCharsets.ISO_8859_1);
         assertTrue(sinComandos.contains("CAFETERIA EL ANGEL N"));
-        for (byte b : bytes) {
-            assertTrue(b >= 0 && b < 127 || b < 32 && b >= 0 || b == 0, "byte no ASCII: " + b);
+        for (byte valorDelByte : bytes) {
+            assertTrue(valorDelByte >= 0 && valorDelByte < 127 || valorDelByte < 32 && valorDelByte >= 0 || valorDelByte == 0, "byte no ASCII: " + valorDelByte);
         }
     }
 
     @Test
     void testDeberiaPartirLaRazonSocialLargaEnVariasLineas() {
-        Comprobante c = factura(EstadoComprobante.AUTORIZADO, AmbienteSri.PRODUCCION);
-        c.setEmpresaRazonSocial("SOCIEDAD ANONIMA DE COMERCIALIZACION Y DISTRIBUCION DE PRODUCTOS");
+        Comprobante comprobante = factura(EstadoComprobante.AUTORIZADO, AmbienteSri.PRODUCCION);
+        comprobante.setEmpresaRazonSocial("SOCIEDAD ANONIMA DE COMERCIALIZACION Y DISTRIBUCION DE PRODUCTOS");
 
-        String ticket = texto(c, ANCHO_58);
+        String ticket = texto(comprobante, ANCHO_58);
 
-        assertTrue(ticket.lines().filter(l -> !l.isBlank()).limit(3).allMatch(l -> l.length() <= 32));
+        assertTrue(ticket.lines().filter(linea -> !linea.isBlank()).limit(3).allMatch(linea -> linea.length() <= 32));
         assertTrue(ticket.contains("COMERCIALIZACION"));
     }
 

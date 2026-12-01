@@ -221,12 +221,12 @@ public class UsuarioService {
                     .collect(Collectors.toList());
                 return usuarioRepository.findByIds(usuarioIds).map(usuarios -> {
                     Map<UUID, Usuario> porId = usuarios.stream()
-                        .collect(Collectors.toMap(Usuario::getId, u -> u));
+                        .collect(Collectors.toMap(Usuario::getId, usuario -> usuario));
                     return miembros.stream()
-                        .map(m -> {
-                            Usuario u = porId.get(m.getUsuarioId());
-                            return new MiembroEmpresaResponse(m.getUsuarioId(), u.getEmail(), u.getNombres(),
-                                u.getApellidos(), m.getRol().name(), m.getCreadoEn());
+                        .map(miembro -> {
+                            Usuario usuario = porId.get(miembro.getUsuarioId());
+                            return new MiembroEmpresaResponse(miembro.getUsuarioId(), usuario.getEmail(), usuario.getNombres(),
+                                usuario.getApellidos(), miembro.getRol().name(), miembro.getCreadoEn());
                         })
                         .collect(Collectors.toList());
                 });

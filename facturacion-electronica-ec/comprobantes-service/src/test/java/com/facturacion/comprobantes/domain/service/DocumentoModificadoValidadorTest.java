@@ -22,11 +22,11 @@ class DocumentoModificadoValidadorTest {
     private static final LocalDate FECHA = LocalDate.of(2026, 11, 10);
 
     private static Comprobante documento(EstadoComprobante estado) {
-        Comprobante c = new Comprobante();
-        c.setEstado(estado);
-        c.setFechaEmision(FECHA.atTime(12, 0).toInstant(ZonaHoraria.ECUADOR));
-        c.setImporteTotal(new BigDecimal("100.00"));
-        return c;
+        Comprobante comprobante = new Comprobante();
+        comprobante.setEstado(estado);
+        comprobante.setFechaEmision(FECHA.atTime(12, 0).toInstant(ZonaHoraria.ECUADOR));
+        comprobante.setImporteTotal(new BigDecimal("100.00"));
+        return comprobante;
     }
 
     private static CodigoError codigoDe(Runnable accion) {

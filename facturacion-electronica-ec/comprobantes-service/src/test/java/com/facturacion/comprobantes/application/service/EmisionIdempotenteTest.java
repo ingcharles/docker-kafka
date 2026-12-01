@@ -80,7 +80,7 @@ class EmisionIdempotenteTest {
     private EmisionIdempotente crearServicio(boolean obligatoria) {
         ComprobanteRepository repositorio = (ComprobanteRepository) Proxy.newProxyInstance(
             getClass().getClassLoader(), new Class<?>[] {ComprobanteRepository.class},
-            (proxy, metodo, args) -> Uni.createFrom().item(comprobantes.get((UUID) args[0])));
+            (proxy, metodo, argumentos) -> Uni.createFrom().item(comprobantes.get((UUID) argumentos[0])));
         // Huella de prueba: el texto del contenido, sin calcular nada.
         CalculadorHuella huella = solicitud -> String.valueOf(solicitud);
         return new EmisionIdempotente(idempotencia, repositorio, new ComprobanteResponseMapperImpl(), huella,
@@ -131,9 +131,9 @@ class EmisionIdempotenteTest {
         EmisionIdempotente servicio = crearServicio(false);
         ejecutar(servicio, CLAVE, "cuerpo-A");
 
-        ApiException e = assertThrows(ApiException.class, () -> ejecutar(servicio, CLAVE, "cuerpo-B"));
+        ApiException excepcion = assertThrows(ApiException.class, () -> ejecutar(servicio, CLAVE, "cuerpo-B"));
 
-        assertEquals(CodigoError.IDEMPOTENCIA_CLAVE_REUTILIZADA, e.getError());
+        assertEquals(CodigoError.IDEMPOTENCIA_CLAVE_REUTILIZADA, excepcion.getError());
         assertEquals(1, emisiones.get());
     }
 
@@ -142,10 +142,10 @@ class EmisionIdempotenteTest {
         EmisionIdempotente servicio = crearServicio(false);
         ejecutar(servicio, CLAVE, "cuerpo-A");
 
-        ApiException e = assertThrows(ApiException.class, () -> servicio
+        ApiException excepcion = assertThrows(ApiException.class, () -> servicio
             .ejecutar(RUC, CLAVE, TipoComprobante.NOTA_CREDITO, "cuerpo-A", emisionQueCrea()).await().indefinitely());
 
-        assertEquals(CodigoError.IDEMPOTENCIA_CLAVE_REUTILIZADA, e.getError());
+        assertEquals(CodigoError.IDEMPOTENCIA_CLAVE_REUTILIZADA, excepcion.getError());
     }
 
     @Test
@@ -155,9 +155,9 @@ class EmisionIdempotenteTest {
         servicio.ejecutar(RUC, CLAVE, TipoComprobante.FACTURA, "cuerpo-A", () -> Uni.createFrom().nothing())
             .subscribe().with(ignorado -> { }, ignorado -> { });
 
-        ApiException e = assertThrows(ApiException.class, () -> ejecutar(servicio, CLAVE, "cuerpo-A"));
+        ApiException excepcion = assertThrows(ApiException.class, () -> ejecutar(servicio, CLAVE, "cuerpo-A"));
 
-        assertEquals(CodigoError.IDEMPOTENCIA_EN_CURSO, e.getError());
+        assertEquals(CodigoError.IDEMPOTENCIA_EN_CURSO, excepcion.getError());
     }
 
     @Test
@@ -168,8 +168,8 @@ class EmisionIdempotenteTest {
         assertEquals(2, emisiones.get());
         assertTrue(idempotencia.filas.isEmpty());
 
-        ApiException e = assertThrows(ApiException.class, () -> ejecutar(crearServicio(true), null, "cuerpo-A"));
-        assertEquals(CodigoError.IDEMPOTENCIA_CLAVE_REQUERIDA, e.getError());
+        ApiException excepcion = assertThrows(ApiException.class, () -> ejecutar(crearServicio(true), null, "cuerpo-A"));
+        assertEquals(CodigoError.IDEMPOTENCIA_CLAVE_REQUERIDA, excepcion.getError());
         assertEquals(2, emisiones.get());
     }
 
@@ -177,8 +177,8 @@ class EmisionIdempotenteTest {
     void testDeberiaRechazarUnaClaveConFormatoInvalidoSinEmitir() {
         EmisionIdempotente servicio = crearServicio(false);
         for (String invalida : new String[] {"corta", "con espacios y mas", "x".repeat(EmisionIdempotente.LONGITUD_MAXIMA + 1)}) {
-            ApiException e = assertThrows(ApiException.class, () -> ejecutar(servicio, invalida, "cuerpo-A"));
-            assertEquals(CodigoError.IDEMPOTENCIA_CLAVE_INVALIDA, e.getError());
+            ApiException excepcion = assertThrows(ApiException.class, () -> ejecutar(servicio, invalida, "cuerpo-A"));
+            assertEquals(CodigoError.IDEMPOTENCIA_CLAVE_INVALIDA, excepcion.getError());
         }
         assertEquals(0, emisiones.get());
     }

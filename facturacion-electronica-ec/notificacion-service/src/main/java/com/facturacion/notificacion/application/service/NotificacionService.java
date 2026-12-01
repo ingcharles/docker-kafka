@@ -139,8 +139,8 @@ public class NotificacionService {
     public Uni<NotificacionEnviadaResponse> obtenerPorComprobanteId(UUID comprobanteId, String empresaRuc) {
         return notificacionRepository.findByComprobanteId(comprobanteId)
             // Una notificación de otra empresa se trata como inexistente (404): no se revela que existe.
-            .onItem().transform(n -> n != null && empresaRuc != null
-                && empresaRuc.equals(ClaveAcceso.obtenerRucDelEmisor(n.getClaveAcceso())) ? n : null)
+            .onItem().transform(notificacion -> notificacion != null && empresaRuc != null
+                && empresaRuc.equals(ClaveAcceso.obtenerRucDelEmisor(notificacion.getClaveAcceso())) ? notificacion : null)
             .onItem().ifNull().failWith(() ->
                 new NotFoundException(NotificacionError.NOTIFICACION_NO_ENCONTRADA, comprobanteId))
             .map(mapper::toResponse);
@@ -149,8 +149,8 @@ public class NotificacionService {
     private String serializarAJson(Object value) {
         try {
             return objectMapper.writeValueAsString(value);
-        } catch (JsonProcessingException e) {
-            throw new ErrorInternoException(e, ErrorComun.PAYLOAD_NO_SERIALIZABLE);
+        } catch (JsonProcessingException excepcion) {
+            throw new ErrorInternoException(excepcion, ErrorComun.PAYLOAD_NO_SERIALIZABLE);
         }
     }
 }

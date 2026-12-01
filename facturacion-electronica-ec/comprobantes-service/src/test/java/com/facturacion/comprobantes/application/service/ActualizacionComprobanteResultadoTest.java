@@ -36,12 +36,12 @@ class ActualizacionComprobanteResultadoTest {
         comprobante.setId(id);
         comprobante.setEstado(estadoInicial);
         ComprobanteRepository repositorio = (ComprobanteRepository) Proxy.newProxyInstance(
-            getClass().getClassLoader(), new Class<?>[] {ComprobanteRepository.class}, (proxy, metodo, args) -> {
+            getClass().getClassLoader(), new Class<?>[] {ComprobanteRepository.class}, (proxy, metodo, argumentos) -> {
                 return switch (metodo.getName()) {
                     case "findById" -> Uni.createFrom().item(comprobante);
                     case "update" -> {
-                        guardados.add((Comprobante) args[0]);
-                        yield Uni.createFrom().item((Comprobante) args[0]);
+                        guardados.add((Comprobante) argumentos[0]);
+                        yield Uni.createFrom().item((Comprobante) argumentos[0]);
                     }
                     default -> throw new UnsupportedOperationException(metodo.getName());
                 };
@@ -84,11 +84,11 @@ class ActualizacionComprobanteResultadoTest {
     void testDeberiaFallarEnVezDeCallarseSiElComandoSaltaPasosDelCiclo() {
         ActualizacionComprobanteService servicio = servicio(EstadoComprobante.BORRADOR);
 
-        CompletionException e = assertThrows(CompletionException.class, () -> servicio
+        CompletionException excepcion = assertThrows(CompletionException.class, () -> servicio
             .aplicarComando(comando(MessagingConstants.COMANDO_MARCAR_AUTORIZADO)).subscribeAsCompletionStage().join());
 
-        assertEquals(ConflictoException.class, e.getCause().getClass());
-        assertEquals(CodigoError.COMANDO_FUERA_DE_ORDEN, ((ConflictoException) e.getCause()).getError());
+        assertEquals(ConflictoException.class, excepcion.getCause().getClass());
+        assertEquals(CodigoError.COMANDO_FUERA_DE_ORDEN, ((ConflictoException) excepcion.getCause()).getError());
         assertEquals(EstadoComprobante.BORRADOR, comprobante.getEstado());
     }
 

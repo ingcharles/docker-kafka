@@ -22,23 +22,23 @@ class SriRecepcionClientTest {
 
     @Test
     void testDeberiaInterpretarUnaRespuestaRecibidaComoRecibida() throws Exception {
-        RecepcionResultado r = SriRecepcionClient.parsear(respuesta("RECIBIDA", null, null));
-        assertTrue(r.esRecibida());
-        assertFalse(r.claveYaRegistrada());
+        RecepcionResultado resultado = SriRecepcionClient.parsear(respuesta("RECIBIDA", null, null));
+        assertTrue(resultado.esRecibida());
+        assertFalse(resultado.claveYaRegistrada());
     }
 
     @Test
     void testDeberiaInterpretarUnaDevueltaPorEstructuraComoRechazo() throws Exception {
-        RecepcionResultado r = SriRecepcionClient.parsear(respuesta("DEVUELTA", "35", "ARCHIVO NO CUMPLE ESTRUCTURA XML"));
-        assertFalse(r.esRecibida());
-        assertEquals("ARCHIVO NO CUMPLE ESTRUCTURA XML", r.mensajes());
+        RecepcionResultado resultado = SriRecepcionClient.parsear(respuesta("DEVUELTA", "35", "ARCHIVO NO CUMPLE ESTRUCTURA XML"));
+        assertFalse(resultado.esRecibida());
+        assertEquals("ARCHIVO NO CUMPLE ESTRUCTURA XML", resultado.mensajes());
     }
 
     @Test
     void testDeberiaNoTratarComoRechazoUnaClaveYaRegistradaPorqueElSriYaLaTiene() throws Exception {
-        RecepcionResultado r = SriRecepcionClient.parsear(respuesta("DEVUELTA", "43", "CLAVE ACCESO REGISTRADA"));
-        assertTrue(r.esRecibida());
-        assertTrue(r.claveYaRegistrada());
+        RecepcionResultado resultado = SriRecepcionClient.parsear(respuesta("DEVUELTA", "43", "CLAVE ACCESO REGISTRADA"));
+        assertTrue(resultado.esRecibida());
+        assertTrue(resultado.claveYaRegistrada());
     }
 
     @Test

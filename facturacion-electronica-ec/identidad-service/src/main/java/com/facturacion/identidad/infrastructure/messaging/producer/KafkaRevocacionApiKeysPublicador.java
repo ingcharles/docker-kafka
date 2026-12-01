@@ -56,8 +56,8 @@ public class KafkaRevocacionApiKeysPublicador implements RevocacionApiKeysPublic
                 confirmado.completeExceptionally(causa);
                 return CompletableFuture.<Void>completedFuture(null);
             }));
-        Uni<Void> ack = Uni.createFrom().completionStage((CompletionStage<Void>) confirmado)
+        Uni<Void> confirmacion = Uni.createFrom().completionStage((CompletionStage<Void>) confirmado)
             .ifNoItem().after(esperaMaxima).fail();
-        return contexto == null ? ack : ack.emitOn(tarea -> contexto.runOnContext(ignorado -> tarea.run()));
+        return contexto == null ? confirmacion : confirmacion.emitOn(tarea -> contexto.runOnContext(ignorado -> tarea.run()));
     }
 }

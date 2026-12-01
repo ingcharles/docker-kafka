@@ -47,13 +47,13 @@ public class SagaInstanceRepositoryImpl implements SagaInstanceRepository {
     @Override
     public Uni<PageResult<SagaInstance>> findPaged(int page, int limit, SagaState state, String empresaRuc) {
         String query = "empresaRuc = :empresaRuc";
-        Map<String, Object> params = new HashMap<>();
-        params.put("empresaRuc", empresaRuc);
+        Map<String, Object> parametros = new HashMap<>();
+        parametros.put("empresaRuc", empresaRuc);
         if (state != null) {
             query += " and state = :state";
-            params.put("state", state.name());
+            parametros.put("state", state.name());
         }
-        var panacheQuery = repository.find(query, params).page(Page.of(page, limit));
+        var panacheQuery = repository.find(query, parametros).page(Page.of(page, limit));
         Uni<List<SagaInstanceEntity>> itemsUni = panacheQuery.list();
         Uni<Long> countUni = panacheQuery.count();
         return Uni.combine().all().unis(itemsUni, countUni).asTuple()
@@ -63,28 +63,28 @@ public class SagaInstanceRepositoryImpl implements SagaInstanceRepository {
     }
 
     @Override
-    public Uni<SagaInstance> transicionarEstado(UUID comprobanteId, SagaState to, String failureReason,
+    public Uni<SagaInstance> transicionarEstado(UUID comprobanteId, SagaState estadoDestino, String failureReason,
             SagaState... allowedFrom) {
         List<String> allowedNames = new ArrayList<>();
         for (SagaState state : allowedFrom) {
             allowedNames.add(state.name());
         }
         return repository.update("state = ?1, failureReason = coalesce(?2, failureReason), updatedAt = ?3 "
-                + "where id = ?4 and state in ?5", to.name(), failureReason, Instant.now(), comprobanteId, allowedNames)
+                + "where id = ?4 and state in ?5", estadoDestino.name(), failureReason, Instant.now(), comprobanteId, allowedNames)
             .chain(rowsUpdated -> rowsUpdated == 0
                 ? Uni.createFrom().nullItem()
                 : findById(comprobanteId));
     }
 
     @Override
-    public Uni<SagaInstance> transicionarEstadoLimpiandoMotivo(UUID comprobanteId, SagaState to,
+    public Uni<SagaInstance> transicionarEstadoLimpiandoMotivo(UUID comprobanteId, SagaState estadoDestino,
             SagaState... allowedFrom) {
         List<String> allowedNames = new ArrayList<>();
         for (SagaState state : allowedFrom) {
             allowedNames.add(state.name());
         }
         return repository.update("state = ?1, failureReason = null, updatedAt = ?2 where id = ?3 and state in ?4",
-                to.name(), Instant.now(), comprobanteId, allowedNames)
+                estadoDestino.name(), Instant.now(), comprobanteId, allowedNames)
             .chain(rowsUpdated -> rowsUpdated == 0
                 ? Uni.createFrom().nullItem()
                 : findById(comprobanteId));

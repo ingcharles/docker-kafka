@@ -30,10 +30,10 @@ public final class ClavesJwt {
         for (String algoritmo : ALGORITMOS) {
             try {
                 return KeyFactory.getInstance(algoritmo).generatePublic(new X509EncodedKeySpec(der));
-            } catch (InvalidKeySpecException e) {
+            } catch (InvalidKeySpecException excepcion) {
                 continue;
-            } catch (GeneralSecurityException e) {
-                throw new IllegalStateException("El JDK no soporta " + algoritmo, e);
+            } catch (GeneralSecurityException excepcion) {
+                throw new IllegalStateException("El JDK no soporta " + algoritmo, excepcion);
             }
         }
         throw new IllegalArgumentException("La clave pública JWT no es una llave Ed25519 ni RSA válida (X.509/SPKI)");
@@ -44,10 +44,10 @@ public final class ClavesJwt {
         for (String algoritmo : ALGORITMOS) {
             try {
                 return KeyFactory.getInstance(algoritmo).generatePrivate(new PKCS8EncodedKeySpec(der));
-            } catch (InvalidKeySpecException e) {
+            } catch (InvalidKeySpecException excepcion) {
                 continue;
-            } catch (GeneralSecurityException e) {
-                throw new IllegalStateException("El JDK no soporta " + algoritmo, e);
+            } catch (GeneralSecurityException excepcion) {
+                throw new IllegalStateException("El JDK no soporta " + algoritmo, excepcion);
             }
         }
         throw new IllegalArgumentException("La clave privada JWT no es una llave Ed25519 ni RSA válida (PKCS#8)");
@@ -62,8 +62,8 @@ public final class ClavesJwt {
             .replaceAll("\\s+", "");
         try {
             return Base64.getDecoder().decode(cuerpo.getBytes(StandardCharsets.US_ASCII));
-        } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException("La clave " + cual + " JWT no es un PEM/base64 válido", e);
+        } catch (IllegalArgumentException excepcion) {
+            throw new IllegalArgumentException("La clave " + cual + " JWT no es un PEM/base64 válido", excepcion);
         }
     }
 }

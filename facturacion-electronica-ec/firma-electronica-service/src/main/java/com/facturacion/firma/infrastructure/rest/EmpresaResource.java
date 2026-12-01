@@ -318,7 +318,7 @@ public class EmpresaResource {
     private byte[] leerArchivoLogo(SubirLogoRequest form) {
         try {
             return Files.readAllBytes(form.archivo.uploadedFile());
-        } catch (Exception e) {
+        } catch (Exception excepcion) {
             throw new ErrorNegocioException(FirmaError.ARCHIVO_LOGO_ILEGIBLE);
         }
     }
@@ -326,7 +326,7 @@ public class EmpresaResource {
     private byte[] leerArchivo(SubirCertificadoRequest form) {
         try {
             return Files.readAllBytes(form.archivo.uploadedFile());
-        } catch (Exception e) {
+        } catch (Exception excepcion) {
             throw new ErrorNegocioException(FirmaError.ARCHIVO_CERTIFICADO_ILEGIBLE);
         }
     }

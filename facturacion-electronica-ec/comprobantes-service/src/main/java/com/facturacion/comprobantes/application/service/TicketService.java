@@ -55,20 +55,20 @@ public class TicketService {
                 () -> new ErrorNegocioException(CodigoError.TICKET_PARAMETRO_INVALIDO, AnchoTicket.PARAMETRO,
                     anchoMilimetros, anchosTicket.listarDisponibles()));
         return consultaService.obtenerDominioPorId(id, empresaRuc)
-            .onItem().transformToUni(c -> {
-                if (!esTipoConTicket(c)) {
+            .onItem().transformToUni(comprobante -> {
+                if (!esTipoConTicket(comprobante)) {
                     return Uni.createFrom().failure(new ErrorNegocioException(CodigoError.TICKET_TIPO_NO_DISPONIBLE,
-                        c.getTipoComprobante().nombre()));
+                        comprobante.getTipoComprobante().nombre()));
                 }
-                return catalogoSriRepository.cargar(FechasSri.convertirAFecha(c.getFechaEmision()))
-                    .map(catalogos -> new Ticket(generadorTicket.generar(c, formato, ancho, catalogos), formato,
-                        c.getClaveAcceso()));
+                return catalogoSriRepository.cargar(FechasSri.convertirAFecha(comprobante.getFechaEmision()))
+                    .map(catalogos -> new Ticket(generadorTicket.generar(comprobante, formato, ancho, catalogos), formato,
+                        comprobante.getClaveAcceso()));
             });
     }
 
     /** Guías de remisión y retenciones no tienen líneas con precio ni totales de venta: no hay qué cobrar en un ticket. */
-    private static boolean esTipoConTicket(Comprobante c) {
-        TipoComprobante tipo = c.getTipoComprobante();
+    private static boolean esTipoConTicket(Comprobante comprobante) {
+        TipoComprobante tipo = comprobante.getTipoComprobante();
         return tipo != TipoComprobante.GUIA_REMISION && tipo != TipoComprobante.RETENCION;
     }
 }

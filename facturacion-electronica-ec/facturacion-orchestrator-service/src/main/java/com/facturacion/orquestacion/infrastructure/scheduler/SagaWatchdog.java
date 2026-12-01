@@ -78,7 +78,7 @@ public class SagaWatchdog {
             .onFailure().recoverWithUni(error -> {
                 LogCodificado.error(LOG, error, CodigoError.REINTENTO_AUTOMATICO_FALLIDO, "comprobanteId=" + comprobanteId);
                 return servicio.contarReintentoFallido(comprobanteId, plazos, resumir(error))
-                    .onFailure().invoke(e -> LogCodificado.error(LOG, e, CodigoError.REINTENTO_NO_REGISTRADO, "comprobanteId=" + comprobanteId))
+                    .onFailure().invoke(falla -> LogCodificado.error(LOG, falla, CodigoError.REINTENTO_NO_REGISTRADO, "comprobanteId=" + comprobanteId))
                     .onFailure().recoverWithNull()
                     .replaceWith(false);
             });

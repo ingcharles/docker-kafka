@@ -38,7 +38,7 @@ class CertificadoVencimientoTest {
 
     private FirmaXadesService servicio() {
         EmpresaRepository empresas = (EmpresaRepository) Proxy.newProxyInstance(getClass().getClassLoader(),
-            new Class<?>[] {EmpresaRepository.class}, (proxy, metodo, args) -> {
+            new Class<?>[] {EmpresaRepository.class}, (proxy, metodo, argumentos) -> {
                 if (metodo.getName().equals("findByRuc")) {
                     return Uni.createFrom().item(empresa);
                 }
@@ -46,7 +46,7 @@ class CertificadoVencimientoTest {
             });
         CertificadoDigitalRepository certificados = (CertificadoDigitalRepository) Proxy.newProxyInstance(
             getClass().getClassLoader(), new Class<?>[] {CertificadoDigitalRepository.class},
-            (proxy, metodo, args) -> {
+            (proxy, metodo, argumentos) -> {
                 llamadas.add(metodo.getName());
                 return switch (metodo.getName()) {
                     case "findActivoByEmpresaId" -> Uni.createFrom().item(activo);
@@ -76,10 +76,10 @@ class CertificadoVencimientoTest {
     }
 
     private String fallo() {
-        CompletionException e = assertThrows(CompletionException.class,
+        CompletionException excepcion = assertThrows(CompletionException.class,
             () -> servicio().firmarXml(RUC, "<factura/>").subscribeAsCompletionStage().join());
-        assertEquals(CertificadoInvalidoException.class, e.getCause().getClass());
-        return e.getCause().getMessage();
+        assertEquals(CertificadoInvalidoException.class, excepcion.getCause().getClass());
+        return excepcion.getCause().getMessage();
     }
 
     private void conEmpresa() {

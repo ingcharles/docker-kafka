@@ -96,8 +96,8 @@ public class ConstructorRetencion implements ConstructorComprobante<CrearRetenci
             }
 
             List<ImpuestoDocSustento> impuestosDocSustento = docRequest.getImpuestos().stream()
-                .map(i -> new ImpuestoDocSustento(i.getCodigo(), i.getCodigoPorcentaje(), i.getBaseImponible(),
-                    i.getTarifa(), i.getValor()))
+                .map(impuesto -> new ImpuestoDocSustento(impuesto.getCodigo(), impuesto.getCodigoPorcentaje(), impuesto.getBaseImponible(),
+                    impuesto.getTarifa(), impuesto.getValor()))
                 .collect(Collectors.toList());
 
             documentosSustento.add(new DocumentoSustento(
