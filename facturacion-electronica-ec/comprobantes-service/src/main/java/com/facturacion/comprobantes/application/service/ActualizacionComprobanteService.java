@@ -93,7 +93,7 @@ public class ActualizacionComprobanteService {
                     return Uni.<ResultadoComando>createFrom().failure(new ConflictoException(CodigoError.COMANDO_FUERA_DE_ORDEN, command.tipoComando(),
                         comprobante.getId(), comprobante.getEstado(), destino));
                 }
-                if (!comprobante.puedePasarA(destino)) {
+                if (!comprobante.esTransicionPermitidaA(destino)) {
                     LogCodificado.warn(LOG, CodigoLog.COMANDO_IGNORADO, "comprobanteId=" + comprobante.getId(), command.tipoComando(),
                         command.eventId(), comprobante.getEstado(), destino);
                     return Uni.createFrom().item(ResultadoComando.IGNORADO_TRANSICION_NO_PERMITIDA);

@@ -45,7 +45,7 @@ public final class IdentificacionValidador {
         }
         Optional<TipoIdentificacionSri> tipo = TipoIdentificacionSri.buscarPorCodigo(codigoTipo);
 
-        Optional<TipoIdentificacionSri> duenoDelNumero = TipoIdentificacionSri.conNumeroFijo(identificacion);
+        Optional<TipoIdentificacionSri> duenoDelNumero = TipoIdentificacionSri.buscarPorNumeroFijo(identificacion);
         if (duenoDelNumero.isPresent() && duenoDelNumero.get() != tipo.orElse(null)) {
             throw new ErrorNegocioException(CodigoError.IDENTIFICACION_FIJA_CON_OTRO_TIPO, campo, identificacion,
                 duenoDelNumero.get().codigo(), duenoDelNumero.get().name());

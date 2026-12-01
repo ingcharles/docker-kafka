@@ -341,7 +341,7 @@ class SagaInventarioTest {
         }
 
         @Override
-        public Uni<SagaInstance> registrarReintento(UUID id, SagaState estadoActual) {
+        public Uni<SagaInstance> registrarReintento(UUID id, SagaState estadoActual, int reintentosLeidos) {
             throw new UnsupportedOperationException();
         }
 

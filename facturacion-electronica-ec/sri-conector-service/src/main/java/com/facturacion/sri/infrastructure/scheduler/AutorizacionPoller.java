@@ -18,7 +18,7 @@ import com.facturacion.sri.shared.error.CodigoLog;
  * (no cada segundo): el propio SRI documenta hasta 24h de SLA de
  * procesamiento, así que consultar más seguido solo generaría carga sin
  * beneficio. Contraste deliberado con el envío inicial a Recepción (ver
- * SriConectorService.procesarComando), que sí es inmediato — eso es lo que
+ * SriConectorService.enviarARecepcion), que sí es inmediato — eso es lo que
  * exige la Resolución NAC-DGERCGC25-00000017, esto no.
  * <p>
  * No filtra por intentos acá — el máximo puede variar por empresa (ver

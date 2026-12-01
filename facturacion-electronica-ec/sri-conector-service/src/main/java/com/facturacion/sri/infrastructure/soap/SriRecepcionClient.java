@@ -14,6 +14,7 @@ import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
 
 import org.eclipse.microprofile.config.inject.ConfigProperty;
+import org.eclipse.microprofile.faulttolerance.Retry;
 import org.jboss.logging.Logger;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -48,6 +49,9 @@ import com.facturacion.sri.shared.error.SriError;
 public class SriRecepcionClient implements RecepcionSri {
 
     private static final Logger LOG = Logger.getLogger(SriRecepcionClient.class);
+    /** Reintentos ante un fallo de red o un corte del SRI antes de rendirse; el SRI trata una clave repetida como recibida (43/70), así que reintentar es seguro. */
+    private static final int REINTENTOS_RECEPCION = 2;
+    private static final long ESPERA_ENTRE_REINTENTOS_MS = 1000;
 
     @ConfigProperty(name = "sri.timeout.conexion")
     Duration timeoutConexion;
@@ -78,6 +82,7 @@ public class SriRecepcionClient implements RecepcionSri {
      *                    {@code configuracion_empresa}) — {@code null} o vacío usa la URL fija
      *                    por ambiente ({@code urlPruebas}/{@code urlProduccion}).
      */
+    @Retry(maxRetries = REINTENTOS_RECEPCION, delay = ESPERA_ENTRE_REINTENTOS_MS, retryOn = ErrorInternoException.class)
     public Uni<RecepcionResultado> validarComprobante(String xmlFirmado, AmbienteSri ambiente, String urlOverride) {
         return TrabajoBloqueante.ejecutar(() -> enviarBloqueante(xmlFirmado, ambiente, urlOverride));
     }

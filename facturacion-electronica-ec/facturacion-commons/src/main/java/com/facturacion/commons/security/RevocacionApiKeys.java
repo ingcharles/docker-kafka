@@ -27,7 +27,7 @@ public class RevocacionApiKeys {
         revocadas.values().removeIf(vence -> !vence.isAfter(ahora));
     }
 
-    public boolean estaRevocada(String jti) {
+    public boolean esRevocada(String jti) {
         if (jti == null) {
             return false;
         }

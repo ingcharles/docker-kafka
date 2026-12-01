@@ -21,21 +21,21 @@ public record LogoEmpresa(byte[] datos, String tipoContenido) {
      * Lee el logo desde su base64. Devuelve vacío si no hay valor y falla con {@link IllegalArgumentException} si no es
      * base64 o no es una imagen PNG/JPEG (el llamador decide: el correo sale sin logo).
      */
-    public static Optional<LogoEmpresa> desdeBase64(String base64) {
+    public static Optional<LogoEmpresa> crearDesdeBase64(String base64) {
         if (base64 == null || base64.isBlank()) {
             return Optional.empty();
         }
         byte[] datos = Base64.getDecoder().decode(base64.trim());
-        if (empiezaCon(datos, FIRMA_PNG)) {
+        if (tienePrefijo(datos, FIRMA_PNG)) {
             return Optional.of(new LogoEmpresa(datos, TIPO_PNG));
         }
-        if (empiezaCon(datos, FIRMA_JPEG)) {
+        if (tienePrefijo(datos, FIRMA_JPEG)) {
             return Optional.of(new LogoEmpresa(datos, TIPO_JPEG));
         }
         throw new IllegalArgumentException("El logo no es una imagen PNG ni JPEG");
     }
 
-    private static boolean empiezaCon(byte[] datos, int[] firma) {
+    private static boolean tienePrefijo(byte[] datos, int[] firma) {
         if (datos.length < firma.length) {
             return false;
         }

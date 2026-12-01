@@ -93,7 +93,7 @@ public class ComprobanteRepositoryImpl implements ComprobanteRepository {
     @Override
     public Uni<BigDecimal> sumarNotasCreditoVigentes(String ruc, String docModificadoTipo, String docModificadoNumero) {
         List<String> estadosVigentes = Arrays.stream(EstadoComprobante.values())
-            .filter(EstadoComprobante::cuentaComoEmitido).map(EstadoComprobante::name).collect(Collectors.toList());
+            .filter(EstadoComprobante::esContadoComoEmitido).map(EstadoComprobante::name).collect(Collectors.toList());
         return Panache.getSession()
             .chain(sesion -> sesion.createQuery(SUMA_NOTAS_CREDITO, BigDecimal.class)
                 .setParameter("ruc", ruc)

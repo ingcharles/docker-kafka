@@ -22,7 +22,7 @@ class FirmaErrorTest {
     @Test
     void testDeberiaExigirMensajeParaCadaCodigoSinClavesSobrantes() {
         for (FirmaError error : FirmaError.values()) {
-            assertTrue(Mensajes.existe(error.claveMensaje()), error + " no tiene clave en mensajes.properties");
+            assertTrue(Mensajes.hayClave(error.claveMensaje()), error + " no tiene clave en mensajes.properties");
             assertFalse(Mensajes.obtenerTexto(error, "x").isBlank(), error + " tiene mensaje vacío");
         }
         Set<String> sobrantes = new HashSet<>(Mensajes.listarClaves());

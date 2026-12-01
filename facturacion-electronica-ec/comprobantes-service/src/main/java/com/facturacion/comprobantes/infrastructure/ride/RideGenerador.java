@@ -506,7 +506,7 @@ public class RideGenerador implements GeneradorRide {
             boolean primera = true;
             for (var pago : c.getPagos()) {
                 filas.add(new Fila(primera ? "Forma de Pago:" : "",
-                    catalogos.descripcionFormaPago(pago.formaPago()) + " " + formatearDinero(pago.total())));
+                    catalogos.obtenerDescripcionFormaPago(pago.formaPago()) + " " + formatearDinero(pago.total())));
                 primera = false;
             }
         }

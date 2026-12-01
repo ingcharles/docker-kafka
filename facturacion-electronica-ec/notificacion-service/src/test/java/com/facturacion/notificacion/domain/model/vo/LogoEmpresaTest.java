@@ -20,7 +20,7 @@ class LogoEmpresaTest {
 
     @Test
     void testDeberiaReconocerUnPngPorSusPrimerosBytes() {
-        LogoEmpresa logo = LogoEmpresa.desdeBase64(base64(0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A)).orElseThrow();
+        LogoEmpresa logo = LogoEmpresa.crearDesdeBase64(base64(0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A)).orElseThrow();
 
         assertEquals("image/png", logo.tipoContenido());
         assertEquals(6, logo.datos().length);
@@ -28,25 +28,25 @@ class LogoEmpresaTest {
 
     @Test
     void testDeberiaReconocerUnJpegPorSusPrimerosBytes() {
-        assertEquals("image/jpeg", LogoEmpresa.desdeBase64(base64(0xFF, 0xD8, 0xFF, 0xE0)).orElseThrow().tipoContenido());
+        assertEquals("image/jpeg", LogoEmpresa.crearDesdeBase64(base64(0xFF, 0xD8, 0xFF, 0xE0)).orElseThrow().tipoContenido());
     }
 
     @Test
     void testDeberiaDevolverSinLogoSiNoHayValor() {
-        assertTrue(LogoEmpresa.desdeBase64(null).isEmpty());
-        assertTrue(LogoEmpresa.desdeBase64("").isEmpty());
-        assertTrue(LogoEmpresa.desdeBase64("   ").isEmpty());
+        assertTrue(LogoEmpresa.crearDesdeBase64(null).isEmpty());
+        assertTrue(LogoEmpresa.crearDesdeBase64("").isEmpty());
+        assertTrue(LogoEmpresa.crearDesdeBase64("   ").isEmpty());
     }
 
     @Test
     void testDeberiaRechazarUnTextoQueNoEsBase64() {
-        assertThrows(IllegalArgumentException.class, () -> LogoEmpresa.desdeBase64("esto no es base64 !!"));
+        assertThrows(IllegalArgumentException.class, () -> LogoEmpresa.crearDesdeBase64("esto no es base64 !!"));
     }
 
     @Test
     void testDeberiaRechazarUnArchivoQueNoEsPngNiJpeg() {
-        assertThrows(IllegalArgumentException.class, () -> LogoEmpresa.desdeBase64(base64(0x47, 0x49, 0x46, 0x38)));
-        assertThrows(IllegalArgumentException.class, () -> LogoEmpresa.desdeBase64(base64(0x3C, 0x73, 0x76, 0x67)));
-        assertThrows(IllegalArgumentException.class, () -> LogoEmpresa.desdeBase64(base64(0x89)));
+        assertThrows(IllegalArgumentException.class, () -> LogoEmpresa.crearDesdeBase64(base64(0x47, 0x49, 0x46, 0x38)));
+        assertThrows(IllegalArgumentException.class, () -> LogoEmpresa.crearDesdeBase64(base64(0x3C, 0x73, 0x76, 0x67)));
+        assertThrows(IllegalArgumentException.class, () -> LogoEmpresa.crearDesdeBase64(base64(0x89)));
     }
 }

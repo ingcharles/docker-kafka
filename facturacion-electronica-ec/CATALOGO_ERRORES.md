@@ -220,6 +220,7 @@ Toda respuesta de error de los microservicios tiene el mismo cuerpo (`ApiErrorRe
 | `SRI-404-001` | 404 | No hay ningún envío al SRI para el comprobante {0} |
 | `SRI-404-002` | 404 | No hay ningún envío al SRI con clave de acceso {0} |
 | `SRI-404-003` | 404 | EnvioSri no encontrado: {0} |
+| `SRI-409-001` | 409 | La consulta del comprobante {0} no se puede reabrir: el envío está en estado {1} y solo se reabre si agotó los intentos sin respuesta (ERROR_CONSULTA) |
 | `SRI-502-001` | 502 | No se pudo contactar al WS de Recepción del SRI ({0}) |
 | `SRI-502-002` | 502 | No se pudo contactar al WS de Autorización del SRI ({0}) |
 
@@ -323,6 +324,7 @@ Todo log del código propio lleva un código estable: `[FIR-401] texto (comproba
 | `SRI-205` | INFO | El WS de Autorización del SRI respondió HTTP {0} |
 | `SRI-206` | INFO | El WS de Recepción del SRI respondió HTTP {0} para el ambiente {1} |
 | `SRI-207` | INFO | Se descarta el resultado de la consulta de autorización: otra instancia ya lo aplicó |
+| `SRI-208` | INFO | Se reabre la consulta de autorización del envío al SRI: vuelve a estar pendiente con los intentos en cero |
 | `SRI-301` | WARN | Se ignora el override de URL del SRI {0}: no es https o su host no está en sri.url.hosts-permitidos; se usa la URL oficial |
 | `SRI-401` | ERROR | El SRI rechazó la recepción del comprobante: {0} |
 | `SRI-402` | ERROR | El SRI no autorizó el comprobante: {0} |

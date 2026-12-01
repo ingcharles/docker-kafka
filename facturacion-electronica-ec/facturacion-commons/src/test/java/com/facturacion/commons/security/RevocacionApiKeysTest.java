@@ -16,15 +16,15 @@ class RevocacionApiKeysTest {
     @Test
     void testDeberiaRecordarLaRevocacionHastaQueVenzaElToken() {
         revocaciones.revocar("a", Instant.now().plusSeconds(60));
-        assertTrue(revocaciones.estaRevocada("a"));
-        assertFalse(revocaciones.estaRevocada("b"));
-        assertFalse(revocaciones.estaRevocada(null));
+        assertTrue(revocaciones.esRevocada("a"));
+        assertFalse(revocaciones.esRevocada("b"));
+        assertFalse(revocaciones.esRevocada(null));
     }
 
     @Test
     void testDeberiaNoGuardarTokensQueYaVencieron() {
         revocaciones.revocar("vieja", Instant.now().minusSeconds(5));
-        assertFalse(revocaciones.estaRevocada("vieja"));
+        assertFalse(revocaciones.esRevocada("vieja"));
         assertEquals(0, revocaciones.contarRevocadas());
     }
 

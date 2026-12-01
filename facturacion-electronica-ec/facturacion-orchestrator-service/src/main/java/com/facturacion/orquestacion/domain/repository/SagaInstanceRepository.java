@@ -40,11 +40,11 @@ public interface SagaInstanceRepository {
 
     /**
      * Cuenta un reintento automático: suma 1 a {@code reintentos} y renueva {@code updatedAt}, solo si la saga
-     * sigue en {@code estadoActual} (compare-and-set: si otro evento la movió mientras tanto, no hace nada).
+     * sigue en {@code estadoActual} y con {@code reintentosLeidos} reintentos (compare-and-set: si otro evento la movió o otro proceso contó el mismo reintento mientras tanto, no hace nada).
      *
      * @return la saga actualizada, o vacío si ya no estaba en ese estado
      */
-    Uni<SagaInstance> registrarReintento(UUID comprobanteId, SagaState estadoActual);
+    Uni<SagaInstance> registrarReintento(UUID comprobanteId, SagaState estadoActual, int reintentosLeidos);
 
     /**
      * Sagas que el job de reenvío de correos debe mirar, las más antiguas primero y como máximo {@code limite}: las

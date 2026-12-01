@@ -13,7 +13,8 @@ public enum SriError implements ErrorCatalogo {
     WS_RECEPCION_NO_DISPONIBLE("SRI-502-001", 502, "ws.recepcion_no_disponible"),
     WS_AUTORIZACION_NO_DISPONIBLE("SRI-502-002", 502, "ws.autorizacion_no_disponible"),
     COMANDO_ENVIO_INVALIDO("SRI-400-001", 400, "comando.envio_invalido"),
-    ENVIO_NO_ENCONTRADO_POR_ID("SRI-404-003", 404, "envio.no_encontrado_por_id");
+    ENVIO_NO_ENCONTRADO_POR_ID("SRI-404-003", 404, "envio.no_encontrado_por_id"),
+    ENVIO_NO_REABRIBLE("SRI-409-001", 409, "envio.no_reabrible");
 
     private final String codigo;
     private final int estadoHttp;

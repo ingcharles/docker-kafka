@@ -103,7 +103,7 @@ public class SagaOrchestratorService {
             FirmarComprobanteCommand firmar = new FirmarComprobanteCommand(UUID.randomUUID(), event.comprobanteId(),
                 event.empresaRuc(), event.xmlGenerado(), Instant.now());
 
-            if (debeDescontarInventario(event)) {
+            if (esDescuentoDeInventarioRequerido(event)) {
                 return iniciarConReservaDeStock(event, notificacionEsperada, firmar);
             }
             SagaInstance saga = SagaInstance.iniciar(event.comprobanteId(), event.empresaRuc(), event.claveAcceso(),
@@ -119,7 +119,7 @@ public class SagaOrchestratorService {
     // --- Inventario (solo con orquestacion.inventario.descuento.habilitado=true) -------------------------------
 
     /** Solo las facturas (ventas) con al menos una línea que apunte a un ítem de inventario descuentan stock. */
-    private boolean debeDescontarInventario(ComprobanteEventMessage event) {
+    private boolean esDescuentoDeInventarioRequerido(ComprobanteEventMessage event) {
         return descuentoInventarioHabilitado
             && MessagingConstants.TIPO_COMPROBANTE_FACTURA.equals(event.tipoComprobante())
             && event.items() != null && !event.items().isEmpty();
@@ -375,7 +375,7 @@ public class SagaOrchestratorService {
     @WithSession
     public Uni<List<UUID>> listarIdsParaRecuperar(PoliticaReintentoSaga.Plazos plazos, int lote) {
         Instant ahora = Instant.now();
-        return sagaInstanceRepository.findByEstados(SagaState.reintentables(), lote)
+        return sagaInstanceRepository.findByEstados(SagaState.listarReintentables(), lote)
             .map(sagas -> sagas.stream()
                 .filter(saga -> PoliticaReintentoSaga.decidir(saga, ahora, plazos) != PoliticaReintentoSaga.Accion.ESPERAR)
                 .map(SagaInstance::getId)
@@ -412,7 +412,7 @@ public class SagaOrchestratorService {
             if (saga == null || !saga.getState().esReintentable()) {
                 return Uni.createFrom().voidItem();
             }
-            return sagaInstanceRepository.registrarReintento(comprobanteId, saga.getState())
+            return sagaInstanceRepository.registrarReintento(comprobanteId, saga.getState(), saga.getReintentos())
                 .onItem().transformToUni(actualizada -> actualizada == null
                     ? Uni.createFrom().voidItem()
                     : sagaStepRepository.persist(SagaStep.crearNota(comprobanteId, CodigoError.SAGA_REINTENTO_FALLIDO.codigo(),
@@ -424,7 +424,7 @@ public class SagaOrchestratorService {
     private Uni<Boolean> aplicar(PoliticaReintentoSaga.Accion accion, SagaInstance saga, PoliticaReintentoSaga.Plazos plazos) {
         UUID id = saga.getId();
         if (accion == PoliticaReintentoSaga.Accion.REINTENTAR) {
-            return sagaInstanceRepository.registrarReintento(id, saga.getState())
+            return sagaInstanceRepository.registrarReintento(id, saga.getState(), saga.getReintentos())
                 .onItem().transformToUni(actualizada -> {
                     if (actualizada == null) {
                         return Uni.createFrom().item(false);

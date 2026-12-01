@@ -16,6 +16,7 @@ public enum CodigoLog implements MensajeCatalogo {
     HTTP_AUTORIZACION("SRI-205", "log.http_autorizacion"),
     HTTP_RECEPCION("SRI-206", "log.http_recepcion"),
     CONSULTA_DESCARTADA("SRI-207", "log.consulta_descartada"),
+    CONSULTA_REABIERTA("SRI-208", "log.consulta_reabierta"),
     URL_SRI_IGNORADA("SRI-301", "log.url_sri_ignorada"),
     SRI_RECHAZA_RECEPCION("SRI-401", "log.sri_rechaza_recepcion"),
     SRI_NO_AUTORIZA("SRI-402", "log.sri_no_autoriza"),

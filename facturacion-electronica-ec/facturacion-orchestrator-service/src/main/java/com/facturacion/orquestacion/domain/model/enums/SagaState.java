@@ -58,7 +58,7 @@ public enum SagaState {
         return reintentable;
     }
 
-    public static List<SagaState> reintentables() {
+    public static List<SagaState> listarReintentables() {
         return Arrays.stream(values()).filter(SagaState::esReintentable).toList();
     }
 }

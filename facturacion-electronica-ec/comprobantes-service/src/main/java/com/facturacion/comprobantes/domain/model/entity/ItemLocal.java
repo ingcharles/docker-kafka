@@ -106,4 +106,13 @@ public class ItemLocal {
     public void setActualizadoEn(Instant actualizadoEn) {
         this.actualizadoEn = actualizadoEn;
     }
+
+    /**
+     * Si este estado salió de un evento más antiguo que el que ya guarda la réplica {@code otro}: con varias instancias
+     * publicando, los eventos de un mismo ítem pueden llegar desordenados y el viejo no debe pisar al nuevo. Sin fechas
+     * en alguno de los dos no se puede comparar y se aplica.
+     */
+    public boolean esAnteriorA(ItemLocal otro) {
+        return actualizadoEn != null && otro.actualizadoEn != null && actualizadoEn.isBefore(otro.actualizadoEn);
+    }
 }

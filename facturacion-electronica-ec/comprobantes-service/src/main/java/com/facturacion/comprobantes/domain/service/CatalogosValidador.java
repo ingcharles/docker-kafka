@@ -48,18 +48,18 @@ public final class CatalogosValidador {
      */
     public static TarifaResuelta resolverTarifaConTipo(CatalogosSriAFecha catalogos, String impuestoCodigo,
             String codigoPorcentaje, BigDecimal tarifaSolicitada, TipoTarifa tipoSolicitado) {
-        if (catalogos.hayImpuestos() && !catalogos.impuestoExiste(impuestoCodigo)) {
+        if (catalogos.hayImpuestos() && !catalogos.tieneImpuesto(impuestoCodigo)) {
             throw new ErrorNegocioException(CodigoError.IMPUESTO_NO_EXISTE, impuestoCodigo,
-                catalogos.codigosImpuesto());
+                catalogos.obtenerCodigosImpuesto());
         }
         if (catalogos.hayTarifas(impuestoCodigo)) {
-            if (catalogos.codigosPorcentaje(impuestoCodigo).stream().noneMatch(codigoPorcentaje::equals)) {
+            if (catalogos.obtenerCodigosPorcentaje(impuestoCodigo).stream().noneMatch(codigoPorcentaje::equals)) {
                 throw new ErrorNegocioException(CodigoError.PORCENTAJE_IMPUESTO_NO_VIGENTE, codigoPorcentaje,
-                    impuestoCodigo, catalogos.codigosPorcentaje(impuestoCodigo));
+                    impuestoCodigo, catalogos.obtenerCodigosPorcentaje(impuestoCodigo));
             }
-            TarifaRow fila = catalogos.tarifaVigente(impuestoCodigo, codigoPorcentaje, tipoSolicitado).orElseThrow(
+            TarifaRow fila = catalogos.obtenerTarifaVigente(impuestoCodigo, codigoPorcentaje, tipoSolicitado).orElseThrow(
                 () -> new ErrorNegocioException(CodigoError.TIPO_TARIFA_NO_VIGENTE, impuestoCodigo,
-                    codigoPorcentaje, tipoSolicitado, catalogos.tiposTarifaVigentes(impuestoCodigo, codigoPorcentaje)));
+                    codigoPorcentaje, tipoSolicitado, catalogos.obtenerTiposTarifaVigentes(impuestoCodigo, codigoPorcentaje)));
             if (tarifaSolicitada != null && fila.tarifa().compareTo(tarifaSolicitada) != 0) {
                 throw new ErrorNegocioException(CodigoError.TARIFA_NO_COINCIDE, tarifaSolicitada.toPlainString(),
                     fila.tarifa().toPlainString(), impuestoCodigo, codigoPorcentaje);
@@ -83,10 +83,10 @@ public final class CatalogosValidador {
         if (!catalogos.hayTiposIdentificacion()) {
             return;
         }
-        Optional<TipoIdentificacionRow> fila = catalogos.tipoIdentificacion(codigo);
+        Optional<TipoIdentificacionRow> fila = catalogos.obtenerTipoIdentificacion(codigo);
         if (fila.isEmpty()) {
             throw new ErrorNegocioException(CodigoError.TIPO_IDENTIFICACION_NO_EXISTE, campo, codigo,
-                catalogos.codigosTipoIdentificacion());
+                catalogos.obtenerCodigosTipoIdentificacion());
         }
         if (fila.get().soloFactura() && tipo != TipoComprobante.FACTURA) {
             throw new ErrorNegocioException(CodigoError.CONSUMIDOR_FINAL_SOLO_FACTURA, campo, codigo,
@@ -101,19 +101,19 @@ public final class CatalogosValidador {
      */
     public static void validarRetencion(CatalogosSriAFecha catalogos, String impuestoCodigo, String codigoRetencion,
             BigDecimal porcentajeRetener) {
-        if (catalogos.hayImpuestosRetencion() && !catalogos.impuestoRetencionExiste(impuestoCodigo)) {
+        if (catalogos.hayImpuestosRetencion() && !catalogos.tieneImpuestoRetencion(impuestoCodigo)) {
             throw new ErrorNegocioException(CodigoError.IMPUESTO_RETENER_NO_EXISTE, impuestoCodigo,
-                catalogos.codigosImpuestoRetencion());
+                catalogos.obtenerCodigosImpuestoRetencion());
         }
         if (!catalogos.hayRetenciones(impuestoCodigo)) {
             return;
         }
-        Optional<RetencionRow> fila = catalogos.retencionVigente(impuestoCodigo, codigoRetencion);
+        Optional<RetencionRow> fila = catalogos.obtenerRetencionVigente(impuestoCodigo, codigoRetencion);
         if (fila.isEmpty()) {
-            CodigoError motivo = catalogos.retencionExiste(impuestoCodigo, codigoRetencion)
+            CodigoError motivo = catalogos.tieneRetencion(impuestoCodigo, codigoRetencion)
                 ? CodigoError.CODIGO_RETENCION_NO_VIGENTE : CodigoError.CODIGO_RETENCION_NO_EXISTE;
             throw new ErrorNegocioException(motivo, codigoRetencion, impuestoCodigo,
-                catalogos.codigosRetencionVigentes(impuestoCodigo), catalogos.fecha());
+                catalogos.obtenerCodigosRetencionVigentes(impuestoCodigo), catalogos.obtenerFecha());
         }
         if (porcentajeRetener != null && fila.get().porcentaje().compareTo(porcentajeRetener) != 0) {
             throw new ErrorNegocioException(CodigoError.PORCENTAJE_RETENER_NO_COINCIDE,
@@ -124,9 +124,9 @@ public final class CatalogosValidador {
 
     /** codSustento (catálogo ATS). Con el catálogo vacío solo rige el formato del XSD. */
     public static void validarSustento(CatalogosSriAFecha catalogos, String codSustento) {
-        if (catalogos.haySustentos() && !catalogos.sustentoExiste(codSustento)) {
+        if (catalogos.haySustentos() && !catalogos.tieneSustento(codSustento)) {
             throw new ErrorNegocioException(CodigoError.SUSTENTO_NO_EXISTE, codSustento,
-                catalogos.codigosSustento());
+                catalogos.obtenerCodigosSustento());
         }
     }
 }

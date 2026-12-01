@@ -100,6 +100,7 @@ Se pasan a **todos** los servicios.
 | Variable | Por defecto | Qué hace |
 |---|---|---|
 | `DB_STATEMENT_TIMEOUT` | `30s` | Una sentencia SQL que tarda más se cancela. |
+| `DB_POOL_MAXIMO` | `10` | Conexiones máximas del pool reactivo de cada servicio en el perfil prod. Réplicas máximas x 7 servicios x este valor debe caber en `max_connections` de Postgres (o en `max_client_conn` de PgBouncer). |
 | `DB_LOCK_TIMEOUT` | `10s` | Esperar un bloqueo (p. ej. el secuencial) más que esto falla con `503`. |
 | `DB_IDLE_EN_TRANSACCION_TIMEOUT` | `60s` | Una transacción abierta e inactiva se cierra. |
 | `SHUTDOWN_TIMEOUT` | `PT30S` | Al apagar, se esperan las peticiones en curso hasta este plazo (Compose espera 45 s: `stop_grace_period`). |

@@ -587,8 +587,8 @@ public class Comprobante {
     // y deja juntos el estado y los datos que le corresponden, para que ningún servicio los combine mal.
 
     /** Si el ciclo de vida permite pasar del estado actual a {@code destino}. */
-    public boolean puedePasarA(EstadoComprobante destino) {
-        return estado.puedePasarA(destino);
+    public boolean esTransicionPermitidaA(EstadoComprobante destino) {
+        return estado.esTransicionPermitidaA(destino);
     }
 
     /** Si {@code destino} está adelante en el ciclo pero se saltaría pasos intermedios (ver {@link EstadoComprobante}). */
@@ -648,7 +648,7 @@ public class Comprobante {
     }
 
     private void exigirTransicionA(EstadoComprobante destino) {
-        if (!estado.puedePasarA(destino)) {
+        if (!estado.esTransicionPermitidaA(destino)) {
             throw new IllegalStateException(
                 "El comprobante " + id + " está " + estado + " y no puede pasar a " + destino);
         }

@@ -171,4 +171,19 @@ public class EnvioSri {
     public boolean esConsultaVigente(int intentosAlReclamar) {
         return estado == EstadoEnvioSri.RECIBIDO && intentosAutorizacion == intentosAlReclamar;
     }
+
+    /**
+     * Devuelve al poller un envío que agotó sus intentos sin respuesta final (ERROR_CONSULTA): vuelve a RECIBIDO con los
+     * intentos en cero, sin reenviar el comprobante a Recepción. Devuelve {@code false} y no cambia nada si el envío está
+     * en cualquier otro estado.
+     */
+    public boolean reabrirConsulta() {
+        if (estado != EstadoEnvioSri.ERROR_CONSULTA) {
+            return false;
+        }
+        estado = EstadoEnvioSri.RECIBIDO;
+        intentosAutorizacion = 0;
+        ultimaConsultaEn = null;
+        return true;
+    }
 }

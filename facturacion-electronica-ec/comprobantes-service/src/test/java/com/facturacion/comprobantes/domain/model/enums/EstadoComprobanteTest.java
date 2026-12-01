@@ -16,24 +16,24 @@ class EstadoComprobanteTest {
 
     @Test
     void testDeberiaAvanzarElCicloDeVidaPorElCaminoFeliz() {
-        assertTrue(BORRADOR.puedePasarA(FIRMADO));
-        assertTrue(FIRMADO.puedePasarA(AUTORIZADO));
-        assertTrue(AUTORIZADO.puedePasarA(NOTIFICADO));
+        assertTrue(BORRADOR.esTransicionPermitidaA(FIRMADO));
+        assertTrue(FIRMADO.esTransicionPermitidaA(AUTORIZADO));
+        assertTrue(AUTORIZADO.esTransicionPermitidaA(NOTIFICADO));
     }
 
     @Test
     void testDeberiaAvanzarTambienHaciaLosFinalesDeError() {
-        assertTrue(BORRADOR.puedePasarA(FIRMA_FALLIDA));
-        assertTrue(FIRMADO.puedePasarA(NO_AUTORIZADO));
+        assertTrue(BORRADOR.esTransicionPermitidaA(FIRMA_FALLIDA));
+        assertTrue(FIRMADO.esTransicionPermitidaA(NO_AUTORIZADO));
     }
 
     @Test
     void testDeberiaNoRetrocederNiRepetirUnEstado() {
-        assertFalse(AUTORIZADO.puedePasarA(FIRMADO));
-        assertFalse(AUTORIZADO.puedePasarA(AUTORIZADO));
-        assertFalse(NOTIFICADO.puedePasarA(AUTORIZADO));
-        assertFalse(FIRMADO.puedePasarA(BORRADOR));
-        assertFalse(FIRMADO.puedePasarA(FIRMADO));
+        assertFalse(AUTORIZADO.esTransicionPermitidaA(FIRMADO));
+        assertFalse(AUTORIZADO.esTransicionPermitidaA(AUTORIZADO));
+        assertFalse(NOTIFICADO.esTransicionPermitidaA(AUTORIZADO));
+        assertFalse(FIRMADO.esTransicionPermitidaA(BORRADOR));
+        assertFalse(FIRMADO.esTransicionPermitidaA(FIRMADO));
     }
 
     @Test
@@ -54,13 +54,13 @@ class EstadoComprobanteTest {
 
     @Test
     void testDeberiaNoSaltarPasosNiSalirDeUnEstadoFinal() {
-        assertFalse(BORRADOR.puedePasarA(AUTORIZADO));
-        assertFalse(BORRADOR.puedePasarA(NOTIFICADO));
+        assertFalse(BORRADOR.esTransicionPermitidaA(AUTORIZADO));
+        assertFalse(BORRADOR.esTransicionPermitidaA(NOTIFICADO));
         for (EstadoComprobante destino : EstadoComprobante.values()) {
-            assertFalse(FIRMA_FALLIDA.puedePasarA(destino), "FIRMA_FALLIDA -> " + destino);
-            assertFalse(NO_AUTORIZADO.puedePasarA(destino), "NO_AUTORIZADO -> " + destino);
-            assertFalse(NOTIFICADO.puedePasarA(destino), "NOTIFICADO -> " + destino);
-            assertFalse(ANULADO.puedePasarA(destino), "ANULADO -> " + destino);
+            assertFalse(FIRMA_FALLIDA.esTransicionPermitidaA(destino), "FIRMA_FALLIDA -> " + destino);
+            assertFalse(NO_AUTORIZADO.esTransicionPermitidaA(destino), "NO_AUTORIZADO -> " + destino);
+            assertFalse(NOTIFICADO.esTransicionPermitidaA(destino), "NOTIFICADO -> " + destino);
+            assertFalse(ANULADO.esTransicionPermitidaA(destino), "ANULADO -> " + destino);
         }
     }
 }

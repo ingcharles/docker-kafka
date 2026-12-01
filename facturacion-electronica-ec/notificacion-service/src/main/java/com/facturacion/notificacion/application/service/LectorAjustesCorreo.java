@@ -71,7 +71,7 @@ public class LectorAjustesCorreo {
     /** Un logo que no se puede leer no impide el correo: sale sin logo. */
     private static LogoEmpresa leerLogo(String base64, String empresaRuc) {
         try {
-            return LogoEmpresa.desdeBase64(base64).orElse(null);
+            return LogoEmpresa.crearDesdeBase64(base64).orElse(null);
         } catch (IllegalArgumentException e) {
             LogCodificado.warn(LOG, CodigoLog.LOGO_NO_VALIDO, "empresa=" + empresaRuc);
             return null;

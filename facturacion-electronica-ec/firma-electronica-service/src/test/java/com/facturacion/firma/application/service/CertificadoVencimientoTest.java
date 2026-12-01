@@ -139,8 +139,8 @@ class CertificadoVencimientoTest {
     @Test
     void testDeberiaInformarDesdeElDominioSiElCertificadoEstaVencido() {
         Instant ahora = Instant.now();
-        assertTrue(certificado(EstadoCertificado.ACTIVO, ahora.minusSeconds(1)).estaVencidoEn(ahora));
-        assertFalse(certificado(EstadoCertificado.ACTIVO, ahora.plusSeconds(60)).estaVencidoEn(ahora));
+        assertTrue(certificado(EstadoCertificado.ACTIVO, ahora.minusSeconds(1)).esVencidoEn(ahora));
+        assertFalse(certificado(EstadoCertificado.ACTIVO, ahora.plusSeconds(60)).esVencidoEn(ahora));
     }
 
     @Test

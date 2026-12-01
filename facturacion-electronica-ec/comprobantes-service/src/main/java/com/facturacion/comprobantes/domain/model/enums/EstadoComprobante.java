@@ -36,7 +36,7 @@ public enum EstadoComprobante {
      * FIRMADO o FIRMA_FALLIDA; FIRMADO → AUTORIZADO o NO_AUTORIZADO; AUTORIZADO → NOTIFICADO. Los demás son finales.
      * Un comando repetido o fuera de orden del orquestador no debe retroceder un comprobante.
      */
-    public boolean puedePasarA(EstadoComprobante destino) {
+    public boolean esTransicionPermitidaA(EstadoComprobante destino) {
         return switch (this) {
             case BORRADOR -> destino == FIRMADO || destino == FIRMA_FALLIDA || destino == STOCK_INSUFICIENTE;
             case FIRMADO -> destino == AUTORIZADO || destino == NO_AUTORIZADO;
@@ -50,7 +50,7 @@ public enum EstadoComprobante {
      * crédito suman contra el valor del documento): los que van en camino o se autorizaron cuentan; los que fallaron o se
      * rechazaron no.
      */
-    public boolean cuentaComoEmitido() {
+    public boolean esContadoComoEmitido() {
         return this == BORRADOR || this == FIRMADO || this == AUTORIZADO || this == NOTIFICADO;
     }
 

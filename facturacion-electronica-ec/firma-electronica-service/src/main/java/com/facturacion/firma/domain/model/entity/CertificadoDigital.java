@@ -107,7 +107,7 @@ public class CertificadoDigital {
     }
 
     /** true si, en el instante dado, el certificado ya pasó su fecha de expiración (el SRI rechaza uno vencido). */
-    public boolean estaVencidoEn(Instant ahora) {
+    public boolean esVencidoEn(Instant ahora) {
         return fechaExpiracionCertificado != null && fechaExpiracionCertificado.isBefore(ahora);
     }
 

@@ -74,7 +74,7 @@ class PoliticaReintentoSagaTest {
     @Test
     void testDeberiaReintentarSoloLosEstadosQueEsperanRespuestaDeOtroServicio() {
         assertEquals(List.of(SagaState.STOCK_PENDIENTE, SagaState.STOCK_RESERVADO, SagaState.CREADO, SagaState.FIRMADO),
-            SagaState.reintentables());
+            SagaState.listarReintentables());
     }
 
     @Test

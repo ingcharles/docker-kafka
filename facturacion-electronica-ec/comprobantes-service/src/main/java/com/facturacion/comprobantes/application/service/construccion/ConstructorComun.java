@@ -96,7 +96,7 @@ public class ConstructorComun {
         List<Pago> pagos = pagosRequest.stream()
             .map(p -> new Pago(p.getFormaPago(), p.getTotal(), p.getPlazo(), p.getUnidadTiempo()))
             .collect(Collectors.toList());
-        PagosValidador.validar(pagos, importeTotal, admitePlazo, catalogos.formasPagoVigentes());
+        PagosValidador.validar(pagos, importeTotal, admitePlazo, catalogos.obtenerFormasPagoVigentes());
         return pagos;
     }
 

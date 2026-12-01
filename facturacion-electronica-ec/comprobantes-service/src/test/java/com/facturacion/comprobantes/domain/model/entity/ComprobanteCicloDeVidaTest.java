@@ -88,6 +88,6 @@ class ComprobanteCicloDeVidaTest {
         Comprobante comprobante = borrador();
         assertEquals(true, comprobante.esSaltoDePasos(EstadoComprobante.AUTORIZADO));
         assertEquals(false, comprobante.esSaltoDePasos(EstadoComprobante.FIRMADO));
-        assertEquals(true, comprobante.puedePasarA(EstadoComprobante.FIRMADO));
+        assertEquals(true, comprobante.esTransicionPermitidaA(EstadoComprobante.FIRMADO));
     }
 }

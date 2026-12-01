@@ -22,6 +22,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import com.facturacion.commons.error.ErrorComun;
 import com.facturacion.commons.error.LogCodificado;
+import com.facturacion.commons.exception.ConflictoException;
 import com.facturacion.commons.exception.ErrorInternoException;
 import com.facturacion.commons.exception.NotFoundException;
 import com.facturacion.sri.application.dto.EnvioSriResponse;
@@ -45,8 +46,8 @@ import com.facturacion.sri.shared.error.CodigoLog;
 import com.facturacion.sri.shared.error.SriError;
 
 /**
- * Dueño del agregado EnvioSri. {@link #procesarComando} arranca el flujo
- * (llama a Recepción, ver ficha_tecnica_233.txt sección del WS de Recepción);
+ * Dueño del agregado EnvioSri. {@link #enviarARecepcion} y {@link #registrarRecepcion} arrancan el flujo
+ * (llaman a Recepción, ver ficha_tecnica_233.txt sección del WS de Recepción);
  * {@link #consultarAutorizacion} es lo que el poller (@code AutorizacionPoller)
  * llama repetidamente hasta que el SRI devuelva AUTORIZADO/NO AUTORIZADO —
  * el envío inicial a Recepción es inmediato (cumple la Resolución
@@ -57,6 +58,7 @@ import com.facturacion.sri.shared.error.SriError;
 public class SriConectorService {
 
     private static final Logger LOG = Logger.getLogger(SriConectorService.class);
+    private static final String CLAVE_URL_RECEPCION = "sri.recepcion.url";
 
     private final EnvioSriRepository envioSriRepository;
     private final RecepcionSri recepcionClient;
@@ -96,16 +98,19 @@ public class SriConectorService {
      * Si el guardado falla tras haber enviado, el comando se reprocesa y el SRI contesta que la clave de acceso ya
      * fue recibida; ese caso ya se trata como idempotente por la clave de acceso.
      */
-    public Uni<Void> procesarComando(EnviarComprobanteCommand command) {
+    public Uni<RecepcionResultado> enviarARecepcion(EnviarComprobanteCommand command) {
         AmbienteSri ambiente = AmbienteSri.valueOf(command.ambiente());
         return Panache.withSession(
-                () -> configuracionEmpresaLocalRepository.findByRucAndClave(command.empresaRuc(), "sri.recepcion.url"))
+                () -> configuracionEmpresaLocalRepository.findByRucAndClave(command.empresaRuc(), CLAVE_URL_RECEPCION))
             .onItem().transformToUni(configuracion -> {
                 String urlOverride = configuracion == null ? null : configuracion.getValor();
                 return recepcionClient.validarComprobante(command.xmlFirmado(), ambiente, urlOverride);
-            })
-            .onItem().transformToUni(resultado -> Panache.withTransaction(
-                () -> guardarResultadoRecepcion(command, ambiente, resultado)));
+            });
+    }
+
+    /** Guarda el envío y su evento de salida. Exige una transacción abierta por quien lo llama (el consumidor la comparte con el inbox). */
+    public Uni<Void> registrarRecepcion(EnviarComprobanteCommand command, RecepcionResultado resultado) {
+        return guardarResultadoRecepcion(command, AmbienteSri.valueOf(command.ambiente()), resultado);
     }
 
     private Uni<Void> guardarResultadoRecepcion(EnviarComprobanteCommand command, AmbienteSri ambiente,
@@ -247,6 +252,29 @@ public class SriConectorService {
     public Uni<List<EnvioSri>> reclamarPendientesDeAutorizacion(int batchSize) {
         Instant ahora = Instant.now();
         return envioSriRepository.reclamarPendientesDeAutorizacion(batchSize, ahora.minus(reservaConsulta), ahora);
+    }
+
+    /**
+     * Devuelve al poller un envío que agotó sus intentos (ERROR_CONSULTA) sin reenviarlo a Recepción. Se toma con
+     * bloqueo para que dos peticiones a la vez, o el poller, no lo cambien al mismo tiempo; un envío en otro estado se
+     * rechaza con 409.
+     */
+    @WithTransaction
+    public Uni<EnvioSriResponse> reabrirConsulta(UUID comprobanteId, String empresaRuc) {
+        return envioSriRepository.findByComprobanteId(comprobanteId)
+            .onItem().transform(envio -> filtrarPorEmpresa(envio, empresaRuc))
+            .onItem().ifNull().failWith(() ->
+                new NotFoundException(SriError.ENVIO_NO_ENCONTRADO_POR_COMPROBANTE, comprobanteId))
+            .chain(envio -> envioSriRepository.findByIdBloqueado(envio.getId()))
+            .chain(envio -> {
+                EstadoEnvioSri estadoAnterior = envio.getEstado();
+                if (!envio.reabrirConsulta()) {
+                    throw new ConflictoException(SriError.ENVIO_NO_REABRIBLE, comprobanteId, estadoAnterior);
+                }
+                LogCodificado.info(LOG, CodigoLog.CONSULTA_REABIERTA, "claveAcceso=" + envio.getClaveAcceso());
+                return envioSriRepository.update(envio);
+            })
+            .map(mapper::toResponse);
     }
 
     @WithSession

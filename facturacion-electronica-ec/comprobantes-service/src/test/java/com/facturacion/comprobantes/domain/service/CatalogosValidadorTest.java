@@ -84,9 +84,9 @@ class CatalogosValidadorTest {
 
     @Test
     void testDeberiaExcluirLasFormasDePagoCuyaVigenciaYaTermino() {
-        assertEquals(Set.of("01"), completo.formasPagoVigentes());
-        assertEquals("TARJETA DE CREDITO", completo.descripcionFormaPago("19"));
-        assertEquals("FORMA DE PAGO 05", completo.descripcionFormaPago("05"));
+        assertEquals(Set.of("01"), completo.obtenerFormasPagoVigentes());
+        assertEquals("TARJETA DE CREDITO", completo.obtenerDescripcionFormaPago("19"));
+        assertEquals("FORMA DE PAGO 05", completo.obtenerDescripcionFormaPago("05"));
     }
 
     // ---- tarifas ----

@@ -2,7 +2,7 @@ package com.facturacion.sri.domain.model.enums;
 
 /**
  * PENDIENTE_ENVIO: creado, todavía no se llamó a Recepción — nunca se persiste en este estado
- * (ver SriConectorService.procesarComando, la llamada a Recepción es parte del mismo comando).
+ * (ver SriConectorService.enviarARecepcion, la llamada a Recepción es parte del mismo comando).
  * RECHAZADO_RECEPCION: el WS de Recepción devolvió {@code estado=DEVUELTA} (error de esquema/firma) — terminal, no se hace polling.
  * RECIBIDO: Recepción devolvió {@code estado=RECIBIDA} — el poller de autorización empieza a consultar.
  * AUTORIZADO: el WS de Autorización devolvió {@code estado=AUTORIZADO} — terminal feliz, {@code xml_autorizado} guardado.

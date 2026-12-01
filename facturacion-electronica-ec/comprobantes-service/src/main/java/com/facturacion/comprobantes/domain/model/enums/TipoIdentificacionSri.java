@@ -48,7 +48,7 @@ public enum TipoIdentificacionSri {
     }
 
     /** El tipo cuyo número es exactamente {@code identificacion} (hoy solo el consumidor final). */
-    public static Optional<TipoIdentificacionSri> conNumeroFijo(String identificacion) {
+    public static Optional<TipoIdentificacionSri> buscarPorNumeroFijo(String identificacion) {
         return Arrays.stream(values()).filter(t -> identificacion.equals(t.numeroFijo)).findFirst();
     }
 }

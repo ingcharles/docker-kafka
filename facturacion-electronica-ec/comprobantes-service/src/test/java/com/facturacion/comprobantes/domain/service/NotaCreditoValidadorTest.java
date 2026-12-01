@@ -68,7 +68,7 @@ class NotaCreditoValidadorTest {
         for (EstadoComprobante estado : EstadoComprobante.values()) {
             boolean cuenta = estado == EstadoComprobante.BORRADOR || estado == EstadoComprobante.FIRMADO
                 || estado == EstadoComprobante.AUTORIZADO || estado == EstadoComprobante.NOTIFICADO;
-            assertEquals(cuenta, estado.cuentaComoEmitido(), estado.name());
+            assertEquals(cuenta, estado.esContadoComoEmitido(), estado.name());
         }
         assertEquals(ZoneOffset.ofHours(-5), ZonaHoraria.ECUADOR);
     }

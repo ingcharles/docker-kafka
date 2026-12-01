@@ -19,7 +19,7 @@ class MensajesTest {
     @Test
     void testDeberiaExigirMensajeParaCadaCodigo() {
         for (CodigoError codigo : CodigoError.values()) {
-            assertTrue(Mensajes.existe(codigo.claveMensaje()), codigo + " no tiene clave en mensajes.properties");
+            assertTrue(Mensajes.hayClave(codigo.claveMensaje()), codigo + " no tiene clave en mensajes.properties");
             assertFalse(Mensajes.obtenerTexto(codigo).isBlank(), codigo + " tiene mensaje vacío");
         }
     }
@@ -27,7 +27,7 @@ class MensajesTest {
     @Test
     void testDeberiaExigirMensajeParaCadaCodigoDeLog() {
         for (CodigoLog codigo : CodigoLog.values()) {
-            assertTrue(Mensajes.existe(codigo.claveMensaje()), codigo + " no tiene clave en mensajes.properties");
+            assertTrue(Mensajes.hayClave(codigo.claveMensaje()), codigo + " no tiene clave en mensajes.properties");
             assertFalse(Mensajes.obtenerTexto(codigo, 1, 2, 3, 4).isBlank(), codigo + " tiene mensaje vacío");
         }
     }

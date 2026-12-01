@@ -99,17 +99,17 @@ public class PlantillaCorreo implements ArmadorContenidoCorreo {
         }
         String logo = VariableCorreo.LOGO.marcador();
         return new PlantillaPorDefecto(
-            renderizar(PLANTILLA_ASUNTO, datosDePlantilla(marcadores, logo)).strip(),
-            renderizar(DIRECTORIO + tipo.plantilla() + EXTENSION_HTML, datosDePlantilla(marcadores, logo)).strip(),
-            renderizar(DIRECTORIO + tipo.plantilla() + EXTENSION_TEXTO, datosDePlantilla(marcadores, logo)).strip());
+            renderizar(PLANTILLA_ASUNTO, armarDatosDePlantilla(marcadores, logo)).strip(),
+            renderizar(DIRECTORIO + tipo.plantilla() + EXTENSION_HTML, armarDatosDePlantilla(marcadores, logo)).strip(),
+            renderizar(DIRECTORIO + tipo.plantilla() + EXTENSION_TEXTO, armarDatosDePlantilla(marcadores, logo)).strip());
     }
 
     private ContenidoCorreo armarConPlantillaDeLaEmpresa(PlantillaCorreoEmpresa propia,
             Map<VariableCorreo, String> valores, String fragmentoLogo) {
         Function<VariableCorreo, String> paraTexto = variable -> variable == VariableCorreo.LOGO
-            ? valores.get(VariableCorreo.NOMBRE_EMISOR) : valorConReceptor(valores, variable);
+            ? valores.get(VariableCorreo.NOMBRE_EMISOR) : obtenerValorConReceptor(valores, variable);
         Function<VariableCorreo, String> paraHtml = variable -> variable == VariableCorreo.LOGO ? fragmentoLogo
-            : SustitutoVariables.escaparHtml(valorConReceptor(valores, variable));
+            : SustitutoVariables.escaparHtml(obtenerValorConReceptor(valores, variable));
 
         String asunto = limpiarSaltosDeLinea(SustitutoVariables.sustituir(propia.getAsunto(), paraTexto));
         String fragmentoHtml = SustitutoVariables.sustituir(propia.getCuerpoHtml(), paraHtml);
@@ -121,7 +121,7 @@ public class PlantillaCorreo implements ArmadorContenidoCorreo {
 
     private ContenidoCorreo armarConPlantillaPorDefecto(TipoComprobanteCorreo tipo, Map<VariableCorreo, String> valores,
             String fragmentoLogo, String asuntoDeLaEmpresa) {
-        Map<String, Object> datos = datosDePlantilla(valores, fragmentoLogo);
+        Map<String, Object> datos = armarDatosDePlantilla(valores, fragmentoLogo);
         String asunto = asuntoDeLaEmpresa != null && !asuntoDeLaEmpresa.isBlank()
             ? limpiarSaltosDeLinea(asuntoDeLaEmpresa)
             : limpiarSaltosDeLinea(renderizar(PLANTILLA_ASUNTO, datos));
@@ -152,13 +152,13 @@ public class PlantillaCorreo implements ArmadorContenidoCorreo {
     }
 
     /** En una plantilla de empresa el receptor sin nombre se llama "cliente" (no hay condicionales para saludar distinto). */
-    private static String valorConReceptor(Map<VariableCorreo, String> valores, VariableCorreo variable) {
+    private static String obtenerValorConReceptor(Map<VariableCorreo, String> valores, VariableCorreo variable) {
         String valor = valores.get(variable);
         return variable == VariableCorreo.NOMBRE_RECEPTOR && valor.isBlank() ? RECEPTOR_SIN_NOMBRE : valor;
     }
 
     /** Lo que ven los archivos Qute: cada variable por su nombre y el logo ya armado como HTML. */
-    private static Map<String, Object> datosDePlantilla(Map<VariableCorreo, String> valores, String fragmentoLogo) {
+    private static Map<String, Object> armarDatosDePlantilla(Map<VariableCorreo, String> valores, String fragmentoLogo) {
         Map<String, Object> datos = new LinkedHashMap<>();
         valores.forEach((variable, valor) -> datos.put(variable.nombre(), valor));
         datos.put(DATO_LOGO, fragmentoLogo);

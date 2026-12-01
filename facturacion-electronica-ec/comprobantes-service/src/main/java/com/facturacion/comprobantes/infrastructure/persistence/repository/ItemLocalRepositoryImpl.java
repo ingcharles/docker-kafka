@@ -34,6 +34,10 @@ public class ItemLocalRepositoryImpl implements ItemLocalRepository {
                 if (existente == null) {
                     return repository.persist(mapper.toEntity(domain)).map(mapper::toDomain);
                 }
+                ItemLocal vigente = mapper.toDomain(existente);
+                if (domain.esAnteriorA(vigente)) {
+                    return Uni.createFrom().item(vigente);
+                }
                 existente.ruc = domain.getRuc();
                 existente.codigoPrincipal = domain.getCodigoPrincipal();
                 existente.descripcion = domain.getDescripcion();

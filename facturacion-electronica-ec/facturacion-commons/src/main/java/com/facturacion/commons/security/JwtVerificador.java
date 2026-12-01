@@ -130,7 +130,7 @@ public class JwtVerificador {
             throw new TokenInvalidoException(e, ErrorComun.TOKEN_EXPIRADO_O_INVALIDO);
         }
         // La firma, el emisor y el vencimiento ya son válidos; falta saber si identidad-service la revocó antes de que venza.
-        if (revocaciones.estaRevocada(claims.getId())) {
+        if (revocaciones.esRevocada(claims.getId())) {
             throw new TokenInvalidoException(ErrorComun.API_KEY_REVOCADA);
         }
         return claims;

@@ -30,7 +30,7 @@ class CatalogoErroresTest {
     @Test
     void testDeberiaExigirTextoEnLosMensajesComunesParaCadaEntrada() {
         for (ErrorComun error : ErrorComun.values()) {
-            assertTrue(Mensajes.existeComun(error.claveMensaje()), "Falta el texto de " + error);
+            assertTrue(Mensajes.hayClaveComun(error.claveMensaje()), "Falta el texto de " + error);
         }
     }
 

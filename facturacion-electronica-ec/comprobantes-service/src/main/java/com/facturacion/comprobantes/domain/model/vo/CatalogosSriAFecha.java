@@ -74,24 +74,24 @@ public final class CatalogosSriAFecha {
         this.sustentos = List.copyOf(sustentos);
     }
 
-    public LocalDate fecha() {
+    public LocalDate obtenerFecha() {
         return fecha;
     }
 
-    private boolean vigente(boolean activo, LocalDate desde, LocalDate hasta) {
+    private boolean esVigente(boolean activo, LocalDate desde, LocalDate hasta) {
         return activo && !desde.isAfter(fecha) && (hasta == null || !hasta.isBefore(fecha));
     }
 
     // ---- Tabla 24: formas de pago ----
 
     /** Códigos de forma de pago activos y vigentes a la fecha de emisión. */
-    public Set<String> formasPagoVigentes() {
-        return formasPago.stream().filter(f -> vigente(f.activo(), f.desde(), f.hasta()))
+    public Set<String> obtenerFormasPagoVigentes() {
+        return formasPago.stream().filter(f -> esVigente(f.activo(), f.desde(), f.hasta()))
             .map(FormaPagoRow::codigo).collect(Collectors.toCollection(TreeSet::new));
     }
 
     /** Descripción para el RIDE; un código desconocido (dato histórico) se muestra como "FORMA DE PAGO xx". */
-    public String descripcionFormaPago(String codigo) {
+    public String obtenerDescripcionFormaPago(String codigo) {
         return formasPago.stream().filter(f -> f.codigo().equals(codigo)).map(FormaPagoRow::descripcion)
             .findFirst().orElse("FORMA DE PAGO " + codigo);
     }
@@ -102,12 +102,12 @@ public final class CatalogosSriAFecha {
         return !impuestos.isEmpty();
     }
 
-    public Set<String> codigosImpuesto() {
+    public Set<String> obtenerCodigosImpuesto() {
         return impuestos.stream().filter(ImpuestoRow::activo).map(ImpuestoRow::codigo)
             .collect(Collectors.toCollection(TreeSet::new));
     }
 
-    public boolean impuestoExiste(String codigo) {
+    public boolean tieneImpuesto(String codigo) {
         return impuestos.stream().anyMatch(i -> i.activo() && i.codigo().equals(codigo));
     }
 
@@ -116,31 +116,31 @@ public final class CatalogosSriAFecha {
         return tarifas.stream().anyMatch(t -> t.impuestoCodigo().equals(impuestoCodigo));
     }
 
-    public Set<String> codigosPorcentaje(String impuestoCodigo) {
+    public Set<String> obtenerCodigosPorcentaje(String impuestoCodigo) {
         return tarifas.stream().filter(t -> t.impuestoCodigo().equals(impuestoCodigo)
-                && vigente(t.activo(), t.desde(), t.hasta()))
+                && esVigente(t.activo(), t.desde(), t.hasta()))
             .map(TarifaRow::codigoPorcentaje).collect(Collectors.toCollection(TreeSet::new));
     }
 
-    public Optional<BigDecimal> tarifa(String impuestoCodigo, String codigoPorcentaje) {
-        return tarifaVigente(impuestoCodigo, codigoPorcentaje, null).map(TarifaRow::tarifa);
+    public Optional<BigDecimal> obtenerTarifa(String impuestoCodigo, String codigoPorcentaje) {
+        return obtenerTarifaVigente(impuestoCodigo, codigoPorcentaje, null).map(TarifaRow::tarifa);
     }
 
     /**
      * La fila de tarifa vigente a la fecha de emisión. Con {@code tipo} se pide una modalidad concreta (un código puede
      * tener porcentaje y específica a la vez, p. ej. el ICE 3031); sin él se prefiere el porcentaje.
      */
-    public Optional<TarifaRow> tarifaVigente(String impuestoCodigo, String codigoPorcentaje, TipoTarifa tipo) {
+    public Optional<TarifaRow> obtenerTarifaVigente(String impuestoCodigo, String codigoPorcentaje, TipoTarifa tipo) {
         return tarifas.stream().filter(t -> t.impuestoCodigo().equals(impuestoCodigo)
-                && t.codigoPorcentaje().equals(codigoPorcentaje) && vigente(t.activo(), t.desde(), t.hasta())
+                && t.codigoPorcentaje().equals(codigoPorcentaje) && esVigente(t.activo(), t.desde(), t.hasta())
                 && (tipo == null || t.tipoTarifa() == tipo))
             .min(Comparator.comparing(TarifaRow::tipoTarifa));
     }
 
     /** Tipos de tarifa vigentes para un código de porcentaje (para el mensaje de error). */
-    public Set<TipoTarifa> tiposTarifaVigentes(String impuestoCodigo, String codigoPorcentaje) {
+    public Set<TipoTarifa> obtenerTiposTarifaVigentes(String impuestoCodigo, String codigoPorcentaje) {
         return tarifas.stream().filter(t -> t.impuestoCodigo().equals(impuestoCodigo)
-                && t.codigoPorcentaje().equals(codigoPorcentaje) && vigente(t.activo(), t.desde(), t.hasta()))
+                && t.codigoPorcentaje().equals(codigoPorcentaje) && esVigente(t.activo(), t.desde(), t.hasta()))
             .map(TarifaRow::tipoTarifa).collect(Collectors.toCollection(TreeSet::new));
     }
 
@@ -150,12 +150,12 @@ public final class CatalogosSriAFecha {
         return !tiposIdentificacion.isEmpty();
     }
 
-    public Set<String> codigosTipoIdentificacion() {
+    public Set<String> obtenerCodigosTipoIdentificacion() {
         return tiposIdentificacion.stream().filter(TipoIdentificacionRow::activo)
             .map(TipoIdentificacionRow::codigo).collect(Collectors.toCollection(TreeSet::new));
     }
 
-    public Optional<TipoIdentificacionRow> tipoIdentificacion(String codigo) {
+    public Optional<TipoIdentificacionRow> obtenerTipoIdentificacion(String codigo) {
         return tiposIdentificacion.stream().filter(t -> t.activo() && t.codigo().equals(codigo)).findFirst();
     }
 
@@ -165,11 +165,11 @@ public final class CatalogosSriAFecha {
         return !impuestosRetencion.isEmpty();
     }
 
-    public boolean impuestoRetencionExiste(String codigo) {
+    public boolean tieneImpuestoRetencion(String codigo) {
         return impuestosRetencion.stream().anyMatch(i -> i.activo() && i.codigo().equals(codigo));
     }
 
-    public Set<String> codigosImpuestoRetencion() {
+    public Set<String> obtenerCodigosImpuestoRetencion() {
         return impuestosRetencion.stream().filter(ImpuestoRow::activo).map(ImpuestoRow::codigo)
             .collect(Collectors.toCollection(TreeSet::new));
     }
@@ -179,20 +179,20 @@ public final class CatalogosSriAFecha {
     }
 
     /** ¿Existe el código para ese impuesto en alguna vigencia (aunque hoy no aplique)? */
-    public boolean retencionExiste(String impuestoCodigo, String codigo) {
+    public boolean tieneRetencion(String impuestoCodigo, String codigo) {
         return retenciones.stream().anyMatch(r -> r.impuestoCodigo().equals(impuestoCodigo)
             && r.codigo().equals(codigo));
     }
 
-    public Optional<RetencionRow> retencionVigente(String impuestoCodigo, String codigo) {
+    public Optional<RetencionRow> obtenerRetencionVigente(String impuestoCodigo, String codigo) {
         return retenciones.stream().filter(r -> r.impuestoCodigo().equals(impuestoCodigo)
-                && r.codigo().equals(codigo) && vigente(r.activo(), r.desde(), r.hasta()))
+                && r.codigo().equals(codigo) && esVigente(r.activo(), r.desde(), r.hasta()))
             .findFirst();
     }
 
-    public Set<String> codigosRetencionVigentes(String impuestoCodigo) {
+    public Set<String> obtenerCodigosRetencionVigentes(String impuestoCodigo) {
         return retenciones.stream().filter(r -> r.impuestoCodigo().equals(impuestoCodigo)
-                && vigente(r.activo(), r.desde(), r.hasta()))
+                && esVigente(r.activo(), r.desde(), r.hasta()))
             .map(RetencionRow::codigo).collect(Collectors.toCollection(TreeSet::new));
     }
 
@@ -202,11 +202,11 @@ public final class CatalogosSriAFecha {
         return !sustentos.isEmpty();
     }
 
-    public boolean sustentoExiste(String codigo) {
+    public boolean tieneSustento(String codigo) {
         return sustentos.stream().anyMatch(s -> s.activo() && s.codigo().equals(codigo));
     }
 
-    public Set<String> codigosSustento() {
+    public Set<String> obtenerCodigosSustento() {
         return sustentos.stream().filter(SustentoRow::activo).map(SustentoRow::codigo)
             .collect(Collectors.toCollection(TreeSet::new));
     }

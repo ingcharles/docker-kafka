@@ -98,9 +98,9 @@ public class SagaInstanceRepositoryImpl implements SagaInstanceRepository {
     }
 
     @Override
-    public Uni<SagaInstance> registrarReintento(UUID comprobanteId, SagaState estadoActual) {
-        return repository.update("reintentos = reintentos + 1, updatedAt = ?1 where id = ?2 and state = ?3",
-                Instant.now(), comprobanteId, estadoActual.name())
+    public Uni<SagaInstance> registrarReintento(UUID comprobanteId, SagaState estadoActual, int reintentosLeidos) {
+        return repository.update("reintentos = reintentos + 1, updatedAt = ?1 where id = ?2 and state = ?3 and reintentos = ?4",
+                Instant.now(), comprobanteId, estadoActual.name(), reintentosLeidos)
             .chain(filas -> filas == 0 ? Uni.createFrom().nullItem() : findById(comprobanteId));
     }
 

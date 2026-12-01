@@ -6,6 +6,7 @@ import java.util.UUID;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
@@ -20,14 +21,15 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 import io.smallrye.mutiny.Uni;
 
+import com.facturacion.commons.rest.Respuestas;
 import com.facturacion.commons.security.TokenPrincipal;
 import com.facturacion.sri.application.service.SriConectorService;
 import com.facturacion.sri.domain.model.entity.EnvioSri;
 
 /**
  * Superficie de observabilidad — ver el estado del envío/autorización de un
- * comprobante ante el SRI. Nada aquí modifica estado: eso lo hace
- * exclusivamente {@code EnviarComprobanteCommandConsumer}/{@code AutorizacionPoller}.
+ * comprobante ante el SRI. El estado lo cambian {@code EnviarComprobanteCommandConsumer} y
+ * {@code AutorizacionPoller}; la única escritura de aquí es reabrir la consulta de un envío en ERROR_CONSULTA.
  */
 @Path("")
 @Produces(MediaType.APPLICATION_JSON)
@@ -65,6 +67,21 @@ public class EnvioSriResource {
             @PathParam("claveAcceso") String claveAcceso) {
         return sriConectorService.obtenerPorClaveAcceso(claveAcceso, tokenPrincipal.getRuc())
             .map(response -> Response.ok(response).build());
+    }
+
+    @POST
+    @Path("/envios/comprobante/{comprobanteId}/reabrir-consulta")
+    @Operation(summary = "Reabrir la consulta de autorización de un envío que agotó sus intentos",
+        description = "Solo para envíos en ERROR_CONSULTA: vuelven a RECIBIDO con los intentos en cero y el poller los retoma. No reenvía el comprobante a Recepción.")
+    @APIResponse(responseCode = "200", description = "Consulta reabierta; devuelve el envío")
+    @APIResponse(responseCode = "404", description = "No hay un envío de este comprobante")
+    @APIResponse(responseCode = "409", description = "El envío no está en ERROR_CONSULTA")
+    public Uni<Response> reabrirConsulta(
+            @Parameter(description = "Id del comprobante en comprobantes-service", required = true)
+            @PathParam("comprobanteId") UUID comprobanteId) {
+        tokenPrincipal.exigirEscritura();
+        return sriConectorService.reabrirConsulta(comprobanteId, tokenPrincipal.getRuc())
+            .map(Respuestas::actualizado);
     }
 
     @GET

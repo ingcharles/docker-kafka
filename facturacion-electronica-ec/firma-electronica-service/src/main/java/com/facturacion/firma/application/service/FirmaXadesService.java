@@ -79,7 +79,7 @@ public class FirmaXadesService {
                             ? crearErrorVencido(ruc, ultimo)
                             : new CertificadoInvalidoException(FirmaError.EMPRESA_SIN_CERTIFICADO_PARA_FIRMAR, ruc)));
             }
-            if (activo.estaVencidoEn(ahora)) {
+            if (activo.esVencidoEn(ahora)) {
                 return certificadoRepository.marcarExpiradosHasta(ahora).onItem().transformToUni(marcados ->
                     Uni.createFrom().<CertificadoDigital>failure(crearErrorVencido(ruc, activo)));
             }

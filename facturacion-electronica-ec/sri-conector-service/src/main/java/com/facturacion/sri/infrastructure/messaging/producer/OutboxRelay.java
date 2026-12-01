@@ -2,6 +2,9 @@ package com.facturacion.sri.infrastructure.messaging.producer;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 
@@ -53,14 +56,22 @@ public class OutboxRelay {
     @Scheduled(every = "1s", delayed = "${outbox.relay.inicio-diferido}", concurrentExecution = Scheduled.ConcurrentExecution.SKIP)
     @WithTransaction
     public Uni<Void> publicarEventosPendientes() {
-        return outboxRepository.findUnpublishedBatch(BATCH_SIZE)
+        Set<UUID> agregadosConFallo = new HashSet<>();
+        return outboxRepository.obtenerLotePendienteDePublicar(BATCH_SIZE)
             .onItem().transformToMulti(batch -> Multi.createFrom().iterable(batch))
-            .onItem().transformToUniAndConcatenate(this::publicar)
+            .onItem().transformToUniAndConcatenate(evento -> publicar(evento, agregadosConFallo))
             .collect().last()
             .replaceWithVoid();
     }
 
-    private Uni<OutboxEventEntity> publicar(OutboxEventEntity event) {
+    /**
+     * Un agregado cuyo evento falló no publica los siguientes de este lote: así Kafka no recibe un evento posterior antes
+     * que el que falló, que se reintenta en el siguiente ciclo.
+     */
+    private Uni<OutboxEventEntity> publicar(OutboxEventEntity event, Set<UUID> agregadosConFallo) {
+        if (agregadosConFallo.contains(event.aggregateId)) {
+            return Uni.createFrom().item(event);
+        }
         Context callingContext = Vertx.currentContext();
         CompletableFuture<Void> delivered = new CompletableFuture<>();
         Message<String> message = Message.of(event.payload,
@@ -84,6 +95,7 @@ public class OutboxRelay {
             .onItem().invoke(() -> event.publishedAt = Instant.now())
             .replaceWith(event)
             .onFailure().invoke(failure -> LogCodificado.error(LOG, failure, CodigoLog.OUTBOX_PUBLICACION_FALLIDA, "eventoId=" + event.id))
+            .onFailure().invoke(failure -> agregadosConFallo.add(event.aggregateId))
             .onFailure().recoverWithItem(event);
     }
 }

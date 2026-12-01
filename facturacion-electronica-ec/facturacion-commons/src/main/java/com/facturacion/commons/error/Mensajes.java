@@ -31,7 +31,7 @@ public final class Mensajes {
     }
 
     /** Si la clave está en el {@code mensajes.properties} del servicio. */
-    public static boolean existe(String clave) {
+    public static boolean hayClave(String clave) {
         return SERVICIO != null && SERVICIO.containsKey(clave);
     }
 
@@ -41,7 +41,7 @@ public final class Mensajes {
     }
 
     /** Si la clave está en los mensajes comunes de este jar. */
-    public static boolean existeComun(String clave) {
+    public static boolean hayClaveComun(String clave) {
         return COMUN != null && COMUN.containsKey(clave);
     }
 

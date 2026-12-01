@@ -1,7 +1,11 @@
 package com.facturacion.sri.domain.model.entity;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.time.Instant;
 
 import org.junit.jupiter.api.Test;
 
@@ -9,7 +13,7 @@ import com.facturacion.sri.domain.model.enums.EstadoEnvioSri;
 
 class EnvioSriTest {
 
-    private static EnvioSri envio(EstadoEnvioSri estado, int intentos) {
+    private static EnvioSri crearEnvio(EstadoEnvioSri estado, int intentos) {
         EnvioSri envio = new EnvioSri();
         envio.setEstado(estado);
         envio.setIntentosAutorizacion(intentos);
@@ -18,18 +22,46 @@ class EnvioSriTest {
 
     @Test
     void testDeberiaAplicarLaConsultaSiElEnvioSigueRecibidoYSinNuevosIntentos() {
-        assertTrue(envio(EstadoEnvioSri.RECIBIDO, 3).esConsultaVigente(3));
+        assertTrue(crearEnvio(EstadoEnvioSri.RECIBIDO, 3).esConsultaVigente(3));
     }
 
     @Test
     void testDeberiaDescartarLaConsultaSiOtraInstanciaYaSumoUnIntento() {
-        assertFalse(envio(EstadoEnvioSri.RECIBIDO, 4).esConsultaVigente(3));
+        assertFalse(crearEnvio(EstadoEnvioSri.RECIBIDO, 4).esConsultaVigente(3));
     }
 
     @Test
     void testDeberiaDescartarLaConsultaSiOtraInstanciaYaResolvioElEnvio() {
-        assertFalse(envio(EstadoEnvioSri.AUTORIZADO, 4).esConsultaVigente(3));
-        assertFalse(envio(EstadoEnvioSri.NO_AUTORIZADO, 4).esConsultaVigente(3));
-        assertFalse(envio(EstadoEnvioSri.ERROR_CONSULTA, 20).esConsultaVigente(19));
+        assertFalse(crearEnvio(EstadoEnvioSri.AUTORIZADO, 4).esConsultaVigente(3));
+        assertFalse(crearEnvio(EstadoEnvioSri.NO_AUTORIZADO, 4).esConsultaVigente(3));
+        assertFalse(crearEnvio(EstadoEnvioSri.ERROR_CONSULTA, 20).esConsultaVigente(19));
+    }
+
+    @Test
+    void testDeberiaReabrirLaConsultaDeUnEnvioEnErrorConsultaConLosIntentosEnCero() {
+        EnvioSri envio = crearEnvio(EstadoEnvioSri.ERROR_CONSULTA, 20);
+        envio.setUltimaConsultaEn(Instant.now());
+
+        assertTrue(envio.reabrirConsulta());
+
+        assertEquals(EstadoEnvioSri.RECIBIDO, envio.getEstado());
+        assertEquals(0, envio.getIntentosAutorizacion());
+        assertNull(envio.getUltimaConsultaEn());
+        assertTrue(envio.esConsultaVigente(0));
+    }
+
+    @Test
+    void testDeberiaNoReabrirLaConsultaDeUnEnvioQueNoEstaEnErrorConsulta() {
+        for (EstadoEnvioSri estado : EstadoEnvioSri.values()) {
+            if (estado == EstadoEnvioSri.ERROR_CONSULTA) {
+                continue;
+            }
+            EnvioSri envio = crearEnvio(estado, 3);
+
+            assertFalse(envio.reabrirConsulta(), estado.name());
+
+            assertEquals(estado, envio.getEstado());
+            assertEquals(3, envio.getIntentosAutorizacion());
+        }
     }
 }

@@ -157,7 +157,7 @@ public class TicketGenerador implements GeneradorTicket {
         l.add(Linea.crearNormal(""));
         l.add(Linea.crearNegrita(TextoTicket.FORMA_DE_PAGO.texto()));
         for (Pago pago : c.getPagos()) {
-            l.addAll(armarDosColumnas(catalogos.descripcionFormaPago(pago.formaPago()), formatearDinero(pago.total()), columnas));
+            l.addAll(armarDosColumnas(catalogos.obtenerDescripcionFormaPago(pago.formaPago()), formatearDinero(pago.total()), columnas));
         }
     }
 
