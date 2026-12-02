@@ -1,0 +1,91 @@
+# Tareas pendientes (estado al 2026-12-02)
+
+Para retomar el trabajo en otra computadora. Cubre los **dos repositorios**: `docker-kafka` (código, este) y `facturacion-despliegue` (Kubernetes, ArgoCD, Harbor).
+Ambos en la rama `facturacion_api_manager_01_12_2026`. Las notas de memoria de Claude Code son locales de cada máquina y **no** viajan con el repositorio: lo que importa está aquí.
+
+## 1. Cómo retomar en otra computadora
+
+Requisitos: Docker Desktop (unos 12 GB libres para Docker si usas Harbor y monitoreo), Git Bash, `perl`, `kubectl`, JDK 21 y Maven. En Windows no hay `python`: los scripts usan `perl`.
+
+```bash
+git clone https://github.com/ingcharles/docker-kafka.git          && git -C docker-kafka checkout facturacion_api_manager_01_12_2026
+git clone https://github.com/ingcharles/facturacion-despliegue.git && git -C facturacion-despliegue checkout facturacion_api_manager_01_12_2026
+```
+
+Lo que **no** viaja y hay que rehacer (todo es local de la otra máquina):
+- **Datos**: la base de Postgres y Kafka de desarrollo. Hay que levantarlos (`facturacion-despliegue/LEVANTAR_TODO.md`, sección 2) y volver a crear: la empresa `1722039953001`, subir su certificado `.p12`, el usuario `dev-prueba@example.com` con rol `ADMIN` y una api-key de WSO2 (`perl wso2/scripts/configurar-wso2.pl desarrollo-local`).
+- **Secretos reales** de `env/desarrollo.secretos.env` si difieren de los versionados (SMTP, `P12_PASSWORD`). Nunca van a git.
+- **Secuenciales del SRI**: en una base nueva los contadores arrancan en 1 y el SRI responde `ERROR SECUENCIAL REGISTRADO` para los tipos que ya usó. En la base anterior se subieron por SQL a 500 los de guía de remisión, retención y liquidación de compra (`comprobantes.secuencial_comprobante.ultimo_secuencial`); los de factura y notas iban en ~125, ~31 y ~27. Hay que subirlos por encima del último número registrado.
+- **Variables de la red de esta oficina** (no aplican a otra red): `DNS_UPSTREAM="10.2.0.202 10.2.0.86"` y `SRI_CIDR_LOCAL=10.1.0.0/16`. La red de esta oficina además corta el TLS hacia el SMTP de Gmail (ver 2.1).
+- El script `e2e-seis-tipos.sh` (emite los 6 tipos por el gateway) **no está en el repositorio**: vive en `C:\Users\ceav021026\.claude\projects\D--inf-sri-PROYECTOS-PERSONALES-docker-kafka\scripts-prueba\`. Cópialo a la otra máquina o muévelo a `scripts/ejemplos/` (hoy trae rutas absolutas y un correo de pruebas por omisión que habría que quitar). Con `SIN_CORREO=1` no envía ningún correo.
+
+## 2. Pendientes de verificación (lo más cercano)
+
+### 2.1 Prueba del correo real — requiere otra red
+Hasta ahora **no se ha enviado ningún correo en esta etapa**. Desde la red de la oficina el TLS hacia el SMTP falla (`ClosedChannelException`, errno 10054). Con otra red:
+1. Emitir una **guía de remisión con `destinatarios[].correo`** y comprobar que cada destinatario guarda su correo (columna `destinatario_guia_remision.correo`, migración V24) y que llega el correo con el RIDE y el XML.
+2. Reenviar las sagas que quedaron en `NOTIFICACION_FALLIDA` (eran 16 el 2026-12-02): `POST /sagas/reenviar-notificaciones`.
+3. **Avisar antes de enviar** cualquier correo real.
+
+### 2.2 Primer resultado del escaneo de vulnerabilidades (Trivy)
+Trivy está registrado en Harbor y conectado. La primera ejecución descarga la base principal (~1,7 GB) y la **base de Java** (cientos de MB) y Trivy **no permite omitir** la de Java en la primera corrida. Con una red de ~250 KB/s tarda casi una hora. Haz **un solo** escaneo al principio y deja `TRIVY_TIMEOUT` por omisión (180 min):
+```bash
+cd facturacion-despliegue/pruebas-locales
+REGISTRO_MODO=harbor HARBOR_ESCANEO=1 ESCANEO_REINTENTAR=1 ESCANEO_ESPERA_SEGUNDOS=3600 ./flujo-local.sh escaneo
+```
+Si recreas contenedores de Harbor a mano: reinicia `nginx`; y no recrees `trivy-adapter` con escaneos en curso (ver `pruebas-locales/README.md`).
+
+### 2.3 Integraciones que solo pasaron la revisión de sintaxis (no se ejecutaron de punta a punta)
+- `HARBOR_RETENCION` y `HARBOR_GC` dentro de `flujo-local.sh subir` (el script `harbor/configurar-harbor.sh` sí se probó por separado contra Harbor).
+- `MONITOREO=1 ./flujo-local.sh subir`.
+- La caché de Trivy conservada entre `subir` y `bajar` (`TRIVY_BORRAR_CACHE`).
+- Las descripciones de las imágenes aplicadas dentro de `ci` (`descripcion_de_las_imagenes`).
+
+### 2.4 Reconstruir el entorno local de Kubernetes
+Se recreó todo para validar el escaneo y **se perdieron** el monitoreo y los port-forward de WSO2. Ver el orden en `facturacion-despliegue/LEVANTAR_TODO.md`, sección 3:
+```bash
+./flujo-local.sh subir && ./flujo-local.sh ci desarrollo && ./flujo-local.sh monitoreo
+bash docker-kafka/wso2/scripts/exponer-servicios-k3s.sh &        # y reconfigurar WSO2
+```
+
+## 3. Despliegue real (no probado)
+
+| Pendiente | Detalle |
+|---|---|
+| Marcadores `CAMBIAR-…` y `dominio-por-definir` | `overlays/<ambiente>/` (3 en desarrollo, 4 en pruebas y producción), `env/produccion.env` (5) y `wso2/env/pruebas.env` y `produccion.env` (4 cada uno): datos reales de cada ambiente |
+| Harbor en un servidor propio | `./install.sh --with-trivy` con certificado válido y luego `harbor/configurar-harbor.sh` (`LEVANTAR_TODO.md`, 4.1). Probado solo en local, sin TLS |
+| RKE2 real (3 servidores de control + agentes), StorageClass (Longhorn), IP del balanceador, ArgoCD | README del repositorio de despliegue |
+| Ingress nginx y dominios/TLS (`facturacion-tls`, `grafana-tls`) | solo existe en el clúster real; en k3s las aplicaciones quedan `Progressing` |
+| CI real: GitHub Actions (o GitLab) con variables, secretos y *environments* con aprobación; protección de ramas | no se ha corrido contra GitHub ni GitLab reales |
+| WSO2 real | completar los `CAMBIAR-` de `wso2/env/pruebas.env` y `produccion.env` y la IP del gateway en `whitelist-source-range` |
+| Retención y GC de Harbor en producción | revisar con `--simular-retencion` y `--simular-gc` antes de confiar en ellas |
+| Probar resiliencia: apagar un nodo de trabajo, uno de control y un broker | tarea 11 del README de despliegue |
+
+## 4. Código (auditoría 15 factores / SOLID, ítems que no se aplicaron)
+
+Detalle en `documentacion/AUDITORIA_15_FACTORES_SOLID.md`.
+- **A2**: la generación del RIDE ocurre dentro de una transacción.
+- **A4**: purga de `outbox_event` y `processed_message`.
+- **M3**: tamaño de los mensajes de Kafka cuando llevan el RIDE.
+- **A5**: construir una sola vez y promover el digest entre ambientes (hoy cada ambiente construye).
+- OpenTelemetry (necesita un colector).
+- `MensajeRevocacion` lanza `IllegalArgumentException` por un mensaje de Kafka inválido; la regla del proyecto pide `ErrorNegocioException` y su prueba espera la excepción de Java. **Preguntar antes de cambiarlo.**
+- Mover `serializarAJson` (copiado en 10 clases) y la detección de PNG/JPEG a `facturacion-commons`; el formateo de montos se repite en 4 clases con criterios distintos de `null`.
+- `XadesBesFirmador` usa `OffsetDateTime.now(...)`: la regla de fechas pide pasar por `FechasSri`.
+- Documentar el `@Retry` de `SriRecepcionClient` en `ARQUITECTURA.md`.
+- Nombres con abreviaturas que reflejan etiquetas del SRI (`docSustento`, `impuestosDocSustento`…): no se renombraron.
+
+## 5. Decisiones abiertas
+
+- **Correo de la guía**: hoy el correo de cada destinatario se guarda en su fila y el conjunto (máx. 3, sin repetir) va a `comprador_correo`, que es lo único que lee la notificación. Si se quiere un correo distinto a cada destinatario, hay que cambiar el evento `ComprobanteAutorizado` y `notificacion-service`.
+- **Bloquear imágenes vulnerables en Harbor** (`prevent_vul`): no se activó; también impide bajarlas y un pod con una imagen bloqueada no arranca. Activar solo tras revisar los resultados del escaneo.
+- **Webhooks de Harbor**: no hacen falta hoy (el flujo es por Git). Candidatos: aviso con `SCANNING_COMPLETED`/`SCANNING_FAILED`, `TAG_RETENTION`, `QUOTA_WARNING`.
+- **Tags inmutables** y **Argo Rollouts** (canario): no implementados.
+
+## 6. Qué hay hecho y probado (para no repetirlo)
+
+- 6 tipos de comprobante `AUTORIZADO` por el SRI de pruebas, por el gateway WSO2 hacia pods en k3s con imágenes de un Harbor real, sin correo.
+- Harbor real con dos cuentas robot (`ci` publica, `nodos` solo baja), escaneo al subir, retención por prefijo de ambiente y GC (probadas con simulación), descripciones por imagen.
+- Monitoreo con ArgoCD (Prometheus, Grafana, Loki, exportadores) y proyecto aparte `monitoreo`.
+- Regresión completa: `mvn -B package` de los 8 módulos, 495 pruebas, 0 fallos.
+- Documentación: `facturacion-despliegue/LEVANTAR_TODO.md` (orden, comandos y banderas), `pruebas-locales/README.md` y `harbor/configurar-harbor.sh --help`.
