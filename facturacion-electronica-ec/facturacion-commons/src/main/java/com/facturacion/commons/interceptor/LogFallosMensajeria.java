@@ -1,4 +1,4 @@
-package com.facturacion.commons.messaging;
+package com.facturacion.commons.interceptor;
 
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;

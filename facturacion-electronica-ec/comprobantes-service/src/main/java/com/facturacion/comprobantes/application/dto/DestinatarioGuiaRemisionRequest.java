@@ -20,6 +20,9 @@ public class DestinatarioGuiaRemisionRequest {
     @NotBlank
     private String motivoTraslado;
 
+    /** Dónde se notifica la guía al destinatario (uno o varios separados por coma); opcional. Si ningún destinatario lo trae, no se notifica por correo. */
+    private String correo;
+
     private String docAduaneroUnico;
     private String codEstabDestino;
     private String ruta;
@@ -63,6 +66,14 @@ public class DestinatarioGuiaRemisionRequest {
 
     public void setMotivoTraslado(String motivoTraslado) {
         this.motivoTraslado = motivoTraslado;
+    }
+
+    public String getCorreo() {
+        return correo;
+    }
+
+    public void setCorreo(String correo) {
+        this.correo = correo;
     }
 
     public String getDocAduaneroUnico() {

@@ -108,6 +108,7 @@ public class SriRecepcionClient implements RecepcionSri {
             LogCodificado.info(LOG, CodigoLog.HTTP_RECEPCION, null, response.statusCode(), ambiente);
             return parsear(response.body());
         } catch (Exception excepcion) {
+            LogCodificado.warn(LOG, excepcion, CodigoLog.WS_RECEPCION_SIN_CONEXION, null, url, ambiente);
             throw new ErrorInternoException(excepcion, SriError.WS_RECEPCION_NO_DISPONIBLE, url);
         }
     }

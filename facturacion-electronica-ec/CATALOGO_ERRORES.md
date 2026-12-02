@@ -256,7 +256,7 @@ Todo log del código propio lleva un código estable: `[FIR-401] texto (comproba
 - Cada servicio declara sus logs en un enum `CodigoLog` (`codigo`, `claveMensaje`) y se registran con `LogCodificado` (en `facturacion-commons`): `debug`, `info`, `warn`, `error` y `fatal`. El texto vive en su `mensajes.properties`, igual que el de los errores. El orquestador usa su `CodigoError` (los motivos de la saga son también logs).
 - El contexto lleva solo identificadores (`comprobanteId`, `claveAcceso`, `eventoId`), nunca correos, razón social, tokens ni contraseñas.
 - Un código nuevo: agrégalo al enum con el primer dígito de su nivel, escribe su texto en `mensajes.properties` y añádelo aquí. Todo consumidor de Kafka (`@Incoming`) debe llevar `@LogFallosMensajeria`.
-- Quedan fuera los logs propios de las librerías (SmallRye, Quarkus, Hibernate). Los mensajes que fallan en un consumidor de Kafka (y van a su DLQ o se descartan) los registra `GEN-402` con el canal y los ids.
+- Quedan fuera los logs propios de las librerías (SmallRye, Quarkus, Hibernate). Los mensajes que fallan en un consumidor de Kafka (y van a su DLQ o se descartan) los registra `GEN-402` con el canal, la cadena de clases de la causa (sin sus textos) y los ids.
 
 ### facturacion-commons (compartido) — `GEN`
 
@@ -331,6 +331,7 @@ Todo log del código propio lleva un código estable: `[FIR-401] texto (comproba
 | `SRI-207` | INFO | Se descarta el resultado de la consulta de autorización: otra instancia ya lo aplicó |
 | `SRI-208` | INFO | Se reabre la consulta de autorización del envío al SRI: vuelve a estar pendiente con los intentos en cero |
 | `SRI-301` | WARN | Se ignora el override de URL del SRI {0}: no es https o su host no está en sri.url.hosts-permitidos; se usa la URL oficial |
+| `SRI-302` | WARN | No se pudo contactar al WS de Recepción del SRI en {0} (ambiente {1}); se reintenta mientras queden intentos |
 | `SRI-401` | ERROR | El SRI rechazó la recepción del comprobante: {0} |
 | `SRI-402` | ERROR | El SRI no autorizó el comprobante: {0} |
 | `SRI-403` | ERROR | El SRI no dio una respuesta final tras {0} intentos: requiere revisión manual |

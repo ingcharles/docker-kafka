@@ -19,7 +19,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.facturacion.commons.error.ErrorComun;
 import com.facturacion.commons.error.LogCodificado;
 import com.facturacion.commons.exception.ErrorInternoException;
-import com.facturacion.commons.messaging.LogFallosMensajeria;
+import com.facturacion.commons.interceptor.LogFallosMensajeria;
 import com.facturacion.inventario.application.event.StockCommandMessage;
 import com.facturacion.inventario.application.event.StockEventMessage;
 import com.facturacion.inventario.application.service.ReservaStockService;

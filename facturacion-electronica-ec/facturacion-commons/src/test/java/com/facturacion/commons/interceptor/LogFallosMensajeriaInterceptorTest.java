@@ -1,4 +1,4 @@
-package com.facturacion.commons.messaging;
+package com.facturacion.commons.interceptor;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -102,5 +102,35 @@ class LogFallosMensajeriaInterceptorTest {
             .registrar(contexto(new Object[] {null}, "ok", null));
 
         assertTrue("ok".equals(resultado));
+    }
+
+    @Test
+    void testDeberiaDescribirLaFallaYSusCausasSoloConLasClasesSinSusTextos() {
+        Exception falla = new IllegalStateException("cedula 1710034065",
+            new java.io.IOException("correo a@b.com", new java.net.UnknownHostException("celcer.sri.gob.ec")));
+
+        String descripcion = LogFallosMensajeriaInterceptor.describirCausas(falla);
+
+        assertEquals("IllegalStateException ← IOException ← UnknownHostException", descripcion);
+        assertTrue(!descripcion.contains("1710034065") && !descripcion.contains("@") && !descripcion.contains("sri.gob.ec"));
+    }
+
+    @Test
+    void testDeberiaDescribirSoloLaClaseSiLaFallaNoTieneCausa() {
+        assertEquals("IllegalArgumentException",
+            LogFallosMensajeriaInterceptor.describirCausas(new IllegalArgumentException("sin causa")));
+    }
+
+    @Test
+    void testDeberiaCortarLaDescripcionEnElTopeDeCausasSinCaerEnUnCiclo() {
+        Throwable raiz = new RuntimeException("raiz");
+        Throwable cadena = raiz;
+        for (int nivel = 0; nivel < 20; nivel++) {
+            cadena = new RuntimeException("nivel " + nivel, cadena);
+        }
+
+        String descripcion = LogFallosMensajeriaInterceptor.describirCausas(cadena);
+
+        assertEquals(6, descripcion.split(" ← ").length);
     }
 }

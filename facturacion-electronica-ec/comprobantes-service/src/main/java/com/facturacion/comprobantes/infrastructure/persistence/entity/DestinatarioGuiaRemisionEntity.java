@@ -45,6 +45,9 @@ public class DestinatarioGuiaRemisionEntity extends PanacheEntityBase {
     @Column
     public String ruta;
 
+    @Column
+    public String correo;
+
     @Column(name = "cod_doc_sustento")
     public String codDocSustento;
 

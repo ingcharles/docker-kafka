@@ -13,6 +13,7 @@ public class DestinatarioGuiaRemisionResponse {
     private String docAduaneroUnico;
     private String codEstabDestino;
     private String ruta;
+    private String correo;
     private String codDocSustento;
     private String numDocSustento;
     private String numAutDocSustento;
@@ -80,6 +81,14 @@ public class DestinatarioGuiaRemisionResponse {
 
     public void setRuta(String ruta) {
         this.ruta = ruta;
+    }
+
+    public String getCorreo() {
+        return correo;
+    }
+
+    public void setCorreo(String correo) {
+        this.correo = correo;
     }
 
     public String getCodDocSustento() {

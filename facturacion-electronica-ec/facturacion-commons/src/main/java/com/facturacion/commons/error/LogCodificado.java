@@ -31,6 +31,10 @@ public final class LogCodificado {
         log.warn(formatear(evento, contexto, parametros));
     }
 
+    public static void warn(Logger log, Throwable causa, MensajeCatalogo evento, String contexto, Object... parametros) {
+        log.warn(formatear(evento, contexto, parametros), causa);
+    }
+
     public static void error(Logger log, MensajeCatalogo evento, String contexto, Object... parametros) {
         log.error(formatear(evento, contexto, parametros));
     }

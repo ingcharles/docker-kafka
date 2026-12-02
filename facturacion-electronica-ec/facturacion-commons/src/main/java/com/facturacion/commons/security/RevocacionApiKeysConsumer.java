@@ -8,7 +8,7 @@ import org.jboss.logging.Logger;
 
 import com.facturacion.commons.error.CodigoLogComun;
 import com.facturacion.commons.error.LogCodificado;
-import com.facturacion.commons.messaging.LogFallosMensajeria;
+import com.facturacion.commons.interceptor.LogFallosMensajeria;
 
 /**
  * Carga en {@link RevocacionApiKeys} cada revocación que publica identidad-service. Cada servicio declara el canal

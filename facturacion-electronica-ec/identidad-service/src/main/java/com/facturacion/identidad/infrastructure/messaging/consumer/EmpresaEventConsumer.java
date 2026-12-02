@@ -11,7 +11,7 @@ import org.eclipse.microprofile.reactive.messaging.Incoming;
 import io.quarkus.hibernate.reactive.panache.common.WithTransaction;
 import io.smallrye.mutiny.Uni;
 
-import com.facturacion.commons.messaging.LogFallosMensajeria;
+import com.facturacion.commons.interceptor.LogFallosMensajeria;
 import com.facturacion.identidad.application.event.EmpresaEventMessage;
 import com.facturacion.identidad.domain.model.entity.EmpresaLocal;
 import com.facturacion.identidad.domain.model.entity.UsuarioEmpresaRol;

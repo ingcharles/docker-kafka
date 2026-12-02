@@ -11,7 +11,7 @@ import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.error.LogCodificado;
 import com.facturacion.commons.exception.ErrorNegocioException;
-import com.facturacion.commons.messaging.LogFallosMensajeria;
+import com.facturacion.commons.interceptor.LogFallosMensajeria;
 import com.facturacion.sri.application.event.EnviarComprobanteCommand;
 import com.facturacion.sri.application.service.SriConectorService;
 import com.facturacion.sri.infrastructure.inbox.MensajeProcesadoEntity;

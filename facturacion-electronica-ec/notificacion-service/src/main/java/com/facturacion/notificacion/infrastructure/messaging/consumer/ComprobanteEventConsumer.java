@@ -10,7 +10,7 @@ import io.quarkus.hibernate.reactive.panache.Panache;
 import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.error.LogCodificado;
-import com.facturacion.commons.messaging.LogFallosMensajeria;
+import com.facturacion.commons.interceptor.LogFallosMensajeria;
 import com.facturacion.notificacion.application.event.ComprobanteEventMessage;
 import com.facturacion.notificacion.application.service.NotificacionService;
 import com.facturacion.notificacion.infrastructure.inbox.MensajeProcesadoEntity;

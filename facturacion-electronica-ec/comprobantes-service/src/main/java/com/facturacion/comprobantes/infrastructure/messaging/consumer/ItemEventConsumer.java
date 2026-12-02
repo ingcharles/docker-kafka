@@ -8,7 +8,7 @@ import org.eclipse.microprofile.reactive.messaging.Incoming;
 import io.quarkus.hibernate.reactive.panache.common.WithTransaction;
 import io.smallrye.mutiny.Uni;
 
-import com.facturacion.commons.messaging.LogFallosMensajeria;
+import com.facturacion.commons.interceptor.LogFallosMensajeria;
 import com.facturacion.comprobantes.application.event.ItemEventMessage;
 import com.facturacion.comprobantes.domain.model.entity.ItemLocal;
 import com.facturacion.comprobantes.domain.repository.ItemLocalRepository;

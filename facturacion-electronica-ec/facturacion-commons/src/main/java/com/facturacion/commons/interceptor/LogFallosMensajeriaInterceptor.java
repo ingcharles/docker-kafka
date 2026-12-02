@@ -1,4 +1,4 @@
-package com.facturacion.commons.messaging;
+package com.facturacion.commons.interceptor;
 
 import java.lang.reflect.Method;
 
@@ -16,9 +16,10 @@ import com.facturacion.commons.error.CodigoLogComun;
 import com.facturacion.commons.error.LogCodificado;
 
 /**
- * Registra con código ({@code GEN-402}) la falla de un consumidor de Kafka: el canal, la clase de la excepción y los ids
+ * Registra con código ({@code GEN-402}) la falla de un consumidor de Kafka: el canal, la cadena de clases de la excepción y
+ * de sus causas (p. ej. {@code ErrorInternoException ← UnknownHostException}, que dice qué falló sin abrir el log) y los ids
  * del mensaje ({@code eventId}, {@code comprobanteId}, si los tiene). No incluye el contenido del mensaje ni el texto de
- * la excepción, que pueden llevar datos del comprobante. Deja pasar la falla intacta.
+ * las excepciones, que pueden llevar datos del comprobante. Deja pasar la falla intacta.
  */
 @LogFallosMensajeria
 @Interceptor
@@ -26,6 +27,12 @@ import com.facturacion.commons.error.LogCodificado;
 public class LogFallosMensajeriaInterceptor {
 
     private static final Logger LOG = Logger.getLogger(LogFallosMensajeriaInterceptor.class);
+
+    /** Separador entre una excepción y su causa en el log. */
+    private static final String SEPARADOR_DE_CAUSAS = " ← ";
+
+    /** Tope de causas que se recorren: protege de ciclos y evita líneas enormes. */
+    private static final int MAXIMO_DE_CAUSAS = 6;
 
     @AroundInvoke
     public Object registrar(InvocationContext contexto) throws Exception {
@@ -44,7 +51,18 @@ public class LogFallosMensajeriaInterceptor {
 
     private static void registrarFalla(InvocationContext contexto, Throwable falla) {
         LogCodificado.error(LOG, CodigoLogComun.MENSAJE_FALLIDO, extraerIdsDelMensaje(contexto.getParameters()),
-            obtenerCanal(contexto.getMethod()), falla.getClass().getSimpleName());
+            obtenerCanal(contexto.getMethod()), describirCausas(falla));
+    }
+
+    /** Clases de la excepción y de sus causas, de la más externa a la raíz, sin sus textos. */
+    static String describirCausas(Throwable falla) {
+        StringBuilder cadena = new StringBuilder();
+        Throwable actual = falla;
+        for (int profundidad = 0; actual != null && profundidad < MAXIMO_DE_CAUSAS; profundidad++) {
+            cadena.append(profundidad == 0 ? "" : SEPARADOR_DE_CAUSAS).append(actual.getClass().getSimpleName());
+            actual = actual.getCause() == actual ? null : actual.getCause();
+        }
+        return cadena.toString();
     }
 
     static String obtenerCanal(Method metodo) {
