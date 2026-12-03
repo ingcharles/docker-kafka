@@ -40,14 +40,18 @@ Retención por defecto (`HARBOR_RETENCION=recomendada`): `desarrollo` 5, `prueba
 
 Reescaneo: `REGISTRO_MODO=harbor HARBOR_ESCANEO=1 ESCANEO_REINTENTAR=1 ./flujo-local.sh escaneo`.
 
-### 2.3 Integraciones que solo pasaron la revisión de sintaxis (no se ejecutaron de punta a punta)
-- `HARBOR_RETENCION` y `HARBOR_GC` dentro de `flujo-local.sh subir` (el script `harbor/configurar-harbor.sh` sí se probó por separado contra Harbor).
-- `MONITOREO=1 ./flujo-local.sh subir`.
-- La caché de Trivy conservada entre `subir` y `bajar` (`TRIVY_BORRAR_CACHE`).
+### 2.3 Integraciones de `flujo-local.sh`
+Probadas el 2026-12-03 en una corrida de `bajar` + `subir`: la caché de Trivy se conserva (3,3 GB en `/data/trivy-adapter/trivy`; solo se borran los reportes), y `HARBOR_RETENCION`, `HARBOR_GC` y `HARBOR_BLOQUEAR_VULNERABLES=alta` se aplican dentro de `subir`.
+
+Sin probar todavía:
+- `MONITOREO=1 ./flujo-local.sh subir`: k3s se cayó por falta de memoria mientras importaba las imágenes del chart (Docker Desktop usaba 11,7 GB y Windows quedó con 1,6 GB libres).
 - Las descripciones de las imágenes aplicadas dentro de `ci` (`descripcion_de_las_imagenes`).
+- `bajar` dice que vuelve a arrancar los servicios de compose, pero los 8 servicios de la aplicación siguen detenidos si ya lo estaban antes de `subir`.
 
 ### 2.4 Reconstruir el entorno local de Kubernetes
-Corrida completa pendiente con todas las banderas (`REGISTRO_MODO=harbor HARBOR_ESCANEO=1 HARBOR_BLOQUEAR_VULNERABLES=alta MONITOREO=1 HARBOR_RETENCION=recomendada HARBOR_GC=semanal`) para cerrar el punto 2.3 y la retención. Al recrear se pierden los port-forward de WSO2. Orden en `facturacion-despliegue/LEVANTAR_TODO.md`, sección 3:
+Corrida del 2026-12-03 detenida a la mitad por falta de memoria. `subir` dejó listos Harbor (escaneo y bloqueo en `alta`), las cuentas robot, la retención, la GC, Gitea, k3s, ArgoCD, los secretos y la aplicación `desarrollo`; faltan `ci desarrollo`, el escaneo, el monitoreo y comprobar que la retención borre sola (publicar más de 5 versiones en `desarrollo`).
+
+Estado en que quedó el equipo: el contenedor `k3s-flujo` detenido (`docker start k3s-flujo` lo retoma con lo ya creado), el monitoreo de compose detenido (`docker start` de los contenedores `facturacion-electronica-ec-*` de grafana, prometheus, loki, alloy, alertmanager y los exportadores) y WSO2 apagado. Antes de repetir: liberar memoria (cerrar aplicaciones o subir el límite de Docker Desktop) y, si no alcanza, correr el monitoreo al final con `./flujo-local.sh monitoreo`. Al recrear se pierden los port-forward de WSO2. Orden en `facturacion-despliegue/LEVANTAR_TODO.md`, sección 3:
 ```bash
 ./flujo-local.sh subir && ./flujo-local.sh ci desarrollo && ./flujo-local.sh monitoreo
 bash docker-kafka/wso2/scripts/exponer-servicios-k3s.sh &        # y reconfigurar WSO2
