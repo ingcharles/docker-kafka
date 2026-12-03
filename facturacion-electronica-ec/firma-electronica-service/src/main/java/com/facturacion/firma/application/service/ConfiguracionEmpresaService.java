@@ -12,13 +12,11 @@ import io.quarkus.hibernate.reactive.panache.common.WithSession;
 import io.quarkus.hibernate.reactive.panache.common.WithTransaction;
 import io.smallrye.mutiny.Uni;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import com.facturacion.commons.error.ErrorComun;
 import com.facturacion.commons.exception.ConflictoException;
-import com.facturacion.commons.exception.ErrorInternoException;
 import com.facturacion.commons.exception.NoEncontradoException;
+import com.facturacion.commons.json.SerializadorJson;
 import com.facturacion.firma.application.dto.ConfiguracionEmpresaResponse;
 import com.facturacion.firma.application.event.ConfiguracionEmpresaEventMessage;
 import com.facturacion.firma.application.mapper.ConfiguracionEmpresaResponseMapper;
@@ -139,14 +137,6 @@ public class ConfiguracionEmpresaService {
         ConfiguracionEmpresaEventMessage mensaje = new ConfiguracionEmpresaEventMessage(
             UUID.randomUUID(), tipoEvento, empresa.getRuc(), clave, valor, Instant.now());
         return new EventoSaliente(empresa.getId(), tipoEvento, ConstantesMensajeria.CONFIGURACION_EMPRESA_EVENTS_TOPIC,
-            serializarAJson(mensaje));
-    }
-
-    private String serializarAJson(Object value) {
-        try {
-            return objectMapper.writeValueAsString(value);
-        } catch (JsonProcessingException excepcion) {
-            throw new ErrorInternoException(excepcion, ErrorComun.PAYLOAD_NO_SERIALIZABLE);
-        }
+            SerializadorJson.serializarAJson(objectMapper, mensaje));
     }
 }

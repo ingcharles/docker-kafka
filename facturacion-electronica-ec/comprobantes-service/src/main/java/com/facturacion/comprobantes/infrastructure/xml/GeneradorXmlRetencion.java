@@ -34,7 +34,7 @@ public class GeneradorXmlRetencion implements GeneradorXmlComprobante {
 
     @Override
     public boolean esTipoSoportado(TipoComprobante tipo) {
-        return tipo == TipoComprobante.RETENCION;
+        return TipoComprobante.RETENCION.equals(tipo);
     }
 
     @Override

@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Duration;
+import java.util.Objects;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
@@ -39,7 +40,7 @@ class TrabajoBloqueanteTest {
                 String hiloDelLlamador = Thread.currentThread().getName();
                 TrabajoBloqueante.ejecutar(() -> Thread.currentThread().getName())
                     .subscribe().with(hiloDelTrabajo -> resultado.complete(new Object[] {
-                        hiloDelLlamador, hiloDelTrabajo, Vertx.currentContext() == contextoDelLlamador}),
+                        hiloDelLlamador, hiloDelTrabajo, Objects.equals(Vertx.currentContext(), contextoDelLlamador)}),
                         resultado::completeExceptionally);
             });
             Object[] datos = resultado.get(5, TimeUnit.SECONDS);

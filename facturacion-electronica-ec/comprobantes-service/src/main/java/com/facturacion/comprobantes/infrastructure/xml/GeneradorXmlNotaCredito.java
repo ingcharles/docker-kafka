@@ -24,7 +24,7 @@ public class GeneradorXmlNotaCredito implements GeneradorXmlComprobante {
 
     @Override
     public boolean esTipoSoportado(TipoComprobante tipo) {
-        return tipo == TipoComprobante.NOTA_CREDITO;
+        return TipoComprobante.NOTA_CREDITO.equals(tipo);
     }
 
     @Override

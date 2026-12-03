@@ -64,7 +64,7 @@ public final class DocumentoModificadoValidador {
      */
     public static void validarContraDocumento(Comprobante original, String numero, LocalDate fechaIndicada) {
         EstadoComprobante estado = original.getEstado();
-        if (estado != EstadoComprobante.AUTORIZADO && estado != EstadoComprobante.NOTIFICADO) {
+        if (!EstadoComprobante.AUTORIZADO.equals(estado) && !EstadoComprobante.NOTIFICADO.equals(estado)) {
             throw new ErrorNegocioException(CodigoError.DOCUMENTO_MODIFICADO_NO_AUTORIZADO, numero, estado);
         }
         LocalDate fechaDocumento = FechasSri.convertirAFecha(original.getFechaEmision());

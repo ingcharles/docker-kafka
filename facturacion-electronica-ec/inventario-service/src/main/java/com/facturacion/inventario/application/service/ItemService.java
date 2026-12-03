@@ -15,15 +15,13 @@ import io.quarkus.hibernate.reactive.panache.common.WithSession;
 import io.quarkus.hibernate.reactive.panache.common.WithTransaction;
 import io.smallrye.mutiny.Uni;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import com.facturacion.commons.error.ErrorComun;
-import com.facturacion.commons.exception.ErrorInternoException;
 import com.facturacion.commons.exception.ErrorNegocioException;
 import com.facturacion.commons.exception.NoEncontradoException;
-import com.facturacion.commons.paging.ResultadoPagina;
+import com.facturacion.commons.json.SerializadorJson;
 import com.facturacion.commons.paging.PaginadoResponse;
+import com.facturacion.commons.paging.ResultadoPagina;
 import com.facturacion.inventario.application.dto.ActualizarItemRequest;
 import com.facturacion.inventario.application.dto.CrearItemRequest;
 import com.facturacion.inventario.application.dto.ItemResponse;
@@ -94,13 +92,13 @@ public class ItemService {
         Item item = new Item(UUID.randomUUID(), request.getRuc(), tipo, request.getCategoriaId(),
             request.getCodigoPrincipal(), request.getCodigoAuxiliar(), request.getDescripcion(),
             request.getPrecioUnitario(), request.getUnidadMedida(), BigDecimal.ZERO, BigDecimal.ZERO,
-            tipo == TipoItem.PRODUCTO ? request.getStockMinimo() : BigDecimal.ZERO, true,
+            TipoItem.PRODUCTO.equals(tipo) ? request.getStockMinimo() : BigDecimal.ZERO, true,
             request.getCodigoPorcentajeIva(), request.getCodigoIce(), request.getCodigoIrbpnr(), ahora, ahora);
 
         return validarCategoriaCompatible(tipo, request.getCategoriaId(), request.getRuc())
             .chain(() -> repository.persist(item))
             .onItem().transformToUni(guardado -> {
-                boolean requiereEntradaInicial = tipo == TipoItem.PRODUCTO
+                boolean requiereEntradaInicial = TipoItem.PRODUCTO.equals(tipo)
                     && request.getCantidadInicial() != null
                     && request.getCantidadInicial().compareTo(BigDecimal.ZERO) > 0;
                 if (!requiereEntradaInicial) {
@@ -168,16 +166,8 @@ public class ItemService {
             item.isActivo(),
             Instant.now());
         EventoSaliente evento = new EventoSaliente(item.getId(), eventType,
-            ConstantesMensajeria.ITEM_EVENTS_TOPIC, serializarAJson(mensaje));
+            ConstantesMensajeria.ITEM_EVENTS_TOPIC, SerializadorJson.serializarAJson(objectMapper, mensaje));
         return salientes.registrar(evento).replaceWithVoid();
-    }
-
-    private String serializarAJson(Object value) {
-        try {
-            return objectMapper.writeValueAsString(value);
-        } catch (JsonProcessingException excepcion) {
-            throw new ErrorInternoException(excepcion, ErrorComun.PAYLOAD_NO_SERIALIZABLE);
-        }
     }
 
     /**
@@ -197,7 +187,7 @@ public class ItemService {
             .onItem().ifNull().failWith(() -> new NoEncontradoException(CodigoError.CATEGORIA_NO_ENCONTRADA, categoriaId))
             .onItem().transform(Categoria::getTipo)
             .onItem().transformToUni(tipoCategoria -> {
-                boolean compatible = tipoCategoria == TipoCategoria.AMBOS
+                boolean compatible = TipoCategoria.AMBOS.equals(tipoCategoria)
                     || tipoCategoria.name().equals(tipoItem.name());
                 if (!compatible) {
                     return Uni.createFrom().failure(new CategoriaIncompatibleException(tipoItem, tipoCategoria));

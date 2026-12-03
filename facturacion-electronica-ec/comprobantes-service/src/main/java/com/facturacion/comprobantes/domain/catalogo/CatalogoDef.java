@@ -120,7 +120,7 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
             Columna.activo())));
 
     public static Optional<CatalogoDef> buscar(String nombre) {
-        return Catalogo.buscarPorNombre(nombre).flatMap(catalogo -> TODOS.stream().filter(definicion -> definicion.catalogo == catalogo).findFirst());
+        return Catalogo.buscarPorNombre(nombre).flatMap(catalogo -> TODOS.stream().filter(definicion -> catalogo.equals(definicion.catalogo)).findFirst());
     }
 
     /** Nombre de cable del catálogo (también el nombre de su tabla). */
@@ -158,7 +158,7 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
             boolean ausente = crudo == null || (crudo instanceof String s && s.isBlank());
             if (ausente) {
                 if (columna.valorPorDefecto != null) {
-                    crudo = columna.tipo == Tipo.BOOLEANO
+                    crudo = Tipo.BOOLEANO.equals(columna.tipo)
                         ? Boolean.valueOf(columna.valorPorDefecto) : columna.valorPorDefecto;
                 } else if (columna.requerido || columna.clave) {
                     errores.add(Mensajes.obtenerTexto(CodigoError.CAMPO_OBLIGATORIO, columna.nombre));

@@ -38,9 +38,9 @@ public enum EstadoComprobante {
      */
     public boolean esTransicionPermitidaA(EstadoComprobante destino) {
         return switch (this) {
-            case BORRADOR -> destino == FIRMADO || destino == FIRMA_FALLIDA || destino == STOCK_INSUFICIENTE;
-            case FIRMADO -> destino == AUTORIZADO || destino == NO_AUTORIZADO;
-            case AUTORIZADO -> destino == NOTIFICADO;
+            case BORRADOR -> FIRMADO.equals(destino) || FIRMA_FALLIDA.equals(destino) || STOCK_INSUFICIENTE.equals(destino);
+            case FIRMADO -> AUTORIZADO.equals(destino) || NO_AUTORIZADO.equals(destino);
+            case AUTORIZADO -> NOTIFICADO.equals(destino);
             case FIRMA_FALLIDA, NO_AUTORIZADO, NOTIFICADO, ANULADO, STOCK_INSUFICIENTE -> false;
         };
     }
@@ -51,7 +51,7 @@ public enum EstadoComprobante {
      * rechazaron no.
      */
     public boolean esContadoComoEmitido() {
-        return this == BORRADOR || this == FIRMADO || this == AUTORIZADO || this == NOTIFICADO;
+        return BORRADOR.equals(this) || FIRMADO.equals(this) || AUTORIZADO.equals(this) || NOTIFICADO.equals(this);
     }
 
     /**
@@ -63,8 +63,8 @@ public enum EstadoComprobante {
      */
     public boolean esSaltoDePasos(EstadoComprobante destino) {
         return switch (this) {
-            case BORRADOR -> destino == AUTORIZADO || destino == NO_AUTORIZADO || destino == NOTIFICADO;
-            case FIRMADO -> destino == NOTIFICADO;
+            case BORRADOR -> AUTORIZADO.equals(destino) || NO_AUTORIZADO.equals(destino) || NOTIFICADO.equals(destino);
+            case FIRMADO -> NOTIFICADO.equals(destino);
             default -> false;
         };
     }

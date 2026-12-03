@@ -8,8 +8,7 @@ import java.security.KeyStore;
 import java.security.MessageDigest;
 import java.security.PrivateKey;
 import java.security.cert.X509Certificate;
-import java.time.OffsetDateTime;
-import java.time.format.DateTimeFormatter;
+import java.time.Instant;
 import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
@@ -42,6 +41,7 @@ import javax.xml.transform.stream.StreamResult;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 
+import com.facturacion.commons.time.FechasSri;
 import com.facturacion.firma.shared.error.FirmaError;
 import com.facturacion.firma.shared.exception.CertificadoInvalidoException;
 
@@ -180,7 +180,7 @@ public final class XadesBesFirmador {
         signedProperties.appendChild(signedSignatureProperties);
 
         Element signingTime = documento.createElementNS(XADES_NS, "etsi:SigningTime");
-        signingTime.setTextContent(OffsetDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME));
+        signingTime.setTextContent(FechasSri.formatearFechaHoraIso(Instant.now()));
         signedSignatureProperties.appendChild(signingTime);
 
         Element signingCertificate = documento.createElementNS(XADES_NS, "etsi:SigningCertificate");

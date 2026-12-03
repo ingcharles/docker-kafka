@@ -56,6 +56,11 @@ public final class FechasSri {
         return FECHA_HORA_CORTA.format(instante);
     }
 
+    /** ISO-8601 con el desfase de Ecuador (por ejemplo 2026-12-03T07:30:00-05:00): el formato de SigningTime de XAdES. */
+    public static String formatearFechaHoraIso(Instant instante) {
+        return DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(instante.atOffset(ZonaHoraria.ECUADOR));
+    }
+
     /** ddMMaaaa para la clave de acceso. */
     public static String formatearFechaClaveAcceso(LocalDate fecha) {
         return CLAVE_ACCESO.format(fecha);

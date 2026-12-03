@@ -47,6 +47,10 @@ contraseñas; usa ids (`comprobanteId`, `claveAcceso`).
 **Estilo.** Métodos con nombre en español que empiece con verbo en infinitivo (`crear`, `obtener`, `registrar`); predicados
 `esX`/`tieneX`/`hayX`. Un método que calcula, arma o convierte lleva el verbo (`calcularAltoCajaComprador`, `armarEncabezado`, `convertirAMapa`), no un sustantivo suelto (`dinero`, `encabezado`, `texto`). Las únicas excepciones son las convenciones de otra herramienta: accesores de records, enums y `@ConfigMapping` (`codigo()`, `claveMensaje()`), `map*` de MapStruct, `existsBy*`/`find*`/`persist` de Panache, los niveles de `LogCodificado` (`error`, `info`...), las fábricas con nombre de `Respuestas` (`Respuestas.creado`) y los constructores de columnas del DSL de `CatalogoDef` (`texto`, `decimal`...). Ninguna clase va con su nombre completo en el código (`java.time.Duration timeout;`, `@io.quarkus...WithSession`): se importa y se usa el nombre corto. Imports ordenados:
 `java`/`javax`, `jakarta`, `org`, `io`, otros `com`, `com.facturacion`; separados por una línea en blanco y sin imports sin uso.
+Los objetos (enums incluidos, `String`, envoltorios como `Integer`) se comparan con `equals`, nunca con `==`/`!=`: la constante a la
+izquierda (`EstadoComprobante.AUTORIZADO.equals(estado)`, `!Rol.ADMIN.equals(rol)`), que no falla si la variable es `null`, y
+`Objects.equals(a, b)` cuando los dos lados son variables que pueden ser `null`. `==`/`!=` quedan solo para `null` (`x == null`) y
+primitivos (`int`, `long`, `char`, `boolean`).
 
 **Base de datos.** Las migraciones Flyway ya aplicadas no se editan: un cambio es una migración nueva. Toda tabla o columna nueva lleva su
 `COMMENT ON TABLE/COLUMN` en la misma migración (qué guarda, valores posibles, unidades).

@@ -20,10 +20,10 @@ class LogoEmpresaTest {
 
     @Test
     void testDeberiaReconocerUnPngPorSusPrimerosBytes() {
-        LogoEmpresa logo = LogoEmpresa.crearDesdeBase64(base64(0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A)).orElseThrow();
+        LogoEmpresa logo = LogoEmpresa.crearDesdeBase64(base64(0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)).orElseThrow();
 
         assertEquals("image/png", logo.tipoContenido());
-        assertEquals(6, logo.datos().length);
+        assertEquals(8, logo.datos().length);
     }
 
     @Test

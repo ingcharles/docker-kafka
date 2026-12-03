@@ -106,9 +106,9 @@ public class PlantillaCorreo implements ArmadorContenidoCorreo {
 
     private ContenidoCorreo armarConPlantillaDeLaEmpresa(PlantillaCorreoEmpresa propia,
             Map<VariableCorreo, String> valores, String fragmentoLogo) {
-        Function<VariableCorreo, String> paraTexto = variable -> variable == VariableCorreo.LOGO
+        Function<VariableCorreo, String> paraTexto = variable -> VariableCorreo.LOGO.equals(variable)
             ? valores.get(VariableCorreo.NOMBRE_EMISOR) : obtenerValorConReceptor(valores, variable);
-        Function<VariableCorreo, String> paraHtml = variable -> variable == VariableCorreo.LOGO ? fragmentoLogo
+        Function<VariableCorreo, String> paraHtml = variable -> VariableCorreo.LOGO.equals(variable) ? fragmentoLogo
             : SustitutoVariables.escaparHtml(obtenerValorConReceptor(valores, variable));
 
         String asunto = limpiarSaltosDeLinea(SustitutoVariables.sustituir(propia.getAsunto(), paraTexto));
@@ -154,7 +154,7 @@ public class PlantillaCorreo implements ArmadorContenidoCorreo {
     /** En una plantilla de empresa el receptor sin nombre se llama "cliente" (no hay condicionales para saludar distinto). */
     private static String obtenerValorConReceptor(Map<VariableCorreo, String> valores, VariableCorreo variable) {
         String valor = valores.get(variable);
-        return variable == VariableCorreo.NOMBRE_RECEPTOR && valor.isBlank() ? RECEPTOR_SIN_NOMBRE : valor;
+        return VariableCorreo.NOMBRE_RECEPTOR.equals(variable) && valor.isBlank() ? RECEPTOR_SIN_NOMBRE : valor;
     }
 
     /** Lo que ven los archivos Qute: cada variable por su nombre y el logo ya armado como HTML. */

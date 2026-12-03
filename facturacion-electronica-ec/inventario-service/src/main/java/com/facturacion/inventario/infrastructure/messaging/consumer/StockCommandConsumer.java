@@ -13,13 +13,11 @@ import org.jboss.logging.Logger;
 import io.quarkus.hibernate.reactive.panache.common.WithTransaction;
 import io.smallrye.mutiny.Uni;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import com.facturacion.commons.error.ErrorComun;
 import com.facturacion.commons.error.LogCodificado;
-import com.facturacion.commons.exception.ErrorInternoException;
 import com.facturacion.commons.interceptor.LogFallosMensajeria;
+import com.facturacion.commons.json.SerializadorJson;
 import com.facturacion.inventario.application.event.StockCommandMessage;
 import com.facturacion.inventario.application.event.StockEventMessage;
 import com.facturacion.inventario.application.service.ReservaStockService;
@@ -107,15 +105,7 @@ public class StockCommandConsumer {
         StockEventMessage mensaje = new StockEventMessage(UUID.randomUUID(), comprobanteId, eventType,
             itemsInsuficientes, Instant.now());
         OutboxEventEntity evento = OutboxEventEntity.of(comprobanteId, eventType,
-            ConstantesMensajeria.INVENTARIO_EVENTS_TOPIC, serializarAJson(mensaje));
+            ConstantesMensajeria.INVENTARIO_EVENTS_TOPIC, SerializadorJson.serializarAJson(objectMapper, mensaje));
         return outboxRepository.persist(evento).replaceWithVoid();
-    }
-
-    private String serializarAJson(Object value) {
-        try {
-            return objectMapper.writeValueAsString(value);
-        } catch (JsonProcessingException excepcion) {
-            throw new ErrorInternoException(excepcion, ErrorComun.PAYLOAD_NO_SERIALIZABLE);
-        }
     }
 }

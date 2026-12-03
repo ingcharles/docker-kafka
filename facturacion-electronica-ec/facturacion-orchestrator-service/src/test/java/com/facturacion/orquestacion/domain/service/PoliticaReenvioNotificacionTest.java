@@ -65,7 +65,7 @@ class PoliticaReenvioNotificacionTest {
     @Test
     void testDeberiaIgnorarLosDemasEstados() {
         for (EstadoSaga estado : EstadoSaga.values()) {
-            if (estado == EstadoSaga.AUTORIZADO || estado == EstadoSaga.NOTIFICACION_FALLIDA) {
+            if (EstadoSaga.AUTORIZADO.equals(estado) || EstadoSaga.NOTIFICACION_FALLIDA.equals(estado)) {
                 continue;
             }
             assertEquals(Accion.ESPERAR, PoliticaReenvioNotificacion.decidir(saga(estado, 600, 0, true), AHORA, PLAZOS),

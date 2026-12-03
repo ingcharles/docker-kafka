@@ -7,7 +7,6 @@ import jakarta.inject.Inject;
 
 import org.jboss.logging.Logger;
 
-import io.quarkus.hibernate.reactive.panache.common.WithTransaction;
 import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.error.LogCodificado;
@@ -76,8 +75,20 @@ public class ActualizacionComprobanteService {
         };
     }
 
-    @WithTransaction
+    /**
+     * Aplica el comando sin RIDE previo (la sesión y la transacción las abre quien llama). Para AUTORIZADO genera el
+     * RIDE aquí mismo; el consumidor usa {@link #aplicarComando(ActualizarComprobanteCommand, byte[])} con el RIDE ya
+     * generado fuera de la transacción.
+     */
     public Uni<ResultadoComando> aplicarComando(ActualizarComprobanteCommand command) {
+        return aplicarComando(command, null);
+    }
+
+    /**
+     * Aplica el comando. {@code rideGenerado} es el PDF que {@link #generarRide} armó antes, sin transacción abierta;
+     * si es {@code null} (el estado cambió entre la lectura y esta transacción) el RIDE se genera aquí.
+     */
+    public Uni<ResultadoComando> aplicarComando(ActualizarComprobanteCommand command, byte[] rideGenerado) {
         return comprobanteRepository.findById(command.comprobanteId())
             .onItem().ifNull().failWith(() ->
                 new NoEncontradoException(CodigoError.COMPROBANTE_NO_ENCONTRADO, command.comprobanteId()))
@@ -98,8 +109,8 @@ public class ActualizacionComprobanteService {
                         command.eventId(), comprobante.getEstado(), destino);
                     return Uni.createFrom().item(ResultadoComando.IGNORADO_TRANSICION_NO_PERMITIDA);
                 }
-                if (destino == EstadoComprobante.AUTORIZADO) {
-                    return autorizar(comprobante, command).replaceWith(ResultadoComando.APLICADO);
+                if (EstadoComprobante.AUTORIZADO.equals(destino)) {
+                    return autorizar(comprobante, command, rideGenerado).replaceWith(ResultadoComando.APLICADO);
                 }
                 aplicarTransicion(comprobante, destino, command);
                 return comprobanteRepository.update(comprobante).replaceWith(ResultadoComando.APLICADO);
@@ -130,14 +141,47 @@ public class ActualizacionComprobanteService {
         }
     }
 
-    /**
-     * El RIDE se genera acá, no antes: recién ahora existen numeroAutorizacion/fechaAutorizacion reales para
-     * mostrar. El colorRide es un ajuste opcional por empresa (configuracion_empresa en
-     * firma-electronica-service, ver ConfiguracionEmpresaLocal); si no está, GeneradorRide usa su estilo por defecto.
-     */
-    private Uni<Void> autorizar(Comprobante comprobante, ActualizarComprobanteCommand command) {
+    /** Marca el comprobante como autorizado, le adjunta el RIDE (el ya generado o, si falta, uno nuevo) y publica el correo. */
+    private Uni<Void> autorizar(Comprobante comprobante, ActualizarComprobanteCommand command, byte[] rideGenerado) {
         comprobante.marcarAutorizado(command.xmlAutorizado(), command.numeroAutorizacion(),
             command.fechaAutorizacion());
+        Uni<byte[]> ride = rideGenerado != null
+            ? Uni.createFrom().item(rideGenerado)
+            : leerAjustesDelRide(comprobante).chain(this::generarRide);
+        return ride.chain(pdf -> {
+            comprobante.adjuntarRide(pdf);
+            return comprobanteRepository.update(comprobante).chain(this::publicarAutorizadoSiHayCorreo);
+        });
+    }
+
+    /**
+     * Paso 1 del RIDE, dentro de una sesión de solo lectura y sin transacción: lee del comprobante y de los ajustes de
+     * la empresa lo que hace falta para el PDF. Devuelve {@code null} si el comando no es de autorización o si el
+     * comprobante no puede autorizarse ahora (no existe, ya estaba autorizado o salta pasos): en ese caso la
+     * transacción corta de {@link #aplicarComando(ActualizarComprobanteCommand, byte[])} decide qué hacer.
+     */
+    public Uni<DatosRide> leerDatosDelRide(ActualizarComprobanteCommand command) {
+        if (!ConstantesMensajeria.COMANDO_MARCAR_AUTORIZADO.equals(command.tipoComando())) {
+            return Uni.createFrom().<DatosRide>nullItem();
+        }
+        return comprobanteRepository.findById(command.comprobanteId())
+            .onItem().transformToUni(comprobante -> {
+                if (comprobante == null || comprobante.esSaltoDePasos(EstadoComprobante.AUTORIZADO)
+                        || !comprobante.esTransicionPermitidaA(EstadoComprobante.AUTORIZADO)) {
+                    return Uni.createFrom().<DatosRide>nullItem();
+                }
+                comprobante.marcarAutorizado(command.xmlAutorizado(), command.numeroAutorizacion(),
+                    command.fechaAutorizacion());
+                return leerAjustesDelRide(comprobante);
+            });
+    }
+
+    /**
+     * El RIDE se genera acá, no antes: recién ahora existen numeroAutorizacion/fechaAutorizacion reales para
+     * mostrar. El colorRide es un ajuste opcional por empresa (configuracion_empresa en firma-electronica-service,
+     * ver ConfiguracionEmpresaLocal); si no está, GeneradorRide usa su estilo por defecto.
+     */
+    private Uni<DatosRide> leerAjustesDelRide(Comprobante comprobante) {
         // Las lecturas van encadenadas, no en paralelo: dos consultas Hibernate Reactive concurrentes sobre la misma
         // sesión rompen el procesamiento del result set.
         return configuracionEmpresaLocalRepository.findByRucAndClave(comprobante.getEmpresaRuc(), "ride.color")
@@ -145,19 +189,22 @@ public class ActualizacionComprobanteService {
                 .findByRucAndClave(comprobante.getEmpresaRuc(), "ride.logo")
                 .onItem().transformToUni(configuracionLogo -> catalogoSriRepository
                     .cargar(FechasSri.convertirAFecha(comprobante.getFechaEmision()))
-                    .onItem().transformToUni(catalogos -> {
-                        String colorRide = configuracionColor == null ? null : configuracionColor.getValor();
-                        byte[] logo = decodificarLogo(configuracionLogo == null ? null : configuracionLogo.getValor());
-                        // Las descripciones de las formas de pago salen del catálogo (tabla forma_pago).
-                        // El PDF es CPU (PDFBox, código de barras): fuera del event loop.
-                        return TrabajoBloqueante.ejecutar(
-                                () -> rideGenerador.generar(comprobante, colorRide, logo, catalogos))
-                            .chain(ride -> {
-                                comprobante.adjuntarRide(ride);
-                                return comprobanteRepository.update(comprobante)
-                                    .chain(this::publicarAutorizadoSiHayCorreo);
-                            });
-                    })));
+                    .onItem().transform(catalogos -> new DatosRide(comprobante,
+                        configuracionColor == null ? null : configuracionColor.getValor(),
+                        decodificarLogo(configuracionLogo == null ? null : configuracionLogo.getValor()), catalogos))));
+    }
+
+    /**
+     * Paso 2 del RIDE, sin sesión ni transacción: arma el PDF. Es CPU (PDFBox, código de barras), por eso va fuera del
+     * event loop, y no retiene ninguna conexión mientras tarda. Las descripciones de las formas de pago salen del
+     * catálogo (tabla forma_pago). Devuelve {@code null} si no hay datos (el comando no pedía RIDE).
+     */
+    public Uni<byte[]> generarRide(DatosRide datos) {
+        if (datos == null) {
+            return Uni.createFrom().<byte[]>nullItem();
+        }
+        return TrabajoBloqueante.ejecutar(() -> rideGenerador.generar(datos.comprobante(), datos.colorRide(),
+            datos.logo(), datos.catalogos()));
     }
 
     /** El logo viaja en base64 (ajuste "ride.logo"); si no está o no se puede decodificar, el RIDE sale sin logo. */

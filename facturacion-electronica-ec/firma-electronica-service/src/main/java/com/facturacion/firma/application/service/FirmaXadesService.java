@@ -75,7 +75,7 @@ public class FirmaXadesService {
             if (activo == null) {
                 return certificadoRepository.findUltimoByEmpresaId(empresaId).onItem().transformToUni(ultimo ->
                     Uni.createFrom().<CertificadoDigital>failure(
-                        ultimo != null && ultimo.getEstado() == EstadoCertificado.EXPIRADO
+                        ultimo != null && EstadoCertificado.EXPIRADO.equals(ultimo.getEstado())
                             ? crearErrorVencido(ruc, ultimo)
                             : new CertificadoInvalidoException(FirmaError.EMPRESA_SIN_CERTIFICADO_PARA_FIRMAR, ruc)));
             }

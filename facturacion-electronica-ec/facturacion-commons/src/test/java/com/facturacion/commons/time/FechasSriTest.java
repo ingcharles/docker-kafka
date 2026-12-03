@@ -23,6 +23,12 @@ class FechasSriTest {
     }
 
     @Test
+    void testDeberiaFormatearLaFechaHoraIsoConElDesfaseDeEcuador() {
+        // 17:30 UTC son las 12:30 en Ecuador (UTC-5), sea cual sea la zona del servidor.
+        assertEquals("2026-12-03T12:30:00-05:00", FechasSri.formatearFechaHoraIso(Instant.parse("2026-12-03T17:30:00Z")));
+    }
+
+    @Test
     void testDeberiaFormatearLaFechaDeLaClaveDeAccesoSinSeparadores() {
         assertEquals("18112026", FechasSri.formatearFechaClaveAcceso(LocalDate.of(2026, 11, 18)));
         assertEquals("05012027", FechasSri.formatearFechaClaveAcceso(LocalDate.of(2027, 1, 5)));

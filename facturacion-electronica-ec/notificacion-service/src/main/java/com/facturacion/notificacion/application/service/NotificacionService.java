@@ -16,13 +16,11 @@ import io.smallrye.mutiny.Uni;
 import io.vertx.core.Context;
 import io.vertx.core.Vertx;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import com.facturacion.commons.error.ErrorComun;
 import com.facturacion.commons.error.LogCodificado;
-import com.facturacion.commons.exception.ErrorInternoException;
 import com.facturacion.commons.exception.NoEncontradoException;
+import com.facturacion.commons.json.SerializadorJson;
 import com.facturacion.notificacion.application.dto.NotificacionEnviadaResponse;
 import com.facturacion.notificacion.application.event.ComprobanteEventMessage;
 import com.facturacion.notificacion.application.event.NotificacionResultadoEventMessage;
@@ -131,7 +129,7 @@ public class NotificacionService {
             evento.comprobanteId(), eventType, evento.compradorCorreo(), motivoError, ahora);
 
         return salientes.registrar(new EventoSaliente(evento.comprobanteId(), eventType,
-                ConstantesMensajeria.NOTIFICACION_EVENTS_TOPIC, serializarAJson(mensaje)))
+                ConstantesMensajeria.NOTIFICACION_EVENTS_TOPIC, SerializadorJson.serializarAJson(objectMapper, mensaje)))
             .replaceWithVoid();
     }
 
@@ -144,13 +142,5 @@ public class NotificacionService {
             .onItem().ifNull().failWith(() ->
                 new NoEncontradoException(NotificacionError.NOTIFICACION_NO_ENCONTRADA, comprobanteId))
             .map(mapper::toResponse);
-    }
-
-    private String serializarAJson(Object value) {
-        try {
-            return objectMapper.writeValueAsString(value);
-        } catch (JsonProcessingException excepcion) {
-            throw new ErrorInternoException(excepcion, ErrorComun.PAYLOAD_NO_SERIALIZABLE);
-        }
     }
 }

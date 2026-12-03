@@ -13,6 +13,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -308,7 +309,7 @@ class SagaInventarioTest {
         @Override
         public Uni<ResultadoPagina<InstanciaSaga>> findPaged(int page, int limit, EstadoSaga state, String empresaRuc) {
             List<InstanciaSaga> items = datos.values().stream()
-                .filter(saga -> saga.getState() == state && (empresaRuc == null || empresaRuc.equals(saga.getEmpresaRuc())))
+                .filter(saga -> Objects.equals(saga.getState(), state) && (empresaRuc == null || empresaRuc.equals(saga.getEmpresaRuc())))
                 .limit(limit).toList();
             return Uni.createFrom().item(new ResultadoPagina<>(items, items.size()));
         }
@@ -349,9 +350,9 @@ class SagaInventarioTest {
         public Uni<List<InstanciaSaga>> findPendientesDeNotificacion(Instant fallidasAntesDe,
                 Instant sinRespuestaAntesDe, int maxIntentos, int limite) {
             List<InstanciaSaga> items = datos.values().stream()
-                .filter(saga -> (saga.getState() == EstadoSaga.NOTIFICACION_FALLIDA && saga.getReintentosNotificacion() < maxIntentos
+                .filter(saga -> (EstadoSaga.NOTIFICACION_FALLIDA.equals(saga.getState()) && saga.getReintentosNotificacion() < maxIntentos
                         && !saga.getUpdatedAt().isAfter(fallidasAntesDe))
-                    || (saga.getState() == EstadoSaga.AUTORIZADO && saga.isNotificacionEsperada()
+                    || (EstadoSaga.AUTORIZADO.equals(saga.getState()) && saga.isNotificacionEsperada()
                         && !saga.getUpdatedAt().isAfter(sinRespuestaAntesDe)))
                 .sorted(Comparator.comparing(InstanciaSaga::getUpdatedAt))
                 .limit(limite).toList();
@@ -361,7 +362,7 @@ class SagaInventarioTest {
         @Override
         public Uni<InstanciaSaga> registrarReenvioAutomatico(UUID id, int maxIntentos) {
             InstanciaSaga saga = datos.get(id);
-            if (saga == null || saga.getState() != EstadoSaga.NOTIFICACION_FALLIDA
+            if (saga == null || !EstadoSaga.NOTIFICACION_FALLIDA.equals(saga.getState())
                     || saga.getReintentosNotificacion() >= maxIntentos) {
                 return Uni.createFrom().nullItem();
             }

@@ -60,7 +60,7 @@ public class LogFallosMensajeriaInterceptor {
         Throwable actual = falla;
         for (int profundidad = 0; actual != null && profundidad < MAXIMO_DE_CAUSAS; profundidad++) {
             cadena.append(profundidad == 0 ? "" : SEPARADOR_DE_CAUSAS).append(actual.getClass().getSimpleName());
-            actual = actual.getCause() == actual ? null : actual.getCause();
+            actual = actual.equals(actual.getCause()) ? null : actual.getCause();
         }
         return cadena.toString();
     }

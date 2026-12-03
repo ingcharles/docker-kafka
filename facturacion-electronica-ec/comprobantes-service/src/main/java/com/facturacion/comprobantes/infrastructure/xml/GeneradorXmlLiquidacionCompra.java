@@ -33,7 +33,7 @@ public class GeneradorXmlLiquidacionCompra implements GeneradorXmlComprobante {
 
     @Override
     public boolean esTipoSoportado(TipoComprobante tipo) {
-        return tipo == TipoComprobante.LIQUIDACION_COMPRA;
+        return TipoComprobante.LIQUIDACION_COMPRA.equals(tipo);
     }
 
     @Override

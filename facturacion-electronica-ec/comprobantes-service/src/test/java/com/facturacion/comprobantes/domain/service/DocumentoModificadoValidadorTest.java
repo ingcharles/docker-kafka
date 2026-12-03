@@ -71,7 +71,7 @@ class DocumentoModificadoValidadorTest {
     @Test
     void testDeberiaRechazarModificarUnDocumentoQueNoEstaAutorizado() {
         for (EstadoComprobante estado : EstadoComprobante.values()) {
-            if (estado == EstadoComprobante.AUTORIZADO || estado == EstadoComprobante.NOTIFICADO) {
+            if (EstadoComprobante.AUTORIZADO.equals(estado) || EstadoComprobante.NOTIFICADO.equals(estado)) {
                 continue;
             }
             Comprobante factura = documento(estado);

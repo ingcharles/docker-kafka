@@ -53,7 +53,7 @@ class EnvioSriTest {
     @Test
     void testDeberiaNoReabrirLaConsultaDeUnEnvioQueNoEstaEnErrorConsulta() {
         for (EstadoEnvioSri estado : EstadoEnvioSri.values()) {
-            if (estado == EstadoEnvioSri.ERROR_CONSULTA) {
+            if (EstadoEnvioSri.ERROR_CONSULTA.equals(estado)) {
                 continue;
             }
             EnvioSri envio = crearEnvio(estado, 3);

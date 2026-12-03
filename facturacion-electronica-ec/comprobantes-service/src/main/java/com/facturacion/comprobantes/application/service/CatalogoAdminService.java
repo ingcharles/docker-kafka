@@ -82,7 +82,7 @@ public class CatalogoAdminService {
         Tuple parametros = Tuple.tuple();
         for (Columna columna : definicion.columnas()) {
             Object valor = valores.get(columna.nombre());
-            if (columna.tipo() == Tipo.BOOLEANO) {
+            if (Tipo.BOOLEANO.equals(columna.tipo())) {
                 parametros.addBoolean((Boolean) valor);
             } else {
                 parametros.addString((String) valor);
@@ -130,7 +130,7 @@ public class CatalogoAdminService {
     private static Map<String, Object> convertirAMapa(CatalogoDef definicion, Row fila) {
         Map<String, Object> mapa = new LinkedHashMap<>();
         for (Columna columna : definicion.columnas()) {
-            mapa.put(columna.nombre(), columna.tipo() == Tipo.BOOLEANO ? fila.getBoolean(columna.nombre()) : fila.getString(columna.nombre()));
+            mapa.put(columna.nombre(), Tipo.BOOLEANO.equals(columna.tipo()) ? fila.getBoolean(columna.nombre()) : fila.getString(columna.nombre()));
         }
         return mapa;
     }

@@ -88,7 +88,7 @@ public final class CatalogosValidador {
             throw new ErrorNegocioException(CodigoError.TIPO_IDENTIFICACION_NO_EXISTE, campo, codigo,
                 catalogos.obtenerCodigosTipoIdentificacion());
         }
-        if (fila.get().soloFactura() && tipo != TipoComprobante.FACTURA) {
+        if (fila.get().soloFactura() && !TipoComprobante.FACTURA.equals(tipo)) {
             throw new ErrorNegocioException(CodigoError.CONSUMIDOR_FINAL_SOLO_FACTURA, campo, codigo,
                 fila.get().descripcion());
         }

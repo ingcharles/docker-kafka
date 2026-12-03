@@ -74,7 +74,7 @@ public class SriAutorizacionClient implements AutorizacionSri {
     }
 
     private AutorizacionResultado consultarBloqueante(String claveAcceso, AmbienteSri ambiente, String urlOverride) {
-        String url = UrlsSri.elegir(urlOverride, ambiente == AmbienteSri.PRODUCCION ? urlProduccion : urlPruebas,
+        String url = UrlsSri.elegir(urlOverride, AmbienteSri.PRODUCCION.equals(ambiente) ? urlProduccion : urlPruebas,
             hostsPermitidos);
         String sobre = "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\" "
             + "xmlns:aut=\"http://ec.gob.sri.ws.autorizacion\">"

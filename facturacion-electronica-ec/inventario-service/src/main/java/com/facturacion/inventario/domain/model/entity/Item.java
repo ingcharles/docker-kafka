@@ -70,7 +70,7 @@ public class Item {
     }
 
     public boolean esProducto() {
-        return tipo == TipoItem.PRODUCTO;
+        return TipoItem.PRODUCTO.equals(tipo);
     }
 
     public UUID getId() {

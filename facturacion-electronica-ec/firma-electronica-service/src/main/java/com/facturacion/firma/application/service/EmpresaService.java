@@ -13,13 +13,11 @@ import io.quarkus.hibernate.reactive.panache.common.WithSession;
 import io.quarkus.hibernate.reactive.panache.common.WithTransaction;
 import io.smallrye.mutiny.Uni;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import com.facturacion.commons.error.ErrorComun;
-import com.facturacion.commons.exception.ErrorInternoException;
 import com.facturacion.commons.exception.ErrorNegocioException;
 import com.facturacion.commons.exception.NoEncontradoException;
+import com.facturacion.commons.json.SerializadorJson;
 import com.facturacion.commons.paging.PaginadoResponse;
 import com.facturacion.firma.application.dto.ActualizarEmpresaRequest;
 import com.facturacion.firma.application.dto.CrearEmpresaRequest;
@@ -148,7 +146,7 @@ public class EmpresaService {
             UUID.randomUUID(), tipoEvento, ruc, establecimiento.getCodigo(), establecimiento.getDireccion(),
             establecimiento.getTipo(), null, null, establecimiento.isActivo(), Instant.now());
         return new EventoSaliente(establecimiento.getId(), tipoEvento,
-            ConstantesMensajeria.ESTABLECIMIENTO_PUNTO_EMISION_EVENTS_TOPIC, serializarAJson(mensaje));
+            ConstantesMensajeria.ESTABLECIMIENTO_PUNTO_EMISION_EVENTS_TOPIC, SerializadorJson.serializarAJson(objectMapper, mensaje));
     }
 
     private EventoSaliente construirEventoPuntoEmisionOutbox(String ruc, Establecimiento establecimiento,
@@ -157,7 +155,7 @@ public class EmpresaService {
             UUID.randomUUID(), tipoEvento, ruc, establecimiento.getCodigo(), null, null, puntoEmision.getCodigo(),
             puntoEmision.getDescripcion(), puntoEmision.isActivo(), Instant.now());
         return new EventoSaliente(puntoEmision.getId(), tipoEvento,
-            ConstantesMensajeria.ESTABLECIMIENTO_PUNTO_EMISION_EVENTS_TOPIC, serializarAJson(mensaje));
+            ConstantesMensajeria.ESTABLECIMIENTO_PUNTO_EMISION_EVENTS_TOPIC, SerializadorJson.serializarAJson(objectMapper, mensaje));
     }
 
     @WithTransaction
@@ -232,15 +230,7 @@ public class EmpresaService {
             usuarioCreadorId,
             Instant.now());
         return new EventoSaliente(empresa.getId(), tipoEvento,
-            ConstantesMensajeria.EMPRESA_EVENTS_TOPIC, serializarAJson(mensaje));
-    }
-
-    private String serializarAJson(Object value) {
-        try {
-            return objectMapper.writeValueAsString(value);
-        } catch (JsonProcessingException excepcion) {
-            throw new ErrorInternoException(excepcion, ErrorComun.PAYLOAD_NO_SERIALIZABLE);
-        }
+            ConstantesMensajeria.EMPRESA_EVENTS_TOPIC, SerializadorJson.serializarAJson(objectMapper, mensaje));
     }
 
     static AmbienteSri convertirAAmbiente(String texto) {

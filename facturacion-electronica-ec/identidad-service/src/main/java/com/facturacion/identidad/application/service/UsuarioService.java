@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -246,7 +247,7 @@ public class UsuarioService {
                 .chain(() -> {
                     // Las api-keys llevan el rol de cuando se emitieron: si el rol cambia hay que invalidarlas,
                     // para que quien baja de ADMIN a LECTURA no conserve el acceso anterior.
-                    boolean cambia = existente.getRol() != nuevoRol;
+                    boolean cambia = !Objects.equals(existente.getRol(), nuevoRol);
                     existente.setRol(nuevoRol);
                     return empresaRolRepository.update(existente)
                         .call(() -> cambia ? apiKeyService.revocarDeUsuarioEnRuc(miembroId, ruc)
@@ -270,7 +271,7 @@ public class UsuarioService {
     private Uni<UsuarioEmpresaRol> exigirAdmin(UUID usuarioId, String ruc) {
         return empresaRolRepository.findByUsuarioIdAndRuc(usuarioId, ruc)
             .onItem().transformToUni(asociacion -> {
-                if (asociacion == null || asociacion.getRol() != Rol.ADMIN) {
+                if (asociacion == null || !Rol.ADMIN.equals(asociacion.getRol())) {
                     return Uni.createFrom().failure(new RolInsuficienteException(ruc));
                 }
                 return Uni.createFrom().item(asociacion);
@@ -284,7 +285,7 @@ public class UsuarioService {
      * afectado puede autodegradarse si es el último.
      */
     private Uni<Void> asegurarNoUltimoAdmin(String ruc, UsuarioEmpresaRol existente, Rol nuevoRol) {
-        if (existente.getRol() != Rol.ADMIN || nuevoRol == Rol.ADMIN) {
+        if (!Rol.ADMIN.equals(existente.getRol()) || Rol.ADMIN.equals(nuevoRol)) {
             return Uni.createFrom().voidItem();
         }
         return empresaRolRepository.contarPorRucYRol(ruc, Rol.ADMIN)

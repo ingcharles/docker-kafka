@@ -268,6 +268,7 @@ Todo log del código propio lleva un código estable: `[FIR-401] texto (comproba
 | `GEN-303` | WARN | Límite {0} superado en la operación {1} (usuario {2}); el cliente recibe 429 |
 | `GEN-304` | WARN | La base de límites no respondió en la operación {0} ({1}): se deja pasar |
 | `GEN-305` | WARN | La operación {0} no tiene límite en limite_configuracion: no se limita |
+| `GEN-201` | INFO | Se purgó la mensajería ya resuelta: {0} eventos publicados del outbox y {1} mensajes del inbox |
 | `GEN-401` | ERROR | Excepción no controlada en un endpoint; el cliente recibe el 500 genérico |
 | `GEN-402` | ERROR | Falló el procesamiento de un mensaje del canal {0} ({1}): según la estrategia del canal pasa a su DLQ (.dlq) o se descarta |
 | `GEN-403` | ERROR | Falló una operación interna ({0}): {1} — la lanzó una `ErrorInternoException`; el cliente recibe solo el texto genérico y el código |

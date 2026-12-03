@@ -1,4 +1,4 @@
-# Tareas pendientes (estado al 2026-12-02)
+# Tareas pendientes (estado al 2026-12-03)
 
 Para retomar el trabajo en otra computadora. Cubre los **dos repositorios**: `docker-kafka` (código, este) y `facturacion-despliegue` (Kubernetes, ArgoCD, Harbor).
 Ambos en la rama `facturacion_api_manager_01_12_2026`. Las notas de memoria de Claude Code son locales de cada máquina y **no** viajan con el repositorio: lo que importa está aquí.
@@ -17,7 +17,7 @@ Lo que **no** viaja y hay que rehacer (todo es local de la otra máquina):
 - **Secretos reales** de `env/desarrollo.secretos.env` si difieren de los versionados (SMTP, `P12_PASSWORD`). Nunca van a git.
 - **Secuenciales del SRI**: en una base nueva los contadores arrancan en 1 y el SRI responde `ERROR SECUENCIAL REGISTRADO` para los tipos que ya usó. En la base anterior se subieron por SQL a 500 los de guía de remisión, retención y liquidación de compra (`comprobantes.secuencial_comprobante.ultimo_secuencial`); los de factura y notas iban en ~125, ~31 y ~27. Hay que subirlos por encima del último número registrado.
 - **Variables de la red de esta oficina** (no aplican a otra red): `DNS_UPSTREAM="10.2.0.202 10.2.0.86"` y `SRI_CIDR_LOCAL=10.1.0.0/16`. La red de esta oficina además corta el TLS hacia el SMTP de Gmail (ver 2.1).
-- El script `e2e-seis-tipos.sh` (emite los 6 tipos por el gateway) **no está en el repositorio**: vive en `C:\Users\ceav021026\.claude\projects\D--inf-sri-PROYECTOS-PERSONALES-docker-kafka\scripts-prueba\`. Cópialo a la otra máquina o muévelo a `scripts/ejemplos/` (hoy trae rutas absolutas y un correo de pruebas por omisión que habría que quitar). Con `SIN_CORREO=1` no envía ningún correo.
+- `scripts/ejemplos/e2e-seis-tipos.sh` emite los 6 tipos por el gateway. Toma la api-key de WSO2 de `WSO2_API_KEY` o de `wso2/.local/api-key-desarrollo-local.txt` y exige `DEST=<correo>` o `SIN_CORREO=1` (no envía correo).
 
 ## 2. Pendientes de verificación (lo más cercano)
 
@@ -32,9 +32,11 @@ Primer escaneo completo (2026-12-03, imágenes anteriores): `topic-init` 6 crít
 
 Corregido el 2026-12-03 y subido a Harbor (rama `desarrollo` del git local): Quarkus 3.40.1 → 3.40.2 en los 8 `pom.xml`; `RUN apk upgrade --no-cache` en la etapa final de cada Dockerfile; `topic-init/Dockerfile` propio con `apache/kafka:4.4.0` + `apk upgrade` (la 4.4.1 no existe; las 3.9.x traen `netty` crítico sin arreglo); `owasp-java-html-sanitizer` 20240325.1 → 20261110.1. `mvn -B package`: 495 pruebas, 0 fallos. Resultado en Harbor: **0 críticas y 0 altas** en las 8 imágenes nuevas (los 7 servicios con 2 medias; `topic-init` con 0 hallazgos). `topic-init` reemplaza `snappy-java` 1.1.10.7 por 1.1.10.12 y `lz4-java` 1.11.2 por 1.15.0 (los jar se bajan de Maven Central con `ADD --checksum` SHA-256; al subirlos hay que cambiar el hash en `topic-init/Dockerfile`); se probó producir y consumir con compresión lz4 y snappy contra el broker.
 
-Harbor conserva también las imágenes viejas (`desarrollo-1` y tags anteriores) hasta que corra la retención. `prevent_vul` ya podría activarse para críticas y altas, pero no se activó.
+El Harbor local conserva ya una sola versión por repositorio (la auditoría del 2026-12-03 muestra 26 borrados con la cuenta `admin` y 72 de `harbor-jobservice`).
 
-Retención por defecto (`HARBOR_RETENCION=recomendada`) bajada el 2026-12-03 a `desarrollo` 5, `pruebas` 10, `produccion` 20 (antes 10, 20, 50), aplicada al Harbor local. **Sin resolver:** la simulación de la retención informa `total=1 conserva=1` por repositorio aunque hay 4 imágenes `desarrollo-*`, y con `desarrollo=2` tampoco borraría ninguna: no se sabe si la ejecución real borra. Antes de confiar en ella, investigar (p. ej. con una imagen de prueba) o borrar las viejas por API. Las 3 versiones viejas siguen contando en el Security Hub.
+Bloqueo de imágenes vulnerables: `HARBOR_BLOQUEAR_VULNERABLES=critica|alta|media|baja|no` (exige `HARBOR_ESCANEO=1`) en `configurar-harbor.sh` y `flujo-local.sh`; en el Harbor local quedó en `alta`. Probado: con `media` Harbor responde 412 al bajar el manifiesto amd64 de `comprobantes-service` (2 medias) y con `alta` 200. El índice multiplataforma siempre baja: el bloqueo actúa sobre el manifiesto de la plataforma.
+
+Retención por defecto (`HARBOR_RETENCION=recomendada`): `desarrollo` 5, `pruebas` 10, `produccion` 20. **Sin resolver:** la simulación y la ejecución real (2026-12-03 01:00) informan `total=1 conserva=1` por repositorio aunque había 4 imágenes `desarrollo-*`: no está probado que la retención borre por sí sola. Comprobarlo publicando más de 5 versiones en `desarrollo` (punto 2.4).
 
 Reescaneo: `REGISTRO_MODO=harbor HARBOR_ESCANEO=1 ESCANEO_REINTENTAR=1 ./flujo-local.sh escaneo`.
 
@@ -45,7 +47,7 @@ Reescaneo: `REGISTRO_MODO=harbor HARBOR_ESCANEO=1 ESCANEO_REINTENTAR=1 ./flujo-l
 - Las descripciones de las imágenes aplicadas dentro de `ci` (`descripcion_de_las_imagenes`).
 
 ### 2.4 Reconstruir el entorno local de Kubernetes
-Se recreó todo para validar el escaneo y **se perdieron** el monitoreo y los port-forward de WSO2. Ver el orden en `facturacion-despliegue/LEVANTAR_TODO.md`, sección 3:
+Corrida completa pendiente con todas las banderas (`REGISTRO_MODO=harbor HARBOR_ESCANEO=1 HARBOR_BLOQUEAR_VULNERABLES=alta MONITOREO=1 HARBOR_RETENCION=recomendada HARBOR_GC=semanal`) para cerrar el punto 2.3 y la retención. Al recrear se pierden los port-forward de WSO2. Orden en `facturacion-despliegue/LEVANTAR_TODO.md`, sección 3:
 ```bash
 ./flujo-local.sh subir && ./flujo-local.sh ci desarrollo && ./flujo-local.sh monitoreo
 bash docker-kafka/wso2/scripts/exponer-servicios-k3s.sh &        # y reconfigurar WSO2
@@ -67,28 +69,23 @@ bash docker-kafka/wso2/scripts/exponer-servicios-k3s.sh &        # y reconfigura
 ## 4. Código (auditoría 15 factores / SOLID, ítems que no se aplicaron)
 
 Detalle en `documentacion/AUDITORIA_15_FACTORES_SOLID.md`.
-- **A2**: la generación del RIDE ocurre dentro de una transacción.
-- **A4**: purga de `outbox_event` y `processed_message`.
-- **M3**: tamaño de los mensajes de Kafka cuando llevan el RIDE.
-- **A5**: construir una sola vez y promover el digest entre ambientes (hoy cada ambiente construye).
+- **A5** (construir una sola vez y promover el digest entre ambientes): descartado; cada ambiente construye.
 - OpenTelemetry (necesita un colector).
 - `MensajeRevocacion` lanza `IllegalArgumentException` por un mensaje de Kafka inválido; la regla del proyecto pide `ErrorNegocioException` y su prueba espera la excepción de Java. **Preguntar antes de cambiarlo.**
-- Mover `serializarAJson` (copiado en 10 clases) y la detección de PNG/JPEG a `facturacion-commons`; el formateo de montos se repite en 4 clases con criterios distintos de `null`.
-- `XadesBesFirmador` usa `OffsetDateTime.now(...)`: la regla de fechas pide pasar por `FechasSri`.
-- Documentar el `@Retry` de `SriRecepcionClient` en `ARQUITECTURA.md`.
+- El formateo de montos se repite en 4 clases con criterios distintos de `null`: unificarlo cambia lo que muestran el RIDE y los correos.
 - Nombres con abreviaturas que reflejan etiquetas del SRI (`docSustento`, `impuestosDocSustento`…): no se renombraron.
 
 ## 5. Decisiones abiertas
 
 - **Correo de la guía**: hoy el correo de cada destinatario se guarda en su fila y el conjunto (máx. 3, sin repetir) va a `comprador_correo`, que es lo único que lee la notificación. Si se quiere un correo distinto a cada destinatario, hay que cambiar el evento `ComprobanteAutorizado` y `notificacion-service`.
-- **Bloquear imágenes vulnerables en Harbor** (`prevent_vul`): no se activó; también impide bajarlas y un pod con una imagen bloqueada no arranca. Activar solo tras revisar los resultados del escaneo.
-- **Webhooks de Harbor**: no hacen falta hoy (el flujo es por Git). Candidatos: aviso con `SCANNING_COMPLETED`/`SCANNING_FAILED`, `TAG_RETENTION`, `QUOTA_WARNING`.
-- **Tags inmutables** y **Argo Rollouts** (canario): no implementados.
+- **Webhooks de Harbor, tags inmutables y Argo Rollouts**: descartados (el flujo es por Git, los tags del CI son únicos y los manifiestos usan digest).
+- **Proyecto `library` de Harbor**: viene por defecto y está vacío; borrarlo solo con confirmación.
 
 ## 6. Qué hay hecho y probado (para no repetirlo)
 
 - 6 tipos de comprobante `AUTORIZADO` por el SRI de pruebas, por el gateway WSO2 hacia pods en k3s con imágenes de un Harbor real, sin correo.
 - Harbor real con dos cuentas robot (`ci` publica, `nodos` solo baja), escaneo al subir, retención por prefijo de ambiente y GC (probadas con simulación), descripciones por imagen.
 - Monitoreo con ArgoCD (Prometheus, Grafana, Loki, exportadores) y proyecto aparte `monitoreo`.
-- Regresión completa: `mvn -B package` de los 8 módulos, 495 pruebas, 0 fallos.
+- Auditoría aplicada el 2026-12-03: RIDE generado fuera de la transacción (A2), purga del outbox y del inbox (`PurgaMensajeria`, A4), mensajes de Kafka de hasta 3 MiB (`max.request.size` y `max.message.bytes`, M3), `SerializadorJson`, `TipoImagen` y `FechasSri.formatearFechaHoraIso` en `facturacion-commons`, `@Retry` del SRI documentado y comparación de objetos con `equals` (regla en `CLAUDE.md`).
+- Regresión completa: `mvn -B install` de los 8 módulos, 510 pruebas, 0 fallos.
 - Documentación: `facturacion-despliegue/LEVANTAR_TODO.md` (orden, comandos y banderas), `pruebas-locales/README.md` y `harbor/configurar-harbor.sh --help`.

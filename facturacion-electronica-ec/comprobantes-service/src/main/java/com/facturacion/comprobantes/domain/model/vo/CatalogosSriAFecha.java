@@ -133,7 +133,7 @@ public final class CatalogosSriAFecha {
     public Optional<TarifaRow> obtenerTarifaVigente(String impuestoCodigo, String codigoPorcentaje, TipoTarifa tipo) {
         return tarifas.stream().filter(tarifa -> tarifa.impuestoCodigo().equals(impuestoCodigo)
                 && tarifa.codigoPorcentaje().equals(codigoPorcentaje) && esVigente(tarifa.activo(), tarifa.desde(), tarifa.hasta())
-                && (tipo == null || tarifa.tipoTarifa() == tipo))
+                && (tipo == null || tipo.equals(tarifa.tipoTarifa())))
             .min(Comparator.comparing(TarifaRow::tipoTarifa));
     }
 

@@ -81,7 +81,7 @@ public class LectorAjustesCorreo {
     /** La plantilla activa de la empresa para ese tipo y, si no hay, la genérica de la empresa. Si falla la lectura, ninguna. */
     private Uni<Optional<PlantillaCorreoEmpresa>> buscarPlantilla(String empresaRuc, TipoComprobanteCorreo tipo) {
         return plantillaRepository.buscarActiva(empresaRuc, tipo)
-            .chain(propia -> propia.isPresent() || tipo == TipoComprobanteCorreo.GENERICO ? Uni.createFrom().item(propia)
+            .chain(propia -> propia.isPresent() || TipoComprobanteCorreo.GENERICO.equals(tipo) ? Uni.createFrom().item(propia)
                 : plantillaRepository.buscarActiva(empresaRuc, TipoComprobanteCorreo.GENERICO))
             .onFailure().recoverWithItem(falla -> {
                 LogCodificado.warn(LOG, CodigoLog.PLANTILLA_EMPRESA_FALLIDA, "empresa=" + empresaRuc,

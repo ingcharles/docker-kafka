@@ -62,7 +62,7 @@ public class ReservaStockService {
     private Uni<List<ItemCantidadPayload>> excluirServicios(List<ItemCantidadPayload> items) {
         return Multi.createFrom().iterable(items)
             .onItem().transformToUniAndConcatenate(item -> itemRepository.findById(item.itemId())
-                .map(encontrado -> new Revisado(item, encontrado != null && encontrado.getTipo() != TipoItem.PRODUCTO)))
+                .map(encontrado -> new Revisado(item, encontrado != null && !TipoItem.PRODUCTO.equals(encontrado.getTipo()))))
             .collect().asList()
             .map(revisados -> revisados.stream().filter(revisado -> !revisado.esServicio())
                 .map(Revisado::item).toList());

@@ -49,8 +49,8 @@ public class ReenvioNotificacionService {
 
     /** Solo se reenvía lo que el SRI ya autorizó, que tiene RIDE y un correo del receptor al cual enviarlo. */
     static void exigirReenviable(Comprobante comprobante) {
-        boolean autorizado = comprobante.getEstado() == EstadoComprobante.AUTORIZADO
-            || comprobante.getEstado() == EstadoComprobante.NOTIFICADO;
+        boolean autorizado = EstadoComprobante.AUTORIZADO.equals(comprobante.getEstado())
+            || EstadoComprobante.NOTIFICADO.equals(comprobante.getEstado());
         if (!autorizado || comprobante.getRidePdf() == null || comprobante.getXmlAutorizado() == null) {
             throw new ConflictoException(CodigoError.REENVIO_NO_AUTORIZADO, comprobante.getEstado());
         }

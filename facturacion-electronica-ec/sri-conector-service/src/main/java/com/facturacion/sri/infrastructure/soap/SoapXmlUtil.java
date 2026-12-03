@@ -50,7 +50,7 @@ final class SoapXmlUtil {
         NodeList hijos = padre.getElementsByTagName(etiqueta);
         for (int indice = 0; indice < hijos.getLength(); indice++) {
             Node hijo = hijos.item(indice);
-            if (hijo.getParentNode() == padre) {
+            if (padre.equals(hijo.getParentNode())) {
                 String texto = hijo.getTextContent();
                 return texto == null ? null : texto.trim();
             }

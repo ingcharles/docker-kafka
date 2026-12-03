@@ -66,8 +66,8 @@ class NotaCreditoValidadorTest {
     @Test
     void testDeberiaContarComoEmitidasSoloLasNotasEnCaminoOAutorizadas() {
         for (EstadoComprobante estado : EstadoComprobante.values()) {
-            boolean cuenta = estado == EstadoComprobante.BORRADOR || estado == EstadoComprobante.FIRMADO
-                || estado == EstadoComprobante.AUTORIZADO || estado == EstadoComprobante.NOTIFICADO;
+            boolean cuenta = EstadoComprobante.BORRADOR.equals(estado) || EstadoComprobante.FIRMADO.equals(estado)
+                || EstadoComprobante.AUTORIZADO.equals(estado) || EstadoComprobante.NOTIFICADO.equals(estado);
             assertEquals(cuenta, estado.esContadoComoEmitido(), estado.name());
         }
         assertEquals(ZoneOffset.ofHours(-5), ZonaHoraria.ECUADOR);

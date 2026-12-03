@@ -18,15 +18,13 @@ import io.quarkus.hibernate.reactive.panache.common.WithSession;
 import io.quarkus.hibernate.reactive.panache.common.WithTransaction;
 import io.smallrye.mutiny.Uni;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import com.facturacion.commons.error.ErrorComun;
 import com.facturacion.commons.error.LogCodificado;
 import com.facturacion.commons.exception.ConflictoException;
-import com.facturacion.commons.exception.ErrorInternoException;
 import com.facturacion.commons.exception.ErrorNegocioException;
 import com.facturacion.commons.exception.NoEncontradoException;
+import com.facturacion.commons.json.SerializadorJson;
 import com.facturacion.sri.application.dto.EnvioSriResponse;
 import com.facturacion.sri.application.event.EnviarComprobanteCommand;
 import com.facturacion.sri.application.event.SriResultadoEventMessage;
@@ -144,7 +142,7 @@ public class SriConectorService {
 
         return envioSriRepository.persist(envio)
             .chain(guardado -> salientes.registrar(new EventoSaliente(command.comprobanteId(), eventType,
-                ConstantesMensajeria.SRI_EVENTS_TOPIC, serializarAJson(mensaje))))
+                ConstantesMensajeria.SRI_EVENTS_TOPIC, SerializadorJson.serializarAJson(objectMapper, mensaje))))
             .replaceWithVoid();
     }
 
@@ -242,7 +240,7 @@ public class SriConectorService {
 
         return envioSriRepository.update(envio)
             .chain(guardado -> salientes.registrar(new EventoSaliente(envio.getComprobanteId(), eventType,
-                ConstantesMensajeria.SRI_EVENTS_TOPIC, serializarAJson(mensaje))))
+                ConstantesMensajeria.SRI_EVENTS_TOPIC, SerializadorJson.serializarAJson(objectMapper, mensaje))))
             .replaceWithVoid();
     }
 
@@ -312,14 +310,6 @@ public class SriConectorService {
     private static EnvioSri filtrarPorEmpresa(EnvioSri envio, String empresaRuc) {
         // empresa_ruc es nullable (envíos anteriores a V2__ruc_envio_sri): Objects.equals evita el NPE → 404.
         return envio != null && Objects.equals(envio.getEmpresaRuc(), empresaRuc) ? envio : null;
-    }
-
-    private String serializarAJson(Object value) {
-        try {
-            return objectMapper.writeValueAsString(value);
-        } catch (JsonProcessingException excepcion) {
-            throw new ErrorInternoException(excepcion, ErrorComun.PAYLOAD_NO_SERIALIZABLE);
-        }
     }
 
     static AmbienteSri convertirAAmbiente(String texto) {

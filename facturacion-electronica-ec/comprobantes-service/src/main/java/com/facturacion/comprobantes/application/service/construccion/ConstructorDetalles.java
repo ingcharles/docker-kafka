@@ -216,7 +216,7 @@ public class ConstructorDetalles {
     }
 
     private static Impuesto calcularNoIva(TarifaDeImpuesto tarifa, BigDecimal baseLinea, BigDecimal cantidad) {
-        if (tarifa.tipo() == TipoTarifa.ESPECIFICA) {
+        if (TipoTarifa.ESPECIFICA.equals(tarifa.tipo())) {
             BigDecimal unidades = tarifa.baseIndicada() != null ? tarifa.baseIndicada() : cantidad;
             return new Impuesto(tarifa.codigo(), tarifa.codigoPorcentaje(), tarifa.tarifa(), unidades,
                 unidades.multiply(tarifa.tarifa()).setScale(DECIMALES_DINERO, RoundingMode.HALF_UP));

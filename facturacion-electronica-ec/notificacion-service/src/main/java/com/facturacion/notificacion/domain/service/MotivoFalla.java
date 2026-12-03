@@ -19,11 +19,11 @@ public final class MotivoFalla {
             return "Falla desconocida al enviar el correo";
         }
         Throwable raiz = falla;
-        while (raiz.getCause() != null && raiz.getCause() != raiz) {
+        while (raiz.getCause() != null && !raiz.equals(raiz.getCause())) {
             raiz = raiz.getCause();
         }
         String descripcion = describir(falla);
-        if (raiz != falla) {
+        if (!raiz.equals(falla)) {
             descripcion += " (causa: " + describir(raiz) + ")";
         }
         return descripcion.length() <= LONGITUD_MAXIMA ? descripcion : descripcion.substring(0, LONGITUD_MAXIMA);

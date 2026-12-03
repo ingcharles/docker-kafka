@@ -152,7 +152,7 @@ sequenceDiagram
     deactivate OR
 
     activate CO
-    CO->>CO: guarda xmlAutorizado, genera RIDE (PDF), estado=AUTORIZADO
+    CO->>CO: lee datos, genera el RIDE (PDF) sin transacción, y en una transacción corta guarda xmlAutorizado y el RIDE, estado=AUTORIZADO
     CO--)NO: (Kafka) ComprobanteAutorizado (RIDE en base64, solo si hay correo)
     deactivate CO
 
@@ -394,6 +394,8 @@ Esto es coherente con la resolución NAC-DGERCGC25-00000017 (vigente desde 2026-
 
 Mecánica: escritura de negocio + fila de outbox en la misma transacción SQL, `OutboxRelay` `@Scheduled(every = "1s")` como único publicador real, e inbox con `processed_message` para descartar redeliveries sin reaplicar el efecto. La cadencia de 1s del relay es, además, una decisión regulatoria explícita: satisface el requisito de "transmisión inmediata" de la Resolución NAC-DGERCGC25-00000017 (vigente 2026-01-01) — no hay ninguna ventana de gracia de días hábiles como existía antes de esa resolución.
 
+**Purga.** `PurgaMensajeria` (en `facturacion-commons`, cada hora, encendida con `mensajeria.purga.habilitada=true` en los 6 servicios con outbox) borra de `outbox_event` lo ya publicado tras 7 días (`mensajeria.purga.retencion-outbox`) y de `processed_message` lo anterior a 30 días (`mensajeria.purga.retencion-inbox`, igual o mayor que lo que Kafka conserva un mensaje: si una marca se purga antes de que el mensaje pueda volver a entregarse, se procesaría dos veces). Nunca borra un evento sin publicar. Un evento que no logra publicarse se reintenta en cada ciclo del relay hasta que el broker lo acepta.
+
 ### 6.5 Dead Letter Queue
 
 Cada tópico con consumidor real tiene `failure-strategy=dead-letter-queue`: un mensaje que falla su procesamiento de forma repetida se mueve a `<tópico>.dlq` en vez de bloquear la partición.
@@ -414,6 +416,8 @@ Para reprocesar: corregir la causa (un consumidor roto, una migración pendiente
 | Productor | `enable.idempotence=true`, `acks=all` | Evita duplicados por reintento de red; el productor no considera enviado el mensaje hasta que el broker lo confirmó de forma durable. |
 | Productor | `delivery.timeout.ms=25000`, `request.timeout.ms=10000` | Menores que el plazo del relay del outbox (`outbox.relay.timeout-ack`, 30 s): el cliente se rinde antes de que el relay suelte su transacción, así que un broker caído no deja mensajes "en el aire". En la revocación de api-keys: 8 s y 5 s (el usuario espera la respuesta). |
 | Tópicos | `replication.factor` y `min.insync.replicas` por ambiente | `KAFKA_REPLICATION_FACTOR` y `KAFKA_MIN_ISR`: desarrollo 2 y 2 (2 nodos), pruebas 3 y 2 (3 nodos), producción 3 y 2 (4 nodos: 3 controladores y 4 brokers). Con `acks=all` todo mensaje confirmado está en al menos 2 nodos en los tres ambientes. En pruebas y producción un nodo caído no frena ni pierde mensajes y dos caídos detienen las escrituras a propósito (`NOT_ENOUGH_REPLICAS` o sin mayoría de controladores); en desarrollo, con 2 controladores no hay mayoría, así que un nodo caído detiene las escrituras (se recuperan solas, ~12 s tras volver el nodo) y sirve para ensayar la caída, no para tolerarla. Las DLQ se conservan 30 días (`KAFKA_DLQ_RETENCION_MS`), los eventos 7. |
+| Productor y tópicos | `max.request.size` y `max.message.bytes` = 3 MiB (`KAFKA_MAX_MENSAJE_BYTES`) | `ComprobanteAutorizado` y los comandos de la saga llevan XML y RIDE en base64: medidos unos 14 KB por factura de prueba, pero una con cientos de líneas pasaría el 1 MiB por defecto. El límite está en cada canal de salida y en cada tópico (incluidas las DLQ). El productor de la DLQ de los consumidores conserva el valor por defecto de SmallRye. |
+| Recepción del SRI | `@Retry` de `SriRecepcionClient`: 2 reintentos, 1 s, solo ante `ErrorInternoException` (sin conexión) | Reenviar el mismo comprobante a Recepción es seguro: los identificadores 43 (clave ya registrada) y 70 (en procesamiento) se tratan como recibido. El canal `sri-comandos-in` admite hasta 180 s por mensaje (`throttled.unprocessed-record-max-age.ms`), para que los reintentos no lo marquen como caído. |
 | Consumidor | `enable.auto.commit=false` | El offset solo se confirma después de que el efecto de negocio ya quedó aplicado y persistido. |
 | Consumidor | sin ajustar `max.poll.*` ni `session.timeout.ms` | SmallRye mantiene un hilo que llama a `poll()` mientras los mensajes se procesan (pausa las particiones), así que un manejador lento (SMTP, SRI) no vence `max.poll.interval.ms`; los valores por defecto de Kafka bastan. |
 | Consumidor | `auto.offset.reset=earliest` | Un consumer group nuevo procesa desde el principio del tópico y no pierde mensajes ya publicados; un servicio nuevo arrancado tarde reprocesa todo el tópico (los consumidores son idempotentes). |
@@ -907,6 +911,9 @@ El código transversal vive una sola vez en `facturacion-commons` (jar, paquete 
 | `exception` | `ApiException` y sus derivadas: `NoEncontradoException`, `SinPermisoException`, `TokenInvalidoException`, `ConflictoException`, `ErrorNegocioException` |
 | `security` | `JwtVerificador`, `ApiKeyAuthFilter`, `TokenPrincipal`, `@PermiteSesion`, `RequisitoSeguridadOpenApiFilter` (los 6 servicios de dominio; identidad conserva su propia seguridad de sesión) |
 | `paging` | `PaginaRequest`, `PaginadoResponse`, `ResultadoPagina` |
+| `mensajeria` | `PurgaMensajeria`: purga del outbox publicado y del inbox (ver 6.3) |
+| `json` | `SerializadorJson`: serializa un mensaje al outbox o lanza `ErrorInternoException` (`GEN-500-002`) |
+| `imagen` | `TipoImagen`: reconoce un logo PNG o JPEG por sus primeros bytes |
 | `reactive` | `TrabajoBloqueante`: único lugar que corre trabajo bloqueante (firma XML, parseo SOAP, leer un archivo subido, bcrypt) fuera del event loop y vuelve al contexto de Vert.x; admite un ejecutor propio y acotado |
 
 **Qué NO se comparte, a propósito:** los records de mensajes Kafka, las entidades JPA/outbox/inbox, los modelos de réplica local (`ConfiguracionEmpresaLocal`, `EstablecimientoLocal`...) y cualquier regla de negocio — compartirlos acoplaría los bounded contexts y su despliegue independiente. El jar es solo infraestructura transversal y todas sus dependencias son `provided` (no cambia el classpath de los servicios). Un `META-INF/beans.xml` hace que Quarkus lo indexe y descubra sus `@Provider` y beans CDI.

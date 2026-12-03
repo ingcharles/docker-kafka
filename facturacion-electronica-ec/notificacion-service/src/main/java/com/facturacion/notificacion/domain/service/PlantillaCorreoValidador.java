@@ -49,7 +49,7 @@ public final class PlantillaCorreoValidador {
             VariableCorreo variable = VariableCorreo.obtenerPorNombre(nombre).orElseThrow(
                 () -> new ErrorNegocioException(NotificacionError.PLANTILLA_VARIABLE_DESCONOCIDA, nombre,
                     VariableCorreo.listarMarcadores()));
-            if (variable == VariableCorreo.LOGO && !admiteLogo) {
+            if (VariableCorreo.LOGO.equals(variable) && !admiteLogo) {
                 throw new ErrorNegocioException(NotificacionError.PLANTILLA_LOGO_EN_ASUNTO, variable.marcador());
             }
         }

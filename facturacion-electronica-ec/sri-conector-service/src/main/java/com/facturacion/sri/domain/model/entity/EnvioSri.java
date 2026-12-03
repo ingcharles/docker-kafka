@@ -169,7 +169,7 @@ public class EnvioSri {
      * lo mismo ve {@code false} y descarta su resultado, así no se publica dos veces el mismo evento.
      */
     public boolean esConsultaVigente(int intentosAlReclamar) {
-        return estado == EstadoEnvioSri.RECIBIDO && intentosAutorizacion == intentosAlReclamar;
+        return EstadoEnvioSri.RECIBIDO.equals(estado) && intentosAutorizacion == intentosAlReclamar;
     }
 
     /**
@@ -178,7 +178,7 @@ public class EnvioSri {
      * en cualquier otro estado.
      */
     public boolean reabrirConsulta() {
-        if (estado != EstadoEnvioSri.ERROR_CONSULTA) {
+        if (!EstadoEnvioSri.ERROR_CONSULTA.equals(estado)) {
             return false;
         }
         estado = EstadoEnvioSri.RECIBIDO;

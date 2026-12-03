@@ -69,6 +69,6 @@ public class TicketService {
     /** Guías de remisión y retenciones no tienen líneas con precio ni totales de venta: no hay qué cobrar en un ticket. */
     private static boolean esTipoConTicket(Comprobante comprobante) {
         TipoComprobante tipo = comprobante.getTipoComprobante();
-        return tipo != TipoComprobante.GUIA_REMISION && tipo != TipoComprobante.RETENCION;
+        return !TipoComprobante.GUIA_REMISION.equals(tipo) && !TipoComprobante.RETENCION.equals(tipo);
     }
 }

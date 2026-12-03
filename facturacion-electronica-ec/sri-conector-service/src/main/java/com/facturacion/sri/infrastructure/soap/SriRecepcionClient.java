@@ -88,7 +88,7 @@ public class SriRecepcionClient implements RecepcionSri {
     }
 
     private RecepcionResultado enviarBloqueante(String xmlFirmado, AmbienteSri ambiente, String urlOverride) {
-        String url = UrlsSri.elegir(urlOverride, ambiente == AmbienteSri.PRODUCCION ? urlProduccion : urlPruebas,
+        String url = UrlsSri.elegir(urlOverride, AmbienteSri.PRODUCCION.equals(ambiente) ? urlProduccion : urlPruebas,
             hostsPermitidos);
         String base64Xml = Base64.getEncoder().encodeToString(xmlFirmado.getBytes(StandardCharsets.UTF_8));
         String sobre = "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\" "

@@ -76,7 +76,7 @@ public class TicketGenerador implements GeneradorTicket {
     @Override
     public byte[] generar(Comprobante comprobante, FormatoTicket formato, AnchoTicket ancho, CatalogosSriAFecha catalogos) {
         List<Linea> lineas = armar(comprobante, ancho.columnas(), catalogos);
-        return formato == FormatoTicket.ESCPOS ? armarEscPos(lineas) : armarTexto(lineas);
+        return FormatoTicket.ESCPOS.equals(formato) ? armarEscPos(lineas) : armarTexto(lineas);
     }
 
     // ---------------------------------------------------------------------------------------------------------------
@@ -117,7 +117,7 @@ public class TicketGenerador implements GeneradorTicket {
         lineas.add(Linea.crearNormal(raya));
 
         for (TotalesComprobante.Total total : TotalesComprobante.calcular(comprobante)) {
-            boolean esTotal = total.tipo() == EtiquetaTotal.VALOR_TOTAL;
+            boolean esTotal = EtiquetaTotal.VALOR_TOTAL.equals(total.tipo());
             if (total.valor().signum() == 0 && !esTotal) {
                 continue;
             }
@@ -163,7 +163,7 @@ public class TicketGenerador implements GeneradorTicket {
 
     private void agregarAutorizacion(List<Linea> lineas, Comprobante comprobante, int columnas) {
         EstadoComprobante estado = comprobante.getEstado();
-        if (estado == EstadoComprobante.AUTORIZADO || estado == EstadoComprobante.NOTIFICADO) {
+        if (EstadoComprobante.AUTORIZADO.equals(estado) || EstadoComprobante.NOTIFICADO.equals(estado)) {
             lineas.add(Linea.crearNegrita(centrar(TextoTicket.AUTORIZADO.texto(), columnas)));
             if (comprobante.getFechaAutorizacion() != null) {
                 lineas.add(Linea.crearNormal(TextoTicket.FECHA_AUTORIZACION.texto()
@@ -172,7 +172,7 @@ public class TicketGenerador implements GeneradorTicket {
             lineas.add(Linea.crearNormal(TextoTicket.NUMERO_AUTORIZACION.texto()));
             partirParejo(comprobante.getNumeroAutorizacion() != null ? comprobante.getNumeroAutorizacion() : comprobante.getClaveAcceso(), columnas)
                 .forEach(fragmento -> lineas.add(Linea.crearNormal(fragmento)));
-        } else if (estado == EstadoComprobante.BORRADOR || estado == EstadoComprobante.FIRMADO) {
+        } else if (EstadoComprobante.BORRADOR.equals(estado) || EstadoComprobante.FIRMADO.equals(estado)) {
             lineas.add(Linea.crearNegrita(centrar(TextoTicket.EN_PROCESO.texto(), columnas)));
             lineas.add(Linea.crearNormal(TextoTicket.CLAVE_DE_ACCESO.texto()));
             partirParejo(comprobante.getClaveAcceso(), columnas).forEach(fragmento -> lineas.add(Linea.crearNormal(fragmento)));
@@ -180,7 +180,7 @@ public class TicketGenerador implements GeneradorTicket {
             lineas.add(Linea.crearNegrita(centrar(TextoTicket.NO_AUTORIZADO.texto(), columnas)));
             lineas.add(Linea.crearNormal(centrar(TextoTicket.SIN_VALOR.texto(), columnas)));
         }
-        if (comprobante.getAmbiente() == AmbienteSri.PRUEBAS) {
+        if (AmbienteSri.PRUEBAS.equals(comprobante.getAmbiente())) {
             lineas.add(Linea.crearNegrita(centrar(TextoTicket.AMBIENTE_PRUEBAS.texto(), columnas)));
             lineas.add(Linea.crearNormal(centrar(TextoTicket.SIN_VALIDEZ_TRIBUTARIA.texto(), columnas)));
         }

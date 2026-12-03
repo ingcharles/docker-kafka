@@ -8,11 +8,9 @@ import java.util.UUID;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import com.facturacion.commons.error.ErrorComun;
-import com.facturacion.commons.exception.ErrorInternoException;
+import com.facturacion.commons.json.SerializadorJson;
 import com.facturacion.comprobantes.application.event.ComprobanteAutorizadoEventMessage;
 import com.facturacion.comprobantes.application.event.ComprobanteCreadoEventMessage;
 import com.facturacion.comprobantes.application.event.ItemCantidadEvento;
@@ -50,7 +48,7 @@ public class EventosComprobante {
             obtenerItemsDeInventario(comprobante),
             Instant.now());
         return new EventoSaliente(comprobante.getId(), ConstantesMensajeria.EVENT_TYPE_COMPROBANTE_CREADO,
-            ConstantesMensajeria.COMPROBANTE_EVENTS_TOPIC, serializar(mensaje));
+            ConstantesMensajeria.COMPROBANTE_EVENTS_TOPIC, SerializadorJson.serializarAJson(objectMapper, mensaje));
     }
 
     /**
@@ -75,7 +73,7 @@ public class EventosComprobante {
             comprobante.getXmlAutorizado(),
             Instant.now());
         return new EventoSaliente(comprobante.getId(), ConstantesMensajeria.EVENT_TYPE_COMPROBANTE_AUTORIZADO,
-            ConstantesMensajeria.COMPROBANTE_EVENTS_TOPIC, serializar(mensaje));
+            ConstantesMensajeria.COMPROBANTE_EVENTS_TOPIC, SerializadorJson.serializarAJson(objectMapper, mensaje));
     }
 
     /** Líneas que apuntan a un ítem de inventario: las demás (texto libre) no tienen stock que descontar. */
@@ -92,13 +90,5 @@ public class EventosComprobante {
     /** Sin correo del receptor no se publica ComprobanteAutorizado y por tanto nunca habrá notificación. */
     public static boolean tieneCorreo(Comprobante comprobante) {
         return comprobante.getCompradorCorreo() != null && !comprobante.getCompradorCorreo().isBlank();
-    }
-
-    private String serializar(Object valor) {
-        try {
-            return objectMapper.writeValueAsString(valor);
-        } catch (JsonProcessingException excepcion) {
-            throw new ErrorInternoException(excepcion, ErrorComun.PAYLOAD_NO_SERIALIZABLE);
-        }
     }
 }

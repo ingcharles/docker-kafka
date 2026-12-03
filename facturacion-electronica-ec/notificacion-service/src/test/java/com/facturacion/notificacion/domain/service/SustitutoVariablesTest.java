@@ -13,14 +13,14 @@ class SustitutoVariablesTest {
     @Test
     void testDeberiaReemplazarCadaVariablePorSuValor() {
         String resultado = SustitutoVariables.sustituir("{{tipoComprobante}} {{numero}} / {{numero}}",
-            variable -> variable == VariableCorreo.NUMERO ? "001-001-000000001" : "Factura");
+            variable -> VariableCorreo.NUMERO.equals(variable) ? "001-001-000000001" : "Factura");
 
         assertEquals("Factura 001-001-000000001 / 001-001-000000001", resultado);
     }
 
     @Test
     void testDeberiaIgnorarLosEspaciosDentroDeLasLlaves() {
-        assertEquals("1-2", SustitutoVariables.sustituir("{{ numero }}-{{  total}}", variable -> variable == VariableCorreo.NUMERO ? "1" : "2"));
+        assertEquals("1-2", SustitutoVariables.sustituir("{{ numero }}-{{  total}}", variable -> VariableCorreo.NUMERO.equals(variable) ? "1" : "2"));
     }
 
     @Test

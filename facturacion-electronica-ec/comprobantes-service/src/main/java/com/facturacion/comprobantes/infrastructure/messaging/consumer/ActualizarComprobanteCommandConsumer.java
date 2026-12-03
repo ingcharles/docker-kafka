@@ -6,7 +6,7 @@ import jakarta.inject.Inject;
 import org.eclipse.microprofile.reactive.messaging.Incoming;
 import org.jboss.logging.Logger;
 
-import io.quarkus.hibernate.reactive.panache.common.WithTransaction;
+import io.quarkus.hibernate.reactive.panache.Panache;
 import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.error.LogCodificado;
@@ -40,20 +40,30 @@ public class ActualizarComprobanteCommandConsumer {
 
     @LogFallosMensajeria
     @Incoming("comprobante-comandos-in")
-    @WithTransaction
     public Uni<Void> procesarComando(ActualizarComprobanteCommand command) {
-        return mensajeProcesadoRepository.esMensajeProcesado(command.eventId())
+        return Panache.withSession(() -> mensajeProcesadoRepository.esMensajeProcesado(command.eventId()))
             .onItem().transformToUni(processed -> {
                 if (Boolean.TRUE.equals(processed)) {
                     LogCodificado.info(LOG, CodigoLog.COMANDO_DUPLICADO_DESCARTADO, "comprobanteId=" + command.comprobanteId(),
                         command.eventId());
                     return Uni.createFrom().voidItem();
                 }
-                return actualizacionService.aplicarComando(command)
-                    .invoke(resultado -> LogCodificado.info(LOG, CodigoLog.COMANDO_APLICADO, "comprobanteId=" + command.comprobanteId(),
-                        command.tipoComando(), command.eventId(), resultado))
-                    .chain(() -> mensajeProcesadoRepository.persist(MensajeProcesadoEntity.of(command.eventId())))
-                    .replaceWithVoid();
+                return aplicar(command);
             });
+    }
+
+    /**
+     * Lectura corta, PDF sin conexión y transacción corta con el resultado y el inbox (nunca se retiene una conexión
+     * mientras se genera el RIDE). La transacción vuelve a leer el comprobante y comprueba su estado, así que un comando
+     * repetido o atrasado no pisa nada aunque haya pasado tiempo desde la lectura.
+     */
+    private Uni<Void> aplicar(ActualizarComprobanteCommand command) {
+        return Panache.withSession(() -> actualizacionService.leerDatosDelRide(command))
+            .onItem().transformToUni(actualizacionService::generarRide)
+            .onItem().transformToUni(ride -> Panache.withTransaction(() -> actualizacionService.aplicarComando(command, ride)
+                .invoke(resultado -> LogCodificado.info(LOG, CodigoLog.COMANDO_APLICADO, "comprobanteId=" + command.comprobanteId(),
+                    command.tipoComando(), command.eventId(), resultado))
+                .chain(() -> mensajeProcesadoRepository.persist(MensajeProcesadoEntity.of(command.eventId())))))
+            .replaceWithVoid();
     }
 }

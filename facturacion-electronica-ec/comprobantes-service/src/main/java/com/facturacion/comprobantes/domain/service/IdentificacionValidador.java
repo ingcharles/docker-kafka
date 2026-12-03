@@ -32,7 +32,7 @@ public final class IdentificacionValidador {
     public static void validarMontoConsumidorFinal(String codigoTipo, BigDecimal importeTotal, BigDecimal montoMaximo,
             String campo) {
         boolean esConsumidorFinal = TipoIdentificacionSri.buscarPorCodigo(codigoTipo)
-            .filter(tipoEncontrado -> tipoEncontrado == TipoIdentificacionSri.CONSUMIDOR_FINAL).isPresent();
+            .filter(tipoEncontrado -> TipoIdentificacionSri.CONSUMIDOR_FINAL.equals(tipoEncontrado)).isPresent();
         if (esConsumidorFinal && importeTotal != null && importeTotal.compareTo(montoMaximo) > 0) {
             throw new ErrorNegocioException(CodigoError.CONSUMIDOR_FINAL_EXCEDE_MONTO, campo,
                 montoMaximo.toPlainString(), importeTotal.toPlainString());
@@ -46,7 +46,7 @@ public final class IdentificacionValidador {
         Optional<TipoIdentificacionSri> tipo = TipoIdentificacionSri.buscarPorCodigo(codigoTipo);
 
         Optional<TipoIdentificacionSri> duenoDelNumero = TipoIdentificacionSri.buscarPorNumeroFijo(identificacion);
-        if (duenoDelNumero.isPresent() && duenoDelNumero.get() != tipo.orElse(null)) {
+        if (duenoDelNumero.isPresent() && !duenoDelNumero.get().equals(tipo.orElse(null))) {
             throw new ErrorNegocioException(CodigoError.IDENTIFICACION_FIJA_CON_OTRO_TIPO, campo, identificacion,
                 duenoDelNumero.get().codigo(), duenoDelNumero.get().name());
         }

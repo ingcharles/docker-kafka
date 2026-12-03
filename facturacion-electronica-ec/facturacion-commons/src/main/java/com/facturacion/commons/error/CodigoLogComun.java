@@ -12,6 +12,7 @@ public enum CodigoLogComun implements MensajeCatalogo {
     LIMITE_EXCEDIDO("GEN-303", "comun.log_limite_excedido"),
     LIMITE_SIN_CONTADOR("GEN-304", "comun.log_limite_sin_contador"),
     LIMITE_SIN_CONFIGURACION("GEN-305", "comun.log_limite_sin_configuracion"),
+    MENSAJERIA_PURGADA("GEN-201", "comun.log_mensajeria_purgada"),
     EXCEPCION_NO_CONTROLADA("GEN-401", "comun.log_excepcion_no_controlada"),
     MENSAJE_FALLIDO("GEN-402", "comun.log_mensaje_fallido"),
     FALLO_INTERNO("GEN-403", "comun.log_fallo_interno");

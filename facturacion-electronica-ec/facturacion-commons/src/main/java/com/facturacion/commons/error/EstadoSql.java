@@ -38,7 +38,7 @@ public final class EstadoSql {
             if (estado.isPresent()) {
                 return estado;
             }
-            actual = actual.getCause() == actual ? null : actual.getCause();
+            actual = actual.equals(actual.getCause()) ? null : actual.getCause();
         }
         return Optional.empty();
     }
@@ -55,7 +55,7 @@ public final class EstadoSql {
         for (String nombre : METODOS_DE_ESTADO) {
             try {
                 Method metodo = falla.getClass().getMethod(nombre);
-                if (metodo.getReturnType() == String.class) {
+                if (String.class.equals(metodo.getReturnType())) {
                     Object valor = metodo.invoke(falla);
                     if (valor instanceof String texto && !texto.isBlank()) {
                         return Optional.of(texto);

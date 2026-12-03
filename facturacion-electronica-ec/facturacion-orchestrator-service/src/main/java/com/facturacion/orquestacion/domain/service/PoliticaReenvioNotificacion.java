@@ -37,12 +37,12 @@ public final class PoliticaReenvioNotificacion {
 
     public static Accion decidir(InstanciaSaga saga, Instant ahora, Plazos plazos) {
         Instant ultimaActividad = saga.getUpdatedAt();
-        if (saga.getState() == EstadoSaga.NOTIFICACION_FALLIDA) {
+        if (EstadoSaga.NOTIFICACION_FALLIDA.equals(saga.getState())) {
             boolean quedanIntentos = saga.getReintentosNotificacion() < plazos.maxIntentos();
             boolean esperoLoSuficiente = !ultimaActividad.plus(plazos.esperaMinima()).isAfter(ahora);
             return quedanIntentos && esperoLoSuficiente ? Accion.REENVIAR : Accion.ESPERAR;
         }
-        if (saga.getState() == EstadoSaga.AUTORIZADO && saga.isNotificacionEsperada()
+        if (EstadoSaga.AUTORIZADO.equals(saga.getState()) && saga.isNotificacionEsperada()
                 && !ultimaActividad.plus(plazos.plazoRespuesta()).isAfter(ahora)) {
             return Accion.DAR_POR_SIN_RESPUESTA;
         }

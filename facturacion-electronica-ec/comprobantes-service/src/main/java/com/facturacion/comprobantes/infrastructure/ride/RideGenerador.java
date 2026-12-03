@@ -132,7 +132,7 @@ public class RideGenerador implements GeneradorRide {
                     dibujarTablaDetalle(lienzo, comprobante);
                     dibujarInformacionYTotales(lienzo, comprobante, catalogos);
                 }
-                if (comprobante.getEstado() == EstadoComprobante.NO_AUTORIZADO && comprobante.getMotivoRechazo() != null) {
+                if (EstadoComprobante.NO_AUTORIZADO.equals(comprobante.getEstado()) && comprobante.getMotivoRechazo() != null) {
                     asegurarEspacio(lienzo, 30f);
                     escribirTexto(lienzo.flujo, fuenteNegrita, 9, MARGEN, lienzo.posicionVertical - 12,
                         "NO AUTORIZADO: " + comprobante.getMotivoRechazo());
@@ -279,7 +279,7 @@ public class RideGenerador implements GeneradorRide {
         }
         posicionVertical -= 26;
         escribirTexto(flujoDeContenido, fuenteNegrita, 8.5f, posicionHorizontal + 10, posicionVertical, "AMBIENTE:");
-        escribirTexto(flujoDeContenido, fuenteNormal, 9, xValor, posicionVertical, comprobante.getAmbiente() == AmbienteSri.PRUEBAS ? "PRUEBAS" : "PRODUCCION");
+        escribirTexto(flujoDeContenido, fuenteNormal, 9, xValor, posicionVertical, AmbienteSri.PRUEBAS.equals(comprobante.getAmbiente()) ? "PRUEBAS" : "PRODUCCION");
         posicionVertical -= 13;
         escribirTexto(flujoDeContenido, fuenteNegrita, 8.5f, posicionHorizontal + 10, posicionVertical, "EMISIÓN:");
         escribirTexto(flujoDeContenido, fuenteNormal, 9, xValor, posicionVertical, "NORMAL");

@@ -21,11 +21,11 @@ import io.smallrye.mutiny.Uni;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import com.facturacion.commons.error.ErrorComun;
 import com.facturacion.commons.error.LogCodificado;
 import com.facturacion.commons.error.Mensajes;
 import com.facturacion.commons.exception.ConflictoException;
 import com.facturacion.commons.exception.ErrorInternoException;
+import com.facturacion.commons.json.SerializadorJson;
 import com.facturacion.orquestacion.application.event.ActualizarComprobanteCommand;
 import com.facturacion.orquestacion.application.event.ComprobanteEventMessage;
 import com.facturacion.orquestacion.application.event.ComprobanteFirmadoEventMessage;
@@ -138,7 +138,7 @@ public class OrquestadorSagaService {
         return instanciaSagaRepository.persist(saga)
             .chain(() -> registrarRecibido(event.comprobanteId(), ConstantesMensajeria.EVENT_TYPE_COMPROBANTE_CREADO))
             .chain(() -> pasoSagaRepository.persist(PasoSaga.crearNota(event.comprobanteId(), NOTA_FIRMA_PENDIENTE,
-                serializarAJson(firmar))))
+                SerializadorJson.serializarAJson(objectMapper, firmar))))
             .chain(() -> emitir(event.comprobanteId(), "ReservarStock", ConstantesMensajeria.INVENTARIO_COMMANDS_TOPIC,
                 reservar))
             .replaceWith(ResultadoEvento.APLICADO);
@@ -289,8 +289,7 @@ public class OrquestadorSagaService {
         return instanciaSagaRepository.findPendientesDeNotificacion(ahora.minus(plazos.esperaMinima()),
                 ahora.minus(plazos.plazoRespuesta()), plazos.maxIntentos(), lote)
             .map(sagas -> sagas.stream()
-                .filter(saga -> PoliticaReenvioNotificacion.decidir(saga, ahora, plazos)
-                    != PoliticaReenvioNotificacion.Accion.ESPERAR)
+                .filter(saga -> !PoliticaReenvioNotificacion.Accion.ESPERAR.equals(PoliticaReenvioNotificacion.decidir(saga, ahora, plazos)))
                 .map(InstanciaSaga::getId)
                 .collect(Collectors.toList()));
     }
@@ -377,7 +376,7 @@ public class OrquestadorSagaService {
         Instant ahora = Instant.now();
         return instanciaSagaRepository.findByEstados(EstadoSaga.listarReintentables(), lote)
             .map(sagas -> sagas.stream()
-                .filter(saga -> PoliticaReintentoSaga.decidir(saga, ahora, plazos) != PoliticaReintentoSaga.Accion.ESPERAR)
+                .filter(saga -> !PoliticaReintentoSaga.Accion.ESPERAR.equals(PoliticaReintentoSaga.decidir(saga, ahora, plazos)))
                 .map(InstanciaSaga::getId)
                 .collect(Collectors.toList()));
     }
@@ -396,7 +395,7 @@ public class OrquestadorSagaService {
                 return Uni.createFrom().item(false);
             }
             PoliticaReintentoSaga.Accion accion = PoliticaReintentoSaga.decidir(saga, Instant.now(), plazos);
-            return accion == PoliticaReintentoSaga.Accion.ESPERAR
+            return PoliticaReintentoSaga.Accion.ESPERAR.equals(accion)
                 ? Uni.createFrom().item(false)
                 : aplicar(accion, saga, plazos);
         });
@@ -423,7 +422,7 @@ public class OrquestadorSagaService {
 
     private Uni<Boolean> aplicar(PoliticaReintentoSaga.Accion accion, InstanciaSaga saga, PoliticaReintentoSaga.Plazos plazos) {
         UUID id = saga.getId();
-        if (accion == PoliticaReintentoSaga.Accion.REINTENTAR) {
+        if (PoliticaReintentoSaga.Accion.REINTENTAR.equals(accion)) {
             return instanciaSagaRepository.registrarReintento(id, saga.getState(), saga.getReintentos())
                 .onItem().transformToUni(actualizada -> {
                     if (actualizada == null) {
@@ -578,7 +577,7 @@ public class OrquestadorSagaService {
     }
 
     private Uni<Void> emitir(UUID sagaId, String stepName, String topic, Object message) {
-        String json = serializarAJson(message);
+        String json = SerializadorJson.serializarAJson(objectMapper, message);
         return salientes.registrar(new EventoSaliente(sagaId, stepName, topic, json))
             .chain(() -> pasoSagaRepository.persist(PasoSaga.crearEnviado(sagaId, stepName, topic, json)))
             .replaceWithVoid();
@@ -593,14 +592,6 @@ public class OrquestadorSagaService {
             return objectMapper.readValue(json, tipo);
         } catch (JsonProcessingException excepcion) {
             throw new ErrorInternoException(excepcion, OrquestacionError.PAYLOAD_SAGA_NO_LEIBLE);
-        }
-    }
-
-    private String serializarAJson(Object value) {
-        try {
-            return objectMapper.writeValueAsString(value);
-        } catch (JsonProcessingException excepcion) {
-            throw new ErrorInternoException(excepcion, ErrorComun.PAYLOAD_NO_SERIALIZABLE);
         }
     }
 }

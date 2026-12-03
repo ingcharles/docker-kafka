@@ -635,7 +635,7 @@ public class Comprobante {
 
     /** Adjunta el RIDE; solo tiene sentido con el comprobante autorizado (recién entonces hay número y fecha reales). */
     public void adjuntarRide(byte[] ridePdf) {
-        if (estado != EstadoComprobante.AUTORIZADO) {
+        if (!EstadoComprobante.AUTORIZADO.equals(estado)) {
             throw new IllegalStateException("El RIDE solo se adjunta a un comprobante AUTORIZADO; estado actual: " + estado);
         }
         this.ridePdf = ridePdf;

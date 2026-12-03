@@ -24,7 +24,7 @@ public enum ResultadoEvento {
 
     /** Una línea de log por evento: INFO si todo es normal, WARN si se ignoró por el estado de la saga. */
     public void registrar(Logger log, String origen, UUID eventId, UUID comprobanteId) {
-        if (this == IGNORADO_ESTADO_NO_ESPERADO) {
+        if (IGNORADO_ESTADO_NO_ESPERADO.equals(this)) {
             log.warnf("Evento %s (%s) del comprobante %s ignorado: la saga no estaba en un estado que lo admita",
                 eventId, origen, comprobanteId);
         } else {

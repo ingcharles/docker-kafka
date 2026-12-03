@@ -32,7 +32,7 @@ public class GeneradorXmlFactura implements GeneradorXmlComprobante {
 
     @Override
     public boolean esTipoSoportado(TipoComprobante tipo) {
-        return tipo == TipoComprobante.FACTURA;
+        return TipoComprobante.FACTURA.equals(tipo);
     }
 
     @Override

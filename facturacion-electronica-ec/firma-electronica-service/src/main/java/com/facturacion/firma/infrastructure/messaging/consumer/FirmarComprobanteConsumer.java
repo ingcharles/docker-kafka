@@ -12,14 +12,12 @@ import org.jboss.logging.Logger;
 import io.quarkus.hibernate.reactive.panache.Panache;
 import io.smallrye.mutiny.Uni;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import com.facturacion.commons.error.ErrorComun;
 import com.facturacion.commons.error.LogCodificado;
-import com.facturacion.commons.exception.ErrorInternoException;
 import com.facturacion.commons.exception.ErrorNegocioException;
 import com.facturacion.commons.interceptor.LogFallosMensajeria;
+import com.facturacion.commons.json.SerializadorJson;
 import com.facturacion.firma.application.event.ComprobanteFirmadoEventMessage;
 import com.facturacion.firma.application.event.FirmarComprobanteCommand;
 import com.facturacion.firma.application.service.FirmaXadesService;
@@ -118,15 +116,7 @@ public class FirmarComprobanteConsumer {
         ComprobanteFirmadoEventMessage mensaje = new ComprobanteFirmadoEventMessage(
             UUID.randomUUID(), command.comprobanteId(), tipoEvento, xmlFirmado, motivoError, Instant.now());
         OutboxEventEntity evento = OutboxEventEntity.of(command.comprobanteId(), tipoEvento,
-            ConstantesMensajeria.FIRMA_EVENTS_TOPIC, serializarAJson(mensaje));
+            ConstantesMensajeria.FIRMA_EVENTS_TOPIC, SerializadorJson.serializarAJson(objectMapper, mensaje));
         return outboxRepository.persist(evento).replaceWithVoid();
-    }
-
-    private String serializarAJson(Object value) {
-        try {
-            return objectMapper.writeValueAsString(value);
-        } catch (JsonProcessingException excepcion) {
-            throw new ErrorInternoException(excepcion, ErrorComun.PAYLOAD_NO_SERIALIZABLE);
-        }
     }
 }

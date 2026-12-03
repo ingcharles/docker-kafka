@@ -11,6 +11,7 @@ import io.quarkus.hibernate.reactive.panache.common.WithTransaction;
 import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.exception.NoEncontradoException;
+import com.facturacion.commons.imagen.TipoImagen;
 import com.facturacion.firma.application.dto.LogoResponse;
 import com.facturacion.firma.domain.model.entity.Empresa;
 import com.facturacion.firma.domain.repository.EmpresaRepository;
@@ -30,9 +31,6 @@ public class LogoEmpresaService {
 
     /** Tope del archivo: el logo viaja en base64 por Kafka (límite por defecto 1 MB por mensaje). */
     static final int MAXIMO_BYTES = 200 * 1024;
-
-    private static final byte[] FIRMA_PNG = {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A};
-    private static final byte[] FIRMA_JPEG = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF};
 
     /** El logo y su tipo MIME, tal como se devuelve al cliente. */
     public record Logo(byte[] contenido, String tipo) {
@@ -92,24 +90,7 @@ public class LogoEmpresaService {
             throw new LogoInvalidoException(FirmaError.LOGO_MUY_GRANDE, contenido.length / 1024,
                 MAXIMO_BYTES / 1024);
         }
-        if (tieneFirma(contenido, FIRMA_PNG)) {
-            return "image/png";
-        }
-        if (tieneFirma(contenido, FIRMA_JPEG)) {
-            return "image/jpeg";
-        }
-        throw new LogoInvalidoException(FirmaError.LOGO_TIPO_NO_ADMITIDO);
-    }
-
-    private static boolean tieneFirma(byte[] contenido, byte[] firma) {
-        if (contenido.length < firma.length) {
-            return false;
-        }
-        for (int indice = 0; indice < firma.length; indice++) {
-            if (contenido[indice] != firma[indice]) {
-                return false;
-            }
-        }
-        return true;
+        return TipoImagen.detectar(contenido).map(TipoImagen::tipoContenido)
+            .orElseThrow(() -> new LogoInvalidoException(FirmaError.LOGO_TIPO_NO_ADMITIDO));
     }
 }
