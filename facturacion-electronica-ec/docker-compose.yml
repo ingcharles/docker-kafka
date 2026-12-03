@@ -49,6 +49,7 @@ services:
   facturacion-topic-init:
     build:
       context: ../kafka/topic-init
+      dockerfile: ../../facturacion-electronica-ec/topic-init/Dockerfile
     restart: "no"
       # Formato: nombre:particiones:replicación:configs. KAFKA_REPLICATION_FACTOR y KAFKA_MIN_ISR salen de env/<ambiente>.env
       # (1 y 1 con un solo broker; 3 y 2 con el clúster de ../kafka/docker-compose.ha.yml). Las DLQ se conservan más

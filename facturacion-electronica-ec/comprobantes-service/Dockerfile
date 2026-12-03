@@ -15,6 +15,8 @@ RUN mvn -q -B -DskipTests package
 
 # Runtime: solo JRE, no-root, únicamente el layout fast-jar copiado.
 FROM eclipse-temurin:21-jre-alpine
+# Trae los arreglos de Alpine ya publicados (openssl, busybox...): la imagen base de Docker Hub se actualiza con retraso.
+RUN apk upgrade --no-cache
 # Fuente metricamente compatible con Helvetica: sin ella PDFBox avisa "Using fallback font" en cada RIDE.
 RUN apk add --no-cache font-liberation && addgroup -S -g 10001 app && adduser -S -u 10001 -G app app
 WORKDIR /app

@@ -27,13 +27,16 @@ Hasta ahora **no se ha enviado ningún correo en esta etapa**. Desde la red de l
 2. Reenviar las sagas que quedaron en `NOTIFICACION_FALLIDA` (eran 16 el 2026-12-02): `POST /sagas/reenviar-notificaciones`.
 3. **Avisar antes de enviar** cualquier correo real.
 
-### 2.2 Primer resultado del escaneo de vulnerabilidades (Trivy)
-Trivy está registrado en Harbor y conectado. La primera ejecución descarga la base principal (~1,7 GB) y la **base de Java** (cientos de MB) y Trivy **no permite omitir** la de Java en la primera corrida. Con una red de ~250 KB/s tarda casi una hora. Haz **un solo** escaneo al principio y deja `TRIVY_TIMEOUT` por omisión (180 min):
-```bash
-cd facturacion-despliegue/pruebas-locales
-REGISTRO_MODO=harbor HARBOR_ESCANEO=1 ESCANEO_REINTENTAR=1 ESCANEO_ESPERA_SEGUNDOS=3600 ./flujo-local.sh escaneo
-```
-Si recreas contenedores de Harbor a mano: reinicia `nginx`; y no recrees `trivy-adapter` con escaneos en curso (ver `pruebas-locales/README.md`).
+### 2.2 Escaneo de vulnerabilidades (Trivy)
+Primer escaneo completo (2026-12-03, imágenes anteriores): `topic-init` 6 críticas y 88 altas; cada servicio 0 críticas y 12 altas.
+
+Corregido el 2026-12-03 y subido a Harbor (rama `desarrollo` del git local): Quarkus 3.40.1 → 3.40.2 en los 8 `pom.xml`; `RUN apk upgrade --no-cache` en la etapa final de cada Dockerfile; `topic-init/Dockerfile` propio con `apache/kafka:4.4.0` + `apk upgrade` (la 4.4.1 no existe; las 3.9.x traen `netty` crítico sin arreglo); `owasp-java-html-sanitizer` 20240325.1 → 20261110.1. `mvn -B package`: 495 pruebas, 0 fallos. Resultado en Harbor: **0 críticas y 0 altas** en las 8 imágenes nuevas (los 7 servicios con 2 medias; `topic-init` con 0 hallazgos). `topic-init` reemplaza `snappy-java` 1.1.10.7 por 1.1.10.12 y `lz4-java` 1.11.2 por 1.15.0 (los jar se bajan de Maven Central con `ADD --checksum` SHA-256; al subirlos hay que cambiar el hash en `topic-init/Dockerfile`); se probó producir y consumir con compresión lz4 y snappy contra el broker.
+
+Harbor conserva también las imágenes viejas (`desarrollo-1` y tags anteriores) hasta que corra la retención. `prevent_vul` ya podría activarse para críticas y altas, pero no se activó.
+
+Retención por defecto (`HARBOR_RETENCION=recomendada`) bajada el 2026-12-03 a `desarrollo` 5, `pruebas` 10, `produccion` 20 (antes 10, 20, 50), aplicada al Harbor local. **Sin resolver:** la simulación de la retención informa `total=1 conserva=1` por repositorio aunque hay 4 imágenes `desarrollo-*`, y con `desarrollo=2` tampoco borraría ninguna: no se sabe si la ejecución real borra. Antes de confiar en ella, investigar (p. ej. con una imagen de prueba) o borrar las viejas por API. Las 3 versiones viejas siguen contando en el Security Hub.
+
+Reescaneo: `REGISTRO_MODO=harbor HARBOR_ESCANEO=1 ESCANEO_REINTENTAR=1 ./flujo-local.sh escaneo`.
 
 ### 2.3 Integraciones que solo pasaron la revisión de sintaxis (no se ejecutaron de punta a punta)
 - `HARBOR_RETENCION` y `HARBOR_GC` dentro de `flujo-local.sh subir` (el script `harbor/configurar-harbor.sh` sí se probó por separado contra Harbor).

@@ -15,6 +15,8 @@ RUN mvn -q -B -DskipTests package
 
 # Runtime: solo JRE, no-root, únicamente el layout fast-jar copiado.
 FROM eclipse-temurin:21-jre-alpine
+# Trae los arreglos de Alpine ya publicados (openssl, busybox...): la imagen base de Docker Hub se actualiza con retraso.
+RUN apk upgrade --no-cache
 RUN addgroup -S -g 10001 app && adduser -S -u 10001 -G app app
 WORKDIR /app
 COPY --from=build --chown=app:app /build/target/quarkus-app/lib/ ./lib/
