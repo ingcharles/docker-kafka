@@ -399,6 +399,8 @@ function escribirArchivosRaiz(raiz, cfg) {
   });
   writeFileSync(join(raiz, '.gitignore'), 'node_modules\ndist\n.angular\ncoverage\nout-tsc\n');
   writeFileSync(join(raiz, '.dockerignore'), '**/node_modules\n**/dist\n**/.angular\n**/coverage\n**/out-tsc\n.git\n');
+  // Lo que se ejecuta dentro del contenedor Linux debe quedar con LF aunque Git convierta a CRLF en Windows.
+  writeFileSync(join(raiz, '.gitattributes'), '* text=auto\n*.sh text eol=lf\n*.envsh text eol=lf\n*.template text eol=lf\nDockerfile text eol=lf\n');
   escribirReadme(raiz, cfg);
 }
 
