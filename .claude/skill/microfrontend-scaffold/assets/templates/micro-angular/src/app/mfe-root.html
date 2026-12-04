@@ -1,0 +1,18 @@
+<section>
+  <h2>Micro «__NAME__» (Angular)</h2>
+  <p>
+    Pantalla: <strong>{{ path() || 'inicio' }}</strong> · Usuario: <strong>{{ user() ?? 'sin sesión (modo solo)' }}</strong>
+  </p>
+  @if (detail() !== null) {
+    <p>Estás viendo el detalle #{{ detail() }}.</p>
+  }
+  <div class="actions">
+    <button (click)="count.set(count() + 1)">Clicks: {{ count() }}</button>
+    @if (detail() === null) {
+      <button class="secondary" (click)="open()">Ver detalle</button>
+    } @else {
+      <button class="secondary" (click)="back()">Volver</button>
+    }
+    <button class="secondary" (click)="go()">Ir a «nuevo»</button>
+  </div>
+</section>

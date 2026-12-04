@@ -1,0 +1,25 @@
+/* Usa las variables de color del shell (--text, --brand, ...). Los valores tras la coma
+   son el respaldo cuando el micro corre solo. Prefija tus clases con .mfe-__NAME__ */
+.mfe-__NAME__ {
+  color: var(--text, #171a2b);
+  font-family: var(--font, system-ui, sans-serif);
+}
+.mfe-__NAME__ h2 { margin: 0 0 0.75rem; font-size: 1.25rem; }
+.mfe-__NAME__ button {
+  padding: 0.55rem 1.1rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--brand-contrast, #fff);
+  background: var(--brand, #4338ca);
+  border: 0;
+  border-radius: var(--radius-sm, 9px);
+  cursor: pointer;
+  transition: filter 0.15s;
+}
+.mfe-__NAME__ button:hover { filter: brightness(1.1); }
+.mfe-__NAME__ button:focus-visible { outline: 2px solid var(--brand, #4338ca); outline-offset: 2px; }
+.mfe-__NAME__ .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.mfe-__NAME__ button.secondary {
+  color: var(--brand, #4338ca);
+  background: var(--brand-soft, #e7e8fb);
+}

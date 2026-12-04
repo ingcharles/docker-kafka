@@ -1,0 +1,19 @@
+@if (items().length) {
+  <nav class="breadcrumb" aria-label="Migas de pan">
+    <ol>
+      @for (c of items(); track $index; let first = $first; let last = $last) {
+        <li [class.crumb-mid]="!first && !last">
+          @if (last) {
+            <span aria-current="page">{{ c.label }}</span>
+          } @else if (c.route) {
+            <a [routerLink]="c.route" (click)="c.root && goRoot()">{{ c.label }}</a>
+          } @else if (c.href) {
+            <a [href]="c.href">{{ c.label }}</a>
+          } @else {
+            <span>{{ c.label }}</span>
+          }
+        </li>
+      }
+    </ol>
+  </nav>
+}

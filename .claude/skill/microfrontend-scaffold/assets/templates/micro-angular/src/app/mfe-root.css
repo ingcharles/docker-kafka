@@ -1,0 +1,13 @@
+/* Las variables CSS del shell (--text, --brand, ...) sí atraviesan el Shadow DOM.
+   Los valores tras la coma son el respaldo cuando el micro corre solo. */
+:host { display: block; color: var(--text, #171a2b); font-family: var(--font, system-ui, sans-serif); }
+h2 { margin: 0 0 0.75rem; font-size: 1.25rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+button {
+  padding: 0.55rem 1.1rem; font: inherit; font-weight: 600; cursor: pointer; border: 0;
+  color: var(--brand-contrast, #fff); background: var(--brand, #4338ca);
+  border-radius: var(--radius-sm, 9px); transition: filter 0.15s;
+}
+button.secondary { color: var(--brand, #4338ca); background: var(--brand-soft, #e7e8fb); }
+button:hover { filter: brightness(1.1); }
+button:focus-visible { outline: 2px solid var(--brand, #4338ca); outline-offset: 2px; }

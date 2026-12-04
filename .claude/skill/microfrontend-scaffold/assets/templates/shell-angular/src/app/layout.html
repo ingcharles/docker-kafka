@@ -1,0 +1,93 @@
+<div class="app" [class.nav-open]="open()">
+  <header class="topbar">
+    <button
+      class="icon-btn menu-btn"
+      type="button"
+      [attr.aria-label]="open() ? 'Cerrar menú' : 'Abrir menú'"
+      [attr.aria-expanded]="open()"
+      aria-controls="sidebar"
+      (click)="open.set(!open())"
+    >
+      <span class="bars" aria-hidden="true"></span>
+    </button>
+    <a class="brand" routerLink="/" (click)="open.set(false)">
+      <span class="brand-mark" aria-hidden="true">__INITIAL__</span>
+      <span class="brand-name">__PROJECT__</span>
+    </a>
+    <div class="user">
+      <span class="avatar" aria-hidden="true">{{ session.user.name.charAt(0).toUpperCase() }}</span>
+      <span class="user-name">{{ session.user.name }}</span>
+    </div>
+    <button
+      class="icon-btn theme-btn"
+      type="button"
+      [attr.aria-label]="theme() === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'"
+      (click)="theme.set(toggle())"
+    >
+      <span class="theme-icon" aria-hidden="true"></span>
+    </button>
+    <button class="btn-ghost logout-btn" type="button" (click)="state.signOut()">Salir</button>
+  </header>
+
+  <div class="scrim" aria-hidden="true" (click)="open.set(false)"></div>
+
+  <aside id="sidebar" class="sidebar" aria-label="Módulos">
+    <p class="nav-title">Módulos</p>
+    <nav>
+      @if (state.groups() === null && !state.menuError()) {
+        <p class="menu-note loading" role="status">Cargando menú…</p>
+      }
+      @if (state.menuError()) {
+        <p class="alert" role="alert">{{ state.menuError() }}</p>
+      }
+      @if (state.groups()?.length === 0) {
+        <p class="menu-note">No tienes módulos asignados.</p>
+      }
+      @for (g of state.groups() ?? []; track g.name) {
+        @if (g.items.length === 0) {
+          <a class="nav-link" [routerLink]="'/' + g.name" routerLinkActive="active" (click)="open.set(false)">
+            <span class="dot" aria-hidden="true"></span>
+            {{ g.label }}
+          </a>
+        } @else {
+          <div class="nav-group" [class.open]="isOpen(g.name)">
+            <button
+              type="button"
+              class="nav-link nav-group-btn"
+              [class.active-group]="current() === g.name"
+              [attr.aria-expanded]="isOpen(g.name)"
+              [attr.aria-controls]="'grp-' + g.name"
+              (click)="toggleGroup(g.name)"
+            >
+              <span class="dot" aria-hidden="true"></span>
+              {{ g.label }}
+              <span class="chev" aria-hidden="true"></span>
+            </button>
+            <ul class="nav-sub" [id]="'grp-' + g.name" [hidden]="!isOpen(g.name)">
+              @for (i of g.items; track i.path) {
+                <li>
+                  <a
+                    class="nav-link nav-sub-link"
+                    [routerLink]="'/' + g.name + '/' + i.path"
+                    routerLinkActive="active"
+                    ariaCurrentWhenActive="page"
+                    (click)="open.set(false)"
+                  >
+                    {{ i.label }}
+                  </a>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      }
+    </nav>
+  </aside>
+
+  <main class="content">
+    <app-breadcrumbs />
+    <div class="surface">
+      <router-outlet />
+    </div>
+  </main>
+</div>

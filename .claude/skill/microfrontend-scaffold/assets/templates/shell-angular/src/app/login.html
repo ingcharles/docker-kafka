@@ -1,0 +1,24 @@
+<main class="login-page">
+  <form class="login-card" (submit)="submit($event, u.value, p.value)">
+    <div class="login-brand">
+      <span class="brand-mark" aria-hidden="true">__INITIAL__</span>
+      <h1>__PROJECT__</h1>
+    </div>
+    <p class="lead">Inicia sesión para continuar.</p>
+    @if (error()) {
+      <p class="alert" role="alert">{{ error() }}</p>
+    }
+    <div class="field">
+      <label for="username">Usuario</label>
+      <input #u id="username" name="username" autocomplete="username" required autofocus />
+    </div>
+    <div class="field">
+      <label for="password">Contraseña</label>
+      <input #p id="password" name="password" type="password" autocomplete="current-password" required />
+    </div>
+    <button class="btn btn-block" type="submit" [disabled]="busy()">{{ busy() ? 'Entrando…' : 'Entrar' }}</button>
+    @if (hint()) {
+      <p class="hint">{{ hint() }}</p>
+    }
+  </form>
+</main>

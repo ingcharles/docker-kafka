@@ -1,0 +1,11 @@
+@if (allowed() === false) {
+  <p class="alert" role="alert">No tienes acceso al módulo «{{ mfe() }}» o no existe.</p>
+} @else {
+  @if (loading() || allowed() === undefined) {
+    <p class="loading" role="status">Cargando…</p>
+  }
+  @if (error()) {
+    <p class="alert" role="alert">{{ error() }}</p>
+  }
+}
+<div #box></div>

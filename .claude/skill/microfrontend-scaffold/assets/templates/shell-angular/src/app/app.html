@@ -1,0 +1,7 @@
+@if (state.session() === undefined) {
+  <div class="login-page"><p class="loading" role="status">Cargando…</p></div>
+} @else if (state.session()) {
+  <app-layout />
+} @else {
+  <app-login />
+}
