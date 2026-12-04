@@ -1,0 +1,167 @@
+/* ==========================================================================
+   Sistema visual del shell
+   - Una sola familia de color (índigo) y neutros con el mismo matiz.
+   - El tema oscuro es el espejo del claro: mismos roles, mismos contrastes.
+   - Los micros heredan estas variables (también dentro de Shadow DOM).
+   ========================================================================== */
+:root {
+  color-scheme: light dark;
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  --bg: #f4f5fb;
+  --surface: #ffffff;
+  --surface-2: #eceef8;
+  --border: #dfe2ef;
+  --text: #171a2b;
+  --text-muted: #5a6180;
+  --brand: #4338ca;
+  --brand-contrast: #ffffff;
+  --brand-soft: #e7e8fb;
+  --danger: #b42318;
+  --danger-soft: #fdecea;
+
+  --radius: 14px;
+  --radius-sm: 9px;
+  --shadow: 0 1px 2px rgb(23 26 43 / 0.05), 0 8px 24px rgb(23 26 43 / 0.06);
+  --topbar-h: 60px;
+  --sidebar-w: 248px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --bg: #0e1120;
+    --surface: #161a2e;
+    --surface-2: #1e2340;
+    --border: #2a3054;
+    --text: #e9ebf6;
+    --text-muted: #a0a7c4;
+    --brand: #8f97ff;
+    --brand-contrast: #0e1120;
+    --brand-soft: #262c58;
+    --danger: #ff9a8f;
+    --danger-soft: #3a1c26;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.35);
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg: #0e1120;
+  --surface: #161a2e;
+  --surface-2: #1e2340;
+  --border: #2a3054;
+  --text: #e9ebf6;
+  --text-muted: #a0a7c4;
+  --brand: #8f97ff;
+  --brand-contrast: #0e1120;
+  --brand-soft: #262c58;
+  --danger: #ff9a8f;
+  --danger-soft: #3a1c26;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.35);
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1 { margin: 0 0 0.5rem; font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2rem); line-height: 1.2; letter-spacing: -0.01em; }
+
+p { margin: 0 0 1rem; }
+
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+.brand-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  color: var(--brand-contrast);
+  background: linear-gradient(135deg, var(--brand), color-mix(in srgb, var(--brand) 70%, #a855f7));
+  font-weight: 700;
+}
+
+.lead { color: var(--text-muted); }
+
+.loading { display: flex; align-items: center; gap: 0.6rem; color: var(--text-muted); }
+
+.loading::before {
+  content: '';
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid var(--border);
+  border-top-color: var(--brand);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.alert {
+  padding: 0.75rem 1rem;
+  color: var(--danger);
+  background: var(--danger-soft);
+  border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent);
+  border-radius: var(--radius-sm);
+}
+
+/* ---------- Login ---------- */
+.login-page { display: grid; place-items: center; min-height: 100vh; min-height: 100dvh; padding: 1.5rem; background: var(--bg); }
+
+.btn {
+  padding: 0.7rem 1rem;
+  color: var(--brand-contrast);
+  font: inherit;
+  font-weight: 600;
+  background: var(--brand);
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: filter 0.15s;
+}
+
+.btn:hover:not(:disabled) { filter: brightness(1.1); }
+
+.btn:disabled { cursor: progress; opacity: 0.65; }
+
+.btn-block { width: 100%; }
+
+.btn-ghost {
+  padding: 0.45rem 0.85rem;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn-ghost:hover { background: var(--surface-2); }
+
+@media (min-width: 1200px) {
+  :root { --sidebar-w: 268px; }
+}
+
+@media (max-width: 480px) {
+  :root { --topbar-h: 56px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

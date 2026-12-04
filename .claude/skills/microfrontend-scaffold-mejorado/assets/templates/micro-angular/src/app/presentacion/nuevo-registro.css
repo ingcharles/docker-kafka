@@ -1,0 +1,5 @@
+.formulario { display: grid; gap: 0.5rem; max-width: 28rem; }
+input {
+  padding: 0.55rem 0.75rem; font: inherit; color: inherit;
+  background: var(--surface, #fff); border: 1px solid var(--border, #dfe2ef); border-radius: var(--radius-sm, 9px);
+}

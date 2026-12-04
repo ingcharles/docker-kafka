@@ -85,7 +85,11 @@ Detalle en `documentacion/AUDITORIA_15_FACTORES_SOLID.md`.
 - **Webhooks de Harbor, tags inmutables y Argo Rollouts**: descartados (el flujo es por Git, los tags del CI son únicos y los manifiestos usan digest).
 - **Proyecto `library` de Harbor**: viene por defecto y está vacío; borrarlo solo con confirmación.
 
-## 6. Qué hay hecho y probado (para no repetirlo)
+## 6. Frontend
+
+Rama `facturacion_integracion_frontend_04_12_2026`. Plan, decisiones y pendientes en [`PLAN_FRONTEND.md`](PLAN_FRONTEND.md) (sección 11). Lo más cercano: actualizar Node a ≥ 24.15 para Angular 22, decidir el token web por empresa (B1) y probar el skill `microfrontend-scaffold-mejorado` en un navegador y con Docker.
+
+## 7. Qué hay hecho y probado (para no repetirlo)
 
 - 6 tipos de comprobante `AUTORIZADO` por el SRI de pruebas, por el gateway WSO2 hacia pods en k3s con imágenes de un Harbor real, sin correo.
 - Harbor real con dos cuentas robot (`ci` publica, `nodos` solo baja), escaneo al subir, retención por prefijo de ambiente y GC (probadas con simulación), descripciones por imagen.

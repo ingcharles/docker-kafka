@@ -1,0 +1,19 @@
+@if (niveles().length) {
+  <nav class="breadcrumb" aria-label="Migas de pan">
+    <ol>
+      @for (n of niveles(); track $index; let primero = $first; let ultimo = $last) {
+        <li [class.crumb-mid]="!primero && !ultimo">
+          @if (ultimo) {
+            <span aria-current="page">{{ n.etiqueta }}</span>
+          } @else if (n.ruta) {
+            <a [routerLink]="n.ruta" (click)="n.esRaiz && volverALaRaiz()">{{ n.etiqueta }}</a>
+          } @else if (n.enlace) {
+            <a [href]="n.enlace">{{ n.etiqueta }}</a>
+          } @else {
+            <span>{{ n.etiqueta }}</span>
+          }
+        </li>
+      }
+    </ol>
+  </nav>
+}

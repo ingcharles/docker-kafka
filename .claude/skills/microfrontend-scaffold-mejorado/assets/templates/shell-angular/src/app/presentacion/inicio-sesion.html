@@ -1,0 +1,24 @@
+<main class="login-page">
+  <form class="login-card" (submit)="enviar($event, usuario.value, clave.value)">
+    <div class="login-brand">
+      <span class="brand-mark" aria-hidden="true">__INITIAL__</span>
+      <h1>__PROJECT__</h1>
+    </div>
+    <p class="lead">Inicia sesión para continuar.</p>
+    @if (error()) {
+      <p class="alert" role="alert">{{ error() }}</p>
+    }
+    <div class="field">
+      <label for="usuario">Usuario</label>
+      <input #usuario id="usuario" name="usuario" autocomplete="username" required />
+    </div>
+    <div class="field">
+      <label for="clave">Contraseña</label>
+      <input #clave id="clave" name="clave" type="password" autocomplete="current-password" required />
+    </div>
+    <button class="btn btn-block" type="submit" [disabled]="ocupado()">{{ ocupado() ? 'Entrando…' : 'Entrar' }}</button>
+    @if (ayuda) {
+      <p class="hint">{{ ayuda }}</p>
+    }
+  </form>
+</main>
