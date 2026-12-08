@@ -1,0 +1,38 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { armarParametros, type ConsultaPagina, type Pagina } from '@facturacion-frontend/comun';
+import { firstValueFrom } from 'rxjs';
+import type { EscrituraCategorias, LecturaCategorias } from '../../aplicacion/puertos';
+import type { Categoria, DatosCategoria, FiltrosCategorias } from '../../dominio/categoria/categoria';
+import { obtenerConfiguracion } from '../configuracion/configuracion';
+
+const RECURSO = 'categorias';
+
+function armarCuerpo(datos: DatosCategoria) {
+  const descripcion = datos.descripcion.trim();
+  return { nombre: datos.nombre.trim(), tipo: datos.tipo, descripcion: descripcion === '' ? null : descripcion };
+}
+
+// Adaptador HTTP de las categorías (inventario-service).
+@Injectable()
+export class RepositorioCategoriasHttp implements LecturaCategorias, EscrituraCategorias {
+  private readonly http = inject(HttpClient);
+
+  async listar(consulta: ConsultaPagina, filtros: FiltrosCategorias): Promise<Pagina<Categoria>> {
+    const params = Object.fromEntries(armarParametros(consulta, { ...filtros }));
+    return firstValueFrom(this.http.get<Pagina<Categoria>>(await this.base(), { params }));
+  }
+
+  async crear(datos: DatosCategoria): Promise<void> {
+    await firstValueFrom(this.http.post<unknown>(await this.base(), armarCuerpo(datos)));
+  }
+
+  async actualizar(id: string, datos: DatosCategoria): Promise<void> {
+    await firstValueFrom(this.http.put<unknown>(`${await this.base()}/${encodeURIComponent(id)}`, { ...armarCuerpo(datos), activa: datos.activa }));
+  }
+
+  private async base(): Promise<string> {
+    const { apiUrl } = await obtenerConfiguracion();
+    return `${apiUrl}/${RECURSO}`;
+  }
+}

@@ -1,0 +1,55 @@
+import { Component, DestroyRef, type OnInit, computed, inject, input } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { formatearDinero } from '@facturacion-frontend/comun';
+import { Boton, CampoTexto, Icono, Selector, type OpcionSelector } from '@facturacion-frontend/ui';
+import { FachadaFactura } from '../../aplicacion/fachada-factura/fachada-factura';
+import { calcularSubtotalLinea } from '../../dominio/calculo/calculo';
+import { aCalculable, type LineaComprobante } from '../../dominio/linea/linea';
+
+// Una línea editable de la factura. El formulario empieza con los datos de la línea y avisa cada cambio a la fachada.
+@Component({
+  selector: 'micro-emision-comprobantes-linea-factura',
+  imports: [Boton, CampoTexto, Icono, ReactiveFormsModule, Selector],
+  templateUrl: './linea-factura.html',
+})
+export class LineaFactura implements OnInit {
+  protected readonly fachada = inject(FachadaFactura);
+  private readonly destruccion = inject(DestroyRef);
+  readonly linea = input.required<LineaComprobante>();
+  readonly numero = input.required<number>();
+
+  protected readonly formulario = new FormGroup({
+    codigoPrincipal: new FormControl('', { nonNullable: true }),
+    descripcion: new FormControl('', { nonNullable: true }),
+    cantidad: new FormControl<number | null>(null),
+    precioUnitario: new FormControl<number | null>(null),
+    descuento: new FormControl<number | null>(null),
+    codigoPorcentajeIva: new FormControl('', { nonNullable: true }),
+  });
+  protected readonly opcionesIva = computed<readonly OpcionSelector[]>(() =>
+    this.fachada.tarifasIva().map((tarifa) => ({ valor: tarifa.codigoPorcentaje, texto: tarifa.descripcion })),
+  );
+  protected readonly subtotal = computed(() => formatearDinero(calcularSubtotalLinea(aCalculable(this.linea()))));
+  protected readonly prefijo = computed(() => `linea-${this.linea().clave}`);
+
+  ngOnInit(): void {
+    const linea = this.linea();
+    this.formulario.setValue({
+      codigoPrincipal: linea.codigoPrincipal,
+      descripcion: linea.descripcion,
+      cantidad: linea.cantidad,
+      precioUnitario: linea.precioUnitario,
+      descuento: linea.descuento,
+      codigoPorcentajeIva: linea.codigoPorcentajeIva,
+    });
+    if (linea.itemId) {
+      // El código y la clasificación de IVA son del ítem de inventario; se cambian allá.
+      this.formulario.controls.codigoPrincipal.disable({ emitEvent: false });
+      this.formulario.controls.codigoPorcentajeIva.disable({ emitEvent: false });
+    }
+    this.formulario.valueChanges
+      .pipe(takeUntilDestroyed(this.destruccion))
+      .subscribe(() => this.fachada.cambiarLinea(linea.clave, this.formulario.getRawValue()));
+  }
+}

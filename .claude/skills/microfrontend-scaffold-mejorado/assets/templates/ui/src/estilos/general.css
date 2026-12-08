@@ -19,7 +19,7 @@ h2 { margin: 0 0 0.75rem; font-size: 1.25rem; }
 }
 .boton.secundario { color: var(--brand, #4338ca); background: var(--brand-soft, #e7e8fb); }
 .boton:disabled { opacity: 0.6; cursor: not-allowed; }
-.boton:focus-visible, input:focus-visible, select:focus-visible, .orden:focus-visible {
+.boton:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, .orden:focus-visible {
   outline: 2px solid var(--brand, #4338ca); outline-offset: 2px;
 }
 
@@ -32,7 +32,7 @@ h2 { margin: 0 0 0.75rem; font-size: 1.25rem; }
 /* Formularios y filtros */
 .filtros { display: flex; align-items: flex-end; gap: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap; }
 .filtros label, .paginador label { display: grid; gap: 0.25rem; font-size: 0.875rem; }
-input, select {
+input, select, textarea {
   padding: 0.45rem 0.6rem; font: inherit; color: inherit; background: var(--surface, #fff);
   border: 1px solid var(--border, #d9dcec); border-radius: var(--radius-sm, 9px);
 }
@@ -116,4 +116,9 @@ ui-acciones-fila { display: inline-flex; gap: 0.25rem; align-items: center; }
 .boton.peligro { background: var(--danger, #b42318); color: #fff; }
 
 /* Componentes base de formulario: el layout lo siguen mandando sus contenedores (.filtros, .formulario, .acciones) */
-ui-boton, ui-campo-texto, ui-campo-archivo, ui-selector { display: contents; }
+ui-boton, ui-campo-texto, ui-area-texto, ui-campo-archivo, ui-selector { display: contents; }
+
+/* Área de texto (ui-area-texto) */
+.area-texto { display: grid; gap: 0.25rem; font-size: 0.875rem; }
+textarea { width: 100%; box-sizing: border-box; resize: vertical; line-height: 1.4; }
+textarea.monoespaciado { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.85rem; }

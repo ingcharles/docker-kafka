@@ -1,0 +1,136 @@
+// Dobles en memoria de los puertos, SOLO para pruebas (no los importa la app). Cumplen el mismo contrato:
+// filtran y cortan por página como lo hace el servidor.
+import type { ConsultaPagina, Pagina } from '@facturacion-frontend/comun';
+import type { Categoria, DatosCategoria, FiltrosCategorias } from '../dominio/categoria/categoria';
+import type { CambiosItem, DatosItem, FiltrosItems, Item } from '../dominio/item/item';
+import type { DatosAjuste, DatosEntrada, FiltrosKardex, MovimientoKardex } from '../dominio/kardex/kardex';
+import type { TarifaImpuesto } from '../dominio/tarifa/tarifa';
+import type {
+  CatalogoTarifas, EmpresaActiva, EscrituraCategorias, EscrituraItems, EscrituraKardex, LecturaCategorias, LecturaItems, LecturaKardex,
+  Shell,
+} from './puertos';
+
+function cortar<T>(todas: readonly T[], consulta: ConsultaPagina): Pagina<T> {
+  const inicio = consulta.page * consulta.limit;
+  return {
+    items: todas.slice(inicio, inicio + consulta.limit),
+    page: consulta.page,
+    limit: consulta.limit,
+    total: todas.length,
+    totalPages: Math.ceil(todas.length / consulta.limit),
+  };
+}
+
+const FECHA = '2026-12-08T10:00:00Z';
+
+export function crearItem(id: string, cambios: Partial<Item> = {}): Item {
+  return {
+    id, ruc: '1722039953001', tipo: 'PRODUCTO', categoriaId: null, codigoPrincipal: `C-${id}`, codigoAuxiliar: null,
+    descripcion: `Ítem ${id}`, precioUnitario: 10, unidadMedida: null, cantidadDisponible: 5, cantidadReservada: 0, stockMinimo: 0,
+    activo: true, codigoPorcentajeIva: '4', codigoIce: null, codigoIrbpnr: null, ...cambios,
+  };
+}
+
+export class ItemsEnMemoria implements LecturaItems, EscrituraItems {
+  readonly creados: { ruc: string; datos: DatosItem }[] = [];
+  readonly cambios: { id: string; cambios: CambiosItem }[] = [];
+  ultimosFiltros: FiltrosItems = {};
+  constructor(private items: Item[] = []) {}
+
+  async listar(consulta: ConsultaPagina, filtros: FiltrosItems): Promise<Pagina<Item>> {
+    this.ultimosFiltros = filtros;
+    const filtrados = this.items.filter(
+      (item) => (!filtros.tipo || item.tipo === filtros.tipo) && (filtros.activo === undefined || item.activo === filtros.activo),
+    );
+    return cortar(filtrados, consulta);
+  }
+
+  async crear(ruc: string, datos: DatosItem): Promise<void> {
+    this.creados.push({ ruc, datos });
+    this.items = [...this.items, crearItem(`n${this.items.length + 1}`, { descripcion: datos.descripcion, tipo: datos.tipo })];
+  }
+
+  async actualizar(id: string, cambios: CambiosItem): Promise<void> {
+    this.cambios.push({ id, cambios });
+    this.items = this.items.map((item) => (item.id === id ? { ...item, descripcion: cambios.descripcion, activo: cambios.activo } : item));
+  }
+}
+
+export class CategoriasEnMemoria implements LecturaCategorias, EscrituraCategorias {
+  readonly creadas: DatosCategoria[] = [];
+  constructor(private categorias: Categoria[] = []) {}
+
+  async listar(consulta: ConsultaPagina, filtros: FiltrosCategorias): Promise<Pagina<Categoria>> {
+    return cortar(this.categorias.filter((c) => filtros.activa === undefined || c.activa === filtros.activa), consulta);
+  }
+
+  async crear(datos: DatosCategoria): Promise<void> {
+    this.creadas.push(datos);
+    this.categorias = [...this.categorias, { id: `cat-${this.categorias.length + 1}`, ...datos, creadoEn: FECHA }];
+  }
+
+  async actualizar(id: string, datos: DatosCategoria): Promise<void> {
+    this.categorias = this.categorias.map((c) => (c.id === id ? { ...c, ...datos } : c));
+  }
+}
+
+export class KardexEnMemoria implements LecturaKardex, EscrituraKardex {
+  readonly entradas: { itemId: string; datos: DatosEntrada }[] = [];
+  readonly ajustes: { itemId: string; datos: DatosAjuste }[] = [];
+  constructor(private readonly movimientos: Record<string, MovimientoKardex[]> = {}) {}
+
+  async listar(itemId: string, consulta: ConsultaPagina, filtros: FiltrosKardex): Promise<Pagina<MovimientoKardex>> {
+    const todos = (this.movimientos[itemId] ?? []).filter((m) => !filtros.tipoMovimiento || m.tipoMovimiento === filtros.tipoMovimiento);
+    return cortar(todos, consulta);
+  }
+
+  async registrarEntrada(itemId: string, datos: DatosEntrada): Promise<void> {
+    this.entradas.push({ itemId, datos });
+    this.agregar(itemId, 'ENTRADA', datos.cantidad ?? 0);
+  }
+
+  async registrarAjuste(itemId: string, datos: DatosAjuste): Promise<void> {
+    this.ajustes.push({ itemId, datos });
+    this.agregar(itemId, datos.positivo ? 'AJUSTE_POSITIVO' : 'AJUSTE_NEGATIVO', datos.cantidad ?? 0);
+  }
+
+  private agregar(itemId: string, tipo: MovimientoKardex['tipoMovimiento'], cantidad: number): void {
+    const actuales = this.movimientos[itemId] ?? [];
+    this.movimientos[itemId] = [
+      ...actuales,
+      {
+        id: `m-${actuales.length + 1}`, tipoMovimiento: tipo, cantidad, costoUnitario: null, cantidadSaldo: cantidad, costoPromedioSaldo: 1,
+        valorSaldo: cantidad, referenciaDocumento: null, motivo: null, creadoEn: FECHA,
+      },
+    ];
+  }
+}
+
+export class TarifasEnMemoria implements CatalogoTarifas {
+  constructor(private readonly tarifas: readonly TarifaImpuesto[] = []) {}
+  async listarVigentes(): Promise<readonly TarifaImpuesto[]> {
+    return this.tarifas;
+  }
+}
+
+export class EmpresaActivaEnMemoria implements EmpresaActiva {
+  constructor(private readonly ruc: string | null = '1722039953001') {}
+  async obtenerRuc(): Promise<string | null> {
+    return this.ruc;
+  }
+}
+
+export class ShellEnMemoria implements Shell {
+  readonly navegaciones: string[] = [];
+  readonly migas: (readonly { label: string }[])[] = [];
+  constructor(private readonly permisos: readonly string[] | null = null) {}
+  async obtenerPermisos(): Promise<readonly string[] | null> {
+    return this.permisos;
+  }
+  navegar(ruta: string): void {
+    this.navegaciones.push(ruta);
+  }
+  ponerMigas(migas: readonly { label: string }[]): void {
+    this.migas.push(migas);
+  }
+}

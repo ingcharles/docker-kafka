@@ -1,0 +1,67 @@
+@if (fachada.aviso(); as aviso) {
+  <p class="exito" role="status">{{ aviso }}</p>
+}
+@if (fachada.errorAccion(); as error) {
+  <p class="alerta" role="alert">{{ error }}</p>
+}
+@if (fachada.errorCarga(); as error) {
+  <p class="alerta" role="alert">{{ error }}</p>
+}
+
+<form class="filtros" id="frm-items-filtros" aria-label="Filtros de ítems" [formGroup]="filtros" (submit)="$event.preventDefault(); filtrar()">
+  <ui-campo-texto identificador="items-buscar" etiqueta="Buscar por código o descripción" tipo="search" formControlName="q" />
+  <ui-selector identificador="items-filtro-tipo" etiqueta="Tipo" [opciones]="opcionesFiltroTipo" formControlName="tipo" />
+  <ui-selector identificador="items-filtro-activo" etiqueta="Estado" [opciones]="opcionesFiltroActivo" formControlName="activo" />
+  <ui-selector identificador="items-filtro-stock" etiqueta="Solo stock bajo" [opciones]="opcionesSiNo" formControlName="stockBajo" />
+  <ui-boton identificador="items-filtrar" etiqueta="Aplicar los filtros" tipo="submit">Filtrar</ui-boton>
+</form>
+
+@if (fachada.puedeEscribir()) {
+  <div class="acciones">
+    <ui-boton identificador="items-nuevo" [etiqueta]="mostrandoFormulario() ? 'Cancelar el ítem' : 'Agregar un ítem'" (pulsado)="alternarFormulario()">{{ mostrandoFormulario() ? 'Cancelar' : 'Agregar ítem' }}</ui-boton>
+  </div>
+}
+
+@if (mostrandoFormulario()) {
+  <form class="formulario formulario-rejilla" id="frm-items-datos" aria-label="Datos del ítem" [formGroup]="formulario" (submit)="$event.preventDefault(); guardar()">
+    <ui-selector identificador="item-tipo" etiqueta="Tipo" [opciones]="opcionesTipo" formControlName="tipo" />
+    <ui-campo-texto identificador="item-codigo" etiqueta="Código principal" formControlName="codigoPrincipal" />
+    <ui-campo-texto identificador="item-codigo-auxiliar" etiqueta="Código auxiliar (opcional)" formControlName="codigoAuxiliar" />
+    <ui-campo-texto identificador="item-descripcion" etiqueta="Descripción" formControlName="descripcion" />
+    <ui-campo-texto identificador="item-precio" etiqueta="Precio unitario (USD, sin IVA)" tipo="number" modoEntrada="decimal" formControlName="precioUnitario" />
+    <ui-campo-texto identificador="item-unidad" etiqueta="Unidad de medida (opcional)" marcador="UNIDAD, KG, HORA…" formControlName="unidadMedida" />
+    <ui-selector identificador="item-categoria" etiqueta="Categoría" [opciones]="opcionesCategoria()" formControlName="categoriaId" />
+    <ui-selector identificador="item-iva" etiqueta="Tarifa de IVA" [opciones]="opcionesIva()" marcador="Elige la tarifa…" formControlName="codigoPorcentajeIva" />
+    <ui-selector identificador="item-ice" etiqueta="ICE" [opciones]="opcionesIce()" formControlName="codigoIce" />
+    <ui-selector identificador="item-irbpnr" etiqueta="IRBPNR" [opciones]="opcionesIrbpnr()" formControlName="codigoIrbpnr" />
+    @if (esProductoFormulario()) {
+      <ui-campo-texto identificador="item-stock-minimo" etiqueta="Stock mínimo (aviso de stock bajo)" tipo="number" modoEntrada="decimal" formControlName="stockMinimo" />
+      @if (!editando()) {
+        <ui-campo-texto identificador="item-cantidad-inicial" etiqueta="Cantidad inicial (opcional)" tipo="number" modoEntrada="decimal" formControlName="cantidadInicial" />
+        <ui-campo-texto identificador="item-costo-inicial" etiqueta="Costo unitario inicial" tipo="number" modoEntrada="decimal" formControlName="costoInicial" />
+      }
+    }
+    @if (editando()) {
+      <ui-selector identificador="item-activo" etiqueta="Estado" [opciones]="opcionesActivo" formControlName="activo" />
+    }
+    <div class="acciones">
+      <ui-boton identificador="item-guardar" etiqueta="Guardar el ítem" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar ítem</ui-boton>
+    </div>
+  </form>
+}
+
+<ui-tabla-paginada
+  identificador="items-tabla"
+  titulo="Ítems"
+  nombreArchivo="items"
+  textoVacio="No hay ítems con estos filtros."
+  [fachada]="fachada.items"
+  [columnas]="columnas()"
+  [acciones]="acciones()"
+/>
+
+@if (kardex.itemElegido(); as item) {
+  <micro-inventario-kardex [item]="item" (movido)="alMoverKardex()" />
+} @else if (kardex.errorAccion(); as error) {
+  <p class="alerta" role="alert">{{ error }}</p>
+}

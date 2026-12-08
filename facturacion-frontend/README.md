@@ -10,6 +10,9 @@ tiempo de ejecución según `shell-facturacion/public/mfes.json`. Código compar
 | administracion-accesos | 4202 | `micro-administracion-accesos/` | `<micro-administracion-accesos>`, ruta `/administracion-accesos` |
 | configuracion-empresa | 4203 | `micro-configuracion-empresa/` | `<micro-configuracion-empresa>`, ruta `/configuracion-empresa` |
 | plantillas-correo | 4204 | `micro-plantillas-correo/` | `<micro-plantillas-correo>`, ruta `/plantillas-correo` |
+| inventario | 4205 | `micro-inventario/` | `<micro-inventario>`, ruta `/inventario` |
+| emision-comprobantes | 4206 | `micro-emision-comprobantes/` | `<micro-emision-comprobantes>`, ruta `/emision-comprobantes` |
+| consulta-comprobantes | 4207 | `micro-consulta-comprobantes/` | `<micro-consulta-comprobantes>`, ruta `/consulta-comprobantes` |
 
 ## Comandos
 

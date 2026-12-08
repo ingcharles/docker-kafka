@@ -1,0 +1,41 @@
+@if (fachada.aviso(); as aviso) {
+  <p class="exito" role="status">{{ aviso }}</p>
+}
+@if (fachada.errorAccion(); as error) {
+  <p class="alerta" role="alert">{{ error }}</p>
+}
+
+<form class="filtros" id="frm-categorias-filtros" aria-label="Filtros de categorías" [formGroup]="filtros" (submit)="$event.preventDefault(); filtrar()">
+  <ui-campo-texto identificador="categorias-buscar" etiqueta="Buscar por nombre" tipo="search" formControlName="q" />
+  <ui-selector identificador="categorias-filtro-tipo" etiqueta="Para" [opciones]="opcionesFiltroTipo" formControlName="tipo" />
+  <ui-selector identificador="categorias-filtro-activa" etiqueta="Estado" [opciones]="opcionesFiltroActiva" formControlName="activa" />
+  <ui-boton identificador="categorias-filtrar" etiqueta="Aplicar los filtros" tipo="submit">Filtrar</ui-boton>
+</form>
+
+@if (fachada.puedeEscribir()) {
+  <div class="acciones">
+    <ui-boton identificador="categorias-nueva" [etiqueta]="mostrandoFormulario() ? 'Cancelar la categoría' : 'Agregar una categoría'" (pulsado)="alternarFormulario()">{{ mostrandoFormulario() ? 'Cancelar' : 'Agregar categoría' }}</ui-boton>
+  </div>
+}
+
+@if (mostrandoFormulario()) {
+  <form class="formulario" id="frm-categorias-datos" aria-label="Datos de la categoría" [formGroup]="formulario" (submit)="$event.preventDefault(); guardar()">
+    <ui-campo-texto identificador="categoria-nombre" etiqueta="Nombre" formControlName="nombre" />
+    <ui-selector identificador="categoria-tipo" etiqueta="Para" [opciones]="opcionesTipo" formControlName="tipo" />
+    <ui-campo-texto identificador="categoria-descripcion" etiqueta="Descripción (opcional)" formControlName="descripcion" />
+    @if (editando()) {
+      <ui-selector identificador="categoria-activa" etiqueta="Estado" [opciones]="opcionesActiva" formControlName="activa" />
+    }
+    <ui-boton identificador="categoria-guardar" etiqueta="Guardar la categoría" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar categoría</ui-boton>
+  </form>
+}
+
+<ui-tabla-paginada
+  identificador="categorias-tabla"
+  titulo="Categorías"
+  nombreArchivo="categorias"
+  textoVacio="No hay categorías con estos filtros."
+  [fachada]="fachada.categorias"
+  [columnas]="columnas"
+  [acciones]="acciones()"
+/>

@@ -1,0 +1,6 @@
+{
+  "apiUrl": "${API_URL}",
+  "apiSagasUrl": "${API_SAGAS_URL}",
+  "apiSriUrl": "${API_SRI_URL}",
+  "apiNotificacionesUrl": "${API_NOTIFICACIONES_URL}"
+}

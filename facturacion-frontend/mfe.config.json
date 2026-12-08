@@ -35,6 +35,24 @@
       "dir": "micro-plantillas-correo",
       "tag": "micro-plantillas-correo",
       "port": 4204
+    },
+    {
+      "name": "inventario",
+      "dir": "micro-inventario",
+      "tag": "micro-inventario",
+      "port": 4205
+    },
+    {
+      "name": "emision-comprobantes",
+      "dir": "micro-emision-comprobantes",
+      "tag": "micro-emision-comprobantes",
+      "port": 4206
+    },
+    {
+      "name": "consulta-comprobantes",
+      "dir": "micro-consulta-comprobantes",
+      "tag": "micro-consulta-comprobantes",
+      "port": 4207
     }
   ]
 }

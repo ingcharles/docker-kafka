@@ -1,0 +1,36 @@
+import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
+import { type ApplicationConfig, ErrorHandler, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
+import {
+  CATALOGO_TARIFAS, EMPRESA_ACTIVA, ESCRITURA_CATEGORIAS, ESCRITURA_ITEMS, ESCRITURA_KARDEX, LECTURA_CATEGORIAS, LECTURA_ITEMS,
+  LECTURA_KARDEX, SHELL,
+} from './aplicacion/puertos';
+import { CatalogoTarifasHttp } from './infraestructura/catalogo-tarifas-http/catalogo-tarifas-http';
+import { EmpresaActivaShell } from './infraestructura/empresa-activa-shell/empresa-activa-shell';
+import { interceptorAutenticacion, interceptorErrores, interceptorTrazas } from './infraestructura/interceptores/interceptores';
+import { ManejadorErrores } from './infraestructura/manejador-errores/manejador-errores';
+import { ShellNavegador } from './infraestructura/puente-shell/puente-shell';
+import { RepositorioCategoriasHttp } from './infraestructura/repositorio-categorias-http/repositorio-categorias-http';
+import { RepositorioItemsHttp } from './infraestructura/repositorio-items-http/repositorio-items-http';
+import { RepositorioKardexHttp } from './infraestructura/repositorio-kardex-http/repositorio-kardex-http';
+
+// Raíz de composición del micro: el único lugar que une cada puerto con su implementación.
+export const configuracionMicro: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideHttpClient(withFetch(), withInterceptors([interceptorTrazas, interceptorAutenticacion, interceptorErrores])),
+    { provide: ErrorHandler, useClass: ManejadorErrores },
+    { provide: LOCALE_ID, useValue: 'es-EC' },
+    RepositorioItemsHttp,
+    RepositorioCategoriasHttp,
+    RepositorioKardexHttp,
+    { provide: LECTURA_ITEMS, useExisting: RepositorioItemsHttp },
+    { provide: ESCRITURA_ITEMS, useExisting: RepositorioItemsHttp },
+    { provide: LECTURA_CATEGORIAS, useExisting: RepositorioCategoriasHttp },
+    { provide: ESCRITURA_CATEGORIAS, useExisting: RepositorioCategoriasHttp },
+    { provide: LECTURA_KARDEX, useExisting: RepositorioKardexHttp },
+    { provide: ESCRITURA_KARDEX, useExisting: RepositorioKardexHttp },
+    { provide: CATALOGO_TARIFAS, useClass: CatalogoTarifasHttp },
+    { provide: EMPRESA_ACTIVA, useClass: EmpresaActivaShell },
+    { provide: SHELL, useClass: ShellNavegador },
+  ],
+};

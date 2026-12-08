@@ -1,0 +1,6 @@
+{
+  "apiUrl": "http://localhost:8093/comprobantes/api/v1",
+  "apiSagasUrl": "http://localhost:8096/sagas/api/v1",
+  "apiSriUrl": "http://localhost:8094/sri/api/v1",
+  "apiNotificacionesUrl": "http://localhost:8095/notificaciones/api/v1"
+}

@@ -1,0 +1,24 @@
+/* Hoja de estilos general del micro: una sola para todos sus componentes (ninguno lleva .css propio).
+   Lo común (botones, avisos, formularios, tabla paginada) viene de la librería ui, que npm run sincronizar-ui copia
+   a src/app/compartido/ui; las reglas propias de este micro van debajo. */
+@import '../app/compartido/ui/estilos/general.css';
+
+/* Secciones de la factura */
+.seccion-factura { border: 1px solid var(--border); border-radius: var(--radius); padding: 0.75rem 1rem 1rem; margin: 0 0 1rem; }
+.seccion-factura legend { font-weight: 600; padding: 0 0.25rem; }
+.formulario.formulario-rejilla { max-width: none; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); align-items: end; }
+
+/* Filas editables (líneas, pagos, datos adicionales): los campos en una fila que se acomoda al ancho */
+.fila-editable { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: end; padding: 0.5rem 0; border-bottom: 1px solid var(--border); }
+.fila-editable > * { flex: 1 1 8rem; }
+.fila-editable > ui-boton, .fila-editable > .numero-fila { flex: 0 0 auto; }
+.numero-fila { font-weight: 600; min-width: 1.5rem; align-self: center; }
+.subtotal-fila { flex: 0 0 7rem; text-align: right; font-variant-numeric: tabular-nums; align-self: center; }
+
+/* Coincidencias de una búsqueda */
+.resultados-busqueda { list-style: none; padding: 0; margin: 0 0 0.75rem; display: grid; gap: 0.25rem; }
+
+/* Totales */
+.totales-factura { display: grid; grid-template-columns: max-content 8rem; gap: 0.25rem 1rem; justify-content: end; margin: 1rem 0; }
+.totales-factura dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.totales-factura .total { font-weight: 700; font-size: 1.1rem; }

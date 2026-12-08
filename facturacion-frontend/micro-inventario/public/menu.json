@@ -1,0 +1,6 @@
+{
+  "items": [
+    { "label": "Ítems y kárdex", "path": "items", "permission": "inventario:read" },
+    { "label": "Categorías", "path": "categorias", "permission": "inventario:read" }
+  ]
+}

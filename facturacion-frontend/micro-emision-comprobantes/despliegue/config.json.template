@@ -1,0 +1,5 @@
+{
+  "apiUrl": "${API_URL}",
+  "apiEmpresasUrl": "${API_EMPRESAS_URL}",
+  "apiInventarioUrl": "${API_INVENTARIO_URL}"
+}

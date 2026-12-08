@@ -275,7 +275,8 @@ Va en `PERMISOS_POR_ROL` (configuración del shell), no en el código. Cada fila
 
 ### 11.1 Entorno
 
-- **Node 24.15.0 ya está instalado con nvm, pero no activado**: falta `nvm use 24.15.0` y regenerar el proyecto de prueba con `--angular-version 22`.
+- **Node 24.15.0 portable** en `D:\inf_sri\PROYECTOS\PERSONALES\herramientas\node-v24.15.0-win-x64` (`nvm install` pide administrador): anteponerlo al `PATH` antes de `npm`. Con él, `comun`, `ui` y los 7 micros pasan lint, pruebas y build con Angular 22.
+- El generador (`add`) debería fijar las versiones de Angular del proyecto en lugar de tomar la última.
 - Generar los proyectos **fuera de `%TEMP%`**: ahí Windows bloquea el `esbuild.exe` (`spawnSync … EPERM`).
 
 ### 11.2 Skill `microfrontend-scaffold-mejorado`
@@ -300,8 +301,8 @@ Probado con Angular 21 (shell `facturacion` + micro `inventario`):
 | D2 | ✔ Resuelta: solo el super admin de la plataforma edita catálogos (falta la pantalla `micro-catalogos-sri`, con el token de plataforma) | 4 (B5) |
 | D3 | ✔ Aprobado y construido en el backend: clientes (B6), anulación (B7), reportes (B8), recuperar contraseña (B9) y resumen del inicio (B10); probados contra Postgres | 4 (B6–B10) |
 | D4 | ✔ Resuelta: `empresa.color1` y `empresa.color2` (ver sección 7) | 7 |
-| D5 | Aplicado de forma provisional: `API_BASE_URL` por servicio, directo en local y por gateway en pruebas y producción; se revisa cuando se decida WSO2 | 10 |
-| D6 | Recomendación: librería Angular compartida `@facturacion-frontend/ui` declarada como dependencia compartida de Native Federation (pendiente de confirmar) | 8 (tarea 9) |
+| D5 | ✔ Resuelta (2026-12-07): en local el navegador llama a cada servicio directo (una URL por servicio en `config.json`, CORS); en pruebas y producción, al gateway del mismo origen, donde WSO2 valida el JWT. Las URLs salen de variables de entorno (`API_*_URL`) al arrancar el contenedor | 10 |
+| D6 | ✔ Resuelta (2026-12-07): `ui` se empaqueta dentro de cada micro al compilar (copia con `npm run sincronizar-ui`); Native Federation solo comparte `@angular/*` y `rxjs`. Así cada micro se despliega solo, sin acoplar versiones de `ui` en tiempo de ejecución | 8 (tarea 9) |
 
 ### 11.4 Backend antes de construir
 
@@ -324,5 +325,16 @@ Comprobantes: `ventas`, `ventas-netas`, `ventas-por-cliente`, `ventas-por-item`,
 
 ## Hecho (2026-12-06, noche)
 - **`micro-administracion-accesos`** (`/administracion-accesos`): *Personas y permisos* (un ADMIN elige su empresa, agrega personas, cambia su rol, quita su acceso y gestiona sus excepciones CONCEDER/DENEGAR) y *Roles y permisos* (consulta de qué da cada rol; cambiarlo solo lo permite la API a un super administrador). Todo paginado y exportable. Menú y permisos en la migración V13 de identidad.
-- **Componentes comunes nuevos en `ui`:** `<ui-acciones-fila>` (acciones por fila como icono con tooltip; hasta 2 a la vista y, con más, la primera visible y el resto en el menú de tres puntos), `<ui-icono>` (catálogo de iconos; el nombre puede venir de la base), y `<ui-confirmacion>` + `ServicioConfirmacion` (diálogo nativo `<dialog>` que reemplaza a `confirm()`).
+- **Componentes comunes nuevos en `ui`:** `<ui-acciones-fila>` (acciones por fila como icono con tooltip; hasta 2 a la vista y, con más, todas agrupadas en un solo botón de tres puntos con submenú), `<ui-icono>` (catálogo de iconos; el nombre puede venir de la base), y `<ui-confirmacion>` + `ServicioConfirmacion` (diálogo nativo `<dialog>` que reemplaza a `confirm()`).
 - Pendiente: que el shell lea `GET /usuarios/me/menu` (con los iconos de la base) en lugar de `mfes.json`/`menu.json`; CRUD de módulos y opciones de menú; avisos tipo toast.
+
+## Hecho (2026-12-08)
+- **`micro-plantillas-correo`** (4204): pantallas reales de plantillas e historial.
+- **`micro-inventario`** (4205, `/inventario`): *Ítems y kárdex* (alta y edición con tarifa de IVA y categoría; kárdex de cada producto con entradas, ajustes y filtro por fechas) y *Categorías*. Menú en la migración V20 de identidad.
+- **`micro-emision-comprobantes`** (4206, `/emision-comprobantes`): *Nueva factura*. Cálculo exacto como el backend (`ConstructorDetalles`: BigInt, ICE porcentual o por unidad, IVA sobre base + ICE, IRBPNR fuera de la base, HALF_UP a centavos), validación de identificación igual que la API, pagos que deben cuadrar al centavo, campos adicionales, aviso extra en ambiente PRODUCCIÓN y `Idempotency-Key` (se conserva ante fallas de red, 408, 409 y 429; `Idempotency-Replayed` avisa de un envío repetido). Al emitir lleva al detalle en la consulta (`mfe:navigate` a otro micro). Menú en V21.
+- **`micro-consulta-comprobantes`** (4207, `/consulta-comprobantes`): listado con filtros en la API (texto, tipo, estado, fechas), descarga de RIDE y XML, y detalle con líneas, línea de tiempo de la saga, el envío al SRI y el correo, y acciones de recuperación: reenviar el correo (envía un correo real), reintentar la saga, reabrir la consulta de autorización (`ERROR_CONSULTA`) y registrar la anulación (solo ADMIN). Menú en V21.
+- `comun`: `armarPaginaEnMemoria` (las líneas de un comprobante usan la misma tabla paginada); fecha y hora en 24 h (`hourCycle: 'h23'`). `ui`: `<ui-area-texto>` (`txa-`), `tipo="date"` en `<ui-campo-texto>` y `descargarArchivo` con contenido binario. Plantillas del skill y de `tools/` actualizadas.
+- Presupuesto de estilos de componente en 8 kB (aviso) / 16 kB (error) en todas las apps y en el generador: con Shadow DOM la raíz lleva la hoja general completa.
+- `comprobantes-service` expone por CORS `Idempotency-Key` (petición) y `Idempotency-Replayed` y `Content-Disposition` (respuesta).
+- **Hueco en el backend:** `EmpresaResponse` no trae `agenteRetencion` ni `regimenRimpe`, así que la pantalla de factura no puede mostrar esas leyendas antes de emitir (el XML sí las lleva).
+- Sin probar en el navegador con los servicios reales: inventario, emisión y consulta (lint, pruebas y build en verde).

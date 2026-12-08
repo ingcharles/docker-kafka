@@ -1,6 +1,6 @@
 import type { AccionTabla } from './accion';
 
-/** Hasta este número de acciones se ven todas en la fila; con más, la primera queda a la vista y el resto va al menú. */
+/** Hasta este número de acciones se ven todas en la fila; con más, todas se agrupan en un solo botón con submenú. */
 export const MAXIMO_ACCIONES_VISIBLES = 2;
 
 export interface RepartoAcciones<T> {
@@ -8,10 +8,10 @@ export interface RepartoAcciones<T> {
   menu: readonly AccionTabla<T>[];
 }
 
-/** Decide qué acciones se pintan como botón y cuáles van en el menú de los tres puntos. */
+/** Decide si las acciones se pintan como botones sueltos o agrupadas en el menú de los tres puntos. */
 export function repartirAcciones<T>(acciones: readonly AccionTabla<T>[]): RepartoAcciones<T> {
   if (acciones.length <= MAXIMO_ACCIONES_VISIBLES) {
     return { directas: acciones, menu: [] };
   }
-  return { directas: acciones.slice(0, 1), menu: acciones.slice(1) };
+  return { directas: [], menu: acciones };
 }

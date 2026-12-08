@@ -3,6 +3,7 @@ export { crearErrorApi, ErrorApi, ESTADO_SIN_CONEXION, ESTADO_NO_AUTORIZADO, obt
 export { crearTraceparent } from './trazas';
 export { puede, PERMISO_TOTAL } from './permisos';
 export {
+  armarPaginaEnMemoria,
   armarParametros,
   convertirACsv,
   escaparValorCsv,

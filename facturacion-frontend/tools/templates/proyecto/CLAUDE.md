@@ -30,13 +30,13 @@ framework) y `ui/` (componentes comunes de Angular) los comparten. Generado y am
   `build`, `test`, `lint`, `start` y `dev:solo`). No se edita ni se versiona esa copia.
 
 ## Acciones, iconos y confirmaciones (regla del proyecto)
-- Las acciones por fila se declaran como `AccionTabla` (`etiqueta`, `icono`, `ejecutar`) y las pinta `<ui-acciones-fila>`: solo icono con la etiqueta como tooltip; hasta 2 a la vista y, con más, la primera visible y el resto en el menú de tres puntos. Nada de botones con texto dentro de una tabla.
+- Las acciones por fila se declaran como `AccionTabla` (`etiqueta`, `icono`, `ejecutar`) y las pinta `<ui-acciones-fila>`: solo icono con la etiqueta como tooltip; hasta 2 a la vista y, con más, todas agrupadas en un solo botón de tres puntos con submenú. Nada de botones con texto dentro de una tabla.
 - Iconos solo de `<ui-icono>` (catálogo en `ui/src/icono/iconos.ts`). Los del menú salen de `modulo.icono` y `opcion_menu.icono` en la base: el shell lee `GET /usuarios/me/menu?ruc=` (`rutaMenu` en `config.json`), muestra la empresa activa en la barra superior y entrega a los micros su token con `mfe:company-request`. El menú se administra en la pantalla "Menú y pantallas" del micro `administracion-accesos`.
 - Nunca `confirm()` ni `alert()`: se usa `ServicioConfirmacion.confirmar({ mensaje, etiquetaConfirmar, peligro })` y se pone `<ui-confirmacion />` una vez en el `raiz.html` del micro. Los avisos de resultado van en los bloques `.exito` y `.alerta` de la pantalla.
 
 ## Controles y accesibilidad (regla del proyecto)
-- En las pantallas se usan los componentes de `ui/` y no HTML plano: `<ui-boton>`, `<ui-campo-texto>`, `<ui-selector>`, `<ui-campo-contrasena>`, `<ui-tabla-paginada>`. Los campos son `ControlValueAccessor`: se usan con `formControlName` o `[formControl]`.
-- Todo control lleva `id` y `aria-label` (la `etiqueta` del componente). La pantalla indica solo la parte propia (`identificador="personas-agregar"`) y el componente antepone la abreviatura de su tipo: `btn-` botón, `txt-` campo de texto, `sel-` selector, `pwd-` contraseña, `tbl-` tabla, `acf-` acciones de fila, `dlg-` diálogo, `frm-` formulario y `sec-` sección (estos dos se escriben a mano en la pantalla: `id="frm-personas-alta"`). Sin `identificador`, el componente genera uno único (`btn-3`).
+- En las pantallas se usan los componentes de `ui/` y no HTML plano: `<ui-boton>`, `<ui-campo-texto>`, `<ui-selector>`, `<ui-area-texto>`, `<ui-campo-archivo>`, `<ui-campo-contrasena>`, `<ui-tabla-paginada>`. Los campos son `ControlValueAccessor`: se usan con `formControlName` o `[formControl]`.
+- Todo control lleva `id` y `aria-label` (la `etiqueta` del componente). La pantalla indica solo la parte propia (`identificador="personas-agregar"`) y el componente antepone la abreviatura de su tipo: `btn-` botón, `txt-` campo de texto, `txa-` área de texto, `fil-` campo de archivo, `sel-` selector, `pwd-` contraseña, `tbl-` tabla, `acf-` acciones de fila, `dlg-` diálogo, `frm-` formulario y `sec-` sección (estos dos se escriben a mano en la pantalla: `id="frm-personas-alta"`). Sin `identificador`, el componente genera uno único (`btn-3`).
 - Un control nuevo en `ui/` sigue lo mismo: constante `PREFIJO_*` en `identificador/identificador.ts`, `id` con `armarIdentificador` y `aria-label` obligatorio.
 
 ## Seguridad y configuración

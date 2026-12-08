@@ -1,0 +1,96 @@
+// Dobles en memoria de los puertos, SOLO para pruebas (no los importa la app). Cumplen el mismo contrato.
+import { ErrorApi, armarPaginaEnMemoria, type ConsultaPagina, type Pagina } from '@facturacion-frontend/comun';
+import type { DatosAnulacion, DetalleComprobante, EtapaXml, FiltrosComprobantes, ResumenComprobante } from '../dominio/comprobante/comprobante';
+import type { Historial } from '../dominio/historial/historial';
+import type { AccionesComprobante, Archivo, DescargaComprobantes, LecturaComprobantes, LecturaHistorial, Shell } from './puertos';
+
+const ESTADO_CONFLICTO = 409;
+
+export function crearComprobante(id: string, cambios: Partial<DetalleComprobante> = {}): DetalleComprobante {
+  return {
+    id, tipoComprobante: 'FACTURA', ambiente: 'PRUEBAS', establecimiento: '001', puntoEmision: '001', secuencial: `00000000${id}`,
+    claveAcceso: `0812202601${id}`, fechaEmision: '2026-12-08T15:00:00Z', compradorTipoIdentificacion: '05',
+    compradorIdentificacion: '1712345678', compradorRazonSocial: 'ANA PÉREZ', compradorCorreo: 'ana@example.com', importeTotal: 11.5,
+    estado: 'AUTORIZADO', numeroAutorizacion: '0812', fechaAutorizacion: '2026-12-08T15:00:04Z', motivoRechazo: null, anuladoEn: null,
+    motivoAnulacion: null, subtotalSinImpuestos: 10, totalDescuento: 0, compradorDireccion: null,
+    detalles: [
+      { id: `${id}-l1`, codigoPrincipal: 'TEC-1', descripcion: 'Teclado', cantidad: 1, precioUnitario: 10, descuento: 0, precioTotalSinImpuesto: 10, impuestos: [] },
+    ],
+    pagos: [{ formaPago: '01', total: 11.5, plazo: null, unidadTiempo: null }],
+    camposAdicionales: [],
+    ...cambios,
+  };
+}
+
+/** Simula comprobantes-service: filtra, corta por página y cambia el estado al anular (409 si no está autorizado). */
+export class ComprobantesEnMemoria implements LecturaComprobantes, DescargaComprobantes, AccionesComprobante {
+  readonly llamadas: string[] = [];
+  ultimosFiltros: FiltrosComprobantes = {};
+  constructor(private comprobantes: DetalleComprobante[] = [crearComprobante('1'), crearComprobante('2', { estado: 'NO_AUTORIZADO' })]) {}
+
+  async listar(consulta: ConsultaPagina, filtros: FiltrosComprobantes): Promise<Pagina<ResumenComprobante>> {
+    this.ultimosFiltros = filtros;
+    return armarPaginaEnMemoria(this.comprobantes.filter((c) => !filtros.estado || c.estado === filtros.estado), consulta);
+  }
+
+  async obtener(id: string): Promise<DetalleComprobante | null> {
+    return this.comprobantes.find((c) => c.id === id) ?? null;
+  }
+
+  async descargarXml(id: string, etapa: EtapaXml): Promise<Archivo> {
+    this.llamadas.push(`xml:${id}:${etapa}`);
+    return { nombre: `${id}.xml`, tipo: 'application/xml', contenido: new Blob(['<factura/>']) };
+  }
+
+  async descargarRide(id: string): Promise<Archivo> {
+    this.llamadas.push(`ride:${id}`);
+    return { nombre: `${id}.pdf`, tipo: 'application/pdf', contenido: new Blob(['%PDF']) };
+  }
+
+  async reenviarCorreo(id: string): Promise<void> {
+    this.llamadas.push(`correo:${id}`);
+  }
+
+  async anular(id: string, datos: DatosAnulacion): Promise<void> {
+    const comprobante = await this.obtener(id);
+    if (comprobante?.estado !== 'AUTORIZADO' && comprobante?.estado !== 'NOTIFICADO') {
+      throw new ErrorApi(ESTADO_CONFLICTO, 'COMP-409', 'El comprobante no está autorizado por el SRI');
+    }
+    this.llamadas.push(`anular:${id}:${datos.motivo}`);
+    this.comprobantes = this.comprobantes.map((c) => (c.id === id ? { ...c, estado: 'ANULADO', motivoAnulacion: datos.motivo } : c));
+  }
+
+  async reintentar(id: string): Promise<void> {
+    this.llamadas.push(`reintentar:${id}`);
+  }
+
+  async reabrirConsulta(id: string): Promise<void> {
+    this.llamadas.push(`reabrir:${id}`);
+  }
+}
+
+export class HistorialEnMemoria implements LecturaHistorial {
+  falla: unknown = null;
+  constructor(private readonly historial: Historial = { saga: null, envio: null, notificacion: null }) {}
+  async obtener(): Promise<Historial> {
+    if (this.falla) {
+      throw this.falla;
+    }
+    return this.historial;
+  }
+}
+
+export class ShellEnMemoria implements Shell {
+  readonly navegaciones: string[] = [];
+  readonly migas: (readonly { label: string }[])[] = [];
+  constructor(private readonly permisos: readonly string[] | null = null) {}
+  async obtenerPermisos(): Promise<readonly string[] | null> {
+    return this.permisos;
+  }
+  navegar(ruta: string): void {
+    this.navegaciones.push(ruta);
+  }
+  ponerMigas(migas: readonly { label: string }[]): void {
+    this.migas.push(migas);
+  }
+}

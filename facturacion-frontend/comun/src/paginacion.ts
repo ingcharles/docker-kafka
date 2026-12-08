@@ -46,6 +46,22 @@ export function normalizarConsulta(consulta: Partial<ConsultaPagina>): ConsultaP
   return consulta.sort ? { page, limit, sort: consulta.sort } : { page, limit };
 }
 
+/**
+ * Una página de una lista que ya está en memoria (p. ej. las líneas de un comprobante que llegaron con él), con la
+ * misma forma que responde la API: así se muestra y exporta con la misma tabla paginada. No ordena.
+ */
+export function armarPaginaEnMemoria<T>(elementos: readonly T[], consulta: Partial<ConsultaPagina>): Pagina<T> {
+  const { page, limit } = normalizarConsulta(consulta);
+  const inicio = page * limit;
+  return {
+    items: elementos.slice(inicio, inicio + limit),
+    page,
+    limit,
+    total: elementos.length,
+    totalPages: Math.ceil(elementos.length / limit),
+  };
+}
+
 /** Arma `page`, `limit` y `sort` más los filtros que tengan valor (los vacíos no se envían). */
 export function armarParametros(
   consulta: Partial<ConsultaPagina>,

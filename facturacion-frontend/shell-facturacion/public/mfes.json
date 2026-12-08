@@ -26,5 +26,26 @@
     "permission": "plantillas-correo:access",
     "menu": "http://localhost:4204/menu.json",
     "remoteEntry": "http://localhost:4204/remoteEntry.json"
+  },
+  "inventario": {
+    "label": "Inventario",
+    "tag": "micro-inventario",
+    "permission": "inventario:access",
+    "menu": "http://localhost:4205/menu.json",
+    "remoteEntry": "http://localhost:4205/remoteEntry.json"
+  },
+  "emision-comprobantes": {
+    "label": "Emision Comprobantes",
+    "tag": "micro-emision-comprobantes",
+    "permission": "emision-comprobantes:access",
+    "menu": "http://localhost:4206/menu.json",
+    "remoteEntry": "http://localhost:4206/remoteEntry.json"
+  },
+  "consulta-comprobantes": {
+    "label": "Consulta Comprobantes",
+    "tag": "micro-consulta-comprobantes",
+    "permission": "consulta-comprobantes:access",
+    "menu": "http://localhost:4207/menu.json",
+    "remoteEntry": "http://localhost:4207/remoteEntry.json"
   }
 }

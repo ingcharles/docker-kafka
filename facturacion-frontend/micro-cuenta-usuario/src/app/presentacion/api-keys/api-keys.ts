@@ -1,11 +1,11 @@
 import { Component, type OnInit, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { formatearFecha } from '@facturacion-frontend/comun';
 import { Boton, CampoTexto, ServicioConfirmacion, TablaPaginada, type AccionTabla, type ColumnaTabla } from '@facturacion-frontend/ui';
 import { FachadaCuenta } from '../../aplicacion/fachada-cuenta/fachada-cuenta';
 import { TEXTO_VIGENTE, describirAlcance, describirEstado, type ApiKey } from '../../dominio/cuenta/cuenta';
 import { EXPIRACION_POR_DEFECTO_DIAS } from '../../dominio/formularios/formularios';
-
-const FORMATO_FECHA = new Intl.DateTimeFormat('es-EC', { dateStyle: 'medium', timeZone: 'America/Guayaquil' });
+
 const CONFIRMAR_REVOCAR = '¿Revocar esta api-key? Las integraciones que la usan dejarán de funcionar.';
 
 // Pantalla contenedora: filtros, columnas, formulario de alta y acciones; la paginación, el orden y la exportación son comunes.
@@ -34,8 +34,8 @@ export class ApiKeys implements OnInit {
     { titulo: 'RUC', valor: (apiKey) => apiKey.ruc, campoOrden: 'ruc' },
     { titulo: 'Rol', valor: (apiKey) => apiKey.rol },
     { titulo: 'Alcance', valor: (apiKey) => describirAlcance(apiKey.establecimiento, apiKey.puntoEmision) },
-    { titulo: 'Creada', valor: (apiKey) => FORMATO_FECHA.format(new Date(apiKey.fechaCreacion)), campoOrden: 'fechaCreacion' },
-    { titulo: 'Vence', valor: (apiKey) => FORMATO_FECHA.format(new Date(apiKey.fechaExpiracion)), campoOrden: 'fechaExpiracion' },
+    { titulo: 'Creada', valor: (apiKey) => formatearFecha(apiKey.fechaCreacion), campoOrden: 'fechaCreacion' },
+    { titulo: 'Vence', valor: (apiKey) => formatearFecha(apiKey.fechaExpiracion), campoOrden: 'fechaExpiracion' },
     { titulo: 'Estado', valor: (apiKey) => describirEstado(apiKey) },
   ];
 

@@ -1,0 +1,8 @@
+#!/bin/sh
+# Valores por defecto de las variables de entorno (se carga antes de generar nginx y los JSON).
+# Cada ambiente los reemplaza con sus variables (ConfigMap en Kubernetes, env_file en compose).
+export API_URL="${API_URL:-}"
+export API_SAGAS_URL="${API_SAGAS_URL:-}"
+export API_SRI_URL="${API_SRI_URL:-}"
+export API_NOTIFICACIONES_URL="${API_NOTIFICACIONES_URL:-}"
+export ORIGEN_SHELL="${ORIGEN_SHELL:-*}"

@@ -7,8 +7,8 @@ import { repartirAcciones } from './reparto';
 const SEPARACION_MENU_PX = 4;
 
 /**
- * Acciones de una fila: botones de solo icono con el texto como tooltip. Con dos o menos se ven todas; con más, la
- * primera queda a la vista y las demás se despliegan en un menú que abre el botón de tres puntos. El menú se cierra
+ * Acciones de una fila: botones de solo icono con el texto como tooltip. Con dos o menos se ven todas; con más, todas
+ * se agrupan en un solo botón de tres puntos que despliega el submenú. El menú se cierra
  * con Escape, al pulsar fuera, al elegir una acción y al cambiar el tamaño de la ventana.
  */
 @Component({

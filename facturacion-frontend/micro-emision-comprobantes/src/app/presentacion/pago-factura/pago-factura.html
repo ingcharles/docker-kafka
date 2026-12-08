@@ -1,0 +1,11 @@
+<div class="fila-editable" role="group" [attr.aria-label]="'Forma de pago ' + numero()" [formGroup]="formulario">
+  <ui-selector [identificador]="prefijo() + '-forma'" etiqueta="Forma de pago" [opciones]="opcionesForma()" marcador="Elige…" formControlName="formaPago" />
+  <ui-campo-texto [identificador]="prefijo() + '-valor'" etiqueta="Valor (USD)" tipo="number" modoEntrada="decimal" formControlName="total" />
+  <ui-campo-texto [identificador]="prefijo() + '-plazo'" etiqueta="Plazo (si es a crédito)" modoEntrada="decimal" formControlName="plazo" />
+  <ui-campo-texto [identificador]="prefijo() + '-unidad'" etiqueta="Unidad del plazo" marcador="dias, meses" formControlName="unidadTiempo" />
+  @if (!unica()) {
+    <ui-boton [identificador]="prefijo() + '-quitar'" [etiqueta]="'Quitar la forma de pago ' + numero()" variante="secundario" (pulsado)="fachada.quitarPago(pago().clave)">
+      <ui-icono nombre="eliminar" />
+    </ui-boton>
+  }
+</div>

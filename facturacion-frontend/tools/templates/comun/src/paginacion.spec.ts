@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  armarPaginaEnMemoria,
   armarParametros,
   convertirACsv,
   escaparValorCsv,
@@ -129,5 +130,14 @@ describe('convertirACsv', () => {
     expect(escaparValorCsv(new Date('2026-12-06T10:00:00Z'))).toBe('2026-12-06T10:00:00.000Z');
     expect(escaparValorCsv(undefined)).toBe('');
     expect(escaparValorCsv('a\nb')).toBe('"a\nb"');
+  });
+});
+
+describe('armarPaginaEnMemoria', () => {
+  it('deberia cortar la lista como lo hace la API', () => {
+    const elementos = [1, 2, 3, 4, 5];
+    expect(armarPaginaEnMemoria(elementos, { page: 1, limit: 2 })).toEqual({ items: [3, 4], page: 1, limit: 2, total: 5, totalPages: 3 });
+    expect(armarPaginaEnMemoria(elementos, { page: 9, limit: 2 }).items).toEqual([]);
+    expect(armarPaginaEnMemoria([], {})).toEqual({ items: [], page: 0, limit: 10, total: 0, totalPages: 0 });
   });
 });

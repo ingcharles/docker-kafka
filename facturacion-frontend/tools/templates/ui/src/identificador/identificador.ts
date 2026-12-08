@@ -4,6 +4,8 @@
  */
 export const PREFIJO_BOTON = 'btn';
 export const PREFIJO_CAMPO_TEXTO = 'txt';
+export const PREFIJO_AREA_TEXTO = 'txa';
+export const PREFIJO_CAMPO_ARCHIVO = 'fil';
 export const PREFIJO_SELECTOR = 'sel';
 export const PREFIJO_CAMPO_CONTRASENA = 'pwd';
 export const PREFIJO_TABLA = 'tbl';

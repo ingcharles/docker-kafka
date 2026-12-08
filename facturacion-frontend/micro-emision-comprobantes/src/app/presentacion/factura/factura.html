@@ -1,0 +1,68 @@
+@if (fachada.errorCarga(); as error) {
+  <p class="alerta" role="alert">{{ error }}</p>
+}
+
+@if (fachada.emitido(); as emitido) {
+  <section id="sec-factura-emitida" aria-label="Factura emitida">
+    <p class="exito" role="status">{{ fachada.aviso() }}</p>
+    <p>Factura <strong>{{ emitido.numero }}</strong> por <strong>{{ dinero(emitido.importeTotal) }}</strong> · estado {{ emitido.estado }}.</p>
+    <div class="acciones">
+      <ui-boton identificador="factura-ver-consulta" etiqueta="Ver la factura en la consulta de comprobantes" (pulsado)="fachada.verEnConsulta()">Ver en la consulta</ui-boton>
+      <ui-boton identificador="factura-nueva" etiqueta="Empezar otra factura" variante="secundario" (pulsado)="fachada.nuevaFactura()">Nueva factura</ui-boton>
+    </div>
+  </section>
+} @else if (fachada.empresa(); as empresa) {
+  @if (!fachada.puedeEscribir()) {
+    <p class="alerta" role="alert">Tu acceso a esta empresa no permite emitir comprobantes.</p>
+  }
+
+  <fieldset id="sec-factura-emisor" class="seccion-factura">
+    <legend>Emisor · {{ empresa.razonSocial }} · RUC {{ empresa.ruc }} · ambiente {{ empresa.ambiente }}</legend>
+    <div class="formulario formulario-rejilla">
+      <ui-selector identificador="factura-establecimiento" etiqueta="Establecimiento" [opciones]="opcionesEstablecimiento()" marcador="Elige…" [formControl]="establecimiento" />
+      <ui-selector identificador="factura-punto" etiqueta="Punto de emisión" [opciones]="opcionesPunto()" marcador="Elige…" [formControl]="puntoEmision" />
+    </div>
+  </fieldset>
+
+  <micro-emision-comprobantes-comprador-factura />
+  <micro-emision-comprobantes-lineas-factura />
+
+  <fieldset id="sec-factura-pagos" class="seccion-factura">
+    <legend>Formas de pago</legend>
+    @for (pago of fachada.pagosEfectivos(); track pago.clave; let indice = $index) {
+      <micro-emision-comprobantes-pago-factura [pago]="pago" [numero]="indice + 1" [unica]="fachada.pagosEfectivos().length === 1" />
+    }
+    @if (fachada.pagosEfectivos().length > 1) {
+      <p class="nota" aria-live="polite">Por asignar: {{ dinero(fachada.porAsignar()) }}</p>
+    }
+    <ui-boton identificador="factura-agregar-pago" etiqueta="Agregar otra forma de pago" variante="secundario" (pulsado)="fachada.agregarPago()">Otra forma de pago</ui-boton>
+  </fieldset>
+
+  <fieldset id="sec-factura-adicionales" class="seccion-factura">
+    <legend>Información adicional (opcional)</legend>
+    @for (campo of fachada.adicionales(); track campo.clave; let indice = $index) {
+      <micro-emision-comprobantes-adicional-factura [campo]="campo" [numero]="indice + 1" />
+    }
+    <ui-boton identificador="factura-agregar-adicional" etiqueta="Agregar información adicional" variante="secundario" (pulsado)="fachada.agregarAdicional()">Agregar dato</ui-boton>
+  </fieldset>
+
+  <dl id="sec-factura-totales" class="totales-factura" aria-label="Totales de la factura">
+    <dt>Subtotal sin impuestos</dt><dd>{{ dinero(fachada.totales().subtotalSinImpuestos) }}</dd>
+    <dt>Descuento</dt><dd>{{ dinero(fachada.totales().totalDescuento) }}</dd>
+    @if (fachada.totales().totalIce > 0) {
+      <dt>ICE</dt><dd>{{ dinero(fachada.totales().totalIce) }}</dd>
+    }
+    <dt>IVA</dt><dd>{{ dinero(fachada.totales().totalIva) }}</dd>
+    @if (fachada.totales().totalIrbpnr > 0) {
+      <dt>IRBPNR</dt><dd>{{ dinero(fachada.totales().totalIrbpnr) }}</dd>
+    }
+    <dt class="total">Total</dt><dd class="total">{{ dinero(fachada.totales().importeTotal) }}</dd>
+  </dl>
+
+  @if (fachada.errorAccion(); as error) {
+    <p class="alerta" role="alert">{{ error }}</p>
+  }
+  <div class="acciones">
+    <ui-boton identificador="factura-emitir" etiqueta="Emitir la factura" [deshabilitado]="fachada.ocupado() || !fachada.puedeEscribir()" (pulsado)="emitir()">Emitir factura</ui-boton>
+  </div>
+}

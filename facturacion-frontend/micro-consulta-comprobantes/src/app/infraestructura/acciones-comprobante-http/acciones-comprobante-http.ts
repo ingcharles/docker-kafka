@@ -1,0 +1,35 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import type { AccionesComprobante } from '../../aplicacion/puertos';
+import type { DatosAnulacion } from '../../dominio/comprobante/comprobante';
+import { obtenerConfiguracion } from '../configuracion/configuracion';
+
+const SIN_CUERPO = null;
+
+// Acciones sobre un comprobante emitido; cada una va al servicio que la resuelve.
+@Injectable()
+export class AccionesComprobanteHttp implements AccionesComprobante {
+  private readonly http = inject(HttpClient);
+
+  async reenviarCorreo(id: string): Promise<void> {
+    const { apiUrl } = await obtenerConfiguracion();
+    await firstValueFrom(this.http.post<unknown>(`${apiUrl}/comprobantes/${encodeURIComponent(id)}/reenviar-correo`, SIN_CUERPO));
+  }
+
+  async anular(id: string, datos: DatosAnulacion): Promise<void> {
+    const { apiUrl } = await obtenerConfiguracion();
+    const cuerpo = { motivo: datos.motivo.trim(), fechaAnulacion: datos.fechaAnulacion || null };
+    await firstValueFrom(this.http.post<unknown>(`${apiUrl}/comprobantes/${encodeURIComponent(id)}/anulacion`, cuerpo));
+  }
+
+  async reintentar(id: string): Promise<void> {
+    const { apiSagasUrl } = await obtenerConfiguracion();
+    await firstValueFrom(this.http.post<unknown>(`${apiSagasUrl}/${encodeURIComponent(id)}/retry`, SIN_CUERPO));
+  }
+
+  async reabrirConsulta(id: string): Promise<void> {
+    const { apiSriUrl } = await obtenerConfiguracion();
+    await firstValueFrom(this.http.post<unknown>(`${apiSriUrl}/envios/comprobante/${encodeURIComponent(id)}/reabrir-consulta`, SIN_CUERPO));
+  }
+}

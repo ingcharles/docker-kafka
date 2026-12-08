@@ -1,0 +1,17 @@
+/* Hoja de estilos general del micro: una sola para todos sus componentes (ninguno lleva .css propio).
+   Lo común (botones, avisos, formularios, tabla paginada) viene de la librería ui, que npm run sincronizar-ui copia
+   a src/app/compartido/ui; las reglas propias de este micro van debajo. */
+@import '../app/compartido/ui/estilos/general.css';
+
+/* Datos del comprobante: rótulo y valor en dos columnas */
+.datos-comprobante { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; margin: 0 0 1rem; }
+.datos-comprobante dd { margin: 0; }
+.datos-comprobante .clave { font-family: ui-monospace, monospace; word-break: break-all; }
+
+/* Línea de tiempo del historial */
+.linea-tiempo { list-style: none; padding: 0; margin: 0; border-left: 2px solid var(--border); }
+.linea-tiempo li { display: grid; grid-template-columns: 11rem 5rem 1fr; gap: 0.5rem; padding: 0.35rem 0 0.35rem 0.75rem; }
+.linea-tiempo time { font-variant-numeric: tabular-nums; }
+.linea-tiempo .origen { font-weight: 600; }
+
+#sec-detalle-historial { margin-top: 1.5rem; }

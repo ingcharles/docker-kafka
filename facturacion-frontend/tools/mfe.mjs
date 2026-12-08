@@ -22,7 +22,9 @@ const SHELL_POR_DEFECTO = 'principal';
 const PUERTO_SHELL = 4200;
 const PUERTO_API_EJEMPLO = 4000;
 const COBERTURA_MINIMA = 80;
-const PRESUPUESTO_ESTILO_SHELL = { aviso: '8kB', error: '16kB' };
+// Presupuesto de estilos por componente. Con Shadow DOM el componente raíz de cada app lleva toda su hoja general (la de
+// ui más la propia), así que el límite de 4 kB que trae Angular mide la hoja completa y no un componente suelto.
+const PRESUPUESTO_ESTILO_HOJA_GENERAL = { aviso: '8kB', error: '16kB' };
 const NOMBRE_VALIDO = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 const PREFIJOS_RESERVADOS = ['micro-', 'shell-'];
 
@@ -169,12 +171,11 @@ function configurarAngularJson(carpetaApp, tipo) {
     produccion.optimization = { scripts: true, styles: { minify: true, inlineCritical: false }, fonts: true };
     // ua-parser-js (dependencia de Grafana Faro) aún se publica como CommonJS.
     proyecto.architect.build.options.allowedCommonJsDependencies = ['ua-parser-js'];
-    // El marco del shell (menú, migas, tema) supera el presupuesto de 4 kB que trae Angular por componente.
-    for (const presupuesto of produccion.budgets ?? []) {
-      if (presupuesto.type === 'anyComponentStyle') {
-        presupuesto.maximumWarning = PRESUPUESTO_ESTILO_SHELL.aviso;
-        presupuesto.maximumError = PRESUPUESTO_ESTILO_SHELL.error;
-      }
+  }
+  for (const presupuesto of produccion.budgets ?? []) {
+    if (presupuesto.type === 'anyComponentStyle') {
+      presupuesto.maximumWarning = PRESUPUESTO_ESTILO_HOJA_GENERAL.aviso;
+      presupuesto.maximumError = PRESUPUESTO_ESTILO_HOJA_GENERAL.error;
     }
   }
   proyecto.architect.test.options = {

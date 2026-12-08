@@ -3,6 +3,18 @@ export { crearErrorApi, ErrorApi, ESTADO_SIN_CONEXION, ESTADO_NO_AUTORIZADO, obt
 export { crearTraceparent } from './trazas';
 export { puede, PERMISO_TOTAL } from './permisos';
 export {
+  DECIMALES_DINERO,
+  formatearDinero,
+  formatearFecha,
+  formatearFechaHora,
+  IDIOMA_ECUADOR,
+  MONEDA_ECUADOR,
+  obtenerHoyEcuador,
+  redondearDinero,
+  ZONA_HORARIA_ECUADOR,
+} from './formato-ecuador';
+export {
+  armarPaginaEnMemoria,
   armarParametros,
   convertirACsv,
   escaparValorCsv,

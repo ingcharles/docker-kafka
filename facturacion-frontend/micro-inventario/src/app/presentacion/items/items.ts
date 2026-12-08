@@ -1,0 +1,206 @@
+import { Component, type OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { formatearDinero } from '@facturacion-frontend/comun';
+import { Boton, CampoTexto, Selector, TablaPaginada, type AccionTabla, type ColumnaTabla, type OpcionSelector } from '@facturacion-frontend/ui';
+import { FachadaItems } from '../../aplicacion/fachada-items/fachada-items';
+import { FachadaKardex } from '../../aplicacion/fachada-kardex/fachada-kardex';
+import { admiteTipo } from '../../dominio/categoria/categoria';
+import {
+  TIPOS_ITEM, esProducto, obtenerNombreTipoItem, tieneStockBajo, type CambiosItem, type FiltrosItems, type Item, type TipoItem,
+} from '../../dominio/item/item';
+import { IMPUESTO_ICE, IMPUESTO_IRBPNR, IMPUESTO_IVA, describirCodigoIva, describirTarifa, filtrarPorImpuesto } from '../../dominio/tarifa/tarifa';
+import { Kardex } from '../kardex/kardex';
+
+const TODOS = '';
+const SI = 'si';
+const NO = 'no';
+
+// Pantalla "Ítems": listado con filtros, alta y edición, y el kárdex del producto elegido.
+@Component({
+  selector: 'micro-inventario-items',
+  imports: [Boton, CampoTexto, Kardex, ReactiveFormsModule, Selector, TablaPaginada],
+  templateUrl: './items.html',
+})
+export class Items implements OnInit {
+  protected readonly fachada = inject(FachadaItems);
+  protected readonly kardex = inject(FachadaKardex);
+
+  protected readonly opcionesTipo: readonly OpcionSelector[] = TIPOS_ITEM.map((tipo) => ({ valor: tipo, texto: obtenerNombreTipoItem(tipo) }));
+  protected readonly opcionesFiltroTipo: readonly OpcionSelector[] = [{ valor: TODOS, texto: 'Todos' }, ...this.opcionesTipo];
+  protected readonly opcionesFiltroActivo: readonly OpcionSelector[] = [
+    { valor: TODOS, texto: 'Todos' },
+    { valor: SI, texto: 'Activos' },
+    { valor: NO, texto: 'Inactivos' },
+  ];
+  protected readonly opcionesSiNo: readonly OpcionSelector[] = [
+    { valor: NO, texto: 'No' },
+    { valor: SI, texto: 'Sí' },
+  ];
+  protected readonly opcionesActivo: readonly OpcionSelector[] = [
+    { valor: SI, texto: 'Activo' },
+    { valor: NO, texto: 'Inactivo' },
+  ];
+  protected readonly opcionesIva = computed<readonly OpcionSelector[]>(() =>
+    filtrarPorImpuesto(this.fachada.tarifas(), IMPUESTO_IVA).map((tarifa) => ({ valor: tarifa.codigoPorcentaje, texto: describirTarifa(tarifa) })),
+  );
+  protected readonly opcionesIce = computed<readonly OpcionSelector[]>(() => [
+    { valor: '', texto: 'Sin ICE' },
+    ...filtrarPorImpuesto(this.fachada.tarifas(), IMPUESTO_ICE).map((tarifa) => ({ valor: tarifa.codigoPorcentaje, texto: describirTarifa(tarifa) })),
+  ]);
+  protected readonly opcionesIrbpnr = computed<readonly OpcionSelector[]>(() => [
+    { valor: '', texto: 'Sin IRBPNR' },
+    ...filtrarPorImpuesto(this.fachada.tarifas(), IMPUESTO_IRBPNR).map((tarifa) => ({ valor: tarifa.codigoPorcentaje, texto: describirTarifa(tarifa) })),
+  ]);
+
+  protected readonly filtros = new FormGroup({
+    q: new FormControl('', { nonNullable: true }),
+    tipo: new FormControl(TODOS, { nonNullable: true }),
+    activo: new FormControl(TODOS, { nonNullable: true }),
+    stockBajo: new FormControl(NO, { nonNullable: true }),
+  });
+
+  protected readonly editando = signal<Item | null>(null);
+  protected readonly mostrandoFormulario = signal(false);
+  protected readonly formulario = new FormGroup({
+    tipo: new FormControl<string>('PRODUCTO', { nonNullable: true }),
+    codigoPrincipal: new FormControl('', { nonNullable: true }),
+    codigoAuxiliar: new FormControl('', { nonNullable: true }),
+    descripcion: new FormControl('', { nonNullable: true }),
+    precioUnitario: new FormControl<number | null>(null),
+    unidadMedida: new FormControl('', { nonNullable: true }),
+    categoriaId: new FormControl('', { nonNullable: true }),
+    codigoPorcentajeIva: new FormControl('', { nonNullable: true }),
+    codigoIce: new FormControl('', { nonNullable: true }),
+    codigoIrbpnr: new FormControl('', { nonNullable: true }),
+    stockMinimo: new FormControl<number | null>(null),
+    cantidadInicial: new FormControl<number | null>(null),
+    costoInicial: new FormControl<number | null>(null),
+    activo: new FormControl(SI, { nonNullable: true }),
+  });
+  /** El tipo elegido en el formulario decide qué categorías se ofrecen y si se piden existencias iniciales. */
+  private readonly tipoFormulario = signal<TipoItem>('PRODUCTO');
+  protected readonly esProductoFormulario = computed(() => this.tipoFormulario() === 'PRODUCTO');
+  protected readonly opcionesCategoria = computed<readonly OpcionSelector[]>(() => [
+    { valor: '', texto: 'Sin categoría' },
+    ...this.fachada
+      .categoriasActivas()
+      .filter((categoria) => admiteTipo(categoria, this.tipoFormulario()))
+      .map((categoria) => ({ valor: categoria.id, texto: categoria.nombre })),
+  ]);
+
+  protected readonly columnas = computed<readonly ColumnaTabla<Item>[]>(() => {
+    const tarifas = this.fachada.tarifas();
+    return [
+      { titulo: 'Código', valor: (item) => item.codigoPrincipal, campoOrden: 'codigoPrincipal' },
+      { titulo: 'Descripción', valor: (item) => item.descripcion, campoOrden: 'descripcion' },
+      { titulo: 'Tipo', valor: (item) => obtenerNombreTipoItem(item.tipo) },
+      { titulo: 'Precio', valor: (item) => formatearDinero(item.precioUnitario), campoOrden: 'precioUnitario' },
+      { titulo: 'IVA', valor: (item) => describirCodigoIva(tarifas, item.codigoPorcentajeIva) },
+      {
+        titulo: 'Disponible',
+        valor: (item) => (esProducto(item) ? `${item.cantidadDisponible}${tieneStockBajo(item) ? ' (stock bajo)' : ''}` : '—'),
+        campoOrden: 'cantidadDisponible',
+      },
+      { titulo: 'Estado', valor: (item) => (item.activo ? 'Activo' : 'Inactivo') },
+    ];
+  });
+
+  protected readonly acciones = computed<readonly AccionTabla<Item>[]>(() => [
+    { etiqueta: 'Ver el kárdex', icono: 'inventario', visible: (item) => esProducto(item), ejecutar: (item) => void this.kardex.elegir(item) },
+    ...(this.fachada.puedeEscribir()
+      ? [{ etiqueta: 'Editar el ítem', icono: 'editar' as const, ejecutar: (item: Item) => this.editar(item) }]
+      : []),
+  ]);
+
+  constructor() {
+    this.formulario.controls.tipo.valueChanges.pipe(takeUntilDestroyed()).subscribe((tipo) => this.tipoFormulario.set(tipo as TipoItem));
+  }
+
+  ngOnInit(): void {
+    this.fachada.limpiarMensajes();
+    this.fachada.mostrarMigas(null);
+    void this.fachada.cargarPermisos();
+    void this.kardex.cargarPermisos();
+    void this.fachada.cargar();
+  }
+
+  protected filtrar(): void {
+    const { q, tipo, activo, stockBajo } = this.filtros.getRawValue();
+    const filtros: FiltrosItems = {
+      ...(q.trim() ? { q: q.trim() } : {}),
+      ...(tipo ? { tipo: tipo as TipoItem } : {}),
+      ...(activo ? { activo: activo === SI } : {}),
+      ...(stockBajo === SI ? { stockBajo: true } : {}),
+    };
+    void this.fachada.filtrar(filtros);
+  }
+
+  protected alternarFormulario(): void {
+    this.editando.set(null);
+    this.formulario.reset({ tipo: 'PRODUCTO', activo: SI, codigoPorcentajeIva: this.opcionesIva()[0]?.valor ?? '' });
+    this.formulario.controls.tipo.enable();
+    this.formulario.controls.codigoPrincipal.enable();
+    this.formulario.controls.codigoAuxiliar.enable();
+    this.mostrandoFormulario.update((visible) => !visible);
+  }
+
+  protected async guardar(): Promise<void> {
+    const valor = this.formulario.getRawValue();
+    const cambios: CambiosItem = {
+      categoriaId: valor.categoriaId === '' ? null : valor.categoriaId,
+      descripcion: valor.descripcion,
+      precioUnitario: valor.precioUnitario,
+      unidadMedida: valor.unidadMedida,
+      stockMinimo: valor.stockMinimo,
+      activo: valor.activo === SI,
+      codigoPorcentajeIva: valor.codigoPorcentajeIva,
+      codigoIce: valor.codigoIce,
+      codigoIrbpnr: valor.codigoIrbpnr,
+    };
+    const editando = this.editando();
+    const guardado = editando
+      ? await this.fachada.actualizar(editando.id, cambios)
+      : await this.fachada.crear({
+          ...cambios,
+          tipo: valor.tipo as TipoItem,
+          codigoPrincipal: valor.codigoPrincipal,
+          codigoAuxiliar: valor.codigoAuxiliar,
+          cantidadInicial: valor.cantidadInicial,
+          costoInicial: valor.costoInicial,
+        });
+    if (guardado) {
+      this.mostrandoFormulario.set(false);
+      this.editando.set(null);
+    }
+  }
+
+  /** Tras una entrada o un ajuste cambian las existencias: se vuelve a leer la página de ítems. */
+  protected alMoverKardex(): void {
+    void this.fachada.recargar();
+  }
+
+  private editar(item: Item): void {
+    this.editando.set(item);
+    this.formulario.setValue({
+      tipo: item.tipo,
+      codigoPrincipal: item.codigoPrincipal,
+      codigoAuxiliar: item.codigoAuxiliar ?? '',
+      descripcion: item.descripcion,
+      precioUnitario: item.precioUnitario,
+      unidadMedida: item.unidadMedida ?? '',
+      categoriaId: item.categoriaId ?? '',
+      codigoPorcentajeIva: item.codigoPorcentajeIva,
+      codigoIce: item.codigoIce ?? '',
+      codigoIrbpnr: item.codigoIrbpnr ?? '',
+      stockMinimo: item.stockMinimo,
+      cantidadInicial: null,
+      costoInicial: null,
+      activo: item.activo ? SI : NO,
+    });
+    this.formulario.controls.tipo.disable();
+    this.formulario.controls.codigoPrincipal.disable();
+    this.formulario.controls.codigoAuxiliar.disable();
+    this.mostrandoFormulario.set(true);
+  }
+}

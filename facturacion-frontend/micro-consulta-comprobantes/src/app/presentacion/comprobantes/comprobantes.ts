@@ -1,0 +1,80 @@
+import { Component, type OnInit, inject } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { formatearDinero, formatearFechaHora } from '@facturacion-frontend/comun';
+import {
+  Boton, CampoTexto, Selector, TablaPaginada, descargarArchivo, type AccionTabla, type ColumnaTabla, type OpcionSelector,
+} from '@facturacion-frontend/ui';
+import { FachadaComprobantes } from '../../aplicacion/fachada-comprobantes/fachada-comprobantes';
+import type { Archivo } from '../../aplicacion/puertos';
+import {
+  ESTADOS_COMPROBANTE, TIPOS_COMPROBANTE, armarNumero, obtenerNombreEstado, obtenerNombreTipo, tieneRide, type EstadoComprobante,
+  type FiltrosComprobantes, type ResumenComprobante, type TipoComprobante,
+} from '../../dominio/comprobante/comprobante';
+
+const TODOS = '';
+
+// Pantalla "Comprobantes emitidos": búsqueda con filtros (los aplica la API), descargas y acceso al detalle.
+@Component({
+  selector: 'micro-consulta-comprobantes-comprobantes',
+  imports: [Boton, CampoTexto, ReactiveFormsModule, Selector, TablaPaginada],
+  templateUrl: './comprobantes.html',
+})
+export class Comprobantes implements OnInit {
+  protected readonly fachada = inject(FachadaComprobantes);
+
+  protected readonly opcionesTipo: readonly OpcionSelector[] = [
+    { valor: TODOS, texto: 'Todos' },
+    ...TIPOS_COMPROBANTE.map((tipo) => ({ valor: tipo, texto: obtenerNombreTipo(tipo) })),
+  ];
+  protected readonly opcionesEstado: readonly OpcionSelector[] = [
+    { valor: TODOS, texto: 'Todos' },
+    ...ESTADOS_COMPROBANTE.map((estado) => ({ valor: estado, texto: obtenerNombreEstado(estado) })),
+  ];
+  protected readonly filtros = new FormGroup({
+    q: new FormControl('', { nonNullable: true }),
+    tipo: new FormControl(TODOS, { nonNullable: true }),
+    estado: new FormControl(TODOS, { nonNullable: true }),
+    desde: new FormControl('', { nonNullable: true }),
+    hasta: new FormControl('', { nonNullable: true }),
+  });
+
+  protected readonly columnas: readonly ColumnaTabla<ResumenComprobante>[] = [
+    { titulo: 'Número', valor: (c) => armarNumero(c), campoOrden: 'secuencial' },
+    { titulo: 'Tipo', valor: (c) => obtenerNombreTipo(c.tipoComprobante), campoOrden: 'tipoComprobante' },
+    { titulo: 'Emisión', valor: (c) => formatearFechaHora(c.fechaEmision), campoOrden: 'fechaEmision' },
+    { titulo: 'Comprador', valor: (c) => `${c.compradorIdentificacion} · ${c.compradorRazonSocial}`, campoOrden: 'compradorRazonSocial' },
+    { titulo: 'Total', valor: (c) => formatearDinero(c.importeTotal), campoOrden: 'importeTotal' },
+    { titulo: 'Estado', valor: (c) => obtenerNombreEstado(c.estado), campoOrden: 'estado' },
+  ];
+
+  protected readonly acciones: readonly AccionTabla<ResumenComprobante>[] = [
+    { etiqueta: 'Ver el detalle', icono: 'ver', ejecutar: (c) => this.fachada.abrir(c) },
+    { etiqueta: 'Descargar el RIDE (PDF)', icono: 'descargar', visible: (c) => tieneRide(c), ejecutar: (c) => void this.entregar(this.fachada.descargarRide(c)) },
+    { etiqueta: 'Descargar el XML', icono: 'factura', ejecutar: (c) => void this.entregar(this.fachada.descargarXml(c)) },
+  ];
+
+  ngOnInit(): void {
+    this.fachada.limpiarMensajes();
+    this.fachada.mostrarMigas(null);
+    void this.fachada.cargar();
+  }
+
+  protected filtrar(): void {
+    const { q, tipo, estado, desde, hasta } = this.filtros.getRawValue();
+    const filtros: FiltrosComprobantes = {
+      ...(q.trim() ? { q: q.trim() } : {}),
+      ...(tipo ? { tipo: tipo as TipoComprobante } : {}),
+      ...(estado ? { estado: estado as EstadoComprobante } : {}),
+      ...(desde ? { desde } : {}),
+      ...(hasta ? { hasta } : {}),
+    };
+    void this.fachada.filtrar(filtros);
+  }
+
+  private async entregar(pedido: Promise<Archivo | null>): Promise<void> {
+    const archivo = await pedido;
+    if (archivo) {
+      descargarArchivo(archivo.nombre, archivo.contenido, archivo.tipo);
+    }
+  }
+}

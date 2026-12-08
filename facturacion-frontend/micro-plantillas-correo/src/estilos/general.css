@@ -3,8 +3,22 @@
    a src/app/compartido/ui; las reglas propias de este micro van debajo. */
 @import '../app/compartido/ui/estilos/general.css';
 
-/* listado de registros */
-.lista { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; }
+/* Editor de plantillas: formulario y variables lado a lado; en pantallas angostas, una debajo de otra */
+.editor-plantilla { margin-bottom: 1.5rem; }
+.editor-columnas { display: grid; grid-template-columns: minmax(0, 2fr) minmax(14rem, 1fr); gap: 1rem; align-items: start; }
+.formulario.formulario-ancho { max-width: none; }
+.variables { padding: 1rem; background: var(--surface, #fff); border: 1px solid var(--border, #d9dcec); border-radius: var(--radius, 12px); }
+.variables h3 { margin: 0 0 0.5rem; font-size: 1rem; }
+.variables dl { margin: 0; display: grid; gap: 0.25rem; }
+.variables dt code { font-size: 0.85rem; overflow-wrap: anywhere; }
+.variables dd { margin: 0 0 0.5rem; font-size: 0.85rem; color: var(--text-muted, #5a6180); }
 
-/* formulario de nuevo registro */
-.formulario { display: grid; gap: 0.5rem; max-width: 28rem; }
+/* Vista previa: el correo va en un iframe aislado (sandbox) */
+.vista-previa { margin-top: 1rem; padding: 1rem; background: var(--surface, #fff); border: 1px solid var(--border, #d9dcec); border-radius: var(--radius, 12px); }
+.vista-previa h3 { margin: 0 0 0.5rem; font-size: 1rem; }
+.vista-previa-correo { width: 100%; min-height: 28rem; background: #fff; border: 1px solid var(--border, #d9dcec); border-radius: var(--radius-sm, 9px); }
+.vista-previa-texto { white-space: pre-wrap; font-size: 0.85rem; }
+
+@media (max-width: 900px) {
+  .editor-columnas { grid-template-columns: 1fr; }
+}

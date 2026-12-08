@@ -16,9 +16,12 @@ describe('repartirAcciones', () => {
     expect(dos.menu).toEqual([]);
   });
 
-  it('deberia dejar la primera a la vista y mandar el resto al menu con mas de dos', () => {
-    const reparto = repartirAcciones([accion('a'), accion('b'), accion('c'), accion('d')]);
-    expect(reparto.directas.map((a) => a.etiqueta)).toEqual(['a']);
-    expect(reparto.menu.map((a) => a.etiqueta)).toEqual(['b', 'c', 'd']);
+  it('deberia agrupar todas en el menu con mas de dos', () => {
+    const tres = repartirAcciones([accion('a'), accion('b'), accion('c')]);
+    expect(tres.directas).toEqual([]);
+    expect(tres.menu.map((a) => a.etiqueta)).toEqual(['a', 'b', 'c']);
+    const cuatro = repartirAcciones([accion('a'), accion('b'), accion('c'), accion('d')]);
+    expect(cuatro.directas).toEqual([]);
+    expect(cuatro.menu.map((a) => a.etiqueta)).toEqual(['a', 'b', 'c', 'd']);
   });
 });

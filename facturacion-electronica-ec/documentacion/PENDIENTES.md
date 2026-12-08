@@ -87,7 +87,7 @@ Detalle en `documentacion/AUDITORIA_15_FACTORES_SOLID.md`.
 
 ## 6. Frontend
 
-Rama `facturacion_integracion_frontend_04_12_2026`. Lo no probado está en la sección 8. Plan, decisiones y pendientes en [`PLAN_FRONTEND.md`](PLAN_FRONTEND.md) (sección 11). Lo más cercano: actualizar Node a ≥ 24.15 para Angular 22, decidir el token web por empresa (B1) y probar el skill `microfrontend-scaffold-mejorado` en un navegador y con Docker.
+Rama `facturacion_integracion_frontend_07_12_2026`. Lo no probado está en la sección 8. Plan, decisiones y pendientes en [`PLAN_FRONTEND.md`](PLAN_FRONTEND.md) (secciones 11 y "Hecho (2026-12-08)"). Lo más cercano: probar en el navegador inventario, emisión y consulta contra los servicios levantados, y agregar `agenteRetencion` y `regimenRimpe` a `EmpresaResponse`.
 
 ## 7. Qué hay hecho y probado (para no repetirlo)
 
@@ -106,10 +106,12 @@ Probado en Chrome con datos reales: shell + `cuenta-usuario`, `administracion-ac
 - **administracion-accesos / Personas**: ahora toma la empresa activa del shell (ya no pide el RUC). Probado solo con lint/tests; falta verlo en el navegador, incluido el cambio de empresa en la barra superior (el shell vuelve a montar el micro) y el caso "sin empresa activa".
 - **Native Federation en producción**: imagen nginx, CSP (`script-src 'self'` frente al import map), carga de `remoteEntry.json` por la CDN/nginx, y el riesgo de optimización de chunks de Angular 22 con singleton (`NG_BUILD_OPTIMIZE_CHUNKS=0`).
 - **Generador del skill**: `init` completo con Federation (solo `add` se probó, y funcionó tras corregir `@22`).
-- **Micros**: aviso de presupuesto de CSS (5,6 kB frente a 4 kB), que el shell recuerde la empresa activa al recargar, avisos tipo toast.
+- **Micros**: que el shell recuerde la empresa activa al recargar, avisos tipo toast.
 - **Otros**: pantallas con el menú vacío (usuario sin permisos), expiración del token de empresa (30 min) con renovación automática en una sesión larga, `dev:solo` sin shell.
 
-Micros que faltan (uno por funcionalidad, no se agrupan): plantillas-correo, inventario, emision-comprobantes, consulta-comprobantes, clientes, reportes.
+- **inventario, emision-comprobantes y consulta-comprobantes** (2026-12-08): solo lint, pruebas y build; falta usarlos en el navegador contra los servicios. En consulta, "Reenviar correo" envía un correo real (la red de la oficina corta SMTP) y "Registrar anulación" exige ADMIN.
+
+Micros que faltan (uno por funcionalidad, no se agrupan): clientes, reportes, catalogos-sri.
 
 ## 9. Contabilidad: cuántos microservicios
 

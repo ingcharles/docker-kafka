@@ -1,28 +1,83 @@
-// Dobles en memoria de los puertos, SOLO para pruebas (no los importa la app). Cumplen el mismo contrato.
-import { crearErrorApi } from '@facturacion-frontend/comun';
-import type { Registro } from '../dominio/registro/registro';
-import type { RepositorioRegistros, Shell } from './puertos';
+// Dobles en memoria de los puertos, SOLO para pruebas (no los importa la app). Cumplen el mismo contrato:
+// cortan por página y límite como lo hace el servidor.
+import type { ConsultaPagina, Pagina } from '@facturacion-frontend/comun';
+import type {
+  DatosPlantilla, Plantilla, TipoPlantilla, VariablePlantilla, VersionPlantilla, VistaPrevia,
+} from '../dominio/plantilla/plantilla';
+import type { EscrituraPlantillas, LecturaPlantillas, Shell } from './puertos';
 
-export class RepositorioRegistrosEnMemoria implements RepositorioRegistros {
-  private siguienteId = 1;
+function cortar<T>(todas: readonly T[], consulta: ConsultaPagina): Pagina<T> {
+  const inicio = consulta.page * consulta.limit;
+  return {
+    items: todas.slice(inicio, inicio + consulta.limit),
+    page: consulta.page,
+    limit: consulta.limit,
+    total: todas.length,
+    totalPages: Math.ceil(todas.length / consulta.limit),
+  };
+}
+
+const FECHA = '2026-12-08T10:00:00Z';
+
+export function crearPlantilla(tipo: TipoPlantilla, version = 1): Plantilla {
+  return {
+    id: `pl-${tipo}`, tipoComprobante: tipo, asunto: `Asunto ${tipo}`, cuerpoHtml: '<p>{{numero}}</p>', cuerpoTexto: '',
+    activa: true, version, creadoEn: FECHA, actualizadoEn: FECHA,
+  };
+}
+
+/** Un solo doble para los dos puertos: así la vista previa y el guardado ven las mismas plantillas. */
+export class PlantillasEnMemoria implements LecturaPlantillas, EscrituraPlantillas {
+  readonly guardadas: { tipo: TipoPlantilla; datos: DatosPlantilla }[] = [];
+  readonly eliminadas: TipoPlantilla[] = [];
+  readonly historial = new Map<TipoPlantilla, VersionPlantilla[]>();
+  /** Si se indica, la vista previa falla con este error (como la API con una variable desconocida). */
+  errorVistaPrevia: unknown;
+
   constructor(
-    private readonly registros: Registro[] = [],
-    private readonly fallo?: { estado: number; cuerpo: unknown },
+    private plantillas: Plantilla[] = [],
+    private readonly variables: readonly VariablePlantilla[] = [],
   ) {}
-  async listar(): Promise<Registro[]> {
-    this.fallarSiCorresponde();
-    return [...this.registros];
+
+  async listar(consulta: ConsultaPagina): Promise<Pagina<Plantilla>> {
+    return cortar(this.plantillas, consulta);
   }
-  async crear(nombre: string): Promise<Registro> {
-    this.fallarSiCorresponde();
-    const registro = { id: String(this.siguienteId++), nombre };
-    this.registros.push(registro);
-    return registro;
+
+  async obtener(tipo: TipoPlantilla): Promise<Plantilla | null> {
+    return this.plantillas.find((plantilla) => plantilla.tipoComprobante === tipo) ?? null;
   }
-  private fallarSiCorresponde(): void {
-    if (this.fallo) {
-      throw crearErrorApi(this.fallo.estado, this.fallo.cuerpo);
+
+  async obtenerPorDefecto(tipo: TipoPlantilla): Promise<DatosPlantilla> {
+    return { asunto: `Por defecto ${tipo}`, cuerpoHtml: '<p>{{logo}}</p>', cuerpoTexto: 'Texto', activa: true };
+  }
+
+  async listarHistorial(tipo: TipoPlantilla, consulta: ConsultaPagina): Promise<Pagina<VersionPlantilla>> {
+    return cortar(this.historial.get(tipo) ?? [], consulta);
+  }
+
+  async listarVariables(): Promise<readonly VariablePlantilla[]> {
+    return this.variables;
+  }
+
+  async armarVistaPrevia(_tipo: TipoPlantilla, datos: DatosPlantilla): Promise<VistaPrevia> {
+    if (this.errorVistaPrevia) {
+      throw this.errorVistaPrevia;
     }
+    return { asunto: datos.asunto, html: datos.cuerpoHtml, texto: datos.cuerpoTexto, tieneLogo: false };
+  }
+
+  async guardar(tipo: TipoPlantilla, datos: DatosPlantilla): Promise<void> {
+    this.guardadas.push({ tipo, datos });
+    const actual = this.plantillas.find((plantilla) => plantilla.tipoComprobante === tipo);
+    const nueva = { ...crearPlantilla(tipo, (actual?.version ?? 0) + 1), ...datos };
+    this.plantillas = actual
+      ? this.plantillas.map((plantilla) => (plantilla.tipoComprobante === tipo ? nueva : plantilla))
+      : [...this.plantillas, nueva];
+  }
+
+  async eliminar(tipo: TipoPlantilla): Promise<void> {
+    this.eliminadas.push(tipo);
+    this.plantillas = this.plantillas.filter((plantilla) => plantilla.tipoComprobante !== tipo);
   }
 }
 

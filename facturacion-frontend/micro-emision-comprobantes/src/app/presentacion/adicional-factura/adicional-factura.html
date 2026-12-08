@@ -1,0 +1,7 @@
+<div class="fila-editable" role="group" [attr.aria-label]="'Información adicional ' + numero()" [formGroup]="formulario">
+  <ui-campo-texto [identificador]="prefijo() + '-nombre'" etiqueta="Nombre" marcador="Vendedor, Orden de compra…" formControlName="nombre" />
+  <ui-campo-texto [identificador]="prefijo() + '-valor'" etiqueta="Valor" formControlName="valor" />
+  <ui-boton [identificador]="prefijo() + '-quitar'" [etiqueta]="'Quitar la información adicional ' + numero()" variante="secundario" (pulsado)="fachada.quitarAdicional(campo().clave)">
+    <ui-icono nombre="eliminar" />
+  </ui-boton>
+</div>

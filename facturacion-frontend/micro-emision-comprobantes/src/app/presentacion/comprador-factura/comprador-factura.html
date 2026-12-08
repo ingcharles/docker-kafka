@@ -1,0 +1,26 @@
+<fieldset id="sec-factura-comprador" class="seccion-factura">
+  <legend>Comprador</legend>
+  <form class="filtros" id="frm-factura-buscar-cliente" aria-label="Buscar un cliente" (submit)="$event.preventDefault(); buscar()">
+    <ui-campo-texto identificador="factura-buscar-cliente" etiqueta="Buscar cliente por identificación o nombre" tipo="search" [formControl]="busqueda" />
+    <ui-boton identificador="factura-buscar-cliente" etiqueta="Buscar el cliente" tipo="submit" variante="secundario">Buscar</ui-boton>
+    <ui-boton identificador="factura-consumidor-final" etiqueta="Facturar a consumidor final" variante="secundario" (pulsado)="fachada.usarConsumidorFinal()">Consumidor final</ui-boton>
+  </form>
+
+  @if (fachada.clientesEncontrados().length > 0) {
+    <ul class="resultados-busqueda" aria-label="Clientes encontrados">
+      @for (cliente of fachada.clientesEncontrados(); track cliente.id) {
+        <li>
+          <ui-boton [identificador]="'factura-cliente-' + cliente.id" [etiqueta]="'Elegir ' + describir(cliente)" variante="secundario" (pulsado)="elegir(cliente)">{{ describir(cliente) }}</ui-boton>
+        </li>
+      }
+    </ul>
+  }
+
+  <div class="formulario formulario-rejilla" [formGroup]="formulario">
+    <ui-selector identificador="comprador-tipo" etiqueta="Tipo de identificación" [opciones]="opcionesTipo()" marcador="Elige el tipo…" formControlName="tipoIdentificacion" />
+    <ui-campo-texto identificador="comprador-identificacion" etiqueta="Identificación" formControlName="identificacion" />
+    <ui-campo-texto identificador="comprador-razon-social" etiqueta="Razón social o nombre" formControlName="razonSocial" />
+    <ui-campo-texto identificador="comprador-direccion" etiqueta="Dirección (opcional)" formControlName="direccion" />
+    <ui-campo-texto identificador="comprador-correo" etiqueta="Correo (opcional; varios separados por coma)" tipo="email" formControlName="correo" />
+  </div>
+</fieldset>

@@ -1,0 +1,13 @@
+<div class="fila-editable" role="group" [attr.aria-label]="'Línea ' + numero()" [formGroup]="formulario">
+  <span class="numero-fila">{{ numero() }}</span>
+  <ui-campo-texto [identificador]="prefijo() + '-codigo'" etiqueta="Código" formControlName="codigoPrincipal" />
+  <ui-campo-texto [identificador]="prefijo() + '-descripcion'" etiqueta="Descripción" formControlName="descripcion" />
+  <ui-campo-texto [identificador]="prefijo() + '-cantidad'" etiqueta="Cantidad" tipo="number" modoEntrada="decimal" formControlName="cantidad" />
+  <ui-campo-texto [identificador]="prefijo() + '-precio'" etiqueta="Precio unitario" tipo="number" modoEntrada="decimal" formControlName="precioUnitario" />
+  <ui-campo-texto [identificador]="prefijo() + '-descuento'" etiqueta="Descuento (USD)" tipo="number" modoEntrada="decimal" formControlName="descuento" />
+  <ui-selector [identificador]="prefijo() + '-iva'" etiqueta="IVA" [opciones]="opcionesIva()" marcador="Elige…" formControlName="codigoPorcentajeIva" />
+  <output class="subtotal-fila" [attr.aria-label]="'Subtotal de la línea ' + numero()">{{ subtotal() }}</output>
+  <ui-boton [identificador]="prefijo() + '-quitar'" [etiqueta]="'Quitar la línea ' + numero()" variante="secundario" (pulsado)="fachada.quitarLinea(linea().clave)">
+    <ui-icono nombre="eliminar" />
+  </ui-boton>
+</div>

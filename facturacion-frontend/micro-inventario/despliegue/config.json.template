@@ -1,0 +1,4 @@
+{
+  "apiUrl": "${API_URL}",
+  "apiCatalogosUrl": "${API_CATALOGOS_URL}"
+}

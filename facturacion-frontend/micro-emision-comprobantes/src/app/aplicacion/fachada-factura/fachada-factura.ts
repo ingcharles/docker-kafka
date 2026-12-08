@@ -1,0 +1,279 @@
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { ErrorApi, obtenerMensajeDeError } from '@facturacion-frontend/comun';
+import { COMPRADOR_VACIO, CONSUMIDOR_FINAL, aComprador, type Cliente } from '../../dominio/cliente/cliente';
+import {
+  ERROR_SIN_EMPRESA, ERROR_SIN_PUNTO_VENTA, elegirPorCodigo, type EmpresaEmisora, type Establecimiento, type PuntoEmision, type PuntoVenta,
+} from '../../dominio/emisor/emisor';
+import type { ComprobanteEmitido, OpcionCatalogo } from '../../dominio/emitido/emitido';
+import {
+  FORMA_PAGO_POR_DEFECTO, calcularTotalesFactura, validarFactura, type BorradorFactura, type CampoAdicional, type Comprador,
+  type PagoComprobante,
+} from '../../dominio/factura/factura';
+import {
+  cambiarLinea, crearLineaDesdeItem, crearLineaManual, type CambiosLinea, type ItemVendible, type LineaComprobante,
+} from '../../dominio/linea/linea';
+import { filtrarTarifasIva, type TarifaImpuesto } from '../../dominio/tarifa/tarifa';
+import { EstadoAcciones } from '../estado-acciones/estado-acciones';
+import { BUSQUEDA_CLIENTES, BUSQUEDA_ITEMS, CATALOGOS_SRI, EMISION_FACTURA, LECTURA_EMISOR } from '../puertos';
+
+export const AVISO_EMITIDA = 'Factura emitida. Se firma y se envía al SRI en segundo plano.';
+export const AVISO_REPETIDA = 'Esta factura ya se había emitido: no se creó otra.';
+export const MODULO_CONSULTA = 'consulta-comprobantes';
+export const RUTA_DETALLE = 'comprobantes';
+
+/** Errores tras los que se puede reintentar con la misma clave: la API no llegó a rechazar los datos. */
+const ESTADOS_REINTENTABLES: readonly number[] = [408, 409, 429];
+const ESTADO_ERROR_CLIENTE_DESDE = 400;
+const ESTADO_ERROR_CLIENTE_HASTA = 499;
+const CENTAVOS = 100;
+
+function esRechazoDefinitivo(error: unknown): boolean {
+  return (
+    error instanceof ErrorApi &&
+    error.estado >= ESTADO_ERROR_CLIENTE_DESDE &&
+    error.estado <= ESTADO_ERROR_CLIENTE_HASTA &&
+    !ESTADOS_REINTENTABLES.includes(error.estado)
+  );
+}
+
+const PAGO_INICIAL: PagoComprobante = { clave: 0, formaPago: FORMA_PAGO_POR_DEFECTO, total: null, plazo: '', unidadTiempo: '' };
+
+// Caso de uso "emitir una factura": arma el borrador (comprador, líneas, pagos), calcula los totales como el servidor
+// y lo emite con una clave de idempotencia que se conserva mientras se reintenta el mismo envío.
+@Injectable()
+export class FachadaFactura extends EstadoAcciones {
+  private readonly emisor = inject(LECTURA_EMISOR);
+  private readonly catalogos = inject(CATALOGOS_SRI);
+  private readonly items = inject(BUSQUEDA_ITEMS);
+  private readonly clientes = inject(BUSQUEDA_CLIENTES);
+  private readonly emision = inject(EMISION_FACTURA);
+
+  private claveIdempotencia: string | null = null;
+  /** Clave para la próxima línea, forma de pago o dato adicional (la 0 es la forma de pago inicial). */
+  private siguienteClave = 1;
+
+  readonly errorCarga = signal<string | undefined>(undefined);
+  readonly empresa = signal<EmpresaEmisora | null>(null);
+  readonly establecimientos = signal<readonly Establecimiento[]>([]);
+  readonly puntos = signal<readonly PuntoEmision[]>([]);
+  readonly establecimiento = signal<Establecimiento | null>(null);
+  readonly puntoEmision = signal<PuntoEmision | null>(null);
+
+  readonly tarifas = signal<readonly TarifaImpuesto[]>([]);
+  readonly formasPago = signal<readonly OpcionCatalogo[]>([]);
+  readonly tiposIdentificacion = signal<readonly OpcionCatalogo[]>([]);
+  readonly tarifasIva = computed(() => filtrarTarifasIva(this.tarifas()));
+
+  readonly comprador = signal<Comprador>(COMPRADOR_VACIO);
+  readonly lineas = signal<readonly LineaComprobante[]>([]);
+  readonly pagos = signal<readonly PagoComprobante[]>([PAGO_INICIAL]);
+  readonly adicionales = signal<readonly CampoAdicional[]>([]);
+
+  readonly itemsEncontrados = signal<readonly ItemVendible[]>([]);
+  readonly clientesEncontrados = signal<readonly Cliente[]>([]);
+  readonly emitido = signal<ComprobanteEmitido | null>(null);
+
+  readonly totales = computed(() => calcularTotalesFactura(this.lineas()));
+  /** Con una sola forma de pago, su valor es siempre el total; con varias, la persona reparte el total. */
+  readonly pagosEfectivos = computed<readonly PagoComprobante[]>(() => {
+    const pagos = this.pagos();
+    return pagos.length === 1 ? [{ ...pagos[0], total: this.totales().importeTotal }] : pagos;
+  });
+  /** Lo que falta repartir entre las formas de pago (negativo si se pasó). */
+  readonly porAsignar = computed(() => {
+    const asignado = this.pagosEfectivos().reduce((suma, pago) => suma + Math.round((pago.total ?? 0) * CENTAVOS), 0);
+    return (Math.round(this.totales().importeTotal * CENTAVOS) - asignado) / CENTAVOS;
+  });
+  readonly puntoVenta = computed<PuntoVenta | null>(() => {
+    const establecimiento = this.establecimiento();
+    const puntoEmision = this.puntoEmision();
+    return establecimiento && puntoEmision ? { establecimiento, puntoEmision } : null;
+  });
+
+  async cargar(): Promise<void> {
+    this.errorCarga.set(undefined);
+    try {
+      const [empresa, tarifas, formasPago, tiposIdentificacion] = await Promise.all([
+        this.emisor.obtenerEmpresa(),
+        this.catalogos.listarTarifas(),
+        this.catalogos.listarFormasPago(),
+        this.catalogos.listarTiposIdentificacion(),
+      ]);
+      this.tarifas.set(tarifas);
+      this.formasPago.set(formasPago);
+      this.tiposIdentificacion.set(tiposIdentificacion);
+      this.empresa.set(empresa);
+      if (!empresa) {
+        this.errorCarga.set(ERROR_SIN_EMPRESA);
+        return;
+      }
+      const establecimientos = await this.emisor.listarEstablecimientos(empresa.id);
+      this.establecimientos.set(establecimientos);
+      await this.elegirEstablecimiento(elegirPorCodigo(establecimientos, empresa.establecimientoDefecto)?.id ?? '');
+    } catch (error) {
+      this.errorCarga.set(obtenerMensajeDeError(error));
+    }
+  }
+
+  async elegirEstablecimiento(id: string): Promise<void> {
+    const empresa = this.empresa();
+    const establecimiento = this.establecimientos().find((opcion) => opcion.id === id) ?? null;
+    this.establecimiento.set(establecimiento);
+    this.puntos.set([]);
+    this.puntoEmision.set(null);
+    if (!empresa || !establecimiento) {
+      return;
+    }
+    try {
+      const puntos = await this.emisor.listarPuntos(empresa.id, establecimiento.id);
+      this.puntos.set(puntos);
+      this.puntoEmision.set(elegirPorCodigo(puntos, empresa.puntoEmisionDefecto));
+    } catch (error) {
+      this.errorCarga.set(obtenerMensajeDeError(error));
+    }
+  }
+
+  elegirPunto(id: string): void {
+    this.puntoEmision.set(this.puntos().find((opcion) => opcion.id === id) ?? null);
+  }
+
+  cambiarComprador(comprador: Comprador): void {
+    this.comprador.set(comprador);
+  }
+
+  usarConsumidorFinal(): void {
+    this.comprador.set(CONSUMIDOR_FINAL);
+    this.clientesEncontrados.set([]);
+  }
+
+  usarCliente(cliente: Cliente): void {
+    this.comprador.set(aComprador(cliente));
+    this.clientesEncontrados.set([]);
+  }
+
+  async buscarClientes(texto: string): Promise<void> {
+    await this.buscar(texto, (limpio) => this.clientes.buscar(limpio), this.clientesEncontrados);
+  }
+
+  async buscarItems(texto: string): Promise<void> {
+    await this.buscar(texto, (limpio) => this.items.buscar(limpio), this.itemsEncontrados);
+  }
+
+  agregarItem(item: ItemVendible): void {
+    this.lineas.update((lineas) => [...lineas, crearLineaDesdeItem(this.siguienteClave++, item, this.tarifas())]);
+    this.itemsEncontrados.set([]);
+  }
+
+  agregarLineaManual(): void {
+    const ivaPorDefecto = this.tarifasIva()[0]?.codigoPorcentaje ?? '';
+    this.lineas.update((lineas) => [...lineas, crearLineaManual(this.siguienteClave++, ivaPorDefecto, this.tarifas())]);
+  }
+
+  cambiarLinea(clave: number, cambios: CambiosLinea): void {
+    this.lineas.update((lineas) => lineas.map((linea) => (linea.clave === clave ? cambiarLinea(linea, cambios, this.tarifas()) : linea)));
+  }
+
+  quitarLinea(clave: number): void {
+    this.lineas.update((lineas) => lineas.filter((linea) => linea.clave !== clave));
+  }
+
+  /** Al pasar de una a dos formas de pago, la primera conserva el total que tenía. */
+  agregarPago(): void {
+    this.pagos.set([...this.pagosEfectivos(), { ...PAGO_INICIAL, clave: this.siguienteClave++, formaPago: '' }]);
+  }
+
+  cambiarPago(pago: PagoComprobante): void {
+    this.pagos.update((pagos) => pagos.map((actual) => (actual.clave === pago.clave ? pago : actual)));
+  }
+
+  quitarPago(clave: number): void {
+    this.pagos.update((pagos) => (pagos.length > 1 ? pagos.filter((pago) => pago.clave !== clave) : pagos));
+  }
+
+  agregarAdicional(): void {
+    this.adicionales.update((campos) => [...campos, { clave: this.siguienteClave++, nombre: '', valor: '' }]);
+  }
+
+  cambiarAdicional(campo: CampoAdicional): void {
+    this.adicionales.update((campos) => campos.map((actual) => (actual.clave === campo.clave ? campo : actual)));
+  }
+
+  quitarAdicional(clave: number): void {
+    this.adicionales.update((campos) => campos.filter((campo) => campo.clave !== clave));
+  }
+
+  /** El borrador tal como se enviaría (con los pagos efectivos). */
+  armarBorrador(): BorradorFactura {
+    return { comprador: this.comprador(), lineas: this.lineas(), pagos: this.pagosEfectivos(), adicionales: this.adicionales() };
+  }
+
+  /** Valida sin llamar a la API; la pantalla confirma con la persona solo si no hay errores. */
+  validar(): boolean {
+    this.limpiarMensajes();
+    if (!this.empresa()) {
+      return this.fallar([ERROR_SIN_EMPRESA]);
+    }
+    if (!this.puntoVenta()) {
+      return this.fallar([ERROR_SIN_PUNTO_VENTA]);
+    }
+    const errores = validarFactura(this.armarBorrador());
+    return errores.length > 0 ? this.fallar(errores) : true;
+  }
+
+  async emitir(): Promise<boolean> {
+    const emisor = this.empresa();
+    const puntoVenta = this.puntoVenta();
+    if (!this.validar() || !emisor || !puntoVenta) {
+      return false;
+    }
+    this.claveIdempotencia ??= crypto.randomUUID();
+    const clave = this.claveIdempotencia;
+    const borrador = this.armarBorrador();
+    const emitida = await this.ejecutar(AVISO_EMITIDA, async () => {
+      try {
+        this.emitido.set(await this.emision.emitir({ emisor, puntoVenta, borrador }, clave));
+        this.claveIdempotencia = null;
+      } catch (error) {
+        if (esRechazoDefinitivo(error)) {
+          this.claveIdempotencia = null; // la API rechazó estos datos: al corregirlos es otra emisión
+        }
+        throw error;
+      }
+    });
+    if (emitida && this.emitido()?.repetida) {
+      this.aviso.set(AVISO_REPETIDA);
+    }
+    return emitida;
+  }
+
+  verEnConsulta(): void {
+    const emitido = this.emitido();
+    if (emitido) {
+      this.shell.abrirEnModulo(MODULO_CONSULTA, `${RUTA_DETALLE}/${emitido.id}`);
+    }
+  }
+
+  /** Empieza otra factura con el mismo punto de venta. */
+  nuevaFactura(): void {
+    this.comprador.set(COMPRADOR_VACIO);
+    this.lineas.set([]);
+    this.pagos.set([PAGO_INICIAL]);
+    this.adicionales.set([]);
+    this.emitido.set(null);
+    this.claveIdempotencia = null;
+    this.limpiarMensajes();
+  }
+
+  private async buscar<T>(texto: string, consultar: (limpio: string) => Promise<readonly T[]>, destino: { set(valor: readonly T[]): void }): Promise<void> {
+    const limpio = texto.trim();
+    if (!limpio) {
+      destino.set([]);
+      return;
+    }
+    try {
+      destino.set(await consultar(limpio));
+    } catch (error) {
+      this.errorAccion.set(obtenerMensajeDeError(error));
+    }
+  }
+}

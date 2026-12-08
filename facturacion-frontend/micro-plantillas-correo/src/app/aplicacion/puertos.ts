@@ -1,14 +1,31 @@
 // Puertos del micro: lo que la aplicación necesita del exterior. Las implementaciones están en infraestructura
 // y se conectan en app.config.ts. Puertos pequeños, uno por necesidad (segregación de interfaces).
 import { InjectionToken } from '@angular/core';
-import type { Registro } from '../dominio/registro/registro';
+import type { ConsultaPagina, Pagina } from '@facturacion-frontend/comun';
+import type {
+  DatosPlantilla, Plantilla, TipoPlantilla, VariablePlantilla, VersionPlantilla, VistaPrevia,
+} from '../dominio/plantilla/plantilla';
 
-export interface RepositorioRegistros {
-  listar(): Promise<Registro[]>;
-  crear(nombre: string): Promise<Registro>;
+/** Consulta de las plantillas de la empresa activa (la del token: nunca se indica otro RUC). */
+export interface LecturaPlantillas {
+  listar(consulta: ConsultaPagina): Promise<Pagina<Plantilla>>;
+  /** La plantilla propia del tipo, o null si la empresa no tiene (el correo sale con la de por defecto). */
+  obtener(tipo: TipoPlantilla): Promise<Plantilla | null>;
+  obtenerPorDefecto(tipo: TipoPlantilla): Promise<DatosPlantilla>;
+  listarHistorial(tipo: TipoPlantilla, consulta: ConsultaPagina): Promise<Pagina<VersionPlantilla>>;
+  /** Lista fija de variables: no se pagina. */
+  listarVariables(): Promise<readonly VariablePlantilla[]>;
 }
 
-export const REPOSITORIO_REGISTROS = new InjectionToken<RepositorioRegistros>('RepositorioRegistros');
+/** Cambios sobre las plantillas (la API exige rol ADMIN) y la vista previa, que no guarda nada. */
+export interface EscrituraPlantillas {
+  armarVistaPrevia(tipo: TipoPlantilla, datos: DatosPlantilla): Promise<VistaPrevia>;
+  guardar(tipo: TipoPlantilla, datos: DatosPlantilla): Promise<void>;
+  eliminar(tipo: TipoPlantilla): Promise<void>;
+}
+
+export const LECTURA_PLANTILLAS = new InjectionToken<LecturaPlantillas>('LecturaPlantillas');
+export const ESCRITURA_PLANTILLAS = new InjectionToken<EscrituraPlantillas>('EscrituraPlantillas');
 
 /** Lo que el micro pide al shell. Fuera del shell (npm run dev:solo) responde vacío. */
 export interface Shell {

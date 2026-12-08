@@ -1,0 +1,109 @@
+@if (fachada.aviso(); as aviso) {
+  <p class="exito" role="status">{{ aviso }}</p>
+}
+@if (fachada.errorAccion(); as error) {
+  <p class="alerta" role="alert">{{ error }}</p>
+}
+@if (fachada.errorCarga(); as error) {
+  <p class="alerta" role="alert">{{ error }}</p>
+}
+
+<p class="nota">
+  Cada tipo de comprobante puede tener su propia plantilla de correo. Si no la tiene, el correo sale con la plantilla por
+  defecto (o con la genérica de la empresa, si existe).
+</p>
+
+@if (fachada.puedeEscribir()) {
+  <div class="filtros">
+    <ui-selector identificador="plantillas-tipo" etiqueta="Tipo de comprobante" [opciones]="opcionesTipo" [formControl]="tipoElegido" />
+    <ui-boton identificador="plantillas-abrir" etiqueta="Abrir la plantilla del tipo en el editor" [deshabilitado]="fachada.ocupado()" (pulsado)="abrirTipoElegido()">Crear o editar</ui-boton>
+  </div>
+}
+
+@if (fachada.edicion(); as edicion) {
+  <section id="sec-plantillas-editor" class="editor-plantilla" aria-label="Editor de la plantilla">
+    <h2>Plantilla de {{ nombreTipo(edicion.tipo) }}</h2>
+    @if (edicion.nueva) {
+      <p class="nota">La empresa no tiene plantilla propia de este tipo: partes de la plantilla por defecto.</p>
+    } @else {
+      <p class="nota">Versión {{ edicion.version }}. Al guardar se crea una versión nueva y la actual queda en el historial.</p>
+    }
+
+    <div class="editor-columnas">
+      <form class="formulario formulario-ancho" id="frm-plantillas-datos" aria-label="Datos de la plantilla" [formGroup]="formulario" (submit)="$event.preventDefault(); guardar()">
+        <ui-campo-texto identificador="plantilla-asunto" etiqueta="Asunto" [maximoCaracteres]="asuntoMaximo" formControlName="asunto" />
+        <ui-area-texto identificador="plantilla-html" etiqueta="Cuerpo HTML" [filas]="filasHtml" [maximoCaracteres]="htmlMaximo" [monoespaciado]="true" formControlName="cuerpoHtml" />
+        <ui-area-texto
+          identificador="plantilla-texto"
+          etiqueta="Cuerpo en texto (opcional: si lo dejas vacío se arma desde el HTML)"
+          [filas]="filasTexto"
+          [maximoCaracteres]="textoMaximo"
+          formControlName="cuerpoTexto"
+        />
+        <ui-selector identificador="plantilla-estado" etiqueta="Estado" [opciones]="opcionesEstado" formControlName="activa" />
+        <div class="acciones">
+          <ui-boton identificador="plantilla-vista-previa" etiqueta="Ver cómo queda el correo" variante="secundario" [deshabilitado]="fachada.ocupado()" (pulsado)="armarVistaPrevia()">Vista previa</ui-boton>
+          @if (fachada.puedeEscribir()) {
+            <ui-boton identificador="plantilla-por-defecto" etiqueta="Cargar la plantilla por defecto en el editor" variante="secundario" [deshabilitado]="fachada.ocupado()" (pulsado)="fachada.cargarPorDefecto()">Cargar la de por defecto</ui-boton>
+            <ui-boton identificador="plantilla-guardar" etiqueta="Guardar la plantilla" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar</ui-boton>
+          }
+          <ui-boton identificador="plantilla-cerrar" etiqueta="Cerrar el editor" variante="secundario" (pulsado)="fachada.cerrarEditor()">Cerrar</ui-boton>
+        </div>
+      </form>
+
+      <aside id="sec-plantillas-variables" class="variables" aria-label="Variables disponibles">
+        <h3>Variables</h3>
+        <p class="nota">Escríbelas con dobles llaves, tal como aparecen aquí.</p>
+        <dl>
+          @for (variable of fachada.variables(); track variable.nombre) {
+            <dt><code>{{ variable.marcador }}</code></dt>
+            <dd>{{ variable.descripcion }}</dd>
+          }
+        </dl>
+      </aside>
+    </div>
+
+    @if (fachada.vistaPrevia(); as vista) {
+      <section id="sec-plantillas-vista-previa" class="vista-previa" aria-label="Vista previa del correo">
+        <h3>Vista previa (con datos de ejemplo)</h3>
+        <p><strong>Asunto:</strong> {{ vista.asunto }}</p>
+        @if (!vista.tieneLogo) {
+          <p class="nota">La empresa no tiene logo: en su lugar el correo muestra su nombre.</p>
+        }
+        <iframe class="vista-previa-correo" title="Vista previa del correo en HTML" sandbox="" [srcdoc]="documentoVistaPrevia()"></iframe>
+        <details>
+          <summary>Versión en texto</summary>
+          <pre class="vista-previa-texto">{{ vista.texto }}</pre>
+        </details>
+      </section>
+    }
+  </section>
+}
+
+<ui-tabla-paginada
+  identificador="plantillas-tabla"
+  titulo="Plantillas propias de la empresa"
+  nombreArchivo="plantillas-de-correo"
+  textoVacio="La empresa no tiene plantillas propias: todos los correos salen con la plantilla por defecto."
+  [fachada]="fachada.plantillas"
+  [columnas]="columnas"
+  [acciones]="acciones()"
+/>
+
+@if (fachada.tipoHistorial(); as tipo) {
+  <section id="sec-plantillas-historial" aria-label="Historial de la plantilla">
+    <h2>Historial de {{ nombreTipo(tipo) }}</h2>
+    <ui-tabla-paginada
+      identificador="historial-tabla"
+      titulo="Versiones anteriores"
+      nombreArchivo="historial-plantilla"
+      textoVacio="Esta plantilla no tiene versiones anteriores."
+      [fachada]="fachada.historial"
+      [columnas]="columnasHistorial"
+      [acciones]="accionesHistorial()"
+    />
+    <div class="acciones">
+      <ui-boton identificador="historial-cerrar" etiqueta="Cerrar el historial" variante="secundario" (pulsado)="fachada.cerrarHistorial()">Cerrar</ui-boton>
+    </div>
+  </section>
+}

@@ -1,0 +1,134 @@
+// Dobles en memoria de los puertos, SOLO para pruebas (no los importa la app). Cumplen el mismo contrato.
+import type { Cliente } from '../dominio/cliente/cliente';
+import type { EmpresaEmisora, Establecimiento, PuntoEmision } from '../dominio/emisor/emisor';
+import type { ComprobanteEmitido, OpcionCatalogo } from '../dominio/emitido/emitido';
+import type { ItemVendible } from '../dominio/linea/linea';
+import type { TarifaImpuesto } from '../dominio/tarifa/tarifa';
+import type {
+  BusquedaClientes, BusquedaItems, CatalogosSri, EmisionComprobante, LecturaEmisor, Shell, SolicitudFactura,
+} from './puertos';
+
+export const EMPRESA: EmpresaEmisora = {
+  id: 'e-1', ruc: '1722039953001', razonSocial: 'COMERCIAL ANDES S.A.', nombreComercial: null, direccionMatriz: 'Quito',
+  obligadoContabilidad: true, contribuyenteEspecial: false, numeroContribuyenteEspecial: null, esGranContribuyente: false,
+  numeroResolucionGranContribuyente: null, ambiente: 'PRUEBAS', establecimientoDefecto: '002', puntoEmisionDefecto: '001',
+};
+
+export const TARIFAS: readonly TarifaImpuesto[] = [
+  { impuestoCodigo: '2', codigoPorcentaje: '4', descripcion: 'IVA 15%', tarifa: 15, tipoTarifa: 'PORCENTAJE' },
+  { impuestoCodigo: '2', codigoPorcentaje: '0', descripcion: 'IVA 0%', tarifa: 0, tipoTarifa: 'PORCENTAJE' },
+];
+
+export const ITEM: ItemVendible = {
+  id: 'i-1', codigoPrincipal: 'TEC-1', codigoAuxiliar: null, descripcion: 'Teclado', precioUnitario: 10, codigoPorcentajeIva: '4',
+  codigoIce: null, codigoIrbpnr: null,
+};
+
+export const CLIENTE: Cliente = {
+  id: 'c-1', tipoIdentificacion: '05', identificacion: '1712345678', razonSocial: 'ANA PÉREZ', correo: 'ana@example.com', direccion: null,
+};
+
+export class EmisorEnMemoria implements LecturaEmisor {
+  constructor(
+    private readonly empresa: EmpresaEmisora | null = EMPRESA,
+    private readonly establecimientos: readonly Establecimiento[] = [
+      { id: 'est-1', codigo: '001', direccion: 'Matriz' },
+      { id: 'est-2', codigo: '002', direccion: 'Sucursal norte' },
+    ],
+    private readonly puntos: Readonly<Record<string, readonly PuntoEmision[]>> = {
+      'est-1': [{ id: 'p-1', codigo: '001', descripcion: null }],
+      'est-2': [{ id: 'p-2', codigo: '003', descripcion: 'Caja 3' }, { id: 'p-3', codigo: '001', descripcion: 'Caja 1' }],
+    },
+  ) {}
+
+  async obtenerEmpresa(): Promise<EmpresaEmisora | null> {
+    return this.empresa;
+  }
+
+  async listarEstablecimientos(): Promise<readonly Establecimiento[]> {
+    return this.establecimientos;
+  }
+
+  async listarPuntos(_empresaId: string, establecimientoId: string): Promise<readonly PuntoEmision[]> {
+    return this.puntos[establecimientoId] ?? [];
+  }
+}
+
+export class CatalogosEnMemoria implements CatalogosSri {
+  async listarTarifas(): Promise<readonly TarifaImpuesto[]> {
+    return TARIFAS;
+  }
+  async listarFormasPago(): Promise<readonly OpcionCatalogo[]> {
+    return [{ codigo: '01', descripcion: 'SIN UTILIZACION DEL SISTEMA FINANCIERO' }, { codigo: '19', descripcion: 'TARJETA DE CREDITO' }];
+  }
+  async listarTiposIdentificacion(): Promise<readonly OpcionCatalogo[]> {
+    return [{ codigo: '05', descripcion: 'CEDULA' }, { codigo: '07', descripcion: 'CONSUMIDOR FINAL' }];
+  }
+}
+
+function contiene(texto: string, buscado: string): boolean {
+  return texto.toLowerCase().includes(buscado.toLowerCase());
+}
+
+export class ItemsEnMemoria implements BusquedaItems {
+  readonly textos: string[] = [];
+  constructor(private readonly items: readonly ItemVendible[] = [ITEM]) {}
+  async buscar(texto: string): Promise<readonly ItemVendible[]> {
+    this.textos.push(texto);
+    return this.items.filter((item) => contiene(item.descripcion, texto));
+  }
+}
+
+export class ClientesEnMemoria implements BusquedaClientes {
+  constructor(private readonly clientes: readonly Cliente[] = [CLIENTE]) {}
+  async buscar(texto: string): Promise<readonly Cliente[]> {
+    return this.clientes.filter((cliente) => contiene(cliente.razonSocial, texto));
+  }
+}
+
+/** Simula la API: guarda cada solicitud y, con la misma clave, responde el mismo comprobante (repetida). */
+export class EmisionEnMemoria implements EmisionComprobante<SolicitudFactura> {
+  readonly solicitudes: { solicitud: SolicitudFactura; clave: string }[] = [];
+  private readonly porClave = new Map<string, ComprobanteEmitido>();
+  /** Errores que lanzará en las próximas llamadas, en orden. */
+  readonly fallas: unknown[] = [];
+
+  async emitir(solicitud: SolicitudFactura, clave: string): Promise<ComprobanteEmitido> {
+    this.solicitudes.push({ solicitud, clave });
+    const falla = this.fallas.shift();
+    if (falla) {
+      throw falla;
+    }
+    const previo = this.porClave.get(clave);
+    if (previo) {
+      return { ...previo, repetida: true };
+    }
+    const emitido: ComprobanteEmitido = {
+      id: `f-${this.porClave.size + 1}`,
+      numero: `${solicitud.puntoVenta.establecimiento.codigo}-${solicitud.puntoVenta.puntoEmision.codigo}-00000000${this.porClave.size + 1}`,
+      estado: 'BORRADOR',
+      importeTotal: 0,
+      repetida: false,
+    };
+    this.porClave.set(clave, emitido);
+    return emitido;
+  }
+}
+
+export class ShellEnMemoria implements Shell {
+  readonly navegaciones: string[] = [];
+  readonly migas: (readonly { label: string }[])[] = [];
+  constructor(private readonly permisos: readonly string[] | null = null) {}
+  async obtenerPermisos(): Promise<readonly string[] | null> {
+    return this.permisos;
+  }
+  navegar(ruta: string): void {
+    this.navegaciones.push(ruta);
+  }
+  abrirEnModulo(modulo: string, ruta: string): void {
+    this.navegaciones.push(`/${modulo}/${ruta}`);
+  }
+  ponerMigas(migas: readonly { label: string }[]): void {
+    this.migas.push(migas);
+  }
+}

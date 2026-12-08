@@ -1,0 +1,5 @@
+{
+  "apiUrl": "http://localhost:8093/comprobantes/api/v1",
+  "apiEmpresasUrl": "http://localhost:8091/empresas/api/v1",
+  "apiInventarioUrl": "http://localhost:8092/inventario/api/v1"
+}

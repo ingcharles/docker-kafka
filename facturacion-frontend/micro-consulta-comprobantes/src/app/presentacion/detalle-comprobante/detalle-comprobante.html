@@ -1,0 +1,102 @@
+<div class="acciones">
+  <ui-boton identificador="detalle-volver" etiqueta="Volver al listado de comprobantes" variante="secundario" (pulsado)="fachada.volverAlListado()">Volver</ui-boton>
+</div>
+
+@if (fachada.cargando()) {
+  <p class="nota" role="status">Cargando…</p>
+}
+@if (fachada.errorCarga(); as error) {
+  <p class="alerta" role="alert">{{ error }}</p>
+}
+@if (fachada.aviso(); as aviso) {
+  <p class="exito" role="status">{{ aviso }}</p>
+}
+@if (fachada.errorAccion(); as error) {
+  <p class="alerta" role="alert">{{ error }}</p>
+}
+
+@if (fachada.comprobante(); as comprobante) {
+  <section id="sec-detalle-datos" aria-label="Datos del comprobante">
+    <h2>{{ nombreTipo(comprobante.tipoComprobante) }} {{ numero() }} · {{ nombreEstado(comprobante.estado) }}</h2>
+    <dl class="datos-comprobante">
+      <dt>Emisión</dt><dd>{{ fecha(comprobante.fechaEmision) }} · ambiente {{ comprobante.ambiente }}</dd>
+      <dt>Clave de acceso</dt><dd class="clave">{{ comprobante.claveAcceso }}</dd>
+      <dt>Comprador</dt><dd>{{ comprobante.compradorIdentificacion }} · {{ comprobante.compradorRazonSocial }}</dd>
+      @if (comprobante.compradorCorreo) {
+        <dt>Correo</dt><dd>{{ comprobante.compradorCorreo }}</dd>
+      }
+      @if (comprobante.numeroAutorizacion) {
+        <dt>Autorización</dt><dd>{{ comprobante.numeroAutorizacion }} · {{ fecha(comprobante.fechaAutorizacion) }}</dd>
+      }
+      @if (comprobante.motivoRechazo) {
+        <dt>Motivo del rechazo</dt><dd>{{ comprobante.motivoRechazo }}</dd>
+      }
+      @if (comprobante.anuladoEn) {
+        <dt>Anulado</dt><dd>{{ fecha(comprobante.anuladoEn) }} · {{ comprobante.motivoAnulacion }}</dd>
+      }
+      <dt>Subtotal</dt><dd>{{ dinero(comprobante.subtotalSinImpuestos) }}</dd>
+      <dt>Descuento</dt><dd>{{ dinero(comprobante.totalDescuento) }}</dd>
+      <dt>Total</dt><dd><strong>{{ dinero(comprobante.importeTotal) }}</strong></dd>
+    </dl>
+  </section>
+
+  <div class="acciones" role="group" aria-label="Acciones del comprobante">
+    @if (conRide()) {
+      <ui-boton identificador="detalle-ride" etiqueta="Descargar el RIDE en PDF" variante="secundario" (pulsado)="descargarRide()">RIDE (PDF)</ui-boton>
+    }
+    <ui-boton identificador="detalle-xml" etiqueta="Descargar el XML" variante="secundario" (pulsado)="descargarXml()">XML</ui-boton>
+    @if (fachada.puedeEscribir()) {
+      @if (reenviable()) {
+        <ui-boton identificador="detalle-reenviar" etiqueta="Reenviar el correo al comprador" variante="secundario" [deshabilitado]="fachada.ocupado()" (pulsado)="reenviarCorreo()">Reenviar correo</ui-boton>
+      }
+      @if (reintentable()) {
+        <ui-boton identificador="detalle-reintentar" etiqueta="Reintentar el proceso del comprobante" variante="secundario" [deshabilitado]="fachada.ocupado()" (pulsado)="reintentar()">Reintentar</ui-boton>
+      }
+      @if (reabrible()) {
+        <ui-boton identificador="detalle-reabrir" etiqueta="Reabrir la consulta de autorización en el SRI" variante="secundario" [deshabilitado]="fachada.ocupado()" (pulsado)="reabrirConsulta()">Reabrir consulta SRI</ui-boton>
+      }
+      @if (anulable()) {
+        <ui-boton identificador="detalle-anular" etiqueta="Registrar la anulación" variante="peligro" (pulsado)="anulando.set(!anulando())">Registrar anulación</ui-boton>
+      }
+    }
+  </div>
+
+  @if (anulando()) {
+    <form class="formulario" id="frm-detalle-anulacion" aria-label="Anulación del comprobante" [formGroup]="anulacion" (submit)="$event.preventDefault(); anular()">
+      <p class="nota">Primero anula el comprobante en el portal del SRI (con la aceptación del comprador); aquí solo se deja constancia.</p>
+      <ui-area-texto identificador="anulacion-motivo" etiqueta="Motivo" [filas]="filasMotivo" [maximoCaracteres]="motivoMaximo" formControlName="motivo" />
+      <ui-campo-texto identificador="anulacion-fecha" etiqueta="Fecha de anulación en el SRI (vacío = hoy)" tipo="date" formControlName="fechaAnulacion" />
+      <ui-boton identificador="anulacion-guardar" etiqueta="Guardar la anulación" tipo="submit" variante="peligro" [deshabilitado]="fachada.ocupado()">Guardar anulación</ui-boton>
+    </form>
+  }
+
+  <ui-tabla-paginada
+    identificador="detalle-lineas"
+    titulo="Detalle"
+    [nombreArchivo]="'detalle-' + numero()"
+    textoVacio="El comprobante no tiene líneas."
+    [fachada]="fachada.lineas"
+    [columnas]="columnasLineas"
+  />
+
+  <section id="sec-detalle-historial" aria-label="Historial del comprobante">
+    <h2>Historial</h2>
+    @if (fachada.errorHistorial(); as error) {
+      <p class="alerta" role="alert">No se pudo leer todo el historial: {{ error }}</p>
+    }
+    @if (fachada.historial().notificacion; as notificacion) {
+      <p class="nota">Correo: {{ notificacion.estado }} a {{ notificacion.destinatario }}@if (notificacion.motivoError) { · {{ notificacion.motivoError }}}</p>
+    }
+    <ol class="linea-tiempo">
+      @for (evento of fachada.lineaDeTiempo(); track $index) {
+        <li>
+          <time [attr.datetime]="evento.fecha">{{ fecha(evento.fecha) }}</time>
+          <span class="origen">{{ nombreOrigen(evento.origen) }}</span>
+          <span>{{ evento.texto }}</span>
+        </li>
+      } @empty {
+        <li class="nota">Todavía no hay movimientos registrados.</li>
+      }
+    </ol>
+  </section>
+}

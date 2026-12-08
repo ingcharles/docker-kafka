@@ -1,7 +1,7 @@
 import { HttpErrorResponse, type HttpInterceptorFn } from '@angular/common/http';
 import { crearErrorApi, crearTraceparent, ESTADO_NO_AUTORIZADO } from '@facturacion-frontend/comun';
-import { catchError, throwError } from 'rxjs';
-import { avisarNoAutorizado, obtenerToken } from '../puente-shell/puente-shell';
+import { catchError, from, switchMap, throwError } from 'rxjs';
+import { avisarNoAutorizado, obtenerCredencialEmpresa } from '../puente-shell/puente-shell';
 
 // Cada interceptor hace una sola cosa (responsabilidad única). Orden en app.config.ts.
 
@@ -9,11 +9,13 @@ import { avisarNoAutorizado, obtenerToken } from '../puente-shell/puente-shell';
 export const interceptorTrazas: HttpInterceptorFn = (peticion, siguiente) =>
   siguiente(peticion.clone({ setHeaders: { traceparent: crearTraceparent() } }));
 
-/** Agrega el token que guarda el shell. */
-export const interceptorAutenticacion: HttpInterceptorFn = (peticion, siguiente) => {
-  const token = obtenerToken();
-  return siguiente(token ? peticion.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : peticion);
-};
+/** Agrega el token de la empresa activa: lo guarda y renueva el shell, el micro solo lo pide. */
+export const interceptorAutenticacion: HttpInterceptorFn = (peticion, siguiente) =>
+  from(obtenerCredencialEmpresa()).pipe(
+    switchMap((credencial) =>
+      siguiente(credencial ? peticion.clone({ setHeaders: { Authorization: `Bearer ${credencial.token}` } }) : peticion),
+    ),
+  );
 
 /** Convierte cualquier error HTTP en ErrorApi (código y texto del catálogo) y avisa al shell ante un 401. */
 export const interceptorErrores: HttpInterceptorFn = (peticion, siguiente) =>

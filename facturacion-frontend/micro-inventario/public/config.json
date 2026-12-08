@@ -1,0 +1,4 @@
+{
+  "apiUrl": "http://localhost:8092/inventario/api/v1",
+  "apiCatalogosUrl": "http://localhost:8093/comprobantes/api/v1"
+}

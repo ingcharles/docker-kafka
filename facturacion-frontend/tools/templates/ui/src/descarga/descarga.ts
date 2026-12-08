@@ -1,5 +1,5 @@
-/** Entrega un archivo armado en el navegador (la API no genera archivos: la exportación se arma con sus páginas). */
-export function descargarArchivo(nombre: string, contenido: string, tipo: string): void {
+/** Entrega un archivo al navegador: un CSV armado con las páginas de la API, o un archivo que la API devolvió (XML, PDF). */
+export function descargarArchivo(nombre: string, contenido: BlobPart, tipo: string): void {
   const url = URL.createObjectURL(new Blob([contenido], { type: tipo }));
   const enlace = document.createElement('a');
   enlace.href = url;

@@ -1,0 +1,24 @@
+<fieldset id="sec-factura-lineas" class="seccion-factura">
+  <legend>Detalle</legend>
+  <form class="filtros" id="frm-factura-buscar-item" aria-label="Buscar un ítem" (submit)="$event.preventDefault(); buscar()">
+    <ui-campo-texto identificador="factura-buscar-item" etiqueta="Buscar ítem por código o descripción" tipo="search" [formControl]="busqueda" />
+    <ui-boton identificador="factura-buscar-item" etiqueta="Buscar el ítem" tipo="submit" variante="secundario">Buscar</ui-boton>
+    <ui-boton identificador="factura-linea-manual" etiqueta="Agregar una línea escrita a mano" variante="secundario" (pulsado)="fachada.agregarLineaManual()">Línea manual</ui-boton>
+  </form>
+
+  @if (fachada.itemsEncontrados().length > 0) {
+    <ul class="resultados-busqueda" aria-label="Ítems encontrados">
+      @for (item of fachada.itemsEncontrados(); track item.id) {
+        <li>
+          <ui-boton [identificador]="'factura-item-' + item.id" [etiqueta]="'Agregar ' + describir(item)" variante="secundario" (pulsado)="agregar(item)">{{ describir(item) }}</ui-boton>
+        </li>
+      }
+    </ul>
+  }
+
+  @for (linea of fachada.lineas(); track linea.clave; let indice = $index) {
+    <micro-emision-comprobantes-linea-factura [linea]="linea" [numero]="indice + 1" />
+  } @empty {
+    <p class="nota">Busca un ítem de inventario o agrega una línea manual.</p>
+  }
+</fieldset>

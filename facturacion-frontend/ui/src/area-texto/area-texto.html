@@ -1,0 +1,16 @@
+<label class="area-texto" [attr.for]="id()">
+  {{ etiqueta() }}
+  <textarea
+    [id]="id()"
+    [rows]="filas()"
+    [value]="valor()"
+    [disabled]="deshabilitado()"
+    [class.monoespaciado]="monoespaciado()"
+    [attr.aria-label]="etiqueta()"
+    [attr.placeholder]="marcador() || null"
+    [attr.maxlength]="maximoCaracteres() ?? null"
+    spellcheck="false"
+    (input)="alEscribir($event)"
+    (blur)="alSalir()"
+  ></textarea>
+</label>

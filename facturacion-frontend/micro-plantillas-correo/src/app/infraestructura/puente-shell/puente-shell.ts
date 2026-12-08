@@ -16,9 +16,26 @@ function pedir<T>(tipo: string): T | null {
   return respuesta;
 }
 
-/** Token de la sesión (solo lo guarda el shell). Lo usa el interceptor de autenticación. */
-export function obtenerToken(): string | null {
-  return pedir<string | null>('mfe:token-request');
+/** Credencial de la empresa activa: este micro opera una empresa, así que su API pide el token de la empresa. */
+export interface CredencialEmpresa {
+  readonly ruc: string;
+  readonly token: string;
+}
+
+/** Sin shell nadie responde: pasado este tiempo se entiende que no hay empresa (modo `dev:solo`). */
+const ESPERA_EMPRESA_MS = 10_000;
+
+/** Pide al shell la empresa activa y su token (el shell lo renueva solo antes de que venza). */
+export function obtenerCredencialEmpresa(): Promise<CredencialEmpresa | null> {
+  return new Promise((resolver) => {
+    const temporizador = setTimeout(() => resolver(null), ESPERA_EMPRESA_MS);
+    emitir('mfe:company-request', {
+      respond: (credencial: CredencialEmpresa | null) => {
+        clearTimeout(temporizador);
+        resolver(credencial);
+      },
+    });
+  });
 }
 
 /** La API respondió 401: el shell cierra la sesión. */
