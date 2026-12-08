@@ -15,6 +15,9 @@ import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.exception.ErrorNegocioException;
 import com.facturacion.commons.exception.NoEncontradoException;
+import com.facturacion.commons.id.UuidV7;
+import com.facturacion.commons.paging.Orden;
+import com.facturacion.commons.paging.PaginadoResponse;
 import com.facturacion.inventario.application.dto.ImagenItemResponse;
 import com.facturacion.inventario.application.mapper.ImagenItemResponseMapper;
 import com.facturacion.inventario.domain.model.entity.ImagenItem;
@@ -81,7 +84,7 @@ public class ImagenService {
                     ? imagenRepository.desmarcarPrincipal(itemId)
                     : Uni.createFrom().item(0);
                 return desmarcar.chain(ignorado -> {
-                    ImagenItem imagen = new ImagenItem(UUID.randomUUID(), itemId, nombreArchivo, tipoMime,
+                    ImagenItem imagen = new ImagenItem(UuidV7.generar(), itemId, nombreArchivo, tipoMime,
                         contenido.length, contenido, esPrincipal, orden, Instant.now());
                     return imagenRepository.persist(imagen);
                 });
@@ -90,9 +93,11 @@ public class ImagenService {
     }
 
     @WithSession
-    public Uni<List<ImagenItemResponse>> listarPorItem(UUID itemId) {
-        return imagenRepository.findByItemId(itemId)
-            .map(imagenes -> imagenes.stream().map(mapper::toResponse).collect(Collectors.toList()));
+    public Uni<PaginadoResponse<ImagenItemResponse>> listarPorItem(UUID itemId, int page, int limit, List<Orden> orden) {
+        return imagenRepository.findPagedByItemId(page, limit, itemId, orden)
+            .map(pagina -> PaginadoResponse.of(
+                pagina.items().stream().map(mapper::toResponse).collect(Collectors.toList()), page, limit,
+                pagina.total()));
     }
 
     @WithSession

@@ -174,4 +174,32 @@ class JwtVerificadorTest {
         assertEquals("La api-key fue revocada", excepcion.getMessage());
         assertEquals(usuario, verificador.verificar(otra).getUsuarioId());
     }
+
+    private String superAdmin() {
+        return Jwts.builder().issuer(JwtVerificador.EMISOR).id(UUID.randomUUID().toString()).subject(usuario.toString())
+            .claim("tipo", "super_admin").expiration(Date.from(Instant.now().plusSeconds(60)))
+            .signWith(EMISOR.getPrivate()).compact();
+    }
+
+    @Test
+    void testDeberiaAceptarElTokenDeSuperAdminSinRucNiRol() {
+        TokenPrincipal principal = verificador.verificarSuperAdmin(superAdmin());
+
+        assertEquals(usuario, principal.getUsuarioId());
+        assertEquals(true, principal.isSuperAdmin());
+        assertNull(principal.getRuc());
+        assertNull(principal.getRol());
+    }
+
+    @Test
+    void testDeberiaRechazarUnaApiKeyOUnaSesionDondeSeExigeSuperAdmin() {
+        assertThrows(TokenInvalidoException.class,
+            () -> verificador.verificarSuperAdmin(apiKey(Instant.now().plusSeconds(60))));
+        assertThrows(TokenInvalidoException.class, () -> verificador.verificarSuperAdmin(sesion()));
+    }
+
+    @Test
+    void testDeberiaRechazarElTokenDeSuperAdminDondeSeExigeUnaApiKey() {
+        assertThrows(TokenInvalidoException.class, () -> verificador.verificar(superAdmin()));
+    }
 }

@@ -1,0 +1,7 @@
+{
+  "items": [
+    { "label": "Mis empresas", "path": "empresas", "permission": "cuenta-usuario:read" },
+    { "label": "Api-keys", "path": "api-keys", "permission": "cuenta-usuario:read" },
+    { "label": "Mi perfil", "path": "perfil", "permission": "cuenta-usuario:read" }
+  ]
+}

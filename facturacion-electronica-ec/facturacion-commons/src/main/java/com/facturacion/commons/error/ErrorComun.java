@@ -10,6 +10,9 @@ public enum ErrorComun implements ErrorCatalogo {
 
     VALIDACION_FALLIDA("GEN-400-001", 400, "comun.validacion_fallida"),
     SOLICITUD_INVALIDA("GEN-400-002", 400, "comun.solicitud_invalida"),
+    ORDEN_INVALIDO("GEN-400-003", 400, "comun.orden_invalido"),
+    MENSAJE_INVALIDO("GEN-400-004", 400, "comun.mensaje_invalido"),
+    JSON_INVALIDO("GEN-400-005", 400, "comun.json_invalido"),
     TOKEN_INVALIDO("GEN-401-001", 401, "comun.token_invalido"),
     TOKEN_FALTANTE_API_KEY("GEN-401-002", 401, "comun.token_faltante_api_key"),
     TOKEN_FALTANTE_API_KEY_O_SESION("GEN-401-003", 401, "comun.token_faltante_api_key_o_sesion"),
@@ -18,6 +21,7 @@ public enum ErrorComun implements ErrorCatalogo {
     TOKEN_NO_ES_SESION("GEN-401-006", 401, "comun.token_no_es_sesion"),
     TOKEN_EXPIRADO_O_INVALIDO("GEN-401-007", 401, "comun.token_expirado_o_invalido"),
     API_KEY_REVOCADA("GEN-401-008", 401, "comun.api_key_revocada"),
+    TOKEN_NO_ES_SUPER_ADMIN("GEN-401-009", 401, "comun.token_no_es_super_admin"),
     SIN_PERMISO("GEN-403-001", 403, "comun.sin_permiso"),
     API_KEY_OTRO_RUC("GEN-403-002", 403, "comun.api_key_otro_ruc"),
     API_KEY_OTRO_ESTABLECIMIENTO("GEN-403-003", 403, "comun.api_key_otro_establecimiento"),

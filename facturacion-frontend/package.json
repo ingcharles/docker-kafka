@@ -1,0 +1,14 @@
+{
+  "name": "facturacion-frontend",
+  "private": true,
+  "version": "0.0.0",
+  "scripts": {
+    "start": "node tools/dev.mjs",
+    "add": "node tools/mfe.mjs add",
+    "install:all": "node tools/mfe.mjs install",
+    "lint": "node tools/mfe.mjs ejecutar lint",
+    "test": "node tools/mfe.mjs ejecutar test",
+    "build": "node tools/mfe.mjs ejecutar build",
+    "auditar": "node tools/mfe.mjs ejecutar auditar"
+  }
+}

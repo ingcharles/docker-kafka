@@ -3,6 +3,10 @@ package com.facturacion.comprobantes.application.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+
+import com.facturacion.comprobantes.domain.model.enums.AmbienteSri;
+
 /**
  * Datos de la empresa enviados inline en cada request de creación de
  * comprobante — este servicio ya no mantiene una copia local de Empresa ni
@@ -49,6 +53,7 @@ public class EmpresaRequest {
 
     /** PRUEBAS o PRODUCCION — Tabla 4 de la ficha técnica del SRI. */
     @NotBlank
+    @Schema(implementation = AmbienteSri.class)
     private String ambiente;
 
     /** Código de establecimiento (estab), ej. "001". */

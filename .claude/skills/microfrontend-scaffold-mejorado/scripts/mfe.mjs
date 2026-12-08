@@ -145,6 +145,16 @@ async function crearComun(raiz, cfg, versiones) {
   await ejecutar('npm run build', carpeta, 'build (comun)');
 }
 
+/** Librería común de pantallas (tabla paginada y exportación): una sola fuente, que cada app recibe copiada. */
+async function crearUi(raiz, cfg, versiones) {
+  const carpeta = join(raiz, 'ui');
+  copiarPlantilla('ui', carpeta, { PROJECT: cfg.name });
+  writeFileSync(join(carpeta, '.npmrc'), 'save-exact=true\n');
+  await instalar(`-D @angular/core@${versiones.core} rxjs@${versiones.rxjs} typescript@${versiones.typescript} vitest@${versiones.vitest} @vitest/coverage-v8@${versiones.vitest}`, carpeta, 'npm install (ui)');
+  await instalar('../comun', carpeta, 'npm install ../comun (ui)');
+  fijarVersiones(carpeta);
+}
+
 // ---------- apps Angular ----------
 
 function configurarAngularJson(carpetaApp, tipo) {
@@ -153,7 +163,7 @@ function configurarAngularJson(carpetaApp, tipo) {
   const proyecto = Object.values(aj.projects)[0];
   const produccion = proyecto.architect.build.configurations.production;
   if (tipo === 'micro') {
-    produccion.outputHashing = 'none'; // nombre estable: main.js (el shell lo carga por URL fija)
+    produccion.outputHashing = 'none'; // nombre estable: el shell lo carga por la URL fija de remoteEntry.json
   } else {
     // Sin CSS crítico en línea: usa un manejador onload que la CSP estricta bloquea.
     produccion.optimization = { scripts: true, styles: { minify: true, inlineCritical: false }, fonts: true };
@@ -220,7 +230,7 @@ function plantillaConfigShell() {
 function plantillaManifiesto(cfg) {
   return Object.fromEntries(cfg.micros.map((m) => {
     const base = `\${${variableUrlMicro(m.name)}}`;
-    return [m.name, { label: capitalizar(m.name), tag: m.tag, permission: `${m.name}:access`, menu: `${base}/menu.json`, script: `${base}/main.js` }];
+    return [m.name, { label: capitalizar(m.name), tag: m.tag, permission: `${m.name}:access`, menu: `${base}/menu.json`, remoteEntry: `${base}/remoteEntry.json` }];
   }));
 }
 
@@ -245,6 +255,29 @@ function escribirDespliegue(raiz, cfg, app, tipo) {
   } else {
     escribirJson(join(destino, 'config.json.template'), { apiUrl: '${API_URL}' });
   }
+}
+
+// Native Federation: el micro (remote) y el shell (dynamic host) comparten una sola copia de Angular en el navegador.
+// Cada micro sigue siendo un Web Component: expone ./bootstrap, que registra su etiqueta, y los eventos mfe:* no cambian.
+async function agregarFederacion(carpeta, cfg, app, tipo, core) {
+  const modo = tipo === 'micro' ? 'remote' : 'dynamic-host';
+  await ejecutar(
+    `npx --yes ng add @angular-architects/native-federation@${core.split(".")[0]} --project ${app.dir} --type ${modo} --port ${app.port} --skip-confirmation`,
+    carpeta, `ng add native-federation (${app.dir})`);
+  if (tipo === 'micro') {
+    const ruta = join(carpeta, 'federation.config.mjs');
+    const texto = readFileSync(ruta, 'utf8');
+    if (!texto.includes("'./Component': './update-this.ts'")) morir(`${app.dir}: federation.config.mjs no tiene el formato esperado.`);
+    writeFileSync(ruta, texto.replace("'./Component': './update-this.ts'", "'./bootstrap': './src/bootstrap.ts'"));
+  }
+  // El subpath @angular/common/locales/<idioma> no entra en el import map: el locale viaja dentro de la app.
+  const origen = join(carpeta, 'node_modules', '@angular', 'common', 'locales', `${cfg.idioma}.js`);
+  mkdirSync(join(carpeta, 'src', 'idioma'), { recursive: true });
+  writeFileSync(join(carpeta, 'src', 'idioma', 'locale.ts'),
+    `/* eslint-disable */\n// @ts-nocheck\n// Copia de @angular/common/locales/${cfg.idioma}: ese subpath no entra en el import map de Native Federation.\n${readFileSync(origen, 'utf8')}`);
+  const bootstrap = join(carpeta, 'src', 'bootstrap.ts');
+  writeFileSync(bootstrap, readFileSync(bootstrap, 'utf8').replace(`'@angular/common/locales/${cfg.idioma}'`, "'./idioma/locale'"));
+  fijarVersiones(carpeta); // versiones exactas también en lo que agregó ng add
 }
 
 async function crearAppAngular(raiz, cfg, app, tipo, variables) {
@@ -272,6 +305,7 @@ async function crearAppAngular(raiz, cfg, app, tipo, variables) {
   copiarPlantilla(`${tipo}-angular`, carpeta, variables);
   copiarPlantilla('calidad', carpeta, {});
   configurarAngularJson(carpeta, tipo);
+  await agregarFederacion(carpeta, cfg, app, tipo, core);
 
   const pkg = leerJson(join(carpeta, 'package.json'));
   pkg.scripts = {
@@ -283,13 +317,23 @@ async function crearAppAngular(raiz, cfg, app, tipo, variables) {
     auditar: 'npm audit --audit-level=high',
     ...(tipo === 'micro'
       ? {
-          start: `node ../tools/serve.mjs dist/${app.dir}/browser ${app.port} -- ng build --watch --configuration development`,
+          'sincronizar-ui': 'node ../tools/sincronizar-ui.mjs',
+          ...Object.fromEntries(['build', 'test', 'lint', 'start', 'dev:solo'].map((s) => [`pre${s}`, 'npm run sincronizar-ui'])),
+          start: `ng serve --port ${app.port}`,
           'dev:solo': `ng serve --port ${app.port}`,
         }
       : { start: `ng serve --port ${app.port}` }),
   };
+  if (tipo === 'micro') {
+    const ruta = join(carpeta, 'tsconfig.json');
+    const texto = readFileSync(ruta, 'utf8').replace(/"module": "preserve"/, `"module": "preserve",
+    "paths": {
+      "@${cfg.name}/ui": ["./src/app/compartido/ui/index.ts"]
+    }`);
+    writeFileSync(ruta, texto);
+  }
   escribirJson(join(carpeta, 'package.json'), pkg);
-  return { core, vitest, typescript: versionInstalada(carpeta, 'typescript') };
+  return { core, vitest, typescript: versionInstalada(carpeta, 'typescript'), rxjs: versionInstalada(carpeta, 'rxjs') };
 }
 
 async function enlazarComun(raiz, app) {
@@ -302,7 +346,7 @@ async function enlazarComun(raiz, app) {
 
 function entradaManifiesto(m) {
   const base = `http://localhost:${m.port}`;
-  return { label: capitalizar(m.name), tag: m.tag, permission: `${m.name}:access`, menu: `${base}/menu.json`, script: `${base}/main.js` };
+  return { label: capitalizar(m.name), tag: m.tag, permission: `${m.name}:access`, menu: `${base}/menu.json`, remoteEntry: `${base}/remoteEntry.json` };
 }
 
 function agregarAlManifiesto(raiz, cfg, m) {
@@ -367,7 +411,7 @@ src/app/
   dominio/          modelos y reglas puras (sin Angular)            → pruebas unitarias
   aplicacion/       fachadas/servicios con signals + puertos        → pruebas con dobles en memoria
   infraestructura/  adaptadores (HTTP, navegador, puente)           → implementan los puertos
-  presentacion/     componentes (3 archivos: .ts, .html, .css)
+  presentacion/     un componente por carpeta (.ts y .html); los estilos van en una hoja general
   app.config.ts     raíz de composición: une puertos e implementaciones
 \`\`\`
 
@@ -397,10 +441,11 @@ function escribirArchivosRaiz(raiz, cfg) {
       auditar: 'node tools/mfe.mjs ejecutar auditar',
     },
   });
-  writeFileSync(join(raiz, '.gitignore'), 'node_modules\ndist\n.angular\ncoverage\nout-tsc\n');
+  writeFileSync(join(raiz, '.gitignore'), 'node_modules\ndist\n.angular\ncoverage\nout-tsc\n**/src/app/compartido/\n');
   writeFileSync(join(raiz, '.dockerignore'), '**/node_modules\n**/dist\n**/.angular\n**/coverage\n**/out-tsc\n.git\n');
   // Lo que se ejecuta dentro del contenedor Linux debe quedar con LF aunque Git convierta a CRLF en Windows.
   writeFileSync(join(raiz, '.gitattributes'), '* text=auto\n*.sh text eol=lf\n*.envsh text eol=lf\n*.template text eol=lf\nDockerfile text eol=lf\n');
+  escribirConVariables(join(carpetaPlantillas(), 'proyecto', 'CLAUDE.md'), join(raiz, 'CLAUDE.md'), { PROJECT: cfg.name });
   escribirReadme(raiz, cfg);
 }
 
@@ -445,7 +490,7 @@ async function iniciar(carpeta, opciones) {
   };
 
   mkdirSync(join(raiz, 'tools'), { recursive: true });
-  for (const f of ['mfe.mjs', 'serve.mjs', 'dev.mjs', 'mock-api.mjs']) cpSync(join(AQUI, f), join(raiz, 'tools', f));
+  for (const f of ['mfe.mjs', 'serve.mjs', 'dev.mjs', 'mock-api.mjs', 'sincronizar-ui.mjs']) cpSync(join(AQUI, f), join(raiz, 'tools', f));
   cpSync(carpetaPlantillas(), join(raiz, 'tools', 'templates'), { recursive: true });
   escribirArchivosRaiz(raiz, cfg);
 
@@ -455,6 +500,7 @@ async function iniciar(carpeta, opciones) {
     ...cfg.micros.map((m) => paso(m.dir, crearAppAngular(raiz, cfg, m, 'micro', variablesDe(cfg, m)))),
   ]);
   await paso('comun', crearComun(raiz, cfg, versiones[0]));
+  await paso('ui', crearUi(raiz, cfg, versiones[0]));
   await esperarTodos([cfg.shell, ...cfg.micros].map((a) => paso(`enlazar comun en ${a.dir}`, enlazarComun(raiz, a))));
 
   for (const m of cfg.micros) agregarAlManifiesto(raiz, cfg, m);
@@ -483,7 +529,7 @@ async function agregar(nombre) {
 
 function carpetasDelProyecto(raiz) {
   const cfg = leerJson(join(raiz, CONFIG));
-  return ['comun', cfg.shell.dir, ...cfg.micros.map((m) => m.dir)];
+  return ['comun', 'ui', cfg.shell.dir, ...cfg.micros.map((m) => m.dir)];
 }
 
 async function instalarTodo() {

@@ -1,0 +1,42 @@
+# Shell: aplicación de una sola página. nginx reemplaza ${VARIABLES} al arrancar (solo las definidas;
+# los valores por defecto están en 05-valores-por-defecto.envsh).
+
+log_format json_acceso escape=json '{"tiempo":"$time_iso8601","metodo":"$request_method","ruta":"$uri",'
+  '"estado":$status,"bytes":$body_bytes_sent,"duracion":$request_time,"traceparent":"$http_traceparent"}';
+
+# Índice, configuración y manifiesto sin caché (cambian por ambiente o versión); lo demás lleva hash.
+map $uri $control_cache {
+    default                                   "public, max-age=31536000, immutable";
+    ~^/$                                      "no-cache";
+    ~\.(html|json)$                           "no-cache";
+}
+
+server {
+    listen 8080;
+    server_name _;
+    root /usr/share/nginx/html;
+    server_tokens off;
+    access_log /dev/stdout json_acceso;
+
+    add_header Cache-Control $control_cache always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self' ${ORIGENES_MICROS}; style-src 'self' 'unsafe-inline' ${ORIGENES_MICROS}; connect-src 'self' ${ORIGENES_API} ${ORIGENES_MICROS} ${ORIGEN_TELEMETRIA}; img-src 'self' data: blob: ${ORIGENES_API}; font-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" always;
+
+    location = /salud {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    location ~ \.template$ {
+        return 404;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

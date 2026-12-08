@@ -1,0 +1,75 @@
+@if (fachada.aviso(); as aviso) {
+  <p class="exito" role="status">{{ aviso }}</p>
+}
+@if (fachada.errorAccion(); as error) {
+  <p class="alerta" role="alert">{{ error }}</p>
+}
+
+<p class="nota">Lo que se ve en el menú de toda la plataforma sale de estos módulos y pantallas. Cambiarlo solo lo puede hacer un super administrador.</p>
+
+@if (fachada.puedeEscribir()) {
+  <div class="acciones">
+    <ui-boton identificador="menu-nuevo-modulo" [etiqueta]="mostrandoModulo() ? 'Cancelar el módulo' : 'Agregar un módulo'" (pulsado)="alternarModulo()">{{ mostrandoModulo() ? 'Cancelar' : 'Agregar módulo' }}</ui-boton>
+  </div>
+}
+
+@if (mostrandoModulo()) {
+  <form class="formulario" id="frm-menu-modulo" aria-label="Datos del módulo" [formGroup]="modulo" (submit)="$event.preventDefault(); guardarModulo()">
+    <ui-campo-texto identificador="menu-modulo-codigo" etiqueta="Código (igual al del micro)" formControlName="codigo" />
+    <ui-campo-texto identificador="menu-modulo-etiqueta" etiqueta="Texto del menú" formControlName="etiqueta" />
+    <ui-campo-texto identificador="menu-modulo-orden" etiqueta="Orden" tipo="number" formControlName="orden" />
+    <ui-selector identificador="menu-modulo-icono" etiqueta="Icono" marcador="Sin icono" [opciones]="opcionesIcono" formControlName="icono" />
+    <ui-boton identificador="menu-modulo-guardar" etiqueta="Guardar el módulo" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar módulo</ui-boton>
+  </form>
+}
+
+<form class="filtros" id="frm-menu-filtros" aria-label="Buscar módulos" (submit)="$event.preventDefault(); buscar()" role="search">
+  <ui-campo-texto identificador="menu-buscar" etiqueta="Buscar por código o texto" tipo="search" [formControl]="texto" />
+  <ui-boton identificador="menu-buscar-boton" etiqueta="Buscar módulos" tipo="submit">Buscar</ui-boton>
+</form>
+
+<ui-tabla-paginada
+  identificador="menu-modulos-tabla"
+  titulo="Módulos"
+  nombreArchivo="modulos-del-menu"
+  textoVacio="No hay módulos con ese criterio."
+  [fachada]="fachada.modulos"
+  [columnas]="columnasModulos"
+  [acciones]="accionesModulos()"
+/>
+
+@if (fachada.moduloElegido(); as elegido) {
+  <section id="sec-menu-opciones" aria-label="Pantallas del módulo">
+    <h2>Pantallas de {{ elegido.etiqueta }}</h2>
+
+    @if (fachada.puedeEscribir()) {
+      <div class="acciones">
+        <ui-boton identificador="menu-nueva-opcion" [etiqueta]="mostrandoOpcion() ? 'Cancelar la pantalla' : 'Agregar una pantalla'" (pulsado)="alternarOpcion()">{{ mostrandoOpcion() ? 'Cancelar' : 'Agregar pantalla' }}</ui-boton>
+      </div>
+    }
+
+    @if (mostrandoOpcion()) {
+      <form class="formulario" id="frm-menu-opcion" aria-label="Datos de la pantalla" [formGroup]="opcion" (submit)="$event.preventDefault(); guardarOpcion()">
+        <ui-campo-texto identificador="menu-opcion-ruta" etiqueta="Ruta dentro del micro" formControlName="ruta" />
+        <ui-campo-texto identificador="menu-opcion-etiqueta" etiqueta="Texto del menú" formControlName="etiqueta" />
+        <ui-campo-texto identificador="menu-opcion-orden" etiqueta="Orden" tipo="number" formControlName="orden" />
+        <ui-campo-texto identificador="menu-opcion-permiso" etiqueta="Permiso para verla (de este módulo)" marcador="modulo:read" formControlName="permiso" />
+        <ui-selector identificador="menu-opcion-icono" etiqueta="Icono" marcador="Usa el del módulo" [opciones]="opcionesIcono" formControlName="icono" />
+        <ui-boton identificador="menu-opcion-guardar" etiqueta="Guardar la pantalla" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar pantalla</ui-boton>
+      </form>
+    }
+
+    <ui-tabla-paginada
+      identificador="menu-opciones-tabla"
+      titulo="Pantallas"
+      nombreArchivo="pantallas-del-modulo"
+      textoVacio="Este módulo no tiene pantallas."
+      [fachada]="fachada.opciones"
+      [columnas]="columnasOpciones"
+      [acciones]="accionesOpciones()"
+    />
+    <div class="acciones">
+      <ui-boton identificador="menu-cerrar" etiqueta="Cerrar las pantallas del módulo" variante="secundario" (pulsado)="fachada.cerrarModulo()">Cerrar</ui-boton>
+    </div>
+  </section>
+}

@@ -1,7 +1,7 @@
 // Puertos del micro: lo que la aplicación necesita del exterior. Las implementaciones están en infraestructura
 // y se conectan en app.config.ts. Puertos pequeños, uno por necesidad (segregación de interfaces).
 import { InjectionToken } from '@angular/core';
-import type { Registro } from '../dominio/registro';
+import type { Registro } from '../dominio/registro/registro';
 
 export interface RepositorioRegistros {
   listar(): Promise<Registro[]>;

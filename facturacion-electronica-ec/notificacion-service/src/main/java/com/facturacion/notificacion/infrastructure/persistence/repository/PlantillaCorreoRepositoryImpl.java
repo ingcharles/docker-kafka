@@ -3,7 +3,6 @@ package com.facturacion.notificacion.infrastructure.persistence.repository;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -11,8 +10,13 @@ import jakarta.inject.Inject;
 import io.quarkus.cache.Cache;
 import io.quarkus.cache.CacheName;
 import io.quarkus.cache.CacheResult;
+import io.quarkus.panache.common.Page;
 import io.smallrye.mutiny.Uni;
 
+import com.facturacion.commons.id.UuidV7;
+import com.facturacion.commons.paging.ConsultaJpql;
+import com.facturacion.commons.paging.Orden;
+import com.facturacion.commons.paging.ResultadoPagina;
 import com.facturacion.notificacion.domain.model.entity.PlantillaCorreoEmpresa;
 import com.facturacion.notificacion.domain.model.enums.AccionHistorialPlantilla;
 import com.facturacion.notificacion.domain.model.enums.TipoComprobanteCorreo;
@@ -32,6 +36,9 @@ public class PlantillaCorreoRepositoryImpl implements PlantillaCorreoRepository 
     private static final String POR_EMPRESA_Y_TIPO_ACTIVA = POR_EMPRESA_Y_TIPO + " and activa = true";
     private static final String POR_EMPRESA_ORDENADO_POR_TIPO = "empresaRuc = ?1 order by tipoComprobante";
     private static final String HISTORIAL_MAS_NUEVO_PRIMERO = POR_EMPRESA_Y_TIPO + " order by version desc";
+
+    private static final String CAMPO_EMPRESA = "empresaRuc";
+    private static final String CAMPO_TIPO = "tipoComprobante";
 
     private final PlantillaCorreoPanacheRepository repository;
     private final PlantillaCorreoHistorialPanacheRepository historialRepository;
@@ -62,19 +69,31 @@ public class PlantillaCorreoRepositoryImpl implements PlantillaCorreoRepository 
     }
 
     @Override
-    public Uni<List<PlantillaCorreoEmpresa>> listar(String empresaRuc) {
-        return repository.<PlantillaCorreoEntity>list(POR_EMPRESA_ORDENADO_POR_TIPO, empresaRuc)
-            .map(entities -> entities.stream().map(mapper::toDomain).toList());
+    public Uni<ResultadoPagina<PlantillaCorreoEmpresa>> listar(String empresaRuc, int page, int limit,
+            List<Orden> orden) {
+        ConsultaJpql consulta = new ConsultaJpql().igual(CAMPO_EMPRESA, empresaRuc);
+        var panacheQuery = repository.find(consulta.consulta(orden), consulta.parametros()).page(Page.of(page, limit));
+        Uni<List<PlantillaCorreoEntity>> itemsUni = panacheQuery.list();
+        Uni<Long> countUni = panacheQuery.count();
+        return Uni.combine().all().unis(itemsUni, countUni).asTuple()
+            .map(tuple -> new ResultadoPagina<>(
+                tuple.getItem1().stream().map(mapper::toDomain).toList(), tuple.getItem2()));
     }
 
     @Override
-    public Uni<List<VersionPlantillaCorreo>> listarHistorial(String empresaRuc, TipoComprobanteCorreo tipo) {
-        return historialRepository.<PlantillaCorreoHistorialEntity>list(HISTORIAL_MAS_NUEVO_PRIMERO, empresaRuc,
-                tipo.name())
-            .map(filas -> filas.stream()
+    public Uni<ResultadoPagina<VersionPlantillaCorreo>> listarHistorial(String empresaRuc, TipoComprobanteCorreo tipo,
+            int page, int limit, List<Orden> orden) {
+        ConsultaJpql consulta = new ConsultaJpql().igual(CAMPO_EMPRESA, empresaRuc)
+            .igual(CAMPO_TIPO, tipo.name());
+        var panacheQuery = historialRepository.find(consulta.consulta(orden), consulta.parametros())
+            .page(Page.of(page, limit));
+        Uni<List<PlantillaCorreoHistorialEntity>> itemsUni = panacheQuery.list();
+        Uni<Long> countUni = panacheQuery.count();
+        return Uni.combine().all().unis(itemsUni, countUni).asTuple()
+            .map(tuple -> new ResultadoPagina<>(tuple.getItem1().stream()
                 .map(fila -> new VersionPlantillaCorreo(fila.version, fila.asunto, fila.cuerpoHtml, fila.cuerpoTexto,
                     fila.activa, AccionHistorialPlantilla.valueOf(fila.accion), fila.registradoEn))
-                .toList());
+                .toList(), tuple.getItem2()));
     }
 
     @Override
@@ -112,7 +131,7 @@ public class PlantillaCorreoRepositoryImpl implements PlantillaCorreoRepository 
     private static PlantillaCorreoHistorialEntity armarFilaDeHistorial(PlantillaCorreoEmpresa version,
             AccionHistorialPlantilla accion, Instant cuando) {
         PlantillaCorreoHistorialEntity fila = new PlantillaCorreoHistorialEntity();
-        fila.id = UUID.randomUUID();
+        fila.id = UuidV7.generar();
         fila.empresaRuc = version.getEmpresaRuc();
         fila.tipoComprobante = version.getTipoComprobante();
         fila.version = version.getVersion();

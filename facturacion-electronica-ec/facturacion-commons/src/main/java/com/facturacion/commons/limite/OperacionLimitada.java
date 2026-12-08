@@ -11,7 +11,9 @@ public enum OperacionLimitada {
     CREACION_API_KEY("creacion-api-key"),
     EMISION("emision"),
     CARGA_CERTIFICADO("carga-certificado"),
-    REENVIO_CORREO("reenvio-correo");
+    REENVIO_CORREO("reenvio-correo"),
+    /** Solicitudes de recuperación de contraseña de una misma cuenta (cuentan aunque el correo no tenga cuenta). */
+    RECUPERACION_PASSWORD("recuperacion-password");
 
     private final String nombre;
 

@@ -79,6 +79,11 @@ public final class FechasSri {
         return leerFecha(ddMmAaaa).atStartOfDay(ZonaHoraria.ECUADOR).toInstant();
     }
 
+    /** El inicio del día (00:00 hora de Ecuador) de una fecha ya leída. */
+    public static Instant obtenerInicioDelDia(LocalDate fecha) {
+        return fecha.atStartOfDay(ZonaHoraria.ECUADOR).toInstant();
+    }
+
     /** La fecha calendario, en Ecuador, en la que cae un instante. */
     public static LocalDate convertirAFecha(Instant instante) {
         return instante.atOffset(ZonaHoraria.ECUADOR).toLocalDate();

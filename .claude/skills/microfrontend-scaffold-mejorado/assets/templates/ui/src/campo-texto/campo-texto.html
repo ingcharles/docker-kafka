@@ -1,0 +1,16 @@
+<label [attr.for]="id()">
+  {{ etiqueta() }}
+  <input
+    [id]="id()"
+    [type]="tipo()"
+    [value]="valor()"
+    [disabled]="deshabilitado()"
+    [attr.aria-label]="etiqueta()"
+    [attr.placeholder]="marcador() || null"
+    [attr.maxlength]="maximoCaracteres() ?? null"
+    [attr.inputmode]="modoEntrada() ?? null"
+    [attr.autocomplete]="autocompletar()"
+    (input)="alEscribir($event)"
+    (blur)="alSalir()"
+  />
+</label>

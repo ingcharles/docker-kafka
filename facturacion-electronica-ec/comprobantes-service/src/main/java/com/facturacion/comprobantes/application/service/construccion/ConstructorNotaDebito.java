@@ -6,7 +6,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -14,6 +13,7 @@ import jakarta.inject.Inject;
 
 import io.smallrye.mutiny.Uni;
 
+import com.facturacion.commons.id.UuidV7;
 import com.facturacion.commons.time.FechasSri;
 import com.facturacion.comprobantes.application.dto.CrearNotaDebitoRequest;
 import com.facturacion.comprobantes.application.dto.MotivoNotaDebitoRequest;
@@ -23,8 +23,8 @@ import com.facturacion.comprobantes.domain.model.enums.TipoComprobante;
 import com.facturacion.comprobantes.domain.model.vo.CatalogosSriAFecha;
 import com.facturacion.comprobantes.domain.model.vo.Impuesto;
 import com.facturacion.comprobantes.domain.service.CatalogosValidador;
-import com.facturacion.comprobantes.domain.service.DocumentoModificadoValidador;
 import com.facturacion.comprobantes.domain.service.DocumentoModificadoValidador.NumeroDocumento;
+import com.facturacion.comprobantes.domain.service.DocumentoModificadoValidador;
 import com.facturacion.comprobantes.domain.service.IdentificacionValidador;
 
 /**
@@ -82,7 +82,7 @@ public class ConstructorNotaDebito implements ConstructorComprobante<CrearNotaDe
         for (int indice = 0; indice < request.getMotivos().size(); indice++) {
             MotivoNotaDebitoRequest motivoRequest = request.getMotivos().get(indice);
             DetalleComprobante detalle = new DetalleComprobante();
-            detalle.setId(UUID.randomUUID());
+            detalle.setId(UuidV7.generar());
             detalle.setCodigoPrincipal("MOTIVO-" + (indice + 1));
             detalle.setDescripcion(motivoRequest.getRazon());
             detalle.setCantidad(BigDecimal.ONE);

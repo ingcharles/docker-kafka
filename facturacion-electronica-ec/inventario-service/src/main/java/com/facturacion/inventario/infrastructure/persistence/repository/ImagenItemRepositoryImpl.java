@@ -7,9 +7,12 @@ import java.util.stream.Collectors;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
-import io.quarkus.panache.common.Sort;
+import io.quarkus.panache.common.Page;
 import io.smallrye.mutiny.Uni;
 
+import com.facturacion.commons.paging.ConsultaJpql;
+import com.facturacion.commons.paging.Orden;
+import com.facturacion.commons.paging.ResultadoPagina;
 import com.facturacion.inventario.domain.model.entity.ImagenItem;
 import com.facturacion.inventario.domain.repository.ImagenItemRepository;
 import com.facturacion.inventario.infrastructure.persistence.entity.ImagenItemEntity;
@@ -17,6 +20,8 @@ import com.facturacion.inventario.infrastructure.persistence.mapper.ImagenItemMa
 
 @ApplicationScoped
 public class ImagenItemRepositoryImpl implements ImagenItemRepository {
+
+    private static final String CAMPO_ITEM = "itemId";
 
     private final ImagenItemPanacheRepository repository;
     private final ImagenItemMapper mapper;
@@ -39,10 +44,14 @@ public class ImagenItemRepositoryImpl implements ImagenItemRepository {
     }
 
     @Override
-    public Uni<List<ImagenItem>> findByItemId(UUID itemId) {
-        return repository.find("itemId = ?1", Sort.ascending("orden"), itemId)
-            .<ImagenItemEntity>list()
-            .map(entities -> entities.stream().map(mapper::toDomain).collect(Collectors.toList()));
+    public Uni<ResultadoPagina<ImagenItem>> findPagedByItemId(int page, int limit, UUID itemId, List<Orden> orden) {
+        ConsultaJpql consulta = new ConsultaJpql().igual(CAMPO_ITEM, itemId);
+        var panacheQuery = repository.find(consulta.consulta(orden), consulta.parametros()).page(Page.of(page, limit));
+        Uni<List<ImagenItemEntity>> itemsUni = panacheQuery.list();
+        Uni<Long> countUni = panacheQuery.count();
+        return Uni.combine().all().unis(itemsUni, countUni).asTuple()
+            .map(tuple -> new ResultadoPagina<>(
+                tuple.getItem1().stream().map(mapper::toDomain).collect(Collectors.toList()), tuple.getItem2()));
     }
 
     @Override

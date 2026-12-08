@@ -1,0 +1,1090 @@
+{
+  "info": {
+    "name": "Gestión: clientes, anulación, reportes, catálogos y recuperación de contraseña",
+    "description": "Complemento de \"Flujo real de una factura electrónica\". Antes: ejecutar 1.1 a 1.5 de esa colección (cuenta, empresa y api-key) y usar el mismo entorno Local. Las rutas de reportes y anulación necesitan una api-key (variable apikey); los catálogos se escriben con el token de plataforma (el correo debe estar en SUPER_ADMIN_EMAILS); la recuperación de contraseña no necesita autenticación.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "ruc",
+      "value": "1722039953001"
+    },
+    {
+      "key": "email_cuenta",
+      "value": "cuenta@ejemplo.com"
+    },
+    {
+      "key": "desde",
+      "value": "2026-12-01"
+    },
+    {
+      "key": "hasta",
+      "value": "2026-12-31"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{apikey}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "1. Tokens",
+      "item": [
+        {
+          "name": "1.1 Login (guarda token de sesión)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{identidad_url}}/usuarios/login",
+              "host": [
+                "{{identidad_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email_cuenta}}\",\n  \"password\": \"{{password_cuenta}}\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('token', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.2 Token web de la empresa (30 min, mismos claims que una api-key)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{identidad_url}}/usuarios/me/empresas/{{ruc}}/token",
+              "host": [
+                "{{identidad_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "me",
+                "empresas",
+                "{{ruc}}",
+                "token"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('apikey', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "1.3 Token de plataforma (solo correos de SUPER_ADMIN_EMAILS)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{identidad_url}}/usuarios/me/token-plataforma",
+              "host": [
+                "{{identidad_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "me",
+                "token-plataforma"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('token_plataforma', pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Listados paginados (page, limit, sort y filtros)",
+      "item": [
+        {
+          "name": "2.1 Api-keys",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{identidad_url}}/api-keys?page=0&limit=20&sort=fechaCreacion,desc",
+              "host": [
+                "{{identidad_url}}"
+              ],
+              "path": [
+                "api-keys"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "sort",
+                  "value": "fechaCreacion,desc"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.2 Miembros de la empresa (ADMIN)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{identidad_url}}/empresas/{{ruc}}/usuarios?page=0&limit=20",
+              "host": [
+                "{{identidad_url}}"
+              ],
+              "path": [
+                "empresas",
+                "{{ruc}}",
+                "usuarios"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2.3 Comprobantes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{comprobantes_url}}/comprobantes?estado=AUTORIZADO&page=0&limit=20&sort=fechaEmision,desc",
+              "host": [
+                "{{comprobantes_url}}"
+              ],
+              "path": [
+                "comprobantes"
+              ],
+              "query": [
+                {
+                  "key": "estado",
+                  "value": "AUTORIZADO"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                },
+                {
+                  "key": "sort",
+                  "value": "fechaEmision,desc"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Catálogos del SRI",
+      "item": [
+        {
+          "name": "3.1 Listar un catálogo (api-key)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{comprobantes_url}}/catalogos/retencion?activo=true",
+              "host": [
+                "{{comprobantes_url}}"
+              ],
+              "path": [
+                "catalogos",
+                "retencion"
+              ],
+              "query": [
+                {
+                  "key": "activo",
+                  "value": "true"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.2 Crear una fila (token de plataforma; 201, repetir da 409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{comprobantes_url}}/catalogos/retencion",
+              "host": [
+                "{{comprobantes_url}}"
+              ],
+              "path": [
+                "catalogos",
+                "retencion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"impuesto_codigo\": \"1\",\n  \"codigo\": \"T999\",\n  \"descripcion\": \"Prueba\",\n  \"porcentaje\": 1.75\n}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_plataforma}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.3 Cambiar una fila (200; 404 si no existe)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{comprobantes_url}}/catalogos/retencion",
+              "host": [
+                "{{comprobantes_url}}"
+              ],
+              "path": [
+                "catalogos",
+                "retencion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"impuesto_codigo\": \"1\",\n  \"codigo\": \"T999\",\n  \"descripcion\": \"Prueba cambiada\",\n  \"porcentaje\": 2\n}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_plataforma}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3.4 Activar o desactivar una fila",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{comprobantes_url}}/catalogos/retencion/estado",
+              "host": [
+                "{{comprobantes_url}}"
+              ],
+              "path": [
+                "catalogos",
+                "retencion",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"impuesto_codigo\": \"1\",\n  \"codigo\": \"T999\",\n  \"activo\": false\n}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token_plataforma}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Clientes",
+      "item": [
+        {
+          "name": "4.1 Crear (guarda cliente_id)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{comprobantes_url}}/clientes",
+              "host": [
+                "{{comprobantes_url}}"
+              ],
+              "path": [
+                "clientes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipoIdentificacion\": \"05\",\n  \"identificacion\": \"1710034065\",\n  \"razonSocial\": \"Ana Pérez\",\n  \"correo\": \"ana@mail.com\",\n  \"direccion\": \"Quito\",\n  \"telefono\": \"0999999999\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('cliente_id', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4.2 Listar y buscar",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{comprobantes_url}}/clientes?q=ana&activo=true&sort=razonSocial,asc&page=0&limit=20",
+              "host": [
+                "{{comprobantes_url}}"
+              ],
+              "path": [
+                "clientes"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "ana"
+                },
+                {
+                  "key": "activo",
+                  "value": "true"
+                },
+                {
+                  "key": "sort",
+                  "value": "razonSocial,asc"
+                },
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4.3 Ver uno",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{comprobantes_url}}/clientes/{{cliente_id}}",
+              "host": [
+                "{{comprobantes_url}}"
+              ],
+              "path": [
+                "clientes",
+                "{{cliente_id}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4.4 Actualizar (la identificación no cambia)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{comprobantes_url}}/clientes/{{cliente_id}}",
+              "host": [
+                "{{comprobantes_url}}"
+              ],
+              "path": [
+                "clientes",
+                "{{cliente_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"razonSocial\": \"Ana Pérez M.\",\n  \"correo\": \"ana@mail.com\",\n  \"direccion\": \"Guayaquil\",\n  \"telefono\": \"0988888888\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4.5 Dar de baja",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{comprobantes_url}}/clientes/{{cliente_id}}/estado",
+              "host": [
+                "{{comprobantes_url}}"
+              ],
+              "path": [
+                "clientes",
+                "{{cliente_id}}",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activo\": false\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Anulación (solo ADMIN; comprobante AUTORIZADO o NOTIFICADO)",
+      "item": [
+        {
+          "name": "5.1 Anular (usa comprobante_id de la otra colección)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{comprobantes_url}}/comprobantes/{{comprobante_id}}/anulacion",
+              "host": [
+                "{{comprobantes_url}}"
+              ],
+              "path": [
+                "comprobantes",
+                "{{comprobante_id}}",
+                "anulacion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"Error en el comprador\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.expect(pm.response.json().estado).to.eql('ANULADO');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5.2 Anular otra vez (409 COMP-409-931)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{comprobantes_url}}/comprobantes/{{comprobante_id}}/anulacion",
+              "host": [
+                "{{comprobantes_url}}"
+              ],
+              "path": [
+                "comprobantes",
+                "{{comprobante_id}}",
+                "anulacion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"Repetida\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Reportes (rango máximo de 366 días)",
+      "item": [
+        {
+          "name": "6.1 Ventas por día",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{comprobantes_url}}/reportes/ventas?desde={{desde}}&hasta={{hasta}}&agrupar=DIA",
+              "host": [
+                "{{comprobantes_url}}"
+              ],
+              "path": [
+                "reportes",
+                "ventas"
+              ],
+              "query": [
+                {
+                  "key": "desde",
+                  "value": "{{desde}}"
+                },
+                {
+                  "key": "hasta",
+                  "value": "{{hasta}}"
+                },
+                {
+                  "key": "agrupar",
+                  "value": "DIA"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6.3 Impuestos por tarifa",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{comprobantes_url}}/reportes/impuestos?desde={{desde}}&hasta={{hasta}}",
+              "host": [
+                "{{comprobantes_url}}"
+              ],
+              "path": [
+                "reportes",
+                "impuestos"
+              ],
+              "query": [
+                {
+                  "key": "desde",
+                  "value": "{{desde}}"
+                },
+                {
+                  "key": "hasta",
+                  "value": "{{hasta}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6.4 Retenciones",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{comprobantes_url}}/reportes/retenciones?desde={{desde}}&hasta={{hasta}}",
+              "host": [
+                "{{comprobantes_url}}"
+              ],
+              "path": [
+                "reportes",
+                "retenciones"
+              ],
+              "query": [
+                {
+                  "key": "desde",
+                  "value": "{{desde}}"
+                },
+                {
+                  "key": "hasta",
+                  "value": "{{hasta}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6.5 Resumen del inicio (hoy por defecto)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{comprobantes_url}}/reportes/resumen",
+              "host": [
+                "{{comprobantes_url}}"
+              ],
+              "path": [
+                "reportes",
+                "resumen"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6.6 Rango inválido (400 COMP-400-941)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{comprobantes_url}}/reportes/ventas?desde=2026-12-31&hasta=2026-12-01&agrupar=DIA",
+              "host": [
+                "{{comprobantes_url}}"
+              ],
+              "path": [
+                "reportes",
+                "ventas"
+              ],
+              "query": [
+                {
+                  "key": "desde",
+                  "value": "2026-12-31"
+                },
+                {
+                  "key": "hasta",
+                  "value": "2026-12-01"
+                },
+                {
+                  "key": "agrupar",
+                  "value": "DIA"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7. Recuperar la contraseña (sin autenticación)",
+      "item": [
+        {
+          "name": "7.1 Pedir el correo (202 siempre)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{identidad_url}}/usuarios/recuperar-password",
+              "host": [
+                "{{identidad_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "recuperar-password"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email_cuenta}}\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('202', () => pm.response.to.have.status(202));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7.2 Restablecer con el token del correo (204)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{identidad_url}}/usuarios/restablecer-password",
+              "host": [
+                "{{identidad_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "restablecer-password"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{token_recuperacion}}\",\n  \"passwordNueva\": \"ClaveNueva1\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7.3 Token inválido o ya usado (400 IDE-400-003)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{identidad_url}}/usuarios/restablecer-password",
+              "host": [
+                "{{identidad_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "restablecer-password"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"invalido\",\n  \"passwordNueva\": \"ClaveNueva1\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

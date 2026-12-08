@@ -1,0 +1,41 @@
+@if (fachada.aviso(); as aviso) {
+  <p class="exito" role="status">{{ aviso }}</p>
+}
+@if (fachada.errorAccion(); as error) {
+  <p class="alerta" role="alert">{{ error }}</p>
+}
+
+<p class="nota">Cambiar lo que da un rol vale para toda la plataforma y solo lo puede hacer un super administrador.</p>
+
+<ui-tabla-paginada
+  identificador="roles-tabla"
+  titulo="Roles"
+  nombreArchivo="roles"
+  textoVacio="No hay roles."
+  [fachada]="fachada.roles"
+  [columnas]="columnasRoles"
+  [acciones]="accionesRoles"
+/>
+
+@if (fachada.rolElegido(); as rol) {
+  <section id="sec-roles-permisos" aria-label="Permisos del rol">
+    <h2>Permisos del rol {{ rol.codigo }}</h2>
+    <form class="filtros" id="frm-roles-filtro" aria-label="Filtrar los permisos del rol" (submit)="$event.preventDefault(); filtrar()">
+      <ui-selector identificador="roles-filtro-asignado" etiqueta="Mostrar" [opciones]="opcionesFiltro" [formControl]="filtroAsignado" />
+      <ui-boton identificador="roles-filtrar" etiqueta="Filtrar los permisos" tipo="submit">Filtrar</ui-boton>
+    </form>
+
+    <ui-tabla-paginada
+      identificador="roles-permisos-tabla"
+      titulo="Permisos"
+      nombreArchivo="permisos-del-rol"
+      textoVacio="No hay permisos con ese criterio."
+      [fachada]="fachada.permisosDeRol"
+      [columnas]="columnasPermisos"
+      [acciones]="accionesPermisos()"
+    />
+    <div class="acciones">
+      <ui-boton identificador="roles-cerrar" etiqueta="Cerrar los permisos del rol" variante="secundario" (pulsado)="fachada.cerrarRol()">Cerrar</ui-boton>
+    </div>
+  </section>
+}

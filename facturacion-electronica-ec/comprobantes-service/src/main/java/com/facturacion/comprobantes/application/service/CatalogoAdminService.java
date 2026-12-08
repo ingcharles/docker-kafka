@@ -18,7 +18,11 @@ import io.vertx.mutiny.sqlclient.RowSet;
 import io.vertx.mutiny.sqlclient.Tuple;
 import io.vertx.pgclient.PgException;
 
+import com.facturacion.commons.exception.ConflictoException;
 import com.facturacion.commons.exception.ErrorNegocioException;
+import com.facturacion.commons.exception.NoEncontradoException;
+import com.facturacion.commons.paging.PaginadoResponse;
+import com.facturacion.commons.paging.PaginadorSql;
 import com.facturacion.commons.time.FechasSri;
 import com.facturacion.comprobantes.domain.catalogo.CatalogoDef;
 import com.facturacion.comprobantes.domain.catalogo.CatalogoDef.Columna;
@@ -40,11 +44,13 @@ import com.facturacion.comprobantes.shared.error.CodigoError;
 public class CatalogoAdminService {
 
     /** SQLSTATE de Postgres que indican un dato inválido del caller (FK, NOT NULL, CHECK), no un fallo del servidor. */
+    private static final String SQLSTATE_UNICO = "23505";
     private static final String SQLSTATE_NOT_NULL = "23502";
     private static final String SQLSTATE_FOREIGN_KEY = "23503";
     private static final String SQLSTATE_CHECK = "23514";
+    private static final String SQLSTATE_EXCLUSION = "23P01";
     private static final Set<String> SQLSTATE_DATO_INVALIDO =
-        Set.of(SQLSTATE_NOT_NULL, SQLSTATE_FOREIGN_KEY, SQLSTATE_CHECK);
+        Set.of(SQLSTATE_NOT_NULL, SQLSTATE_FOREIGN_KEY, SQLSTATE_CHECK, SQLSTATE_EXCLUSION);
 
     private final PgPool pool;
 
@@ -53,9 +59,14 @@ public class CatalogoAdminService {
         this.pool = pool;
     }
 
-    /** @param soloVigentes si es true: activo y vigente en {@code fecha} (hoy si es null). */
-    public Uni<List<Map<String, Object>>> listar(CatalogoDef definicion, boolean soloVigentes, LocalDate fecha) {
-        StringBuilder sql = new StringBuilder("select ").append(construirColumnasSelect(definicion)).append(" from ")
+    /**
+     * @param soloVigentes si es true: activo y vigente en {@code fecha} (hoy si es null)
+     * @param activo        si no es null y no se piden solo vigentes: filtra por estado
+     */
+    public Uni<PaginadoResponse<Map<String, Object>>> listar(CatalogoDef definicion, boolean soloVigentes, LocalDate fecha,
+            Boolean activo, int page, int limit) {
+        StringBuilder sql = new StringBuilder("select ").append(construirColumnasSelect(definicion))
+            .append(PaginadorSql.SELECT_TOTAL).append(" from ")
             .append(definicion.nombre());
         Tuple parametros = Tuple.tuple();
         if (soloVigentes) {
@@ -65,59 +76,141 @@ public class CatalogoAdminService {
                 parametros.addString((fecha == null ? FechasSri.obtenerHoy() : fecha).toString());
             }
         }
+        if (!soloVigentes && activo != null) {
+            sql.append(activo ? " where activo = true" : " where activo = false");
+        }
         sql.append(" order by ").append(definicion.listarClaves().stream().map(Columna::nombre).collect(Collectors.joining(", ")));
-        Uni<RowSet<Row>> consulta = parametros.size() == 0
-            ? pool.query(sql.toString()).execute()
-            : pool.preparedQuery(sql.toString()).execute(parametros);
-        return consulta.map(filas -> {
+        sql.append(PaginadorSql.armarLimite(parametros.size() + 1));
+        parametros.addInteger(limit);
+        parametros.addInteger(PaginadorSql.calcularDesplazamiento(page, limit));
+        return pool.preparedQuery(sql.toString()).execute(parametros).map(filas -> {
             List<Map<String, Object>> resultado = new ArrayList<>();
-            filas.forEach(fila -> resultado.add(convertirAMapa(definicion, fila)));
-            return resultado;
+            long total = 0;
+            for (Row fila : filas) {
+                total = fila.getLong(PaginadorSql.COLUMNA_TOTAL);
+                resultado.add(convertirAMapa(definicion, fila));
+            }
+            return PaginadoResponse.of(resultado, page, limit, total);
         });
     }
 
-    /** Valida, hace upsert por clave y devuelve la fila tal como quedó guardada. */
-    public Uni<Map<String, Object>> guardar(CatalogoDef definicion, Map<String, Object> body) {
+    /** Registra una fila nueva. 409 si ya existe una con la misma clave. Devuelve la fila tal como quedó. */
+    public Uni<Map<String, Object>> crear(CatalogoDef definicion, Map<String, Object> body) {
         Map<String, Object> valores = definicion.validar(body);
         Tuple parametros = Tuple.tuple();
         for (Columna columna : definicion.columnas()) {
-            Object valor = valores.get(columna.nombre());
-            if (Tipo.BOOLEANO.equals(columna.tipo())) {
-                parametros.addBoolean((Boolean) valor);
-            } else {
-                parametros.addString((String) valor);
-            }
+            agregarParametro(parametros, columna, valores);
         }
-        return pool.preparedQuery(armarUpsertSql(definicion)).execute(parametros)
+        return pool.preparedQuery(armarInsertSql(definicion)).execute(parametros)
             .map(filas -> convertirAMapa(definicion, filas.iterator().next()))
-            .onFailure(PgException.class).transform(CatalogoAdminService::traducir);
+            .onFailure(PgException.class).transform(error -> traducirCreacion(error, definicion, valores));
+    }
+
+    /** Cambia los datos de una fila existente (la clave no cambia). 404 si no existe. */
+    public Uni<Map<String, Object>> actualizar(CatalogoDef definicion, Map<String, Object> body) {
+        Map<String, Object> valores = definicion.validar(body);
+        Tuple parametros = Tuple.tuple();
+        for (Columna columna : definicion.columnas().stream().filter(columna -> !columna.clave()).toList()) {
+            agregarParametro(parametros, columna, valores);
+        }
+        for (Columna columna : definicion.listarClaves()) {
+            agregarParametro(parametros, columna, valores);
+        }
+        return pool.preparedQuery(armarUpdateSql(definicion)).execute(parametros)
+            .onFailure(PgException.class).transform(CatalogoAdminService::traducir)
+            .map(filas -> obtenerFilaOFallar(definicion, filas, valores));
+    }
+
+    /** Activa o da de baja una fila (no se borra: el histórico la necesita). 404 si no existe. */
+    public Uni<Map<String, Object>> cambiarEstado(CatalogoDef definicion, Map<String, Object> body) {
+        Map<String, Object> valores = definicion.validarEstado(body);
+        Tuple parametros = Tuple.tuple().addBoolean((Boolean) valores.get(CatalogoDef.COL_ACTIVO));
+        for (Columna columna : definicion.listarClaves()) {
+            agregarParametro(parametros, columna, valores);
+        }
+        return pool.preparedQuery(armarEstadoSql(definicion)).execute(parametros)
+            .map(filas -> obtenerFilaOFallar(definicion, filas, valores));
+    }
+
+    private static void agregarParametro(Tuple parametros, Columna columna, Map<String, Object> valores) {
+        Object valor = valores.get(columna.nombre());
+        if (Tipo.BOOLEANO.equals(columna.tipo())) {
+            parametros.addBoolean((Boolean) valor);
+        } else {
+            parametros.addString((String) valor);
+        }
+    }
+
+    private static Map<String, Object> obtenerFilaOFallar(CatalogoDef definicion, RowSet<Row> filas,
+            Map<String, Object> valores) {
+        if (!filas.iterator().hasNext()) {
+            throw new NoEncontradoException(CodigoError.FILA_DE_CATALOGO_NO_ENCONTRADA, definicion.nombre(),
+                describirClave(definicion, valores));
+        }
+        return convertirAMapa(definicion, filas.iterator().next());
+    }
+
+    private static String describirClave(CatalogoDef definicion, Map<String, Object> valores) {
+        return definicion.listarClaves().stream().map(columna -> columna.nombre() + "=" + valores.get(columna.nombre()))
+            .collect(Collectors.joining(", ", "(", ")"));
+    }
+
+    /** Placeholder {@code $n} de una columna; DECIMAL y FECHA viajan como texto y se convierten en SQL. */
+    private static String armarMarcador(int posicion, Columna columna) {
+        return "$" + posicion + switch (columna.tipo()) {
+            case DECIMAL -> "::text::numeric";
+            case FECHA -> "::text::date";
+            default -> "";
+        };
     }
 
     /**
-     * Upsert de una fila por su clave. Los DECIMAL y FECHA viajan como texto (body JSON): el parámetro se declara
-     * {@code ::text} y de ahí se convierte. Con un simple {@code $n::numeric} el cliente de Postgres esperaría un
-     * tipo numérico y rechazaría el String. Estático y sin estado para poder probar el SQL generado.
+     * Insert de una fila. Los DECIMAL y FECHA viajan como texto (body JSON): el parámetro se declara {@code ::text} y
+     * de ahí se convierte. Con un simple {@code $n::numeric} el cliente de Postgres esperaría un tipo numérico y
+     * rechazaría el String. Estático y sin estado para poder probar el SQL generado.
      */
-    static String armarUpsertSql(CatalogoDef definicion) {
+    static String armarInsertSql(CatalogoDef definicion) {
         List<Columna> columnas = definicion.columnas();
         String insertCols = columnas.stream().map(Columna::nombre).collect(Collectors.joining(", "));
-        StringBuilder placeholders = new StringBuilder();
+        StringBuilder marcadores = new StringBuilder();
         for (int indice = 0; indice < columnas.size(); indice++) {
             if (indice > 0) {
-                placeholders.append(", ");
+                marcadores.append(", ");
             }
-            placeholders.append('$').append(indice + 1).append(switch (columnas.get(indice).tipo()) {
-                case DECIMAL -> "::text::numeric";
-                case FECHA -> "::text::date";
-                default -> "";
-            });
+            marcadores.append(armarMarcador(indice + 1, columnas.get(indice)));
         }
-        String claves = definicion.listarClaves().stream().map(Columna::nombre).collect(Collectors.joining(", "));
-        String actualizar = columnas.stream().filter(columna -> !columna.clave())
-            .map(columna -> columna.nombre() + " = EXCLUDED." + columna.nombre()).collect(Collectors.joining(", "));
-        return "insert into " + definicion.nombre() + " (" + insertCols + ") values (" + placeholders
-            + ") on conflict (" + claves + ") do update set " + actualizar + ", actualizado_en = now()"
+        return "insert into " + definicion.nombre() + " (" + insertCols + ") values (" + marcadores + ")"
             + " returning " + construirColumnasSelect(definicion);
+    }
+
+    /** Update por clave: primero las columnas no clave (en orden), después las claves del where. */
+    static String armarUpdateSql(CatalogoDef definicion) {
+        List<Columna> datos = definicion.columnas().stream().filter(columna -> !columna.clave()).toList();
+        StringBuilder asignaciones = new StringBuilder();
+        int posicion = 1;
+        for (Columna columna : datos) {
+            asignaciones.append(columna.nombre()).append(" = ").append(armarMarcador(posicion++, columna)).append(", ");
+        }
+        return "update " + definicion.nombre() + " set " + asignaciones + "actualizado_en = now()"
+            + armarWhereClaves(definicion, posicion) + " returning " + construirColumnasSelect(definicion);
+    }
+
+    /** Cambia solo {@code activo} ($1); las claves del where empiezan en $2. */
+    static String armarEstadoSql(CatalogoDef definicion) {
+        return "update " + definicion.nombre() + " set activo = $1, actualizado_en = now()"
+            + armarWhereClaves(definicion, 2) + " returning " + construirColumnasSelect(definicion);
+    }
+
+    private static String armarWhereClaves(CatalogoDef definicion, int primeraPosicion) {
+        StringBuilder where = new StringBuilder(" where ");
+        int posicion = primeraPosicion;
+        for (Columna clave : definicion.listarClaves()) {
+            if (posicion > primeraPosicion) {
+                where.append(" and ");
+            }
+            where.append(clave.nombre()).append(" = ").append(armarMarcador(posicion++, clave));
+        }
+        return where.toString();
     }
 
     private static String construirColumnasSelect(CatalogoDef definicion) {
@@ -133,6 +226,14 @@ public class CatalogoAdminService {
             mapa.put(columna.nombre(), Tipo.BOOLEANO.equals(columna.tipo()) ? fila.getBoolean(columna.nombre()) : fila.getString(columna.nombre()));
         }
         return mapa;
+    }
+
+    private static Throwable traducirCreacion(Throwable error, CatalogoDef definicion, Map<String, Object> valores) {
+        if (error instanceof PgException pg && SQLSTATE_UNICO.equals(pg.getSqlState())) {
+            return new ConflictoException(CodigoError.FILA_DE_CATALOGO_EXISTENTE, definicion.nombre(),
+                describirClave(definicion, valores));
+        }
+        return traducir(error);
     }
 
     /** Violaciones de FK/CHECK/NOT NULL son un error del caller (400), no del servidor. */

@@ -3,7 +3,7 @@ import localeIdioma from '@angular/common/locales/__LOCALE__';
 import { createCustomElement } from '@angular/elements';
 import { createApplication } from '@angular/platform-browser';
 import { configuracionMicro } from './app/app.config';
-import { Raiz } from './app/presentacion/raiz';
+import { Raiz } from './app/presentacion/raiz/raiz';
 
 // Contrato del microfrontend: un Web Component (<__TAG__>) que el shell inserta en la página.
 const ETIQUETA = '__TAG__';

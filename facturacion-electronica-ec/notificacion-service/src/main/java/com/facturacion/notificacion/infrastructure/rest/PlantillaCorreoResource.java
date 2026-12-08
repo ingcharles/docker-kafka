@@ -1,7 +1,12 @@
 package com.facturacion.notificacion.infrastructure.rest;
 
+import java.util.List;
+import java.util.Set;
+
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import jakarta.ws.rs.BeanParam;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
@@ -22,6 +27,8 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 import io.smallrye.mutiny.Uni;
 
+import com.facturacion.commons.paging.Orden;
+import com.facturacion.commons.paging.PaginaRequest;
 import com.facturacion.commons.rest.Respuestas;
 import com.facturacion.commons.security.TokenPrincipal;
 import com.facturacion.notificacion.application.dto.PlantillaCorreoRequest;
@@ -39,6 +46,11 @@ import com.facturacion.notificacion.application.service.PlantillaCorreoService;
 @Tag(name = "Plantillas de correo", description = "Asunto y cuerpo (HTML y texto) del correo del comprobante, por empresa y tipo")
 public class PlantillaCorreoResource {
 
+    private static final Set<String> CAMPOS_PLANTILLAS = Set.of("tipoComprobante", "version", "actualizadoEn");
+    private static final Orden ORDEN_PLANTILLAS_POR_DEFECTO = new Orden("tipoComprobante", true);
+    private static final Set<String> CAMPOS_VERSIONES = Set.of("version", "registradoEn");
+    private static final Orden ORDEN_VERSIONES_POR_DEFECTO = new Orden("version", false);
+
     private static final String TIPO_DESCRIPCION =
         "FACTURA, NOTA_CREDITO, NOTA_DEBITO, GUIA_REMISION, RETENCION, LIQUIDACION_COMPRA o GENERICO (cualquier tipo sin plantilla propia)";
 
@@ -54,8 +66,10 @@ public class PlantillaCorreoResource {
     @GET
     @Operation(summary = "Las plantillas propias de la empresa")
     @APIResponse(responseCode = "200", description = "Las plantillas (puede ser ninguna)")
-    public Uni<Response> listar() {
-        return plantillaService.listar(tokenPrincipal.getRuc()).map(plantillas -> Response.ok(plantillas).build());
+    public Uni<Response> listar(@Valid @BeanParam PaginaRequest pagina) {
+        List<Orden> orden = pagina.ordenar(CAMPOS_PLANTILLAS, ORDEN_PLANTILLAS_POR_DEFECTO);
+        return plantillaService.listar(tokenPrincipal.getRuc(), pagina.getPage(), pagina.getLimit(), orden)
+            .map(respuesta -> Response.ok(respuesta).build());
     }
 
     @GET
@@ -80,7 +94,7 @@ public class PlantillaCorreoResource {
     @Operation(summary = "Cómo quedaría el correo con esta plantilla, con datos de ejemplo y el logo real; no guarda nada")
     @APIResponse(responseCode = "200", description = "Asunto, HTML y texto armados")
     @APIResponse(responseCode = "400", description = "La plantilla no cumple las reglas (variable desconocida, variable dentro de una etiqueta...)")
-    public Uni<Response> armarVistaPrevia(@Valid VistaPreviaRequest request) {
+    public Uni<Response> armarVistaPrevia(@NotNull @Valid VistaPreviaRequest request) {
         return plantillaService.armarVistaPrevia(tokenPrincipal.getRuc(), request)
             .map(vista -> Response.ok(vista).build());
     }
@@ -106,7 +120,7 @@ public class PlantillaCorreoResource {
     @APIResponse(responseCode = "403", description = "La api-key no es de rol ADMIN")
     public Uni<Response> guardar(
             @Parameter(description = TIPO_DESCRIPCION, required = true) @PathParam("tipo") String tipo,
-            @Valid PlantillaCorreoRequest request, @Context UriInfo uriInfo) {
+            @NotNull @Valid PlantillaCorreoRequest request, @Context UriInfo uriInfo) {
         tokenPrincipal.exigirAdmin();
         return plantillaService.guardar(tokenPrincipal.getRuc(), tipo, request)
             .map(resultado -> resultado.creada() ? Respuestas.creado(uriInfo.getAbsolutePath(), resultado.plantilla())
@@ -130,8 +144,10 @@ public class PlantillaCorreoResource {
     @Operation(summary = "Versiones anteriores de la plantilla, la más nueva primero")
     @APIResponse(responseCode = "200", description = "El historial (vacío si nunca cambió)")
     public Uni<Response> listarHistorial(
-            @Parameter(description = TIPO_DESCRIPCION, required = true) @PathParam("tipo") String tipo) {
-        return plantillaService.listarHistorial(tokenPrincipal.getRuc(), tipo)
-            .map(versiones -> Response.ok(versiones).build());
+            @Parameter(description = TIPO_DESCRIPCION, required = true) @PathParam("tipo") String tipo,
+            @Valid @BeanParam PaginaRequest pagina) {
+        List<Orden> orden = pagina.ordenar(CAMPOS_VERSIONES, ORDEN_VERSIONES_POR_DEFECTO);
+        return plantillaService.listarHistorial(tokenPrincipal.getRuc(), tipo, pagina.getPage(), pagina.getLimit(), orden)
+            .map(respuesta -> Response.ok(respuesta).build());
     }
 }

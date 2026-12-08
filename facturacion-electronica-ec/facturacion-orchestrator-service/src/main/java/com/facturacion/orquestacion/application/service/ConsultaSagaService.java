@@ -12,12 +12,13 @@ import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.exception.NoEncontradoException;
 import com.facturacion.commons.paging.ResultadoPagina;
+import com.facturacion.commons.paging.Orden;
 import com.facturacion.commons.paging.PaginadoResponse;
 import com.facturacion.orquestacion.application.dto.SagaResponse;
 import com.facturacion.orquestacion.application.dto.PasoSagaResponse;
 import com.facturacion.orquestacion.domain.model.entity.InstanciaSaga;
 import com.facturacion.orquestacion.domain.model.entity.PasoSaga;
-import com.facturacion.orquestacion.domain.model.enums.EstadoSaga;
+import com.facturacion.orquestacion.domain.model.vo.FiltroSagas;
 import com.facturacion.orquestacion.domain.repository.InstanciaSagaRepository;
 import com.facturacion.orquestacion.domain.repository.PasoSagaRepository;
 import com.facturacion.orquestacion.shared.error.OrquestacionError;
@@ -48,8 +49,8 @@ public class ConsultaSagaService {
     }
 
     @WithSession
-    public Uni<PaginadoResponse<SagaResponse>> listPaged(int page, int limit, EstadoSaga state, String empresaRuc) {
-        return instanciaSagaRepository.findPaged(page, limit, state, empresaRuc)
+    public Uni<PaginadoResponse<SagaResponse>> listPaged(int page, int limit, FiltroSagas filtro, List<Orden> orden) {
+        return instanciaSagaRepository.findPaged(page, limit, filtro, orden)
             .map((ResultadoPagina<InstanciaSaga> resultadoPagina) -> {
                 List<SagaResponse> items = resultadoPagina.items().stream()
                     .map(saga -> toResponse(saga, List.of()))

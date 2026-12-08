@@ -6,7 +6,7 @@ description: Crea y amplía proyectos de microfrontends Angular 22+ (un shell y 
 # Microfrontends Angular con buenas prácticas (shell + micros)
 
 Un script genera el proyecto completo, con calidad desde el primer día. Cada micro es un **Web Component**
-(`<micro-modulo>`) publicado como un bundle; el shell lee `mfes.json` en tiempo de ejecución y lo carga según la URL
+(`<micro-modulo>`) publicado como un remote de **Native Federation** (Angular se comparte como una sola copia); el shell lee `mfes.json` en tiempo de ejecución y lo carga según la URL
 (`/modulo/pantalla`). Agregar un micro no requiere tocar el código del shell.
 
 ## Cómo usarlo
@@ -64,11 +64,13 @@ Opciones de `init`: `--shell <nombre>` (por defecto `principal`), `--micro <modu
 
 ```
 src/app/
-  dominio/          modelos y reglas puras, sin Angular ni rxjs               → pruebas unitarias
-  aplicacion/       fachadas/servicios con signals + puertos (InjectionToken) → pruebas con dobles en memoria
-  infraestructura/  adaptadores: *-http.ts, navegador, puente con el shell    → implementan los puertos
-  presentacion/     componentes; solo leen fachadas y delegan acciones
-  app.config.ts     raíz de composición: el ÚNICO lugar que une puertos e implementaciones
+  dominio/<concepto>/          modelos y reglas puras, sin Angular ni rxjs               → pruebas unitarias
+  aplicacion/<caso-de-uso>/    fachadas/servicios con signals + puertos (InjectionToken) → pruebas con dobles en memoria
+  infraestructura/<adaptador>/ adaptadores: *-http.ts, navegador, puente con el shell    → implementan los puertos
+  presentacion/<componente>/   un componente por carpeta (.ts + .html); solo leen fachadas y delegan acciones
+  compartido/ui/               copia generada de ui/ (no se edita ni se versiona)
+  app.config.ts                raíz de composición: el ÚNICO lugar que une puertos e implementaciones
+  (estilos/general.css          la hoja general del micro; el shell usa src/styles.css)
 ```
 
 ESLint (`eslint.config.mjs`) **falla** si `dominio` importa Angular u otra capa, si `aplicacion` importa
@@ -76,15 +78,30 @@ ESLint (`eslint.config.mjs`) **falla** si `dominio` importa Angular u otra capa,
 Detalle, ejemplos y cómo aplicar SOLID: `references/arquitectura.md`.
 
 - **Componentes standalone**, sin `NgModule` y sin escribir `standalone: true`.
-- **Un componente = tres archivos** (`.ts`, `.html`, `.css`) con `templateUrl` y `styleUrl`; prohibido `template:`,
-  `styles:` y `<style>` en el HTML.
-- La raíz del micro usa `ViewEncapsulation.ShadowDom`. En el shell, `ViewEncapsulation.None` solo donde el estilo debe
-  alcanzar contenido proyectado o clases de librerías (`routerLinkActive`).
+- **Una carpeta por funcionalidad, en cada capa**: nada de archivos sueltos en la raíz de una capa. Un componente vive en
+  `presentacion/<nombre>/<nombre>.ts` y `.html` (con `templateUrl`; prohibido `template:` y `<style>`); una regla de dominio
+  en `dominio/<nombre>/<nombre>.ts` con su `.spec.ts` al lado; un adaptador en `infraestructura/<nombre>/`. Solo los
+  contratos de la capa (`aplicacion/puertos.ts`, `aplicacion/dobles-en-memoria.ts`) quedan en la raíz de `aplicacion/`.
+- **Los estilos son generales, no por componente**: ningún componente lleva `.css` ni `styles:`. El shell usa una hoja
+  global (`src/styles.css`, con las variables de tema). Cada micro usa una sola hoja, `src/estilos/general.css`, que
+  importa la de la librería `ui` y la referencia solo su componente raíz (`ViewEncapsulation.ShadowDom`, con
+  `styleUrl: '../../../estilos/general.css'`); sus componentes hijos heredan esos estilos dentro del Shadow DOM. Las reglas
+  propias de un micro se agregan a su `general.css`, no en archivos por pantalla.
 - Estado con **signals**; formularios **reactivos tipados** (`FormControl<string>` con `nonNullable`).
 - Nada de `innerHTML` con datos del usuario. Ningún componente llama a la API: lo hace un adaptador detrás de un puerto.
 - Todo error que ve el usuario pasa por `obtenerMensajeDeError` de `comun`: texto del catálogo y su código, nunca un stack.
 - Lógica nueva = prueba nueva. Las pruebas usan los dobles de `aplicacion/dobles-en-memoria.ts` (mismo contrato que el
   adaptador real), no `HttpClientTestingModule` ni espías sobre `fetch`.
+
+## Librería `ui` (componentes comunes de pantalla)
+
+`ui/` es Angular y tiene una sola fuente: `FachadaListadoPaginado` (estado de todo listado: página, tamaño, orden, filtros,
+exportación), `TablaPaginada` (`<ui-tabla-paginada>`) y la hoja `estilos/general.css`. **Todo listado y toda exportación
+de un micro la usan**; ninguna pantalla implementa su propia paginación ni su CSV. Cada app recibe una copia en
+`src/app/compartido/ui` (`npm run sincronizar-ui`, que corren solos `build`, `test`, `lint`, `start` y `dev:solo`) y la
+importa como `@<proyecto>/ui`; así hay una sola copia de Angular. La copia no se edita ni se versiona; las pruebas de
+`ui` corren en `ui/` (`npm test`). La API siempre responde `{ items, page, limit, total, totalPages }` y exportar es pedir
+las páginas de 200 en 200 (`recorrerPaginas` de `comun`); el servidor no genera archivos.
 
 ## Librería `comun`
 
@@ -108,7 +125,7 @@ comunican por eventos `mfe:*`.
   **variables de entorno** al arrancar (`despliegue/05-valores-por-defecto.envsh` lista cada variable con su valor por
   defecto). Una sola imagen sirve para todos los ambientes. Nada de `environment.ts` con URLs.
 - `colorMarca` (`#rrggbb`) cambia el color del shell y de los micros en tiempo de ejecución: se derivan el tono suave,
-  el texto legible (contraste AA) y la versión del tema oscuro (`dominio/color-marca.ts`). Un solo color basta.
+  el texto legible (contraste AA) y la versión del tema oscuro (`dominio/color-marca/color-marca.ts`). Un solo color basta.
 - Telemetría con **Grafana Faro** (errores, Web Vitals) si `telemetria.url` tiene valor, sin datos personales: no se
   identifica al usuario y se quitan `?…`/`#…` de las URLs. Los micros reportan sus errores con `mfe:error`.
 
@@ -123,9 +140,9 @@ JSON. Se construye desde la raíz: `docker build -f <app>/Dockerfile -t <app>:<v
 
 - Cada micro debe correr solo (`npm run dev:solo`) y probarse solo.
 - Módulos nuevos con `node tools/mfe.mjs add <modulo>`; sus pantallas en su `public/menu.json`. No se edita el shell.
-- Pantalla nueva dentro de un micro: componente en `presentacion/`, caso de uso en una fachada de `aplicacion/`, reglas
-  en `dominio/`, acceso a la API en un adaptador `infraestructura/*-http.ts` detrás de un puerto, y la ruta en el
-  `@switch` de `presentacion/raiz.html` y en `menu.json`.
+- Pantalla nueva dentro de un micro: componente en su carpeta de `presentacion/`, caso de uso en una fachada de `aplicacion/`, reglas
+  en `dominio/`, acceso a la API en un adaptador `infraestructura/<adaptador>/<adaptador>-http.ts` detrás de un puerto, y la ruta en el
+  `@switch` de `presentacion/raiz/raiz.html` y en `menu.json`.
 - Migas de pan: la fachada llama `shell.ponerMigas([{ label }])`, y `[]` para volver.
 - Versiones: Angular, `@angular/elements`, `angular-eslint` y TypeScript **iguales** en todas las apps; versiones
   exactas (`.npmrc` con `save-exact=true`) y `package-lock.json` versionado. No bajes versiones sin que el usuario lo pida.
@@ -139,7 +156,7 @@ JSON. Se construye desde la raíz: `docker build -f <app>/Dockerfile -t <app>:<v
 | `npm error … edgesOut` o `ERESOLVE` | El script reintenta con `--legacy-peer-deps`. |
 | `spawnSync …esbuild.exe EPERM` al instalar (Windows) | La carpeta está bajo `%TEMP%` y el antivirus o la política bloquea ejecutables ahí. Generar el proyecto en otra carpeta. |
 | `npm install` se queda colgado sin error | Red con proxy que no responde a la auditoría: el script instala con `--no-audit`; audita aparte con `npm run auditar`. |
-| "No se pudo cargar http://localhost:42xx/main.js" | El micro aún no termina su primer build. Esperar y recargar. |
+| "No se pudo cargar http://localhost:42xx/remoteEntry.json" | El micro aún no termina su primer build. Esperar y recargar. |
 | "No se pudo leer config.json del micro" | Falta `public/config.json` en el micro o el contenedor no recibió `API_URL`. |
 | La CSP bloquea un micro en producción | Agregar su origen a `ORIGENES_MICROS` (y la API a `ORIGENES_API`) en el shell. |
 | `ng test` falla por cobertura | Falta probar dominio o aplicación: el umbral es 80 % (líneas, ramas, funciones, sentencias). |
@@ -149,4 +166,4 @@ JSON. Se construye desde la raíz: `docker build -f <app>/Dockerfile -t <app>:<v
 - `references/contrato.md`: contrato shell ↔ micro (manifiesto, eventos, menú, tema, migas).
 - `references/arquitectura.md`: capas, SOLID con ejemplos, 15 factores y cómo se cumplen.
 - `references/despliegue.md`: imagen, variables de entorno, CSP, Kubernetes y CI.
-- `references/federation-alternativa.md`: cuándo conviene Native Federation en vez de Web Components.
+- `references/federation-alternativa.md`: Native Federation para exponer rutas o componentes (hoy se usa solo para compartir Angular) y otros frameworks.

@@ -15,6 +15,7 @@ import jakarta.inject.Inject;
 import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.exception.ErrorNegocioException;
+import com.facturacion.commons.id.UuidV7;
 import com.facturacion.comprobantes.application.dto.DetalleComprobanteRequest;
 import com.facturacion.comprobantes.application.dto.ImpuestoRequest;
 import com.facturacion.comprobantes.domain.model.entity.Comprobante;
@@ -26,8 +27,8 @@ import com.facturacion.comprobantes.domain.model.vo.CampoAdicional;
 import com.facturacion.comprobantes.domain.model.vo.CatalogosSriAFecha;
 import com.facturacion.comprobantes.domain.model.vo.Impuesto;
 import com.facturacion.comprobantes.domain.repository.ItemLocalRepository;
-import com.facturacion.comprobantes.domain.service.CatalogosValidador;
 import com.facturacion.comprobantes.domain.service.CatalogosValidador.TarifaResuelta;
+import com.facturacion.comprobantes.domain.service.CatalogosValidador;
 import com.facturacion.comprobantes.shared.error.CodigoError;
 
 /**
@@ -88,7 +89,7 @@ public class ConstructorDetalles {
     public DetalleComprobante construir(DetalleComprobanteRequest request, Map<UUID, ItemLocal> itemsPorId,
             CatalogosSriAFecha catalogos) {
         DetalleComprobante detalle = new DetalleComprobante();
-        detalle.setId(UUID.randomUUID());
+        detalle.setId(UuidV7.generar());
         detalle.setItemId(request.getItemId());
         detalle.setCodigoPrincipal(request.getCodigoPrincipal());
         detalle.setCodigoAuxiliar(request.getCodigoAuxiliar());

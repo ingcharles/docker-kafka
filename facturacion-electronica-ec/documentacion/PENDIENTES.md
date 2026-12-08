@@ -87,7 +87,7 @@ Detalle en `documentacion/AUDITORIA_15_FACTORES_SOLID.md`.
 
 ## 6. Frontend
 
-Rama `facturacion_integracion_frontend_04_12_2026`. Plan, decisiones y pendientes en [`PLAN_FRONTEND.md`](PLAN_FRONTEND.md) (sección 11). Lo más cercano: actualizar Node a ≥ 24.15 para Angular 22, decidir el token web por empresa (B1) y probar el skill `microfrontend-scaffold-mejorado` en un navegador y con Docker.
+Rama `facturacion_integracion_frontend_04_12_2026`. Lo no probado está en la sección 8. Plan, decisiones y pendientes en [`PLAN_FRONTEND.md`](PLAN_FRONTEND.md) (sección 11). Lo más cercano: actualizar Node a ≥ 24.15 para Angular 22, decidir el token web por empresa (B1) y probar el skill `microfrontend-scaffold-mejorado` en un navegador y con Docker.
 
 ## 7. Qué hay hecho y probado (para no repetirlo)
 
@@ -97,3 +97,30 @@ Rama `facturacion_integracion_frontend_04_12_2026`. Plan, decisiones y pendiente
 - Auditoría aplicada el 2026-12-03: RIDE generado fuera de la transacción (A2), purga del outbox y del inbox (`PurgaMensajeria`, A4), mensajes de Kafka de hasta 3 MiB (`max.request.size` y `max.message.bytes`, M3), `SerializadorJson`, `TipoImagen` y `FechasSri.formatearFechaHoraIso` en `facturacion-commons`, `@Retry` del SRI documentado y comparación de objetos con `equals` (regla en `CLAUDE.md`).
 - Regresión completa: `mvn -B install` de los 8 módulos, 510 pruebas, 0 fallos.
 - Documentación: `facturacion-despliegue/LEVANTAR_TODO.md` (orden, comandos y banderas), `pruebas-locales/README.md` y `harbor/configurar-harbor.sh --help`.
+
+## 8. Frontend: lo que NO se ha probado (2026-12-06)
+
+Probado en Chrome con datos reales: shell + `cuenta-usuario`, `administracion-accesos` y `configuracion-empresa` (carga por Native Federation, Angular compartido una sola vez, token de la empresa activa). Todo lo siguiente está **sin probar**:
+
+- **configuracion-empresa**: guardar el formulario de datos desde la pantalla (la API sí se probó por curl con los mismos cuerpos); subir un `.p12` y un logo reales; ver un certificado vigente, por vencer (30 días) y vencido; revocar el certificado; crear/editar un punto de emisión desde la pantalla; el color del RIDE (PATCH→POST) desde la pantalla; usar la pantalla con un rol LECTURA u OPERADOR.
+- **administracion-accesos / Personas**: ahora toma la empresa activa del shell (ya no pide el RUC). Probado solo con lint/tests; falta verlo en el navegador, incluido el cambio de empresa en la barra superior (el shell vuelve a montar el micro) y el caso "sin empresa activa".
+- **Native Federation en producción**: imagen nginx, CSP (`script-src 'self'` frente al import map), carga de `remoteEntry.json` por la CDN/nginx, y el riesgo de optimización de chunks de Angular 22 con singleton (`NG_BUILD_OPTIMIZE_CHUNKS=0`).
+- **Generador del skill**: `init` completo con Federation (solo `add` se probó, y funcionó tras corregir `@22`).
+- **Micros**: aviso de presupuesto de CSS (5,6 kB frente a 4 kB), que el shell recuerde la empresa activa al recargar, avisos tipo toast.
+- **Otros**: pantallas con el menú vacío (usuario sin permisos), expiración del token de empresa (30 min) con renovación automática en una sesión larga, `dev:solo` sin shell.
+
+Micros que faltan (uno por funcionalidad, no se agrupan): plantillas-correo, inventario, emision-comprobantes, consulta-comprobantes, clientes, reportes.
+
+## 9. Contabilidad: cuántos microservicios
+
+Según `DISENO_SISTEMA_CONTABLE.md` son **siete** en total, construidos por fases (el diseño recomienda empezar por uno, pero cada uno es independiente):
+
+| Fase | Servicio | Qué lleva |
+|---|---|---|
+| 0 | cambios en `comprobantes-service` | evento fiscal completo, anulaciones, totales de control diarios, republicación (no es un servicio nuevo) |
+| 1 | `contabilidad-service` | plan de cuentas, ejercicios/periodos, asientos y reversos, reglas de contabilización, libros y estados, pendientes, conciliación con facturación |
+| 2 | `compras-service`, `impuestos-service` | compras y retenciones recibidas; formularios 103/104 y ATS |
+| 3 | `cartera-service`, `tesoreria-service` | CXC/CXP y anticipos; bancos, caja chica, conciliación |
+| 4 | `activos-fijos-service`, `nomina-service` | depreciación; roles de pago |
+
+Contabilidad no entra a la saga ni al orquestador: consume eventos Kafka con inbox. Antes de la Fase 1 hay 9+ preguntas abiertas para el dueño del producto (sección 7 del diseño) y una validación de las reglas de cuentas con un contador. **Estado: no iniciado** (solo el diseño).

@@ -1,13 +1,15 @@
 package com.facturacion.inventario.domain.repository;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.UUID;
 
 import io.smallrye.mutiny.Uni;
 
+import com.facturacion.commons.paging.Orden;
 import com.facturacion.commons.paging.ResultadoPagina;
 import com.facturacion.inventario.domain.model.entity.Item;
-import com.facturacion.inventario.domain.model.enums.TipoItem;
+import com.facturacion.inventario.domain.model.vo.FiltroItems;
 
 public interface ItemRepository {
 
@@ -17,7 +19,7 @@ public interface ItemRepository {
 
     Uni<Item> findById(UUID id);
 
-    Uni<ResultadoPagina<Item>> findPaged(int page, int limit, TipoItem tipo, UUID categoriaId, String ruc);
+    Uni<ResultadoPagina<Item>> findPaged(int page, int limit, FiltroItems filtro, List<Orden> orden);
 
     /** UPDATE atómico: solo reserva si hay suficiente disponible. Retorna filas afectadas (0 o 1). */
     Uni<Integer> intentarReservar(UUID itemId, BigDecimal cantidad);

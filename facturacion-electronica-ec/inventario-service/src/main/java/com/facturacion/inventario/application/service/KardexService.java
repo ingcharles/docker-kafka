@@ -15,8 +15,10 @@ import io.quarkus.hibernate.reactive.panache.common.WithTransaction;
 import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.exception.NoEncontradoException;
-import com.facturacion.commons.paging.ResultadoPagina;
+import com.facturacion.commons.id.UuidV7;
+import com.facturacion.commons.paging.Orden;
 import com.facturacion.commons.paging.PaginadoResponse;
+import com.facturacion.commons.paging.ResultadoPagina;
 import com.facturacion.inventario.application.dto.MovimientoKardexResponse;
 import com.facturacion.inventario.application.dto.RegistrarAjusteKardexRequest;
 import com.facturacion.inventario.application.dto.RegistrarEntradaKardexRequest;
@@ -24,6 +26,7 @@ import com.facturacion.inventario.application.mapper.MovimientoKardexResponseMap
 import com.facturacion.inventario.domain.model.entity.Item;
 import com.facturacion.inventario.domain.model.entity.MovimientoKardex;
 import com.facturacion.inventario.domain.model.enums.TipoMovimientoKardex;
+import com.facturacion.inventario.domain.model.vo.FiltroKardex;
 import com.facturacion.inventario.domain.repository.ItemRepository;
 import com.facturacion.inventario.domain.repository.MovimientoKardexRepository;
 import com.facturacion.inventario.domain.service.KardexCalculador;
@@ -113,7 +116,7 @@ public class KardexService {
         return obtenerSaldoActual(itemId).onItem().transformToUni(saldo -> {
             KardexCalculador.ResultadoMovimiento resultado = KardexCalculador.calcularSalida(
                 saldo.cantidadSaldo(), saldo.costoPromedioSaldo(), cantidad);
-            MovimientoKardex movimiento = new MovimientoKardex(UUID.randomUUID(), itemId,
+            MovimientoKardex movimiento = new MovimientoKardex(UuidV7.generar(), itemId,
                 TipoMovimientoKardex.SALIDA, cantidad, resultado.costoUnitarioAplicado(), resultado.cantidadSaldo(),
                 resultado.costoPromedioSaldo(), resultado.valorSaldo(), referenciaDocumento,
                 "Confirmación de venta", Instant.now());
@@ -122,8 +125,9 @@ public class KardexService {
     }
 
     @WithSession
-    public Uni<PaginadoResponse<MovimientoKardexResponse>> listarMovimientos(UUID itemId, int page, int limit) {
-        return kardexRepository.findPagedByItemId(itemId, page, limit)
+    public Uni<PaginadoResponse<MovimientoKardexResponse>> listarMovimientos(FiltroKardex filtro, int page, int limit,
+            List<Orden> orden) {
+        return kardexRepository.findPagedByItemId(filtro, page, limit, orden)
             .map((ResultadoPagina<MovimientoKardex> resultadoPagina) -> {
                 List<MovimientoKardexResponse> items = resultadoPagina.items().stream()
                     .map(mapper::toResponse)
@@ -155,7 +159,7 @@ public class KardexService {
     private Uni<MovimientoKardexResponse> persistirMovimiento(UUID itemId, TipoMovimientoKardex tipo,
             BigDecimal cantidad, BigDecimal costoUnitario, KardexCalculador.ResultadoMovimiento resultado,
             String referenciaDocumento, String motivo) {
-        MovimientoKardex movimiento = new MovimientoKardex(UUID.randomUUID(), itemId, tipo, cantidad, costoUnitario,
+        MovimientoKardex movimiento = new MovimientoKardex(UuidV7.generar(), itemId, tipo, cantidad, costoUnitario,
             resultado.cantidadSaldo(), resultado.costoPromedioSaldo(), resultado.valorSaldo(), referenciaDocumento,
             motivo, Instant.now());
         return kardexRepository.persist(movimiento).map(mapper::toResponse);

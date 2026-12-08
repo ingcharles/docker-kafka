@@ -16,6 +16,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import com.facturacion.commons.exception.ErrorInternoException;
+import com.facturacion.commons.id.UuidV7;
 import com.facturacion.commons.time.FechasSri;
 import com.facturacion.comprobantes.application.dto.DetalleComprobanteResponse;
 import com.facturacion.comprobantes.domain.model.entity.DetalleComprobante;
@@ -82,7 +83,7 @@ public interface DetalleComprobanteMapper {
         for (int indice = 0; indice < impuestos.size(); indice++) {
             Impuesto impuesto = impuestos.get(indice);
             DetalleImpuestoEntity fila = new DetalleImpuestoEntity();
-            fila.id = UUID.randomUUID();
+            fila.id = UuidV7.generar();
             fila.orden = indice;
             fila.codigo = impuesto.codigo();
             fila.codigoPorcentaje = impuesto.codigoPorcentaje();

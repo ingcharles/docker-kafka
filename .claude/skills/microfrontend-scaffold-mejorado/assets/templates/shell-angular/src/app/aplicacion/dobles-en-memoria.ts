@@ -1,6 +1,6 @@
 // Dobles en memoria de los puertos, SOLO para pruebas (no los importa la app). Cumplen el mismo contrato que las implementaciones reales.
-import type { GrupoMenu } from '../dominio/menu';
-import type { PerfilRemoto } from '../dominio/sesion';
+import type { GrupoMenu } from '../dominio/menu/menu';
+import type { PerfilRemoto } from '../dominio/sesion/sesion';
 import { ErrorAutenticacion, type AlmacenToken, type ClienteAutenticacion, type ConfiguracionShell, type FuenteMenu } from './puertos';
 
 export function crearToken(payload: object): string {

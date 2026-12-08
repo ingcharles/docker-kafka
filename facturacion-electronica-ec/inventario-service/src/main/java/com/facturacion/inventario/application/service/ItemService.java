@@ -19,7 +19,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import com.facturacion.commons.exception.ErrorNegocioException;
 import com.facturacion.commons.exception.NoEncontradoException;
+import com.facturacion.commons.id.UuidV7;
 import com.facturacion.commons.json.SerializadorJson;
+import com.facturacion.commons.paging.Orden;
 import com.facturacion.commons.paging.PaginadoResponse;
 import com.facturacion.commons.paging.ResultadoPagina;
 import com.facturacion.inventario.application.dto.ActualizarItemRequest;
@@ -32,6 +34,7 @@ import com.facturacion.inventario.domain.model.entity.Categoria;
 import com.facturacion.inventario.domain.model.entity.Item;
 import com.facturacion.inventario.domain.model.enums.TipoCategoria;
 import com.facturacion.inventario.domain.model.enums.TipoItem;
+import com.facturacion.inventario.domain.model.vo.FiltroItems;
 import com.facturacion.inventario.domain.port.EventoSaliente;
 import com.facturacion.inventario.domain.port.EventosSalientes;
 import com.facturacion.inventario.domain.repository.CategoriaRepository;
@@ -89,7 +92,7 @@ public class ItemService {
     public Uni<ItemResponse> crear(@Valid CrearItemRequest request) {
         TipoItem tipo = convertirATipoItem(request.getTipo());
         Instant ahora = Instant.now();
-        Item item = new Item(UUID.randomUUID(), request.getRuc(), tipo, request.getCategoriaId(),
+        Item item = new Item(UuidV7.generar(), request.getRuc(), tipo, request.getCategoriaId(),
             request.getCodigoPrincipal(), request.getCodigoAuxiliar(), request.getDescripcion(),
             request.getPrecioUnitario(), request.getUnidadMedida(), BigDecimal.ZERO, BigDecimal.ZERO,
             TipoItem.PRODUCTO.equals(tipo) ? request.getStockMinimo() : BigDecimal.ZERO, true,
@@ -204,9 +207,9 @@ public class ItemService {
     }
 
     @WithSession
-    public Uni<PaginadoResponse<ItemResponse>> listarPaginado(int page, int limit, TipoItem tipo, UUID categoriaId,
-            String ruc) {
-        return repository.findPaged(page, limit, tipo, categoriaId, ruc)
+    public Uni<PaginadoResponse<ItemResponse>> listarPaginado(int page, int limit, FiltroItems filtro,
+            List<Orden> orden) {
+        return repository.findPaged(page, limit, filtro, orden)
             .map((ResultadoPagina<Item> resultadoPagina) -> {
                 List<ItemResponse> items = resultadoPagina.items().stream()
                     .map(mapper::toResponse)

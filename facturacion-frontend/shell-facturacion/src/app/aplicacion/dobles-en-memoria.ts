@@ -1,0 +1,75 @@
+// Dobles en memoria de los puertos, SOLO para pruebas (no los importa la app). Cumplen el mismo contrato que las implementaciones reales.
+import type { GrupoMenu, ResultadoMenu } from '../dominio/menu/menu';
+import type { PerfilRemoto, TokenEmpresa } from '../dominio/sesion/sesion';
+import { ErrorAutenticacion, type AlmacenToken, type ClienteAutenticacion, type ConfiguracionShell, type FuenteMenu, type FuenteTokenEmpresa } from './puertos';
+
+export function crearToken(payload: object): string {
+  return `cabecera.${btoa(JSON.stringify(payload)).replace(/=+$/, '')}.firma`;
+}
+
+export class AlmacenTokenEnMemoria implements AlmacenToken {
+  constructor(private token: string | null = null) {}
+  leer(): string | null {
+    return this.token;
+  }
+  guardar(token: string): void {
+    this.token = token;
+  }
+  borrar(): void {
+    this.token = null;
+  }
+}
+
+export class ClienteAutenticacionEnMemoria implements ClienteAutenticacion {
+  constructor(
+    private readonly claveValida: string,
+    private readonly token: string,
+    private readonly perfil: PerfilRemoto,
+  ) {}
+  async iniciarSesion(_usuario: string, clave: string): Promise<string> {
+    if (clave !== this.claveValida) {
+      throw new ErrorAutenticacion('Usuario o contraseña incorrectos.');
+    }
+    return this.token;
+  }
+  async obtenerPerfil(token: string): Promise<PerfilRemoto> {
+    if (token !== this.token) {
+      throw new ErrorAutenticacion('Sesión no válida');
+    }
+    return this.perfil;
+  }
+}
+
+export class FuenteMenuEnMemoria implements FuenteMenu {
+  constructor(
+    private readonly resultado: GrupoMenu[] | Error,
+    private readonly permisos?: string[],
+  ) {}
+  rucsPedidos: (string | undefined)[] = [];
+
+  async cargarGrupos(_permisos?: readonly string[], ruc?: string): Promise<ResultadoMenu> {
+    this.rucsPedidos.push(ruc);
+    if (this.resultado instanceof Error) {
+      throw this.resultado;
+    }
+    return { grupos: this.resultado, permisos: this.permisos };
+  }
+}
+
+export const CONFIGURACION_DE_PRUEBA: ConfiguracionShell = {
+  apiUrl: '',
+  rutaLogin: '/auth/login',
+  rutaPerfil: '/auth/me',
+  pantallaInicial: 'portada',
+  camposLogin: { usuario: 'username', clave: 'password' },
+  permisosPorRol: { ADMIN: ['*'] },
+};
+
+export class FuenteTokenEmpresaEnMemoria implements FuenteTokenEmpresa {
+  readonly pedidos: string[] = [];
+  constructor(private readonly duracionMs = 30 * 60_000) {}
+  async obtener(ruc: string): Promise<TokenEmpresa> {
+    this.pedidos.push(ruc);
+    return { ruc, token: `token-${ruc}-${this.pedidos.length}`, venceEn: Date.now() + this.duracionMs };
+  }
+}

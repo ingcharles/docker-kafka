@@ -1,0 +1,13 @@
+@switch (path()) {
+  @case ('menu') {
+    <micro-administracion-accesos-menu />
+  }
+  @case ('roles') {
+    <micro-administracion-accesos-roles />
+  }
+  @default {
+    <micro-administracion-accesos-personas />
+  }
+}
+
+<ui-confirmacion />

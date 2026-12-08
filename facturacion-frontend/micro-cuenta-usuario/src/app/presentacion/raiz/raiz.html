@@ -1,0 +1,13 @@
+@switch (path()) {
+  @case ('api-keys') {
+    <micro-cuenta-usuario-api-keys />
+  }
+  @case ('perfil') {
+    <micro-cuenta-usuario-mi-perfil />
+  }
+  @default {
+    <micro-cuenta-usuario-mis-empresas />
+  }
+}
+
+<ui-confirmacion />

@@ -8,6 +8,10 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+
+import com.facturacion.inventario.domain.model.enums.TipoItem;
+
 public class CrearItemRequest {
 
     /** RUC de la empresa dueña de este ítem — el catálogo es multi-tenant (ver ARQUITECTURA.md). */
@@ -16,6 +20,7 @@ public class CrearItemRequest {
     private String ruc;
 
     @NotNull
+    @Schema(implementation = TipoItem.class)
     private String tipo;
 
     private UUID categoriaId;

@@ -3,7 +3,6 @@ package com.facturacion.comprobantes.infrastructure.persistence.mapper;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 import org.mapstruct.AfterMapping;
 import org.mapstruct.Mapper;
@@ -16,6 +15,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import com.facturacion.commons.exception.ErrorInternoException;
+import com.facturacion.commons.id.UuidV7;
 import com.facturacion.comprobantes.domain.model.entity.Comprobante;
 import com.facturacion.comprobantes.domain.model.enums.AmbienteSri;
 import com.facturacion.comprobantes.domain.model.enums.EstadoComprobante;
@@ -60,7 +60,7 @@ public interface ComprobanteMapper {
         for (int indice = 0; indice < pagos.size(); indice++) {
             Pago pago = pagos.get(indice);
             ComprobantePagoEntity fila = new ComprobantePagoEntity();
-            fila.id = UUID.randomUUID();
+            fila.id = UuidV7.generar();
             fila.orden = indice;
             fila.formaPago = pago.formaPago();
             fila.total = pago.total();

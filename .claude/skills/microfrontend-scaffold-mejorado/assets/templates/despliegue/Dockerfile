@@ -14,6 +14,8 @@ COPY comun ./comun
 RUN npm run build --prefix comun
 COPY __DIR__/package.json __DIR__/package-lock.json ./__DIR__/
 RUN npm ci --prefix __DIR__ --no-audit --no-fund
+COPY ui ./ui
+COPY tools/sincronizar-ui.mjs ./tools/sincronizar-ui.mjs
 COPY __DIR__ ./__DIR__
 RUN npm run build --prefix __DIR__
 

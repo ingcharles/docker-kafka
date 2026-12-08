@@ -9,7 +9,7 @@ import java.util.UUID;
  * {@code facturacion.empresa.configuracion.eventos.v1}. Genérica a
  * propósito (mismo store clave/valor que el original); hoy el único
  * consumidor real de una clave es {@code RideGenerador} para
- * {@code ride.color}. Indexada por (ruc, clave), no por ningún id interno
+ * {@code empresa.color1}. Indexada por (ruc, clave), no por ningún id interno
  * de firma-electronica-service (mismo principio "Empresa sin ID").
  */
 public class ConfiguracionEmpresaLocal {

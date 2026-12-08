@@ -1,0 +1,12 @@
+<button
+  class="boton"
+  [id]="id()"
+  [type]="tipo()"
+  [class.secundario]="variante() === 'secundario'"
+  [class.peligro]="variante() === 'peligro'"
+  [attr.aria-label]="etiqueta()"
+  [disabled]="deshabilitado()"
+  (click)="pulsado.emit()"
+>
+  <ng-content />
+</button>

@@ -1,0 +1,18 @@
+{
+  "apiUrl": "${API_URL}",
+  "rutaLogin": "${RUTA_LOGIN}",
+  "rutaPerfil": "${RUTA_PERFIL}",
+  "pantallaInicial": "${PANTALLA_INICIAL}",
+  "camposLogin": {
+    "usuario": "${CAMPO_USUARIO}",
+    "clave": "${CAMPO_CLAVE}"
+  },
+  "permisosPorRol": ${PERMISOS_POR_ROL},
+  "colorMarca": "${COLOR_MARCA}",
+  "telemetria": {
+    "url": "${TELEMETRIA_URL}",
+    "aplicacion": "${NOMBRE_APP}",
+    "version": "${VERSION_APP}",
+    "ambiente": "${AMBIENTE}"
+  }
+}

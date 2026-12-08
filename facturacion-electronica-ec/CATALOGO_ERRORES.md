@@ -10,7 +10,7 @@ Toda respuesta de error de los microservicios tiene el mismo cuerpo (`ApiErrorRe
 - Cada servicio declara sus errores en un enum que implementa `ErrorCatalogo` (`codigo`, `estadoHttp`, `claveMensaje`); el texto vive en su `mensajes.properties`, nunca en el código.
 - El código de negocio solo lanza la excepción (`throw new NoEncontradoException(...)`, `new ErrorNegocioException(CodigoError.X, params)`, o una propia que extienda `ApiException`). **No arma `Response`**: el único `ApiExceptionMapper` (jar común) la convierte en HTTP usando su entrada del catálogo.
 - Los `throw new NoEncontradoException("texto")` / `SinPermisoException` / `TokenInvalidoException` / `ConflictoException` con texto literal siguen funcionando y salen con el código genérico `GEN-*`; para un código propio se usa la sobrecarga con la entrada del catálogo del servicio.
-- Errores que no son del catálogo: `IllegalArgumentException` → 400 `GEN-400-002`; `ConstraintViolationException` (Bean Validation) → 400 `GEN-400-001` con `details`; una consulta o un bloqueo que vence su plazo en la base de datos (`lock_timeout`, `statement_timeout`, `idle_in_transaction_session_timeout`) → 503 `GEN-503-001` con `Retry-After: 5` y el mismo formato; cualquier otra no controlada → 500 `GEN-500-001` (sin stack trace al cliente).
+- Errores que no son del catálogo: `IllegalArgumentException` → 400 `GEN-400-002`; un cuerpo JSON mal formado o con un valor del tipo equivocado (`JsonbException`) → 400 `GEN-400-005` (sin el detalle interno); `ConstraintViolationException` (Bean Validation) → 400 `GEN-400-001` con `details`; una consulta o un bloqueo que vence su plazo en la base de datos (`lock_timeout`, `statement_timeout`, `idle_in_transaction_session_timeout`) → 503 `GEN-503-001` con `Retry-After: 5` y el mismo formato; cualquier otra no controlada → 500 `GEN-500-001` (sin stack trace al cliente).
 
 ## Comunes — `GEN` (facturacion-commons)
 
@@ -18,6 +18,9 @@ Toda respuesta de error de los microservicios tiene el mismo cuerpo (`ApiErrorRe
 |---|---|---|
 | `GEN-400-001` | 400 | Falló la validación |
 | `GEN-400-002` | 400 | {0} |
+| `GEN-400-003` | 400 | No se puede ordenar por '{0}'; los campos permitidos son: {1} |
+| `GEN-400-004` | 400 | El mensaje recibido no tiene el formato esperado: {0} |
+| `GEN-400-005` | 400 | El cuerpo de la petición no es un JSON válido o un valor no corresponde al tipo del campo. |
 | `GEN-401-001` | 401 | {0} |
 | `GEN-401-002` | 401 | Falta el header Authorization: Bearer <api-key> |
 | `GEN-401-003` | 401 | Falta el header Authorization: Bearer <api-key o token de sesión> |
@@ -26,6 +29,7 @@ Toda respuesta de error de los microservicios tiene el mismo cuerpo (`ApiErrorRe
 | `GEN-401-006` | 401 | El token no es un token de sesión |
 | `GEN-401-007` | 401 | Token inválido o expirado |
 | `GEN-401-008` | 401 | La api-key fue revocada |
+| `GEN-401-009` | 401 | El token no es de super administrador de la plataforma |
 | `GEN-403-001` | 403 | {0} |
 | `GEN-403-002` | 403 | La api-key usada es para el ruc {0}, no para {1} |
 | `GEN-403-003` | 403 | La api-key usada es solo para el establecimiento {0}, no para {1} |
@@ -113,13 +117,18 @@ Toda respuesta de error de los microservicios tiene el mismo cuerpo (`ApiErrorRe
 | `COMP-500-007` | 500 | No se encontró el XSD empaquetado: {0} |
 | `COMP-500-008` | 500 | No se pudo compilar el XSD {0} |
 | `COMP-500-009` | 500 | Error de E/S validando el XML contra el XSD |
-| `COMP-403-701` | 403 | La escritura de catálogos está deshabilitada: configura CATALOGOS_ADMIN_TOKEN. |
-| `COMP-403-702` | 403 | Falta o es inválido el header {0}. |
 | `COMP-400-701` | 400 | La fecha '{0}' debe tener el formato yyyy-MM-dd. |
 | `COMP-400-702` | 400 | El body es obligatorio. |
 | `COMP-400-703` | 400 | El campo '{0}' no existe en el catálogo '{1}'. Campos: {2}. |
 | `COMP-400-704` | 400 | Catálogo '{0}': hay campos inválidos. |
 | `COMP-400-705` | 400 | Dato inválido para el catálogo: {0} |
+| `COMP-409-701` | 409 | Ya existe en el catálogo '{0}' una fila con la clave {1}. Para cambiarla usa PUT. |
+| `COMP-404-702` | 404 | No existe en el catálogo '{0}' una fila con la clave {1}. Para crearla usa POST. |
+| `COMP-404-801` | 404 | No existe el cliente {0}. |
+| `COMP-409-801` | 409 | Ya existe un cliente con la identificación {0} en esta empresa. |
+| `COMP-409-931` | 409 | El comprobante está {0}: solo se anula un comprobante autorizado por el SRI. |
+| `COMP-400-931` | 400 | La fecha de anulación {0} no puede ser posterior a hoy. |
+| `COMP-400-941` | 400 | El rango {0} a {1} no es válido: desde y hasta son obligatorios (yyyy-MM-dd), hasta no puede ser anterior a desde y el rango no puede pasar de {2} días. |
 | `COMP-400-711` | 400 | '{0}' es obligatorio |
 | `COMP-400-712` | 400 | '{0}' debe tener entre 1 y {1} caracteres |
 | `COMP-400-713` | 400 | '{0}' debe ser numérico |
@@ -137,6 +146,7 @@ Toda respuesta de error de los microservicios tiene el mismo cuerpo (`ApiErrorRe
 | `INV-400-002` | 400 | El ítem {0} es un SERVICIO — no maneja existencias ni kardex |
 | `INV-400-009` | 400 | El tipo de ítem {0} no es válido; los aceptados son: {1} |
 | `INV-400-010` | 400 | El tipo de categoría {0} no es válido; los aceptados son: {1} |
+| `INV-400-011` | 400 | El rango {0} a {1} no es válido: desde y hasta son obligatorios (yyyy-MM-dd), hasta no puede ser anterior a desde y el rango no puede pasar de {2} días. |
 | `INV-400-005` | 400 | El archivo de imagen está vacío |
 | `INV-400-006` | 400 | No se pudo leer el archivo de imagen subido |
 | `INV-400-007` | 400 | La imagen supera el tamaño máximo permitido de {0} MB |
@@ -166,6 +176,7 @@ Toda respuesta de error de los microservicios tiene el mismo cuerpo (`ApiErrorRe
 | `FIR-400-014` | 400 | El logo pesa {0} KB; el máximo es {1} KB |
 | `FIR-400-015` | 400 | El logo debe ser una imagen PNG o JPEG |
 | `FIR-400-016` | 400 | El ambiente {0} no es válido; los aceptados son: {1} |
+| `FIR-400-017` | 400 | El valor '{1}' de '{0}' no es un color válido; use el formato #RRGGBB (por ejemplo #1A73E8) |
 | `FIR-404-001` | 404 | Empresa no encontrada: {0} |
 | `FIR-404-002` | 404 | Establecimiento no encontrado: {0} |
 | `FIR-404-003` | 404 | Punto de emisión no encontrado: {0} |
@@ -186,11 +197,16 @@ Toda respuesta de error de los microservicios tiene el mismo cuerpo (`ApiErrorRe
 |---|---|---|
 | `IDE-400-001` | 400 | puntoEmision requiere que también se indique establecimiento |
 | `IDE-400-002` | 400 | El rol {0} no es válido; los aceptados son: {1} |
+| `IDE-400-003` | 400 | El enlace de recuperación no es válido o ya venció. Pide uno nuevo. |
+| `IDE-400-004` | 400 | El permiso {0} no es del módulo {1}: una pantalla solo pide permisos de su propio módulo |
 | `IDE-401-001` | 401 | Email o contraseña incorrectos |
 | `IDE-401-002` | 401 | La contraseña actual no es correcta |
 | `IDE-429-001` | 429 | Hay demasiadas autenticaciones en curso: reintenta en unos segundos |
 | `IDE-403-001` | 403 | Se requiere el rol ADMIN sobre el ruc {0} para gestionar sus miembros |
 | `IDE-403-003` | 403 | El usuario no está asociado al ruc {0} — pide a un ADMIN de esa empresa que te agregue (POST /empresas/{0}/usuarios) |
+| `IDE-403-004` | 403 | Tu acceso al ruc {0} está limitado al establecimiento '{1}' y punto de emisión '{2}' (vacío = cualquiera); no puedes pedir un token con otro alcance |
+| `IDE-403-005` | 403 | Esta cuenta no es super administrador de la plataforma |
+| `IDE-403-006` | 403 | No puedes cambiar tus propios permisos; pídele a otro administrador de la empresa |
 | `IDE-404-001` | 404 | Usuario no encontrado: {0} |
 | `IDE-404-002` | 404 | No hay ningún usuario registrado con el correo {0} |
 | `IDE-404-003` | 404 | No estás asociado al ruc {0} |
@@ -198,10 +214,19 @@ Toda respuesta de error de los microservicios tiene el mismo cuerpo (`ApiErrorRe
 | `IDE-404-005` | 404 | No existe un establecimiento activo '{0}' para el ruc {1} |
 | `IDE-404-006` | 404 | No existe un punto de emisión activo '{0}' para el establecimiento '{1}' del ruc {2} |
 | `IDE-404-007` | 404 | No hay una api-key {0} para este usuario |
+| `IDE-404-008` | 404 | No existe el rol {0} |
+| `IDE-404-009` | 404 | No existe el permiso {0} |
+| `IDE-404-010` | 404 | La persona no tiene una excepción para el permiso {0} |
+| `IDE-404-011` | 404 | El rol {0} no da el permiso {1} |
+| `IDE-404-012` | 404 | No existe el módulo {0} |
+| `IDE-404-013` | 404 | El módulo {0} no tiene la pantalla {1} |
 | `IDE-409-001` | 409 | Ya existe un usuario registrado con el email {0} |
 | `IDE-409-002` | 409 | Ya existe una api-key llamada '{0}' para este usuario |
 | `IDE-409-003` | 409 | El usuario {0} ya tiene acceso al ruc {1} (para cambiarle el rol: PATCH /empresas/{1}/usuarios/{2}) |
 | `IDE-409-004` | 409 | No se puede dejar al ruc {0} sin ningún ADMIN |
+| `IDE-409-005` | 409 | Ya existe el módulo {0} |
+| `IDE-409-006` | 409 | El módulo {0} ya tiene la pantalla {1} |
+| `IDE-409-007` | 409 | El módulo {0} todavía tiene {1} pantalla(s): bórralas primero |
 
 ## notificacion-service — `NOT`
 
@@ -306,6 +331,12 @@ Todo log del código propio lleva un código estable: `[FIR-401] texto (comproba
 | `INV-302` | WARN | Tipo de comando de stock desconocido: {0} |
 | `INV-401` | ERROR | No se pudo publicar el evento del outbox en Kafka; se reintenta en el siguiente ciclo |
 
+### identidad-service — `IDE`
+
+| Código | Nivel | Qué significa |
+|---|---|---|
+| `IDE-401` | ERROR | No se pudo pedir el correo de recuperación de contraseña a Kafka; el usuario recibe la misma respuesta (202) y puede volver a pedirlo |
+
 ### notificacion-service — `NOT`
 
 | Código | Nivel | Texto |
@@ -313,11 +344,13 @@ Todo log del código propio lleva un código estable: `[FIR-401] texto (comproba
 | `NOT-201` | INFO | Se descarta el evento {0}: ya se procesó antes |
 | `NOT-202` | INFO | Plantilla de correo {0} guardada (versión {1}) |
 | `NOT-203` | INFO | Plantilla de correo {0} eliminada: el correo vuelve a la plantilla por defecto |
+| `NOT-204` | INFO | Correo de recuperación de contraseña enviado |
 | `NOT-301` | WARN | ComprobanteAutorizado sin correo del receptor: no debería haberse publicado, se descarta |
 | `NOT-302` | WARN | La plantilla propia de la empresa no se pudo aplicar ({0}): el correo sale con la plantilla por defecto |
 | `NOT-303` | WARN | El logo de la empresa no es una imagen PNG o JPEG válida: el correo sale sin logo |
 | `NOT-401` | ERROR | No se pudo enviar el correo del comprobante; la saga queda en NOTIFICACION_FALLIDA y se reenvía con POST /comprobantes/{id}/reenviar-correo o en masa con POST /sagas/reenviar-notificaciones |
 | `NOT-402` | ERROR | No se pudo publicar el evento del outbox en Kafka; se reintenta en el siguiente ciclo |
+| `NOT-403` | ERROR | No se pudo enviar el correo de recuperación de contraseña; no se reintenta: el usuario puede volver a pedirlo |
 
 ### sri-conector-service — `SRI`
 

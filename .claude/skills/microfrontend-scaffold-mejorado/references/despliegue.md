@@ -33,7 +33,7 @@ Scripts que nginx ejecuta al iniciar (`/docker-entrypoint.d/`):
 | `PERMISOS_POR_ROL` | JSON, p. ej. `{"ADMIN":["*"],"LECTURA":["inventario:read"]}` |
 | `COLOR_MARCA` | `#rrggbb` (vacío = paleta por defecto) |
 | `TELEMETRIA_URL`, `NOMBRE_APP`, `VERSION_APP`, `AMBIENTE` | Grafana Faro (vacío = sin telemetría) |
-| `URL_MICRO_<MODULO>` | URL base de cada micro (`main.js` y `menu.json` cuelgan de ella) |
+| `URL_MICRO_<MODULO>` | URL base de cada micro (`remoteEntry.json` y `menu.json` cuelgan de ella) |
 | `ORIGENES_API`, `ORIGENES_MICROS`, `ORIGEN_TELEMETRIA` | orígenes permitidos en la CSP (separados por espacio) |
 
 ### Variables de cada micro
@@ -50,7 +50,7 @@ Scripts que nginx ejecuta al iniciar (`/docker-entrypoint.d/`):
   `Referrer-Policy`, `Permissions-Policy`. `style-src` permite `'unsafe-inline'` porque Angular inserta los estilos de
   los componentes con `<style>`.
 - Micro: `Access-Control-Allow-Origin: $ORIGEN_SHELL`, `Cross-Origin-Resource-Policy`, `nosniff`.
-- Caché: `index.html`, `*.json`, `main.js` y `styles.css` con `no-cache`; los archivos con hash, un año e `immutable`.
+- Caché: `index.html`, `*.json` (incluido `remoteEntry.json`), `main.js` y `styles.css` con `no-cache`; los archivos con hash, un año e `immutable`.
 
 ## Kubernetes
 

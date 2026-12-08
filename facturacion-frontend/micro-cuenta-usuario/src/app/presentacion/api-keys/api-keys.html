@@ -1,0 +1,49 @@
+@if (fachada.aviso(); as aviso) {
+  <p class="exito" role="status">{{ aviso }}</p>
+}
+@if (fachada.errorAccion(); as error) {
+  <p class="alerta" role="alert">{{ error }}</p>
+}
+
+@if (fachada.apiKeyCreada(); as creada) {
+  <section class="exito" role="status" id="sec-api-keys-creada" aria-label="Api-key creada">
+    <strong>{{ creada.nombre }}</strong>: copia este valor ahora, no se vuelve a mostrar.
+    <code class="clave-secreta">{{ creada.valor }}</code>
+    <div class="acciones">
+      <ui-boton identificador="api-keys-copiar" etiqueta="Copiar la api-key" (pulsado)="copiarClave(creada.valor)">{{ copiada() ? 'Copiada' : 'Copiar' }}</ui-boton>
+      <ui-boton identificador="api-keys-guardada" etiqueta="Ya guardé la api-key" variante="secundario" (pulsado)="fachada.descartarClave()">Ya la guardé</ui-boton>
+    </div>
+  </section>
+}
+
+@if (fachada.puedeEscribir()) {
+  <div class="acciones">
+    <ui-boton identificador="api-keys-nueva" [etiqueta]="mostrandoFormulario() ? 'Cancelar la nueva api-key' : 'Crear una api-key nueva'" (pulsado)="alternarFormulario()">{{ mostrandoFormulario() ? 'Cancelar' : 'Nueva api-key' }}</ui-boton>
+  </div>
+}
+
+@if (mostrandoFormulario()) {
+  <form class="formulario" id="frm-api-keys-formulario" aria-label="Nueva api-key" [formGroup]="formulario" (submit)="$event.preventDefault(); crear()">
+    <ui-campo-texto identificador="api-keys-nombre" etiqueta="Nombre" formControlName="nombre" />
+    <ui-campo-texto identificador="api-keys-ruc" etiqueta="RUC de la empresa" modoEntrada="numeric" [maximoCaracteres]="13" formControlName="ruc" />
+    <ui-campo-texto identificador="api-keys-expiracion" etiqueta="Expira en (días; 0 = no expira)" tipo="number" formControlName="expiracionEnDias" />
+    <ui-campo-texto identificador="api-keys-establecimiento" etiqueta="Establecimiento (opcional)" modoEntrada="numeric" [maximoCaracteres]="3" marcador="001" formControlName="establecimiento" />
+    <ui-campo-texto identificador="api-keys-punto-emision" etiqueta="Punto de emisión (opcional)" modoEntrada="numeric" [maximoCaracteres]="3" marcador="001" formControlName="puntoEmision" />
+    <ui-boton identificador="api-keys-crear" etiqueta="Crear api-key" tipo="submit" [deshabilitado]="fachada.ocupado()">Crear api-key</ui-boton>
+  </form>
+}
+
+<form class="filtros" id="frm-api-keys-filtros" aria-label="Buscar api-keys" (submit)="$event.preventDefault(); buscar()" role="search">
+  <ui-campo-texto identificador="api-keys-buscar" etiqueta="Buscar por nombre" tipo="search" [formControl]="texto" />
+  <ui-boton identificador="api-keys-buscar-boton" etiqueta="Buscar api-keys" tipo="submit">Buscar</ui-boton>
+</form>
+
+<ui-tabla-paginada
+  identificador="api-keys-tabla"
+  titulo="Api-keys"
+  nombreArchivo="api-keys"
+  textoVacio="No hay api-keys con ese criterio."
+  [fachada]="fachada.apiKeys"
+  [columnas]="columnas"
+  [acciones]="acciones()"
+/>

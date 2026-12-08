@@ -25,7 +25,10 @@ public enum CodigoError implements ErrorCatalogo {
     CATEGORIA_NO_ENCONTRADA("INV-404-002", 404, "categoria.no_encontrada"),
     IMAGEN_NO_ENCONTRADA("INV-404-003", 404, "imagen.no_encontrada"),
     STOCK_INSUFICIENTE("INV-409-001", 409, "stock.insuficiente"),
-    ARCHIVO_IMAGEN_ILEGIBLE("INV-400-006", 400, "imagen.archivo_ilegible");
+    ARCHIVO_IMAGEN_ILEGIBLE("INV-400-006", 400, "imagen.archivo_ilegible"),
+
+    // Reportes
+    REPORTE_RANGO_INVALIDO("INV-400-011", 400, "reporte.rango_invalido");
 
     private final String codigo;
     private final int estadoHttp;

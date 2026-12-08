@@ -29,6 +29,7 @@ class IdentidadErrorTest {
         Set<String> sobrantes = new HashSet<>(Mensajes.listarClaves());
         sobrantes.removeAll(
             Arrays.stream(IdentidadError.values()).map(IdentidadError::claveMensaje).collect(Collectors.toSet()));
+        sobrantes.removeAll(Arrays.stream(CodigoLog.values()).map(CodigoLog::claveMensaje).collect(Collectors.toSet()));
         assertTrue(sobrantes.isEmpty(), "Claves sin código de error: " + sobrantes);
     }
 

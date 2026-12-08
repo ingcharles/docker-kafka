@@ -1,0 +1,178 @@
+import { computed, signal } from '@angular/core';
+import {
+  convertirACsv,
+  LIMITE_POR_DEFECTO,
+  obtenerMensajeDeError,
+  PRIMERA_PAGINA,
+  recorrerPaginas,
+  resumirPagina,
+  type ColumnaCsv,
+  type ConsultaPagina,
+  type Pagina,
+} from '@__PROJECT__/comun';
+
+const ASCENDENTE = 'asc';
+const DESCENDENTE = 'desc';
+const SEPARADOR_ORDEN = ',';
+
+/** Pide una página a la API: el servidor corta, ordena y filtra en la base de datos. */
+export type CargarPagina<T, F> = (consulta: ConsultaPagina, filtros: F) => Promise<Pagina<T>>;
+
+export interface OpcionesListado {
+  limite?: number;
+  /** Orden inicial en el formato de la API: `campo,asc` o `campo,desc`. */
+  orden?: string;
+}
+
+export interface AvanceExportacion {
+  descargados: number;
+  total: number;
+}
+
+/**
+ * Estado y casos de uso comunes de todo listado paginado (consulta, paginador, orden, filtros y exportación). Cada
+ * pantalla le entrega solo la función que llama a su API; no repite la paginación ni la exportación.
+ */
+export class FachadaListadoPaginado<T, F = Record<string, never>> {
+  readonly pagina = signal<Pagina<T> | null>(null);
+  readonly cargando = signal(false);
+  readonly error = signal<string | undefined>(undefined);
+  readonly limite = signal(LIMITE_POR_DEFECTO);
+  readonly orden = signal<string | undefined>(undefined);
+  readonly filtros = signal<F>({} as F);
+  readonly exportando = signal(false);
+  readonly avanceExportacion = signal<AvanceExportacion | null>(null);
+
+  readonly items = computed(() => this.pagina()?.items ?? []);
+  readonly resumen = computed(() => {
+    const pagina = this.pagina();
+    return pagina ? resumirPagina(pagina) : null;
+  });
+
+  private secuencia = 0;
+  private cancelacion: AbortController | null = null;
+
+  constructor(
+    private readonly cargarPagina: CargarPagina<T, F>,
+    filtrosIniciales?: F,
+    opciones: OpcionesListado = {},
+  ) {
+    if (filtrosIniciales !== undefined) {
+      this.filtros.set(filtrosIniciales);
+    }
+    this.limite.set(opciones.limite ?? LIMITE_POR_DEFECTO);
+    this.orden.set(opciones.orden);
+  }
+
+  async cargar(page: number = PRIMERA_PAGINA): Promise<void> {
+    const actual = ++this.secuencia;
+    this.cargando.set(true);
+    this.error.set(undefined);
+    try {
+      const pagina = await this.cargarPagina(this.armarConsulta(page), this.filtros());
+      if (actual === this.secuencia) {
+        this.pagina.set(pagina);
+      }
+    } catch (error) {
+      if (actual === this.secuencia) {
+        this.error.set(obtenerMensajeDeError(error));
+      }
+    } finally {
+      if (actual === this.secuencia) {
+        this.cargando.set(false);
+      }
+    }
+  }
+
+  siguiente(): Promise<void> {
+    return this.resumen()?.haySiguiente ? this.cargar((this.pagina()?.page ?? PRIMERA_PAGINA) + 1) : Promise.resolve();
+  }
+
+  anterior(): Promise<void> {
+    return this.resumen()?.hayAnterior ? this.cargar((this.pagina()?.page ?? PRIMERA_PAGINA) - 1) : Promise.resolve();
+  }
+
+  cambiarLimite(limite: number): Promise<void> {
+    this.limite.set(limite);
+    return this.cargar(PRIMERA_PAGINA);
+  }
+
+  /** Ordena por el campo; pedirlo otra vez invierte el sentido. */
+  ordenarPor(campo: string): Promise<void> {
+    const [campoActual, sentido] = (this.orden() ?? '').split(SEPARADOR_ORDEN);
+    const nuevoSentido = campoActual === campo && sentido === ASCENDENTE ? DESCENDENTE : ASCENDENTE;
+    this.orden.set(`${campo}${SEPARADOR_ORDEN}${nuevoSentido}`);
+    return this.cargar(PRIMERA_PAGINA);
+  }
+
+  /** Sentido del orden de un campo, para mostrar la flecha (`null` si no es el campo ordenado). */
+  sentidoDe(campo: string): 'asc' | 'desc' | null {
+    const [campoActual, sentido] = (this.orden() ?? '').split(SEPARADOR_ORDEN);
+    if (campoActual !== campo) {
+      return null;
+    }
+    return sentido === DESCENDENTE ? DESCENDENTE : ASCENDENTE;
+  }
+
+  aplicarFiltros(filtros: F): Promise<void> {
+    this.filtros.set(filtros);
+    return this.cargar(PRIMERA_PAGINA);
+  }
+
+  /**
+   * Baja todas las páginas del listado actual (mismos filtros y orden), de 200 en 200, y arma el CSV. Devuelve `null`
+   * si se cancela o falla (el motivo queda en `error`).
+   */
+  async exportarCsv(columnas: readonly ColumnaCsv<T>[]): Promise<string | null> {
+    this.cancelacion = new AbortController();
+    this.exportando.set(true);
+    this.error.set(undefined);
+    this.avanceExportacion.set({ descargados: 0, total: this.pagina()?.total ?? 0 });
+    try {
+      const filas = await recorrerPaginas<T>((consulta) => this.cargarPagina(consulta, this.filtros()), {
+        ...(this.orden() ? { sort: this.orden() } : {}),
+        senal: this.cancelacion.signal,
+        alProgresar: (descargados, total) => this.avanceExportacion.set({ descargados, total }),
+      });
+      return convertirACsv(columnas, filas);
+    } catch (error) {
+      if (!this.cancelacion.signal.aborted) {
+        this.error.set(obtenerMensajeDeError(error));
+      }
+      return null;
+    } finally {
+      this.exportando.set(false);
+      this.avanceExportacion.set(null);
+      this.cancelacion = null;
+    }
+  }
+
+  cancelarExportacion(): void {
+    this.cancelacion?.abort();
+  }
+
+  private armarConsulta(page: number): ConsultaPagina {
+    const orden = this.orden();
+    return { page, limit: this.limite(), ...(orden ? { sort: orden } : {}) };
+  }
+}
+
+/** Lo que una tabla necesita de un listado paginado (sin depender del tipo de sus filtros). */
+export type ListadoPaginado<T> = Pick<
+  FachadaListadoPaginado<T, unknown>,
+  | 'pagina'
+  | 'items'
+  | 'resumen'
+  | 'cargando'
+  | 'error'
+  | 'limite'
+  | 'exportando'
+  | 'avanceExportacion'
+  | 'cambiarLimite'
+  | 'ordenarPor'
+  | 'sentidoDe'
+  | 'siguiente'
+  | 'anterior'
+  | 'exportarCsv'
+  | 'cancelarExportacion'
+>;

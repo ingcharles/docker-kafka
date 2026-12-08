@@ -16,14 +16,17 @@ import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.exception.ErrorNegocioException;
 import com.facturacion.commons.exception.NoEncontradoException;
-import com.facturacion.commons.paging.ResultadoPagina;
+import com.facturacion.commons.id.UuidV7;
+import com.facturacion.commons.paging.Orden;
 import com.facturacion.commons.paging.PaginadoResponse;
+import com.facturacion.commons.paging.ResultadoPagina;
 import com.facturacion.inventario.application.dto.ActualizarCategoriaRequest;
 import com.facturacion.inventario.application.dto.CategoriaResponse;
 import com.facturacion.inventario.application.dto.CrearCategoriaRequest;
 import com.facturacion.inventario.application.mapper.CategoriaResponseMapper;
 import com.facturacion.inventario.domain.model.entity.Categoria;
 import com.facturacion.inventario.domain.model.enums.TipoCategoria;
+import com.facturacion.inventario.domain.model.vo.FiltroCategorias;
 import com.facturacion.inventario.domain.repository.CategoriaRepository;
 import com.facturacion.inventario.shared.error.CodigoError;
 
@@ -41,7 +44,7 @@ public class CategoriaService {
 
     @WithTransaction
     public Uni<CategoriaResponse> crear(String ruc, @Valid CrearCategoriaRequest request) {
-        Categoria categoria = new Categoria(UUID.randomUUID(), ruc, request.getNombre(),
+        Categoria categoria = new Categoria(UuidV7.generar(), ruc, request.getNombre(),
             convertirATipoCategoria(request.getTipo()), request.getDescripcion(), true, Instant.now());
         return repository.persist(categoria).map(mapper::toResponse);
     }
@@ -63,8 +66,9 @@ public class CategoriaService {
     }
 
     @WithSession
-    public Uni<PaginadoResponse<CategoriaResponse>> listarPaginado(int page, int limit, String ruc) {
-        return repository.findPaged(page, limit, ruc)
+    public Uni<PaginadoResponse<CategoriaResponse>> listarPaginado(int page, int limit, FiltroCategorias filtro,
+            List<Orden> orden) {
+        return repository.findPaged(page, limit, filtro, orden)
             .map((ResultadoPagina<Categoria> resultadoPagina) -> {
                 List<CategoriaResponse> items = resultadoPagina.items().stream()
                     .map(mapper::toResponse)

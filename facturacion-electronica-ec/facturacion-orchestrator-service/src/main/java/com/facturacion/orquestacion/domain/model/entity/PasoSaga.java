@@ -3,6 +3,8 @@ package com.facturacion.orquestacion.domain.model.entity;
 import java.time.Instant;
 import java.util.UUID;
 
+import com.facturacion.commons.id.UuidV7;
+
 /**
  * Una fila por cada evento recibido o comando enviado — la línea de tiempo
  * de auditoría de la saga. Las filas SENT conservan {@code topic}/{@code payload}
@@ -27,7 +29,7 @@ public class PasoSaga {
 
     public static PasoSaga crearRecibido(UUID sagaId, String stepName) {
         PasoSaga step = new PasoSaga();
-        step.id = UUID.randomUUID();
+        step.id = UuidV7.generar();
         step.sagaId = sagaId;
         step.stepName = stepName;
         step.status = "RECEIVED";
@@ -42,7 +44,7 @@ public class PasoSaga {
      */
     public static PasoSaga crearNota(UUID sagaId, String codigo, String detalle) {
         PasoSaga step = new PasoSaga();
-        step.id = UUID.randomUUID();
+        step.id = UuidV7.generar();
         step.sagaId = sagaId;
         step.stepName = codigo;
         step.status = "NOTA";
@@ -53,7 +55,7 @@ public class PasoSaga {
 
     public static PasoSaga crearEnviado(UUID sagaId, String stepName, String topic, String payload) {
         PasoSaga step = new PasoSaga();
-        step.id = UUID.randomUUID();
+        step.id = UuidV7.generar();
         step.sagaId = sagaId;
         step.stepName = stepName;
         step.status = "SENT";

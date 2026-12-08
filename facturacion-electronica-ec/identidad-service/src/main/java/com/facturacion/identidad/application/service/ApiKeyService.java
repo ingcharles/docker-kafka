@@ -2,6 +2,7 @@ package com.facturacion.identidad.application.service;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -18,6 +19,9 @@ import io.smallrye.mutiny.Uni;
 import com.facturacion.commons.exception.ConflictoException;
 import com.facturacion.commons.exception.ErrorNegocioException;
 import com.facturacion.commons.exception.NoEncontradoException;
+import com.facturacion.commons.id.UuidV7;
+import com.facturacion.commons.paging.Orden;
+import com.facturacion.commons.paging.PaginadoResponse;
 import com.facturacion.identidad.application.dto.ApiKeyCreadaResponse;
 import com.facturacion.identidad.application.dto.ApiKeyResponse;
 import com.facturacion.identidad.application.dto.CrearApiKeyRequest;
@@ -26,8 +30,6 @@ import com.facturacion.identidad.domain.model.entity.ApiKey;
 import com.facturacion.identidad.domain.port.EmisorTokens;
 import com.facturacion.identidad.domain.port.RevocacionApiKeysPublicador;
 import com.facturacion.identidad.domain.repository.ApiKeyRepository;
-import com.facturacion.identidad.domain.repository.EstablecimientoLocalRepository;
-import com.facturacion.identidad.domain.repository.PuntoEmisionLocalRepository;
 import com.facturacion.identidad.domain.repository.UsuarioEmpresaRolRepository;
 import com.facturacion.identidad.shared.error.IdentidadError;
 import com.facturacion.identidad.shared.exception.SinAsociacionException;
@@ -41,10 +43,12 @@ import com.facturacion.identidad.shared.exception.SinAsociacionException;
 @ApplicationScoped
 public class ApiKeyService {
 
+    /** Campos por los que se puede ordenar el listado (atributos de la api-key). */
+    public static final Set<String> CAMPOS_ORDENABLES = Set.of("nombre", "ruc", "fechaCreacion", "fechaExpiracion");
+
     private final ApiKeyRepository apiKeyRepository;
     private final UsuarioEmpresaRolRepository empresaRolRepository;
-    private final EstablecimientoLocalRepository establecimientoLocalRepository;
-    private final PuntoEmisionLocalRepository puntoEmisionLocalRepository;
+    private final ValidadorDeAlcance validadorDeAlcance;
     private final ApiKeyResponseMapper mapper;
     private final EmisorTokens jwtService;
     private final RevocacionApiKeysPublicador publicador;
@@ -52,14 +56,12 @@ public class ApiKeyService {
 
     @Inject
     public ApiKeyService(ApiKeyRepository apiKeyRepository, UsuarioEmpresaRolRepository empresaRolRepository,
-            EstablecimientoLocalRepository establecimientoLocalRepository,
-            PuntoEmisionLocalRepository puntoEmisionLocalRepository, ApiKeyResponseMapper mapper, EmisorTokens jwtService,
+            ValidadorDeAlcance validadorDeAlcance, ApiKeyResponseMapper mapper, EmisorTokens jwtService,
             RevocacionApiKeysPublicador publicador,
             @ConfigProperty(name = "identidad.jwt.apikey.max-dias") int maxDiasExpiracion) {
         this.apiKeyRepository = apiKeyRepository;
         this.empresaRolRepository = empresaRolRepository;
-        this.establecimientoLocalRepository = establecimientoLocalRepository;
-        this.puntoEmisionLocalRepository = puntoEmisionLocalRepository;
+        this.validadorDeAlcance = validadorDeAlcance;
         this.mapper = mapper;
         this.jwtService = jwtService;
         this.publicador = publicador;
@@ -85,7 +87,11 @@ public class ApiKeyService {
                 if (asociacion == null) {
                     return Uni.createFrom().failure(new SinAsociacionException(request.getRuc()));
                 }
-                return validarAlcance(request).onItem().transformToUni(ignorado -> apiKeyRepository
+                String establecimiento = validadorDeAlcance.resolverCodigo(asociacion.getEstablecimiento(),
+                    request.getEstablecimiento(), asociacion);
+                String puntoEmision = validadorDeAlcance.resolverCodigo(asociacion.getPuntoEmision(),
+                    request.getPuntoEmision(), asociacion);
+                return validadorDeAlcance.validar(request.getRuc(), establecimiento, puntoEmision).onItem().transformToUni(ignorado -> apiKeyRepository
                     .existsByUsuarioIdAndNombre(usuarioId, request.getNombre())
                     .onItem().transformToUni(existe -> {
                         if (Boolean.TRUE.equals(existe)) {
@@ -99,16 +105,16 @@ public class ApiKeyService {
                         Instant expiracion = ahora.plusSeconds(dias * 86400L);
                         String jti = UUID.randomUUID().toString();
                         String valor = jwtService.generarApiKey(usuarioId, request.getRuc(), asociacion.getRol(),
-                            request.getEstablecimiento(), request.getPuntoEmision(), jti, expiracion);
+                            establecimiento, puntoEmision, jti, expiracion);
 
                         ApiKey apiKey = new ApiKey();
-                        apiKey.setId(UUID.randomUUID());
+                        apiKey.setId(UuidV7.generar());
                         apiKey.setUsuarioId(usuarioId);
                         apiKey.setNombre(request.getNombre());
                         apiKey.setRuc(request.getRuc());
                         apiKey.setRol(asociacion.getRol());
-                        apiKey.setEstablecimiento(request.getEstablecimiento());
-                        apiKey.setPuntoEmision(request.getPuntoEmision());
+                        apiKey.setEstablecimiento(establecimiento);
+                        apiKey.setPuntoEmision(puntoEmision);
                         apiKey.setJti(jti);
                         apiKey.setFechaCreacion(ahora);
                         apiKey.setFechaExpiracion(expiracion);
@@ -131,41 +137,13 @@ public class ApiKeyService {
             });
     }
 
-    /**
-     * Si el request no pide acotar la key (caso normal, sin cambios respecto a
-     * antes de que este campo existiera), no valida nada. Si pide acotar,
-     * confirma que el establecimiento/punto de emisión sean reales y estén
-     * activos para ese ruc — ver {@code EstablecimientoLocal}/{@code PuntoEmisionLocal}.
-     */
-    private Uni<Void> validarAlcance(CrearApiKeyRequest request) {
-        if (request.getEstablecimiento() == null) {
-            return Uni.createFrom().voidItem();
-        }
-        return establecimientoLocalRepository.findByRucAndCodigo(request.getRuc(), request.getEstablecimiento())
-            .onItem().transformToUni(establecimiento -> {
-                if (establecimiento == null || !establecimiento.isActivo()) {
-                    return Uni.createFrom().failure(new NoEncontradoException(IdentidadError.ESTABLECIMIENTO_ACTIVO_NO_ENCONTRADO,
-                        request.getEstablecimiento(), request.getRuc()));
-                }
-                if (request.getPuntoEmision() == null) {
-                    return Uni.createFrom().voidItem();
-                }
-                return puntoEmisionLocalRepository.findByRucAndEstablecimientoCodigoAndCodigo(request.getRuc(),
-                        request.getEstablecimiento(), request.getPuntoEmision())
-                    .onItem().transformToUni(puntoEmision -> {
-                        if (puntoEmision == null || !puntoEmision.isActivo()) {
-                            return Uni.createFrom().failure(new NoEncontradoException(IdentidadError.PUNTO_EMISION_ACTIVO_NO_ENCONTRADO,
-                                request.getPuntoEmision(), request.getEstablecimiento(), request.getRuc()));
-                        }
-                        return Uni.createFrom().voidItem();
-                    });
-            });
-    }
-
     @WithSession
-    public Uni<List<ApiKeyResponse>> listar(UUID usuarioId) {
-        return apiKeyRepository.findByUsuarioId(usuarioId)
-            .map(lista -> lista.stream().map(mapper::toResponse).collect(Collectors.toList()));
+    public Uni<PaginadoResponse<ApiKeyResponse>> listar(UUID usuarioId, String texto, String ruc, Boolean revocada,
+            int page, int limit, List<Orden> orden) {
+        return apiKeyRepository.findPaged(page, limit, usuarioId, texto, ruc, revocada, orden)
+            .map(pagina -> PaginadoResponse.of(
+                pagina.items().stream().map(mapper::toResponse).collect(Collectors.toList()), page, limit,
+                pagina.total()));
     }
 
     /**

@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -20,6 +21,9 @@ import io.smallrye.mutiny.Uni;
 import com.facturacion.commons.exception.ConflictoException;
 import com.facturacion.commons.exception.ErrorNegocioException;
 import com.facturacion.commons.exception.NoEncontradoException;
+import com.facturacion.commons.id.UuidV7;
+import com.facturacion.commons.paging.Orden;
+import com.facturacion.commons.paging.PaginadoResponse;
 import com.facturacion.identidad.application.dto.ActualizarPerfilRequest;
 import com.facturacion.identidad.application.dto.CambiarContrasenaRequest;
 import com.facturacion.identidad.application.dto.CrearUsuarioRequest;
@@ -48,6 +52,11 @@ import com.facturacion.identidad.shared.exception.RolInsuficienteException;
 @ApplicationScoped
 public class UsuarioService {
 
+    /** Campos por los que se puede ordenar el listado de miembros. */
+    /** Campos por los que se puede ordenar el listado de miembros (los del miembro y el correo y nombres del usuario). */
+    public static final Set<String> CAMPOS_ORDENABLES_MIEMBROS = Set.of("email", "nombres", "rol", "creadoEn");
+    public static final Set<String> CAMPOS_ORDENABLES_EMPRESAS = Set.of("ruc", "rol");
+
     private final UsuarioRepository usuarioRepository;
     private final UsuarioEmpresaRolRepository empresaRolRepository;
     private final UsuarioResponseMapper mapper;
@@ -55,12 +64,13 @@ public class UsuarioService {
     private final EmisorTokens jwtService;
     private final ApiKeyService apiKeyService;
     private final HashDeContrasena hashDeContrasena;
+    private final ValidadorDeAlcance validadorDeAlcance;
 
     @Inject
     public UsuarioService(UsuarioRepository usuarioRepository, UsuarioEmpresaRolRepository empresaRolRepository,
             UsuarioResponseMapper mapper,
             UsuarioEmpresaRolResponseMapper empresaRolMapper, EmisorTokens jwtService, ApiKeyService apiKeyService,
-            HashDeContrasena hashDeContrasena) {
+            HashDeContrasena hashDeContrasena, ValidadorDeAlcance validadorDeAlcance) {
         this.usuarioRepository = usuarioRepository;
         this.empresaRolRepository = empresaRolRepository;
         this.mapper = mapper;
@@ -68,6 +78,7 @@ public class UsuarioService {
         this.jwtService = jwtService;
         this.apiKeyService = apiKeyService;
         this.hashDeContrasena = hashDeContrasena;
+        this.validadorDeAlcance = validadorDeAlcance;
     }
 
     /** El correo se guarda y se busca sin espacios y en minúsculas: "Ana@X.com" y "ana@x.com" son la misma cuenta. */
@@ -87,7 +98,7 @@ public class UsuarioService {
                     .onItem().transformToUni(hash -> {
                         Instant ahora = Instant.now();
                         Usuario usuario = new Usuario();
-                        usuario.setId(UUID.randomUUID());
+                        usuario.setId(UuidV7.generar());
                         usuario.setEmail(email);
                         usuario.setPasswordHash(hash);
                         usuario.setNombres(request.getNombres());
@@ -159,12 +170,15 @@ public class UsuarioService {
             .replaceWithVoid();
     }
 
-    private static UsuarioEmpresaRol crearAsociacion(UUID usuarioId, String ruc, Rol rol) {
+    private static UsuarioEmpresaRol crearAsociacion(UUID usuarioId, String ruc, Rol rol, String establecimiento,
+            String puntoEmision) {
         UsuarioEmpresaRol nueva = new UsuarioEmpresaRol();
-        nueva.setId(UUID.randomUUID());
+        nueva.setId(UuidV7.generar());
         nueva.setUsuarioId(usuarioId);
         nueva.setRuc(ruc);
         nueva.setRol(rol);
+        nueva.setEstablecimiento(establecimiento);
+        nueva.setPuntoEmision(puntoEmision);
         nueva.setCreadoEn(Instant.now());
         return nueva;
     }
@@ -174,9 +188,11 @@ public class UsuarioService {
      * empresa que ya tiene dueño: es la única vía de acceso además del alta de la empresa (el creador queda ADMIN).
      */
     @WithTransaction
-    public Uni<EmpresaRolResponse> agregarMiembro(UUID solicitanteId, String ruc, String email, String rolTexto) {
+    public Uni<EmpresaRolResponse> agregarMiembro(UUID solicitanteId, String ruc, String email, String rolTexto,
+            String establecimiento, String puntoEmision) {
         Rol rol = convertirARol(rolTexto);
         return exigirAdmin(solicitanteId, ruc)
+            .chain(() -> validadorDeAlcance.validar(ruc, establecimiento, puntoEmision))
             .onItem().transformToUni(ignorado -> usuarioRepository.findByEmail(normalizarEmail(email)))
             .onItem().ifNull().failWith(
                 () -> new NoEncontradoException(IdentidadError.USUARIO_SIN_REGISTRO_POR_CORREO, email))
@@ -184,12 +200,21 @@ public class UsuarioService {
                 .onItem().transformToUni(existente -> existente != null
                     ? Uni.<UsuarioEmpresaRol>createFrom().failure(new ConflictoException(IdentidadError.USUARIO_YA_TIENE_ACCESO, email, ruc,
                         usuario.getId()))
-                    : empresaRolRepository.persist(crearAsociacion(usuario.getId(), ruc, rol))))
+                    : empresaRolRepository.persist(crearAsociacion(usuario.getId(), ruc, rol, establecimiento, puntoEmision))))
             .map(empresaRolMapper::toResponse);
     }
 
     @WithSession
-    public Uni<List<EmpresaRolResponse>> listarEmpresas(UUID usuarioId) {
+    public Uni<PaginadoResponse<EmpresaRolResponse>> listarEmpresas(UUID usuarioId, int page, int limit,
+            List<Orden> orden) {
+        return empresaRolRepository.findPagedByUsuarioId(page, limit, usuarioId, orden)
+            .map(pagina -> PaginadoResponse.of(
+                pagina.items().stream().map(empresaRolMapper::toResponse).collect(Collectors.toList()), page, limit,
+                pagina.total()));
+    }
+
+    @WithSession
+    public Uni<List<EmpresaRolResponse>> listarTodasLasEmpresas(UUID usuarioId) {
         return empresaRolRepository.findByUsuarioId(usuarioId)
             .map(lista -> lista.stream().map(empresaRolMapper::toResponse).collect(Collectors.toList()));
     }
@@ -215,40 +240,48 @@ public class UsuarioService {
      * (no hay autoasociación: el acceso lo da el creador de la empresa o un ADMIN, ver {@link #agregarMiembro}).
      */
     @WithSession
-    public Uni<List<MiembroEmpresaResponse>> listarMiembros(UUID solicitanteId, String ruc) {
+    public Uni<PaginadoResponse<MiembroEmpresaResponse>> listarMiembros(UUID solicitanteId, String ruc, String texto,
+            String rolFiltro, int page, int limit, List<Orden> orden) {
         return exigirAdmin(solicitanteId, ruc)
-            .onItem().transformToUni(ignorado -> empresaRolRepository.findByRuc(ruc))
-            .onItem().transformToUni(miembros -> {
-                List<UUID> usuarioIds = miembros.stream().map(UsuarioEmpresaRol::getUsuarioId)
+            .onItem().transformToUni(ignorado -> empresaRolRepository.findPagedByRuc(page, limit, ruc, rolFiltro,
+                texto, orden))
+            .onItem().transformToUni(pagina -> {
+                List<UUID> usuarioIds = pagina.items().stream().map(UsuarioEmpresaRol::getUsuarioId)
                     .collect(Collectors.toList());
                 return usuarioRepository.findByIds(usuarioIds).map(usuarios -> {
                     Map<UUID, Usuario> porId = usuarios.stream()
                         .collect(Collectors.toMap(Usuario::getId, usuario -> usuario));
-                    return miembros.stream()
-                        .map(miembro -> {
-                            Usuario usuario = porId.get(miembro.getUsuarioId());
-                            return new MiembroEmpresaResponse(miembro.getUsuarioId(), usuario.getEmail(), usuario.getNombres(),
-                                usuario.getApellidos(), miembro.getRol().name(), miembro.getCreadoEn());
-                        })
-                        .collect(Collectors.toList());
+                    List<MiembroEmpresaResponse> items = pagina.items().stream().map(miembro -> {
+                        Usuario usuario = porId.get(miembro.getUsuarioId());
+                        return new MiembroEmpresaResponse(miembro.getUsuarioId(), usuario.getEmail(),
+                            usuario.getNombres(), usuario.getApellidos(), miembro.getRol().name(),
+                            miembro.getCreadoEn(), miembro.getEstablecimiento(), miembro.getPuntoEmision());
+                    }).collect(Collectors.toList());
+                    return PaginadoResponse.of(items, page, limit, pagina.total());
                 });
             });
     }
 
     @WithTransaction
     public Uni<EmpresaRolResponse> cambiarRolMiembro(UUID solicitanteId, String ruc, UUID miembroId,
-            String nuevoRolTexto) {
+            String nuevoRolTexto,
+            String establecimiento, String puntoEmision) {
         Rol nuevoRol = convertirARol(nuevoRolTexto);
         return exigirAdmin(solicitanteId, ruc)
+            .chain(() -> validadorDeAlcance.validar(ruc, establecimiento, puntoEmision))
             .onItem().transformToUni(ignorado -> empresaRolRepository.findByUsuarioIdAndRuc(miembroId, ruc))
             .onItem().ifNull().failWith(
                 () -> new NoEncontradoException(IdentidadError.MIEMBRO_NO_ASOCIADO_AL_RUC, miembroId, ruc))
             .onItem().transformToUni(existente -> asegurarNoUltimoAdmin(ruc, existente, nuevoRol)
                 .chain(() -> {
-                    // Las api-keys llevan el rol de cuando se emitieron: si el rol cambia hay que invalidarlas,
+                    // Las api-keys llevan el rol y el alcance de cuando se emitieron: si cambian hay que invalidarlas,
                     // para que quien baja de ADMIN a LECTURA no conserve el acceso anterior.
-                    boolean cambia = !Objects.equals(existente.getRol(), nuevoRol);
+                    boolean cambia = !Objects.equals(existente.getRol(), nuevoRol)
+                        || !Objects.equals(existente.getEstablecimiento(), establecimiento)
+                        || !Objects.equals(existente.getPuntoEmision(), puntoEmision);
                     existente.setRol(nuevoRol);
+                    existente.setEstablecimiento(establecimiento);
+                    existente.setPuntoEmision(puntoEmision);
                     return empresaRolRepository.update(existente)
                         .call(() -> cambia ? apiKeyService.revocarDeUsuarioEnRuc(miembroId, ruc)
                             : Uni.createFrom().voidItem());
@@ -268,7 +301,7 @@ public class UsuarioService {
     }
 
     /** 403 si el usuario autenticado no es ADMIN de ese ruc — mismo criterio que las demás excepciones de este servicio. */
-    private Uni<UsuarioEmpresaRol> exigirAdmin(UUID usuarioId, String ruc) {
+    public Uni<UsuarioEmpresaRol> exigirAdmin(UUID usuarioId, String ruc) {
         return empresaRolRepository.findByUsuarioIdAndRuc(usuarioId, ruc)
             .onItem().transformToUni(asociacion -> {
                 if (asociacion == null || !Rol.ADMIN.equals(asociacion.getRol())) {

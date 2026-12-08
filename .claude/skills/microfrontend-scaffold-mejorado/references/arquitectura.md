@@ -14,7 +14,7 @@ app.config.ts: raíz de composición (une cada puerto con su implementación)
 | `dominio/` | modelos, reglas puras (validar, calcular, ordenar, derivar colores) | Angular, rxjs, otras capas | pruebas unitarias directas |
 | `aplicacion/` | fachadas y servicios con signals (casos de uso), puertos (`interface` + `InjectionToken`) | `infraestructura`, `presentacion`, `HttpClient` | `TestBed` + dobles en memoria de los puertos |
 | `infraestructura/` | adaptadores `*-http.ts`, almacenamiento del navegador, puente con el shell, interceptores, telemetría | `presentacion` | pruebas de integración opcionales |
-| `presentacion/` | componentes (contenedores y de presentación) | adaptadores `*-http`, `HttpClient` | pruebas de componente o punta a punta |
+| `presentacion/` | componentes, uno por carpeta (contenedores y de presentación) | adaptadores `*-http`, `HttpClient` | pruebas de componente o punta a punta |
 
 ESLint hace cumplir la tabla (`eslint.config.mjs`, regla `no-restricted-imports` por carpeta). Cobertura mínima 80 %
 en `dominio` y `aplicacion` (`angular.json` → `test.options.coverageThresholds`).

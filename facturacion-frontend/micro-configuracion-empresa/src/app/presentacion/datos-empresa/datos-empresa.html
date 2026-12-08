@@ -1,0 +1,39 @@
+@if (fachada.aviso(); as aviso) {
+  <p class="exito" role="status">{{ aviso }}</p>
+}
+@if (fachada.errorAccion(); as error) {
+  <p class="alerta" role="alert">{{ error }}</p>
+}
+@if (fachada.errorCarga(); as error) {
+  <p class="alerta" role="alert">{{ error }}</p>
+}
+
+@if (fachada.empresa(); as empresa) {
+  <p class="nota">RUC <strong>{{ empresa.ruc }}</strong>. El RUC no se puede cambiar.</p>
+
+  <form class="formulario" id="frm-empresa-datos" aria-label="Datos de la empresa" [formGroup]="formulario" (submit)="$event.preventDefault(); guardar()">
+    <ui-campo-texto identificador="empresa-razon-social" etiqueta="Razón social" formControlName="razonSocial" />
+    <ui-campo-texto identificador="empresa-nombre-comercial" etiqueta="Nombre comercial" formControlName="nombreComercial" />
+    <ui-campo-texto identificador="empresa-direccion-matriz" etiqueta="Dirección de la matriz" formControlName="direccionMatriz" />
+    <ui-selector identificador="empresa-ambiente" etiqueta="Ambiente del SRI" [opciones]="opcionesAmbiente" formControlName="ambiente" />
+    <ui-selector identificador="empresa-obligado" etiqueta="Obligado a llevar contabilidad" [opciones]="opcionesSiNo" formControlName="obligadoContabilidad" />
+    <ui-selector identificador="empresa-especial" etiqueta="Contribuyente especial" [opciones]="opcionesSiNo" formControlName="contribuyenteEspecial" />
+    @if (esContribuyenteEspecial) {
+      <ui-campo-texto identificador="empresa-numero-especial" etiqueta="Número de resolución de contribuyente especial" formControlName="numeroContribuyenteEspecial" />
+    }
+    <ui-selector identificador="empresa-gran" etiqueta="Gran contribuyente" [opciones]="opcionesSiNo" formControlName="esGranContribuyente" />
+    @if (esGranContribuyente) {
+      <ui-campo-texto identificador="empresa-numero-gran" etiqueta="Número de resolución de gran contribuyente" formControlName="numeroResolucionGranContribuyente" />
+    }
+    <ui-campo-texto identificador="empresa-establecimiento-defecto" etiqueta="Establecimiento por defecto" marcador="001" [maximoCaracteres]="3" modoEntrada="numeric" formControlName="establecimientoDefecto" />
+    <ui-campo-texto identificador="empresa-punto-defecto" etiqueta="Punto de emisión por defecto" marcador="001" [maximoCaracteres]="3" modoEntrada="numeric" formControlName="puntoEmisionDefecto" />
+    <ui-campo-texto identificador="empresa-color" etiqueta="Color del RIDE (#rrggbb, vacío = el de la plataforma)" marcador="#1a73e8" [maximoCaracteres]="7" formControlName="color" />
+    @if (fachada.puedeEscribir()) {
+      <ui-boton identificador="empresa-guardar" etiqueta="Guardar los datos de la empresa" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar</ui-boton>
+    } @else {
+      <p class="nota">Tu rol solo puede consultar estos datos.</p>
+    }
+  </form>
+} @else if (fachada.cargando()) {
+  <p class="nota" role="status">Cargando los datos de la empresa…</p>
+}

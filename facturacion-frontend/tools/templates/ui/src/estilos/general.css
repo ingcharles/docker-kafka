@@ -1,0 +1,119 @@
+/* Hoja de estilos general de los micros y de los componentes comunes: un solo lugar, ningún .css por componente.
+   Las variables del shell (--text, --brand, ...) atraviesan el Shadow DOM; el valor tras la coma es el respaldo
+   cuando el micro corre solo. Cada micro la importa desde su src/estilos/general.css. */
+
+:host {
+  display: block;
+  color: var(--text, #171a2b);
+  font-family: var(--font, system-ui, sans-serif);
+}
+
+h2 { margin: 0 0 0.75rem; font-size: 1.25rem; }
+.nota { color: var(--text-muted, #5a6180); }
+
+/* Botones */
+.acciones { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1rem; }
+.boton {
+  padding: 0.5rem 1rem; font: inherit; font-weight: 600; cursor: pointer; border: 0;
+  color: var(--brand-contrast, #fff); background: var(--brand, #4338ca); border-radius: var(--radius-sm, 9px);
+}
+.boton.secundario { color: var(--brand, #4338ca); background: var(--brand-soft, #e7e8fb); }
+.boton:disabled { opacity: 0.6; cursor: not-allowed; }
+.boton:focus-visible, input:focus-visible, select:focus-visible, .orden:focus-visible {
+  outline: 2px solid var(--brand, #4338ca); outline-offset: 2px;
+}
+
+/* Avisos */
+.alerta {
+  margin: 0; padding: 0.6rem 0.9rem; border-radius: var(--radius-sm, 9px);
+  color: var(--danger, #b42318); background: var(--danger-soft, #fdecea);
+}
+
+/* Formularios y filtros */
+.filtros { display: flex; align-items: flex-end; gap: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap; }
+.filtros label, .paginador label { display: grid; gap: 0.25rem; font-size: 0.875rem; }
+input, select {
+  padding: 0.45rem 0.6rem; font: inherit; color: inherit; background: var(--surface, #fff);
+  border: 1px solid var(--border, #d9dcec); border-radius: var(--radius-sm, 9px);
+}
+.filtros input { min-width: 16rem; }
+
+/* Tabla paginada común (ui-tabla-paginada) */
+.tabla { display: grid; gap: 0.75rem; }
+.barra { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.barra h2 { margin: 0; }
+.exportar { display: flex; align-items: center; gap: 0.5rem; }
+.contenedor { overflow-x: auto; background: var(--surface, #fff); border: 1px solid var(--border, #d9dcec); border-radius: var(--radius-sm, 9px); }
+table { width: 100%; border-collapse: collapse; font-size: 0.925rem; }
+th, td { text-align: left; padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--border, #d9dcec); }
+th { background: var(--brand-soft, #e7e8fb); font-weight: 600; white-space: nowrap; }
+tbody tr:last-child td { border-bottom: 0; }
+td.nota { text-align: center; }
+.orden { all: unset; cursor: pointer; font-weight: 600; }
+.paginador { display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem; flex-wrap: wrap; }
+.paginador label { display: flex; align-items: center; gap: 0.4rem; }
+
+/* Acciones por fila y formularios de alta */
+td.acciones-fila { white-space: nowrap; }
+ui-acciones-fila { display: inline-flex; gap: 0.25rem; align-items: center; }
+
+/* Acciones de fila: botón de solo icono con el texto como tooltip, y menú de los tres puntos */
+.accion-icono {
+  position: relative; display: inline-grid; place-items: center; width: 2rem; height: 2rem; padding: 0; cursor: pointer;
+  color: var(--brand, #4338ca); background: var(--brand-soft, #e7e8fb); border: 0; border-radius: var(--radius-sm, 9px);
+}
+.accion-icono:hover { filter: brightness(0.95); }
+.accion-icono:focus-visible, .menu-acciones-item:focus-visible { outline: 2px solid var(--brand, #4338ca); outline-offset: 2px; }
+.accion-icono[data-tooltip]::after {
+  content: attr(data-tooltip); position: absolute; bottom: calc(100% + 6px); left: 50%; z-index: 20; padding: 0.25rem 0.5rem;
+  font-size: 0.75rem; font-weight: 500; white-space: nowrap; color: #fff; background: #1f2937; border-radius: 6px;
+  transform: translateX(-50%); opacity: 0; pointer-events: none; transition: opacity 0.12s;
+}
+.accion-icono[data-tooltip]:hover::after, .accion-icono[data-tooltip]:focus-visible::after { opacity: 1; }
+.menu-acciones {
+  position: fixed; z-index: 30; display: grid; min-width: 11rem; padding: 0.25rem; background: var(--surface, #fff);
+  border: 1px solid var(--border, #d9dcec); border-radius: var(--radius-sm, 9px); box-shadow: 0 8px 24px rgb(0 0 0 / 15%);
+}
+.menu-acciones-item {
+  display: flex; gap: 0.5rem; align-items: center; padding: 0.5rem 0.75rem; font: inherit; text-align: left; cursor: pointer;
+  color: inherit; background: transparent; border: 0; border-radius: 6px;
+}
+.menu-acciones-item:hover { background: var(--brand-soft, #e7e8fb); }
+.formulario { display: grid; gap: 0.75rem; max-width: 30rem; margin-bottom: 1.25rem; padding: 1rem; background: var(--surface, #fff); border: 1px solid var(--border, #d9dcec); border-radius: var(--radius, 12px); }
+.formulario label { display: grid; gap: 0.25rem; font-size: 0.875rem; }
+.formulario .campo-error { color: var(--danger, #b42318); font-size: 0.8rem; }
+.exito { margin: 0 0 1rem; padding: 0.6rem 0.9rem; border-radius: var(--radius-sm, 9px); color: var(--success, #05603a); background: var(--success-soft, #e6f4ea); }
+.clave-secreta { display: block; margin-top: 0.4rem; padding: 0.5rem; overflow-wrap: anywhere; font-family: ui-monospace, monospace; background: var(--surface, #fff); border-radius: var(--radius-sm, 9px); }
+
+/* Campo de contraseña y su fortaleza */
+.campo-contrasena { display: grid; gap: 0.35rem; font-size: 0.875rem; }
+.campo-contrasena-entrada { display: flex; gap: 0.5rem; }
+.campo-contrasena-entrada input { flex: 1; }
+.fortaleza { display: grid; gap: 0.35rem; }
+.fortaleza-barra { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.25rem; }
+.fortaleza-segmento { height: 0.4rem; border-radius: 999px; background: var(--border, #d9dcec); }
+.fortaleza-segmento.nivel-baja { background: var(--danger, #b42318); }
+.fortaleza-segmento.nivel-media { background: var(--warning, #b54708); }
+.fortaleza-segmento.nivel-alta { background: var(--success, #05603a); }
+.fortaleza-nivel { margin: 0; }
+.texto-baja { color: var(--danger, #b42318); }
+.texto-media { color: var(--warning, #b54708); }
+.texto-alta { color: var(--success, #05603a); }
+.fortaleza-requisitos { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.2rem; }
+.fortaleza-requisitos li { color: var(--text-muted, #5a6180); }
+.fortaleza-requisitos li.cumplido { color: var(--success, #05603a); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Diálogo de confirmación (<ui-confirmacion>, <dialog> nativo) */
+.dialogo {
+  width: min(28rem, calc(100vw - 2rem)); padding: 1.25rem; color: inherit; background: var(--surface, #fff);
+  border: 1px solid var(--border, #d9dcec); border-radius: var(--radius, 12px); box-shadow: 0 16px 48px rgb(0 0 0 / 25%);
+}
+.dialogo::backdrop { background: rgb(15 23 42 / 45%); }
+.dialogo h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }
+.dialogo p { margin: 0 0 1.25rem; }
+.dialogo .acciones { display: flex; gap: 0.5rem; justify-content: flex-end; }
+.boton.peligro { background: var(--danger, #b42318); color: #fff; }
+
+/* Componentes base de formulario: el layout lo siguen mandando sus contenedores (.filtros, .formulario, .acciones) */
+ui-boton, ui-campo-texto, ui-selector { display: contents; }

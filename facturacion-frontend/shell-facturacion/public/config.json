@@ -1,0 +1,47 @@
+{
+  "apiUrl": "http://localhost:8097",
+  "rutaLogin": "/identidad/api/v1/usuarios/login",
+  "rutaPerfil": "/identidad/api/v1/usuarios/me",
+  "rutaMenu": "/identidad/api/v1/usuarios/me/menu",
+  "rutaTokenEmpresa": "/identidad/api/v1/usuarios/me/empresas/{ruc}/token",
+  "pantallaInicial": "portada",
+  "camposLogin": {
+    "usuario": "email",
+    "clave": "password"
+  },
+  "ayudaLogin": "",
+  "permisosPorRol": {
+    "USUARIO": ["cuenta-usuario:*"],
+    "LECTURA": ["consulta-comprobantes:read", "inventario:read", "clientes:read", "reportes:read", "configuracion-empresa:read"],
+    "OPERADOR": [
+      "consulta-comprobantes:read",
+      "consulta-comprobantes:write",
+      "emision-comprobantes:*",
+      "inventario:read",
+      "inventario:write",
+      "clientes:read",
+      "clientes:write",
+      "reportes:read",
+      "configuracion-empresa:read"
+    ],
+    "ADMIN": [
+      "consulta-comprobantes:*",
+      "emision-comprobantes:*",
+      "inventario:*",
+      "clientes:*",
+      "reportes:read",
+      "configuracion-empresa:*",
+      "plantillas-correo:*",
+      "administracion-accesos:*",
+      "catalogos-sri:*",
+      "operaciones-sri:*"
+    ]
+  },
+  "colorMarca": "",
+  "telemetria": {
+    "url": "",
+    "aplicacion": "facturacion-frontend",
+    "version": "0.0.0",
+    "ambiente": "desarrollo"
+  }
+}

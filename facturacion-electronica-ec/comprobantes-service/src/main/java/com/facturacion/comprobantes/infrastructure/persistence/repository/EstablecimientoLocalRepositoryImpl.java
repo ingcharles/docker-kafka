@@ -1,12 +1,12 @@
 package com.facturacion.comprobantes.infrastructure.persistence.repository;
 
-import java.util.UUID;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
 import io.smallrye.mutiny.Uni;
 
+import com.facturacion.commons.id.UuidV7;
 import com.facturacion.comprobantes.domain.model.entity.EstablecimientoLocal;
 import com.facturacion.comprobantes.domain.repository.EstablecimientoLocalRepository;
 import com.facturacion.comprobantes.infrastructure.persistence.entity.EstablecimientoLocalEntity;
@@ -33,7 +33,7 @@ public class EstablecimientoLocalRepositoryImpl implements EstablecimientoLocalR
             .onItem().transformToUni(existente -> {
                 if (existente == null) {
                     EstablecimientoLocalEntity nueva = mapper.toEntity(domain);
-                    nueva.id = UUID.randomUUID();
+                    nueva.id = UuidV7.generar();
                     return repository.persist(nueva).map(mapper::toDomain);
                 }
                 existente.activo = domain.isActivo();

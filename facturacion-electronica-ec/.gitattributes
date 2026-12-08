@@ -1,0 +1,3 @@
+
+# Las plantillas de correo se leen tal cual: el texto plano se compara y se envía con saltos LF.
+notificacion-service/src/main/resources/templates/** text eol=lf

@@ -1,10 +1,11 @@
 package com.facturacion.identidad.infrastructure.rest;
 
-import java.util.List;
 import java.util.UUID;
 
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import jakarta.ws.rs.BeanParam;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
@@ -12,6 +13,7 @@ import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
@@ -25,6 +27,9 @@ import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.limite.LimitadorDeUso;
 import com.facturacion.commons.limite.OperacionLimitada;
+import com.facturacion.commons.paging.Orden;
+import com.facturacion.commons.paging.PaginaRequest;
+import com.facturacion.commons.paging.PaginadoResponse;
 import com.facturacion.commons.rest.Respuestas;
 import com.facturacion.identidad.application.dto.ApiKeyResponse;
 import com.facturacion.identidad.application.dto.CrearApiKeyRequest;
@@ -36,6 +41,8 @@ import com.facturacion.identidad.application.service.ApiKeyService;
 @SecurityRequirement(name = "token")
 @Tag(name = "Api keys", description = "Credenciales que el resto del ecosistema usa para llamar a comprobantes-service y afines — ver ARQUITECTURA.md.")
 public class ApiKeyResource {
+
+    private static final Orden ORDEN_POR_DEFECTO = new Orden("fechaCreacion", false);
 
     private final ApiKeyService apiKeyService;
     private final SesionActual sesionActual;
@@ -55,7 +62,7 @@ public class ApiKeyResource {
     @APIResponse(responseCode = "403", description = "El usuario no está asociado al ruc indicado")
     @APIResponse(responseCode = "409", description = "Ya existe una api-key con ese nombre para este usuario")
     @APIResponse(responseCode = "429", description = "Límite de creación de api-keys del usuario o de la empresa superado")
-    public Uni<Response> crear(@Valid CrearApiKeyRequest request) {
+    public Uni<Response> crear(@NotNull @Valid CrearApiKeyRequest request) {
         return apiKeyService.exigirAsociacion(sesionActual.getUsuarioId(), request.getRuc())
             .chain(() -> limitador.exigir(OperacionLimitada.CREACION_API_KEY, sesionActual.getUsuarioId(),
                 request.getRuc()))
@@ -64,9 +71,13 @@ public class ApiKeyResource {
     }
 
     @GET
-    @Operation(summary = "Listar las api-keys del usuario autenticado", description = "Nunca incluye el valor real de la key.")
-    public Uni<List<ApiKeyResponse>> listar() {
-        return apiKeyService.listar(sesionActual.getUsuarioId());
+    @Operation(summary = "Listar las api-keys del usuario autenticado",
+        description = "Paginado y ordenable (`sort`: nombre, ruc, fechaCreacion, fechaExpiracion). Filtros opcionales: q (nombre), ruc y revocada. Nunca incluye el valor real de la key.")
+    @APIResponse(responseCode = "400", description = "Campo de orden no permitido")
+    public Uni<PaginadoResponse<ApiKeyResponse>> listar(@Valid @BeanParam PaginaRequest paginaRequest,
+            @QueryParam("q") String texto, @QueryParam("ruc") String ruc, @QueryParam("revocada") Boolean revocada) {
+        return apiKeyService.listar(sesionActual.getUsuarioId(), texto, ruc, revocada, paginaRequest.getPage(),
+            paginaRequest.getLimit(), paginaRequest.ordenar(ApiKeyService.CAMPOS_ORDENABLES, ORDEN_POR_DEFECTO));
     }
 
     @DELETE

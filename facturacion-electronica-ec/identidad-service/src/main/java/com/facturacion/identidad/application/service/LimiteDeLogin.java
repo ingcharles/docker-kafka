@@ -40,6 +40,12 @@ public class LimiteDeLogin {
             .call(() -> limitador.reiniciar(OperacionLimitada.LOGIN, huella, null));
     }
 
+    /** Ejecuta la solicitud de recuperación si a la cuenta le quedan solicitudes; si no, 429. Cuenta toda solicitud (haya cuenta o no). */
+    public <T> Uni<T> protegerRecuperacion(String email, Supplier<Uni<T>> solicitar) {
+        String huella = calcularHuella(UsuarioService.normalizarEmail(email));
+        return limitador.exigir(OperacionLimitada.RECUPERACION_PASSWORD, huella, null).chain(() -> solicitar.get());
+    }
+
     private static String calcularHuella(String texto) {
         try {
             MessageDigest digest = MessageDigest.getInstance(ALGORITMO_HUELLA);

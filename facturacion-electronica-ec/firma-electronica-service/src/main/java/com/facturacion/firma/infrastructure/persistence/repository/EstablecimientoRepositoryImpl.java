@@ -8,8 +8,12 @@ import java.util.stream.Collectors;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
+import io.quarkus.panache.common.Page;
 import io.smallrye.mutiny.Uni;
 
+import com.facturacion.commons.paging.ConsultaJpql;
+import com.facturacion.commons.paging.Orden;
+import com.facturacion.commons.paging.ResultadoPagina;
 import com.facturacion.firma.domain.model.entity.Establecimiento;
 import com.facturacion.firma.domain.repository.EstablecimientoRepository;
 import com.facturacion.firma.infrastructure.persistence.entity.EstablecimientoEntity;
@@ -52,9 +56,14 @@ public class EstablecimientoRepositoryImpl implements EstablecimientoRepository 
     }
 
     @Override
-    public Uni<List<Establecimiento>> findByEmpresaId(UUID empresaId) {
-        return repository.<EstablecimientoEntity>find("empresaId", empresaId).list()
-            .map(entities -> entities.stream().map(mapper::toDomain).collect(Collectors.toList()));
+    public Uni<ResultadoPagina<Establecimiento>> findPagedByEmpresaId(int page, int limit, UUID empresaId, List<Orden> orden) {
+        ConsultaJpql consulta = new ConsultaJpql().igual("empresaId", empresaId);
+        var panacheQuery = repository.find(consulta.consulta(orden), consulta.parametros()).page(Page.of(page, limit));
+        Uni<List<EstablecimientoEntity>> itemsUni = panacheQuery.list();
+        Uni<Long> countUni = panacheQuery.count();
+        return Uni.combine().all().unis(itemsUni, countUni).asTuple()
+            .map(tuple -> new ResultadoPagina<>(
+                tuple.getItem1().stream().map(mapper::toDomain).collect(Collectors.toList()), tuple.getItem2()));
     }
 
     @Override

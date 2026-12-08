@@ -269,7 +269,7 @@ Las 7 claves con consumidor real hoy:
 
 | Clave | Ejemplo de `valor` | Efecto |
 |---|---|---|
-| `ride.color` | `#1A73E8` | Barra de acento en el RIDE |
+| `empresa.color1` | `#1A73E8` | Barra de acento en el RIDE |
 | `notificacion.asunto` | `Tu comprobante ya está listo` | Asunto del correo |
 | `notificacion.remitente_nombre` | `Facturación Anchundia` | Nombre visible del remitente |
 | `sri.recepcion.url` | *(url completa del WS)* | Override de la URL de recepción |
@@ -943,11 +943,12 @@ GET http://localhost:8093/comprobantes/api/v1/catalogos/forma_pago
 GET http://localhost:8093/comprobantes/api/v1/catalogos/tarifa_impuesto?vigentes=true
 GET http://localhost:8093/comprobantes/api/v1/catalogos/retencion?vigentes=true&fecha=2023-03-01
 ```
+Cada `GET /catalogos/{catalogo}` es paginado (`page`, `limit`; responde `{items, page, limit, total, totalPages}`).
 Catálogos: `impuesto`, `tarifa_impuesto`, `forma_pago`, `tipo_identificacion`, `impuesto_retencion`, `retencion`, `sustento_tributario`.
 
 ### 9.2 Cambiar una tarifa (una sola vez, sin tocar ítems ni código)
 Por ejemplo, cerrar la vigencia del IVA 14% (código `3`):
-`PUT http://localhost:8093/comprobantes/api/v1/catalogos/tarifa_impuesto` con `X-Catalogos-Admin-Token: <token>`
+`PUT http://localhost:8093/comprobantes/api/v1/catalogos/tarifa_impuesto` con `Authorization: Bearer <token de super administrador>`
 ```json
 {
   "impuesto_codigo": "2",
@@ -1060,4 +1061,103 @@ GET    .../                       # las plantillas de la empresa
 GET    .../FACTURA                # la guardada (404 NOT-404-002 si no tiene)
 GET    .../FACTURA/historial      # versiones anteriores, la más nueva primero (REEMPLAZADA / ELIMINADA)
 DELETE .../FACTURA                # 204: el correo vuelve a la plantilla por defecto
+```
+
+
+---
+
+## 12. Clientes (comprobantes-service)
+
+Libreta de compradores de la empresa de la api-key, para autocompletar al emitir. La identificación es única por empresa; un cliente de otra empresa se ve como inexistente (`404`). Escribir exige una api-key que no sea de solo lectura.
+```
+POST   http://localhost:8093/comprobantes/api/v1/clientes
+GET    http://localhost:8093/comprobantes/api/v1/clientes?q=ana&activo=true&tipoIdentificacion=05&sort=razonSocial,asc&page=0&limit=20
+GET    http://localhost:8093/comprobantes/api/v1/clientes/{id}
+PUT    http://localhost:8093/comprobantes/api/v1/clientes/{id}          # la identificación no cambia
+PATCH  http://localhost:8093/comprobantes/api/v1/clientes/{id}/estado   # {"activo": false} da de baja; no se borra
+```
+```json
+{ "tipoIdentificacion": "05", "identificacion": "1710034065", "razonSocial": "Ana Pérez",
+  "correo": "ana@mail.com", "direccion": "Quito", "telefono": "0999999999" }
+```
+`400` si el tipo no existe en la Tabla 6 o el número no calza (cédula de 10 dígitos, RUC de 13); `409 COMP-409-801` si ya existe esa identificación en la empresa. El listado es paginado (`{items, page, limit, total, totalPages}`); `sort`: razonSocial, identificacion, creadoEn, actualizadoEn.
+
+## 13. Anular un comprobante (comprobantes-service)
+
+La anulación formal se hace en el portal del SRI; esto deja constancia (estado `ANULADO`, fecha y motivo) para que el comprobante deje de contar en los reportes. Solo rol `ADMIN`. No devuelve el stock.
+```
+POST http://localhost:8093/comprobantes/api/v1/comprobantes/{id}/anulacion
+{ "motivo": "Error en el comprador", "fechaAnulacion": "2026-12-06" }     # fechaAnulacion opcional (hoy, hora de Ecuador)
+```
+`200` con el comprobante (`estado: ANULADO`, `anuladoEn`, `motivoAnulacion`); `409 COMP-409-931` si no está `AUTORIZADO` o `NOTIFICADO` (incluye volver a anular uno ya anulado); `400 COMP-400-931` si la fecha es futura; `403` si no eres `ADMIN`.
+
+## 14. Reportes y resumen del inicio (comprobantes-service)
+
+Solo cuenta lo que el SRI autorizó (`AUTORIZADO` y `NOTIFICADO`); los días son de Ecuador. `desde` y `hasta` (yyyy-MM-dd, ambos incluidos, máximo 366 días) son obligatorios, salvo en el resumen. Una api-key acotada a un establecimiento o punto de emisión solo ve los suyos.
+```
+GET /reportes/ventas?desde=2026-12-01&hasta=2026-12-31&agrupar=DIA|MES[&tipo=FACTURA][&establecimiento=001]
+GET /reportes/impuestos?desde=...&hasta=...        # base y valor por impuesto y tarifa; las notas de crédito restan
+GET /reportes/retenciones?desde=...&hasta=...      # lo retenido por tipo de impuesto y código de retención
+GET /reportes/resumen[?desde=...&hasta=...]        # panel de inicio: por estado, autorizados, rechazados, pendientes, anulados e importe (hoy por defecto)
+```
+`400 COMP-400-941` si falta una fecha, `hasta` es anterior a `desde` o el rango pasa de 366 días. El ATS (anexo transaccional) no está incluido.
+
+Reportes de gestión (mismos filtros `desde`, `hasta`, `establecimiento`, `puntoEmision`; sin `tipo` cuentan facturas). **Todos los listados y reportes van paginados**: `page` (desde 0) y `limit` (hasta 200) y responden `{items, page, limit, total, totalPages}`. Para exportar, el cliente pide las páginas una tras otra y arma el archivo (la API no devuelve CSV):
+```
+GET /reportes/ventas-netas?desde=...&hasta=...&agrupar=DIA|MES   # facturas + notas de débito - notas de crédito
+GET /reportes/ventas-por-cliente?desde=...&hasta=...&page=0&limit=20   # quién compra más
+GET /reportes/ventas-por-item?desde=...&hasta=...&page=0&limit=20      # qué se vende más (código principal de la línea)
+GET /reportes/ventas-por-forma-pago?desde=...&hasta=...          # cómo se cobra (Tabla 24)
+GET /reportes/ventas-por-establecimiento?desde=...&hasta=...     # dónde se vende
+GET /reportes/observados?desde=...&hasta=...                     # rechazados o sin autorizar, con su motivo
+```
+Inventario (`http://localhost:8092/inventario/api/v1`, api-key de la empresa):
+```
+GET /reportes/valoracion?page=0&limit=20               # valor del inventario: existencia x costo promedio; total y los productos de mayor valor
+GET /reportes/movimientos?desde=...&hasta=...           # movimientos de kardex por tipo, con unidades y valor
+GET /reportes/salidas?desde=...&hasta=...&page=0&limit=20 # productos con más salidas (rotación)
+```
+`400 INV-400-011` si el rango es inválido.
+
+## 15. Recuperar la contraseña (identidad-service)
+
+Sin autenticación. El correo llega por `notificacion-service` (Kafka `facturacion.identidad.recuperacion.v1`) con un enlace a `RECUPERACION_URL_BASE?token=...`.
+```
+POST http://localhost:8097/identidad/api/v1/usuarios/recuperar-password     {"email": "ana@mail.com"}                  → 202 siempre
+POST http://localhost:8097/identidad/api/v1/usuarios/restablecer-password   {"token": "<del correo>", "passwordNueva": "ClaveNueva1"}   → 204
+```
+`recuperar-password` responde `202` aunque el correo no tenga cuenta (no revela cuáles existen); límite de 3 solicitudes por hora por cuenta (`429` con `Retry-After`) y una sola por minuto (las demás se ignoran en silencio). El token sirve una vez y vence a los 30 minutos (`RECUPERACION_VIGENCIA`); con uno vencido, usado o inexistente, `restablecer-password` responde `400 IDE-400-003`. Pedir otro correo invalida el anterior.
+
+## 16. Menú administrable (identidad-service)
+
+Requiere un super administrador (correo en `SUPER_ADMIN_EMAILS`). `$TOKEN` es el de su sesión (`POST /usuarios/login`).
+
+```bash
+I=http://localhost:8097/identidad/api/v1
+# 1) Listar los módulos (paginado) y las pantallas de uno
+curl -s "$I/accesos/modulos?limit=5&sort=orden,asc" -H "Authorization: Bearer $TOKEN"
+curl -s "$I/accesos/modulos/administracion-accesos/opciones" -H "Authorization: Bearer $TOKEN"
+
+# 2) Crear un módulo (crea sus permisos prueba-menu:access|read|write) y una pantalla con icono
+curl -s -X POST "$I/accesos/modulos" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"codigo":"prueba-menu","etiqueta":"Prueba de menú","orden":900,"icono":"catalogo"}'
+curl -s -X POST "$I/accesos/modulos/prueba-menu/opciones" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"ruta":"listado/detalle","etiqueta":"Listado","orden":1,"permiso":"prueba-menu:read","icono":"buscar"}'
+
+# 3) Cambiar icono o texto
+curl -s -X PUT "$I/accesos/modulos/prueba-menu" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"etiqueta":"Prueba de menú","orden":905,"icono":"reportes"}'
+
+# 4) Borrar: primero las pantallas (409 si el módulo todavía tiene), luego el módulo
+curl -s -X DELETE "$I/accesos/modulos/prueba-menu/opciones/listado/detalle" -H "Authorization: Bearer $TOKEN"
+curl -s -X DELETE "$I/accesos/modulos/prueba-menu" -H "Authorization: Bearer $TOKEN"
+```
+
+Esperado: `201` al crear, `200` al cambiar, `204` al borrar; `409 IDE-409-005/006/007` si el módulo o la pantalla ya existen o el módulo tiene pantallas; `400 IDE-400-004` si el permiso es de otro módulo; `404 IDE-404-012/013` si no existen; `403 IDE-403-005` si quien llama no es super administrador; `400 GEN-400-005` con un JSON mal formado. El shell muestra el cambio al volver a cargar (menú del icono y del texto).
+
+Token por empresa (el que usa el shell para operar la empresa activa):
+
+```bash
+curl -s -X POST "$I/usuarios/me/empresas/1722039953001/token" -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' -d '{}'      # → { token, expiraEn, ruc, rol }
 ```

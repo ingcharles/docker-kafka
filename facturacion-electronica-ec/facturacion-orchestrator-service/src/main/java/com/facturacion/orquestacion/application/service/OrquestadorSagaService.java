@@ -26,6 +26,7 @@ import com.facturacion.commons.error.Mensajes;
 import com.facturacion.commons.exception.ConflictoException;
 import com.facturacion.commons.exception.ErrorInternoException;
 import com.facturacion.commons.json.SerializadorJson;
+import com.facturacion.commons.paging.Orden;
 import com.facturacion.orquestacion.application.event.ActualizarComprobanteCommand;
 import com.facturacion.orquestacion.application.event.ComprobanteEventMessage;
 import com.facturacion.orquestacion.application.event.ComprobanteFirmadoEventMessage;
@@ -38,6 +39,7 @@ import com.facturacion.orquestacion.application.event.StockEventMessage;
 import com.facturacion.orquestacion.domain.model.entity.InstanciaSaga;
 import com.facturacion.orquestacion.domain.model.entity.PasoSaga;
 import com.facturacion.orquestacion.domain.model.enums.EstadoSaga;
+import com.facturacion.orquestacion.domain.model.vo.FiltroSagas;
 import com.facturacion.orquestacion.domain.port.EventoSaliente;
 import com.facturacion.orquestacion.domain.port.EventosSalientes;
 import com.facturacion.orquestacion.domain.port.MensajesProcesados;
@@ -255,7 +257,9 @@ public class OrquestadorSagaService {
      */
     @WithTransaction
     public Uni<Integer> reenviarNotificacionesFallidas(String empresaRuc, int limite) {
-        return instanciaSagaRepository.findPaged(0, limite, EstadoSaga.NOTIFICACION_FALLIDA, empresaRuc)
+        return instanciaSagaRepository.findPaged(0, limite,
+                new FiltroSagas(empresaRuc, EstadoSaga.NOTIFICACION_FALLIDA, null, null, null),
+                List.of(new Orden("createdAt", true)))
             .onItem().transformToUni(pagina -> Multi.createFrom().iterable(pagina.items())
                 .onItem().transformToUniAndConcatenate(saga -> solicitarReenvio(saga.getId()))
                 .collect().with(Collectors.summingInt(solicitada -> solicitada ? 1 : 0)));

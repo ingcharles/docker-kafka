@@ -10,6 +10,8 @@ import jakarta.persistence.Table;
 
 import io.quarkus.hibernate.reactive.panache.PanacheEntityBase;
 
+import com.facturacion.commons.id.UuidV7;
+
 @Entity
 @Table(name = "outbox_event")
 public class OutboxEventEntity extends PanacheEntityBase {
@@ -37,7 +39,7 @@ public class OutboxEventEntity extends PanacheEntityBase {
 
     public static OutboxEventEntity of(UUID aggregateId, String eventType, String topic, String payload) {
         OutboxEventEntity entity = new OutboxEventEntity();
-        entity.id = UUID.randomUUID();
+        entity.id = UuidV7.generar();
         entity.aggregateId = aggregateId;
         entity.eventType = eventType;
         entity.topic = topic;

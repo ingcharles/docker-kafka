@@ -1,0 +1,13 @@
+<h1>Hola, {{ estado.sesion()?.usuario?.nombre }}</h1>
+<p class="lead">Estos son tus módulos. Elige uno para abrirlo.</p>
+@if (estado.grupos()?.length === 0) {
+  <p>No tienes módulos asignados. Pide acceso al administrador.</p>
+}
+<div class="cards">
+  @for (g of estado.grupos() ?? []; track g.nombre) {
+    <a class="card" [routerLink]="obtenerRutaInicial(g)">
+      <span class="card-title">{{ g.etiqueta }}</span>
+      <span class="card-tag">{{ g.items.length ? g.items.length + ' pantallas' : 'Abrir módulo' }}</span>
+    </a>
+  }
+</div>

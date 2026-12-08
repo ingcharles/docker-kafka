@@ -2,9 +2,7 @@ package com.facturacion.inventario.infrastructure.persistence.repository;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -14,15 +12,20 @@ import jakarta.inject.Inject;
 import io.quarkus.panache.common.Page;
 import io.smallrye.mutiny.Uni;
 
+import com.facturacion.commons.paging.ConsultaJpql;
+import com.facturacion.commons.paging.Orden;
 import com.facturacion.commons.paging.ResultadoPagina;
 import com.facturacion.inventario.domain.model.entity.Item;
-import com.facturacion.inventario.domain.model.enums.TipoItem;
+import com.facturacion.inventario.domain.model.vo.FiltroItems;
 import com.facturacion.inventario.domain.repository.ItemRepository;
 import com.facturacion.inventario.infrastructure.persistence.entity.ItemEntity;
 import com.facturacion.inventario.infrastructure.persistence.mapper.ItemMapper;
 
 @ApplicationScoped
 public class ItemRepositoryImpl implements ItemRepository {
+
+    private static final String CONDICION_STOCK_BAJO = "tipo = 'PRODUCTO' and cantidadDisponible <= stockMinimo";
+    private static final List<String> CAMPOS_TEXTO = List.of("descripcion", "codigoPrincipal", "codigoAuxiliar");
 
     private final ItemPanacheRepository repository;
     private final ItemMapper mapper;
@@ -60,23 +63,16 @@ public class ItemRepositoryImpl implements ItemRepository {
     }
 
     @Override
-    public Uni<ResultadoPagina<Item>> findPaged(int page, int limit, TipoItem tipo, UUID categoriaId, String ruc) {
-        StringBuilder query = new StringBuilder("1 = 1");
-        Map<String, Object> parametros = new HashMap<>();
-        if (tipo != null) {
-            query.append(" and tipo = :tipo");
-            parametros.put("tipo", tipo.name());
-        }
-        if (categoriaId != null) {
-            query.append(" and categoriaId = :categoriaId");
-            parametros.put("categoriaId", categoriaId);
-        }
-        if (ruc != null) {
-            query.append(" and ruc = :ruc");
-            parametros.put("ruc", ruc);
-        }
+    public Uni<ResultadoPagina<Item>> findPaged(int page, int limit, FiltroItems filtro, List<Orden> orden) {
+        ConsultaJpql consulta = new ConsultaJpql()
+            .igual("ruc", filtro.ruc())
+            .igual("tipo", filtro.tipo() == null ? null : filtro.tipo().name())
+            .igual("categoriaId", filtro.categoriaId())
+            .igual("activo", filtro.activo())
+            .cuando(filtro.stockBajo(), CONDICION_STOCK_BAJO)
+            .cualquieraContiene(CAMPOS_TEXTO, filtro.texto());
 
-        var panacheQuery = repository.find(query.toString(), parametros).page(Page.of(page, limit));
+        var panacheQuery = repository.find(consulta.consulta(orden), consulta.parametros()).page(Page.of(page, limit));
         Uni<List<ItemEntity>> itemsUni = panacheQuery.list();
         Uni<Long> countUni = panacheQuery.count();
 

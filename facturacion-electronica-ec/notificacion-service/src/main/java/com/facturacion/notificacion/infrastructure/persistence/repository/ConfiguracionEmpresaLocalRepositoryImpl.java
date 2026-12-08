@@ -1,13 +1,13 @@
 package com.facturacion.notificacion.infrastructure.persistence.repository;
 
 import java.time.Instant;
-import java.util.UUID;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
 import io.smallrye.mutiny.Uni;
 
+import com.facturacion.commons.id.UuidV7;
 import com.facturacion.notificacion.domain.model.entity.ConfiguracionEmpresaLocal;
 import com.facturacion.notificacion.domain.repository.ConfiguracionEmpresaLocalRepository;
 import com.facturacion.notificacion.infrastructure.persistence.entity.ConfiguracionEmpresaLocalEntity;
@@ -37,7 +37,7 @@ public class ConfiguracionEmpresaLocalRepositoryImpl implements ConfiguracionEmp
                 }
                 if (existente == null) {
                     ConfiguracionEmpresaLocalEntity nueva = new ConfiguracionEmpresaLocalEntity();
-                    nueva.id = UUID.randomUUID();
+                    nueva.id = UuidV7.generar();
                     nueva.ruc = ruc;
                     nueva.clave = clave;
                     nueva.valor = valor;

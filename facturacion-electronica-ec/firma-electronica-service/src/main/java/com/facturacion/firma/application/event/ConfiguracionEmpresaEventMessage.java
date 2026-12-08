@@ -10,7 +10,7 @@ import java.util.UUID;
  * caso {@code valor} viaja en {@code null} y el consumidor debe revertir al
  * comportamiento por defecto). Genérico a propósito: viaja cualquier
  * {@code clave}, y cada consumidor decide cuáles le importan (hoy solo
- * {@code ride.color} tiene un consumidor real, en comprobantes-service).
+ * {@code empresa.color1} tiene un consumidor real, en comprobantes-service).
  */
 public record ConfiguracionEmpresaEventMessage(
     UUID eventId,

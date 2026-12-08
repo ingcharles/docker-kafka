@@ -11,8 +11,11 @@ import io.quarkus.panache.common.Page;
 import io.quarkus.panache.common.Sort;
 import io.smallrye.mutiny.Uni;
 
+import com.facturacion.commons.paging.ConsultaJpql;
+import com.facturacion.commons.paging.Orden;
 import com.facturacion.commons.paging.ResultadoPagina;
 import com.facturacion.inventario.domain.model.entity.MovimientoKardex;
+import com.facturacion.inventario.domain.model.vo.FiltroKardex;
 import com.facturacion.inventario.domain.repository.MovimientoKardexRepository;
 import com.facturacion.inventario.infrastructure.persistence.entity.MovimientoKardexEntity;
 import com.facturacion.inventario.infrastructure.persistence.mapper.MovimientoKardexMapper;
@@ -43,8 +46,14 @@ public class MovimientoKardexRepositoryImpl implements MovimientoKardexRepositor
     }
 
     @Override
-    public Uni<ResultadoPagina<MovimientoKardex>> findPagedByItemId(UUID itemId, int page, int limit) {
-        var panacheQuery = repository.find("itemId = ?1", Sort.descending("creadoEn"), itemId)
+    public Uni<ResultadoPagina<MovimientoKardex>> findPagedByItemId(FiltroKardex filtro, int page, int limit,
+            List<Orden> orden) {
+        ConsultaJpql consulta = new ConsultaJpql()
+            .igual("itemId", filtro.itemId())
+            .igual("tipoMovimiento", filtro.tipoMovimiento() == null ? null : filtro.tipoMovimiento().name())
+            .desde("creadoEn", filtro.desde())
+            .antesDe("creadoEn", filtro.hasta());
+        var panacheQuery = repository.find(consulta.consulta(orden), consulta.parametros())
             .page(Page.of(page, limit));
         Uni<List<MovimientoKardexEntity>> itemsUni = panacheQuery.list();
         Uni<Long> countUni = panacheQuery.count();

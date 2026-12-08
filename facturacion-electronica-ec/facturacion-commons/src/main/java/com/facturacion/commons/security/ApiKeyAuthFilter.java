@@ -1,5 +1,7 @@
 package com.facturacion.commons.security;
 
+import java.lang.annotation.Annotation;
+
 import jakarta.annotation.Priority;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.Priorities;
@@ -56,24 +58,26 @@ public class ApiKeyAuthFilter implements ContainerRequestFilter {
         if (!habilitado) {
             return;
         }
-        boolean permiteSesion = esSesionPermitida();
+        boolean soloSuperAdmin = esMetodoAnotado(SoloSuperAdmin.class);
+        boolean permiteSesion = esMetodoAnotado(PermiteSesion.class);
         String header = requestContext.getHeaderString(HttpHeaders.AUTHORIZATION);
         if (header == null || !header.startsWith(PREFIJO)) {
             throw new TokenInvalidoException(permiteSesion
                 ? ErrorComun.TOKEN_FALTANTE_API_KEY_O_SESION : ErrorComun.TOKEN_FALTANTE_API_KEY);
         }
         String token = header.substring(PREFIJO.length());
-        TokenPrincipal verificado = permiteSesion ? jwtVerificador.verificarApiKeyOSesion(token)
-            : jwtVerificador.verificar(token);
+        TokenPrincipal verificado = soloSuperAdmin ? jwtVerificador.verificarSuperAdmin(token)
+            : permiteSesion ? jwtVerificador.verificarApiKeyOSesion(token) : jwtVerificador.verificar(token);
         tokenPrincipal.setUsuarioId(verificado.getUsuarioId());
         tokenPrincipal.setRuc(verificado.getRuc());
         tokenPrincipal.setRol(verificado.getRol());
         tokenPrincipal.setEstablecimiento(verificado.getEstablecimiento());
         tokenPrincipal.setPuntoEmision(verificado.getPuntoEmision());
+        tokenPrincipal.setSuperAdmin(verificado.isSuperAdmin());
     }
 
-    private boolean esSesionPermitida() {
+    private boolean esMetodoAnotado(Class<? extends Annotation> anotacion) {
         return resourceInfo != null && resourceInfo.getResourceMethod() != null
-            && resourceInfo.getResourceMethod().isAnnotationPresent(PermiteSesion.class);
+            && resourceInfo.getResourceMethod().isAnnotationPresent(anotacion);
     }
 }

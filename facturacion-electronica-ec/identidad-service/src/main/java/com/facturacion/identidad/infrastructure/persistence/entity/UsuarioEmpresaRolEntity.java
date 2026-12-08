@@ -26,6 +26,12 @@ public class UsuarioEmpresaRolEntity extends PanacheEntityBase {
     @Column(nullable = false)
     public String rol;
 
+    @Column
+    public String establecimiento;
+
+    @Column(name = "punto_emision")
+    public String puntoEmision;
+
     @Column(name = "creado_en", nullable = false)
     public Instant creadoEn;
 }

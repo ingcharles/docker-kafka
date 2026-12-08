@@ -5,6 +5,8 @@ import java.util.Optional;
 
 import io.smallrye.mutiny.Uni;
 
+import com.facturacion.commons.paging.Orden;
+import com.facturacion.commons.paging.ResultadoPagina;
 import com.facturacion.notificacion.domain.model.entity.PlantillaCorreoEmpresa;
 import com.facturacion.notificacion.domain.model.enums.TipoComprobanteCorreo;
 import com.facturacion.notificacion.domain.model.vo.VersionPlantillaCorreo;
@@ -22,10 +24,13 @@ public interface PlantillaCorreoRepository {
      */
     Uni<Optional<PlantillaCorreoEmpresa>> buscarActiva(String empresaRuc, TipoComprobanteCorreo tipo);
 
-    Uni<List<PlantillaCorreoEmpresa>> listar(String empresaRuc);
+    /** Una página de las plantillas de la empresa, ordenada y cortada por la base. */
+    Uni<ResultadoPagina<PlantillaCorreoEmpresa>> listar(String empresaRuc, int page, int limit, List<Orden> orden);
 
     /** Versiones anteriores de la plantilla, la más nueva primero. */
-    Uni<List<VersionPlantillaCorreo>> listarHistorial(String empresaRuc, TipoComprobanteCorreo tipo);
+    /** Una página del historial de la plantilla, ordenada y cortada por la base. */
+    Uni<ResultadoPagina<VersionPlantillaCorreo>> listarHistorial(String empresaRuc, TipoComprobanteCorreo tipo, int page,
+            int limit, List<Orden> orden);
 
     /**
      * Guarda la plantilla. Si había una versión anterior ({@code anterior} no es nulo) la deja en el historial como

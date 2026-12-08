@@ -45,7 +45,7 @@ Una variable de entorno es un valor que se le pasa a un programa desde afuera, s
 | `IDENTIDAD_JWT_CLAVE_PRIVADA` | Llave Ed25519 con la que identidad firma las api-keys (solo identidad). |
 | `IDENTIDAD_JWT_CLAVE_PUBLICA` | Su par público; todos los servicios verifican las api-keys con ella. |
 | `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM` | Cuenta de correo saliente. |
-| `CATALOGOS_ADMIN_TOKEN` | Token para modificar catálogos (`PUT /catalogos/...`). Vacío = escritura deshabilitada (403). |
+| `SUPER_ADMIN_EMAILS` | Correos (separados por coma) que pueden pedir el token de super administrador y editar los catálogos del SRI (`POST`, `PUT` y `PATCH /catalogos/...`). Vacío = nadie. |
 | `GRAFANA_ADMIN_PASSWORD` | Clave del administrador de Grafana (con la observabilidad activa). |
 | `OBSERVABILIDAD_DB_PASSWORD` | Clave del rol `observabilidad` de Postgres (solo lectura; `observabilidad/crear-rol-monitoreo.sql`). |
 | `REPLICACION_DB_PASSWORD` | Clave del usuario `replicador` (con `REPLICACION_HABILITADA=true`). |
@@ -63,6 +63,8 @@ Una variable de entorno es un valor que se le pasa a un programa desde afuera, s
 | `CORS_ORIGINS` | `http://localhost:3000,http://localhost:5173` | Orígenes del frontend permitidos (sin comodín). En producción es obligatorio un dominio real con https. |
 | `FIRMA_SERVICE_PORT` … `IDENTIDAD_SERVICE_PORT` | `8091` firma, `8092` inventario, `8093` comprobantes, `8094` SRI, `8095` notificación, `8096` orquestador, `8097` identidad | Puerto del host de cada API. |
 | `SMTP_HOST` / `SMTP_PORT` | (obligatoria) / `587` | Servidor de correo saliente. |
+| `RECUPERACION_URL_BASE` | `http://localhost:4200/recuperar-password` | Pantalla del frontend a la que lleva el enlace del correo de "olvidé mi contraseña" (se le agrega `?token=...`). En pruebas y producción, la del dominio real. |
+| `RECUPERACION_VIGENCIA` / `RECUPERACION_INTERVALO_MINIMO` | `PT30M` / `PT1M` | Cuánto sirve el enlace de recuperación y el tiempo mínimo entre dos solicitudes de la misma cuenta (identidad). El límite por hora está en la tabla `limite_configuracion` (`recuperacion-password`). |
 
 ## 4. Kafka
 

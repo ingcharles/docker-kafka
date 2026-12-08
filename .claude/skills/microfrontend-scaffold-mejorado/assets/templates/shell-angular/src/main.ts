@@ -2,10 +2,10 @@ import { registerLocaleData } from '@angular/common';
 import localeIdioma from '@angular/common/locales/__LOCALE__';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { crearConfiguracionApp } from './app/app.config';
-import { cargarConfiguracion } from './app/infraestructura/configuracion';
-import { iniciarTelemetria } from './app/infraestructura/telemetria';
-import { aplicarColorMarca, iniciarTema } from './app/infraestructura/tema';
-import { Raiz } from './app/presentacion/raiz';
+import { cargarConfiguracion } from './app/infraestructura/configuracion/configuracion';
+import { iniciarTelemetria } from './app/infraestructura/telemetria/telemetria';
+import { aplicarColorMarca, iniciarTema } from './app/infraestructura/tema/tema';
+import { Raiz } from './app/presentacion/raiz/raiz';
 
 registerLocaleData(localeIdioma);
 iniciarTema();

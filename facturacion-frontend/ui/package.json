@@ -1,0 +1,22 @@
+{
+  "name": "@facturacion-frontend/ui",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Componentes y casos de uso comunes de las pantallas (tabla paginada y exportación). Se compila dentro de cada app: los micros lo importan por la ruta definida en su tsconfig.",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run --coverage",
+    "auditar": "npm audit --audit-level=high"
+  },
+  "dependencies": {
+    "@facturacion-frontend/comun": "file:../comun"
+  },
+  "devDependencies": {
+    "@angular/core": "22.3.2",
+    "@angular/forms": "22.3.2",
+    "@vitest/coverage-v8": "5.1.2",
+    "rxjs": "7.8.2",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,20 @@
+@for (accion of reparto().directas; track accion.etiqueta; let i = $index) {
+  <button type="button" class="accion-icono" [id]="'btn-' + base() + '-accion-' + i" [attr.data-tooltip]="accion.etiqueta" [attr.aria-label]="accion.etiqueta" (click)="ejecutar(accion)">
+    <ui-icono [nombre]="accion.icono" />
+  </button>
+}
+@if (reparto().menu.length) {
+  <button type="button" class="accion-icono" [id]="'btn-' + base() + '-mas'" data-tooltip="Más acciones" aria-label="Más acciones" aria-haspopup="menu" [attr.aria-expanded]="abierto()" [attr.aria-controls]="abierto() ? 'acf-' + base() + '-menu' : null" (click)="alternarMenu($event)">
+    <ui-icono nombre="mas" />
+  </button>
+  @if (abierto()) {
+    <div class="menu-acciones" role="menu" [id]="'acf-' + base() + '-menu'" aria-label="Más acciones" [style.top.px]="posicion().arriba" [style.right.px]="posicion().derecha">
+      @for (accion of reparto().menu; track accion.etiqueta; let j = $index) {
+        <button type="button" role="menuitem" [id]="'btn-' + base() + '-menu-' + j" [attr.aria-label]="accion.etiqueta" class="menu-acciones-item" (click)="ejecutar(accion)">
+          <ui-icono [nombre]="accion.icono" />
+          {{ accion.etiqueta }}
+        </button>
+      }
+    </div>
+  }
+}

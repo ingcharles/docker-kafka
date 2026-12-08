@@ -11,12 +11,13 @@ import io.quarkus.hibernate.reactive.panache.common.WithSession;
 import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.exception.NoEncontradoException;
-import com.facturacion.commons.paging.ResultadoPagina;
+import com.facturacion.commons.paging.Orden;
 import com.facturacion.commons.paging.PaginadoResponse;
+import com.facturacion.commons.paging.ResultadoPagina;
 import com.facturacion.comprobantes.application.dto.ComprobanteResponse;
 import com.facturacion.comprobantes.application.mapper.ComprobanteResponseMapper;
 import com.facturacion.comprobantes.domain.model.entity.Comprobante;
-import com.facturacion.comprobantes.domain.model.enums.EstadoComprobante;
+import com.facturacion.comprobantes.domain.model.vo.FiltroComprobantes;
 import com.facturacion.comprobantes.domain.repository.ComprobanteRepository;
 import com.facturacion.comprobantes.shared.error.CodigoError;
 
@@ -49,11 +50,11 @@ public class ComprobanteConsultaService {
             .onItem().ifNull().failWith(() -> new NoEncontradoException(CodigoError.COMPROBANTE_NO_ENCONTRADO, id));
     }
 
-    /** @param empresaRuc siempre el de la api-key: el listado nunca cruza empresas. */
+    /** El filtro lleva siempre el RUC de la api-key: el listado nunca cruza empresas. */
     @WithSession
-    public Uni<PaginadoResponse<ComprobanteResponse>> listarPaginado(int page, int limit, EstadoComprobante estado,
-            String empresaRuc) {
-        return comprobanteRepository.findPaged(page, limit, estado, empresaRuc)
+    public Uni<PaginadoResponse<ComprobanteResponse>> listarPaginado(int page, int limit, FiltroComprobantes filtro,
+            List<Orden> orden) {
+        return comprobanteRepository.findPaged(page, limit, filtro, orden)
             .map((ResultadoPagina<Comprobante> resultadoPagina) -> {
                 List<ComprobanteResponse> items = resultadoPagina.items().stream()
                     .map(mapper::toResponse)

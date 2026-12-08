@@ -1,10 +1,11 @@
 package com.facturacion.identidad.infrastructure.rest;
 
-import java.util.List;
 import java.util.UUID;
 
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import jakarta.ws.rs.BeanParam;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.GET;
@@ -13,6 +14,7 @@ import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
@@ -24,10 +26,12 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 import io.smallrye.mutiny.Uni;
 
+import com.facturacion.commons.paging.Orden;
+import com.facturacion.commons.paging.PaginaRequest;
+import com.facturacion.commons.paging.PaginadoResponse;
 import com.facturacion.commons.rest.Respuestas;
 import com.facturacion.identidad.application.dto.AgregarMiembroRequest;
 import com.facturacion.identidad.application.dto.CambiarRolMiembroRequest;
-import com.facturacion.identidad.application.dto.EmpresaRolResponse;
 import com.facturacion.identidad.application.dto.MiembroEmpresaResponse;
 import com.facturacion.identidad.application.service.UsuarioService;
 
@@ -47,6 +51,8 @@ import com.facturacion.identidad.application.service.UsuarioService;
 @Tag(name = "Miembros de empresa", description = "Qué usuarios tienen acceso a un ruc, y con qué rol — gestionado por un ADMIN de ese ruc")
 public class EmpresaMiembroResource {
 
+    private static final Orden ORDEN_POR_DEFECTO = new Orden("email", true);
+
     private final UsuarioService usuarioService;
     private final SesionActual sesionActual;
 
@@ -57,12 +63,17 @@ public class EmpresaMiembroResource {
     }
 
     @GET
-    @Operation(summary = "Listar los usuarios con acceso a este ruc", description = "Solo un ADMIN del ruc puede verlo.")
+    @Operation(summary = "Listar los usuarios con acceso a este ruc",
+        description = "Solo un ADMIN del ruc puede verlo. Paginado y ordenable (`sort`: email, nombres, rol, creadoEn). Filtros opcionales: q (correo o nombre) y rol.")
     @APIResponse(responseCode = "200", description = "Listado")
+    @APIResponse(responseCode = "400", description = "Campo de orden no permitido")
     @APIResponse(responseCode = "403", description = "El usuario autenticado no es ADMIN de este ruc")
-    public Uni<List<MiembroEmpresaResponse>> listar(
-            @Parameter(description = "RUC de la empresa", required = true) @PathParam("ruc") String ruc) {
-        return usuarioService.listarMiembros(sesionActual.getUsuarioId(), ruc);
+    public Uni<PaginadoResponse<MiembroEmpresaResponse>> listar(
+            @Parameter(description = "RUC de la empresa", required = true) @PathParam("ruc") String ruc,
+            @Valid @BeanParam PaginaRequest paginaRequest, @QueryParam("q") String texto,
+            @QueryParam("rol") String rol) {
+        return usuarioService.listarMiembros(sesionActual.getUsuarioId(), ruc, texto, rol, paginaRequest.getPage(),
+            paginaRequest.getLimit(), paginaRequest.ordenar(UsuarioService.CAMPOS_ORDENABLES_MIEMBROS, ORDEN_POR_DEFECTO));
     }
 
     @POST
@@ -76,15 +87,16 @@ public class EmpresaMiembroResource {
     @APIResponse(responseCode = "409", description = "Ese usuario ya tiene acceso a este ruc")
     public Uni<Response> agregar(
             @Parameter(description = "RUC de la empresa", required = true) @PathParam("ruc") String ruc,
-            @Valid AgregarMiembroRequest request) {
-        return usuarioService.agregarMiembro(sesionActual.getUsuarioId(), ruc, request.getEmail(), request.getRol())
+            @NotNull @Valid AgregarMiembroRequest request) {
+        return usuarioService.agregarMiembro(sesionActual.getUsuarioId(), ruc, request.getEmail(), request.getRol(),
+            request.getEstablecimiento(), request.getPuntoEmision())
             .map(asociacion -> Respuestas.creado(asociacion));
     }
 
     @PATCH
     @Path("/{usuarioId}")
     @Consumes(MediaType.APPLICATION_JSON)
-    @Operation(summary = "Cambiar el rol de un miembro", description = "Solo un ADMIN del ruc puede hacerlo; no se permite dejar el ruc sin ningún ADMIN. PATCH porque solo toca el campo rol, no reemplaza la asociación completa.")
+    @Operation(summary = "Cambiar el rol de un miembro", description = "Solo un ADMIN del ruc puede hacerlo; no se permite dejar el ruc sin ningún ADMIN. Reemplaza el rol y el alcance (establecimiento y punto de emisión; sin valor = sin restricción) y revoca las api-keys vigentes del miembro.")
     @APIResponse(responseCode = "200", description = "Rol actualizado")
     @APIResponse(responseCode = "403", description = "El usuario autenticado no es ADMIN de este ruc")
     @APIResponse(responseCode = "404", description = "Ese usuario no está asociado a este ruc")
@@ -92,8 +104,9 @@ public class EmpresaMiembroResource {
     public Uni<Response> cambiarRol(
             @Parameter(description = "RUC de la empresa", required = true) @PathParam("ruc") String ruc,
             @Parameter(description = "Id del usuario miembro", required = true) @PathParam("usuarioId") UUID usuarioId,
-            @Valid CambiarRolMiembroRequest request) {
-        return usuarioService.cambiarRolMiembro(sesionActual.getUsuarioId(), ruc, usuarioId, request.getRol())
+            @NotNull @Valid CambiarRolMiembroRequest request) {
+        return usuarioService.cambiarRolMiembro(sesionActual.getUsuarioId(), ruc, usuarioId, request.getRol(),
+            request.getEstablecimiento(), request.getPuntoEmision())
             .map(Respuestas::actualizado);
     }
 

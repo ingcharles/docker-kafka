@@ -3,12 +3,17 @@ package com.facturacion.inventario.application.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+
+import com.facturacion.inventario.domain.model.enums.TipoCategoria;
+
 public class ActualizarCategoriaRequest {
 
     @NotBlank
     private String nombre;
 
     @NotNull
+    @Schema(implementation = TipoCategoria.class)
     private String tipo;
 
     private String descripcion;

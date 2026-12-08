@@ -147,4 +147,26 @@ class CatalogoDefTest {
         rechazaCampo(() -> definicion.validar(mapa("impuesto_codigo", "3", "codigo_porcentaje", "3011",
             "descripcion", "X", "tarifa", "0.16", "tipo_tarifa", "OTRA")), "debe ser uno de");
     }
+
+    @Test
+    void testDeberiaValidarElEstadoConLaClaveYActivoYRechazarOtrosCampos() {
+        CatalogoDef definicion = obtenerDefinicion(Catalogo.FORMA_PAGO);
+        Map<String, Object> valores = definicion.validarEstado(mapa("codigo", " 01 ", "activo", "false"));
+        assertEquals("01", valores.get("codigo"));
+        assertEquals(Boolean.FALSE, valores.get("activo"));
+        assertEquals(2, valores.size());
+        rechaza(() -> definicion.validarEstado(mapa("codigo", "01", "activo", true, "descripcion", "X")),
+            CodigoError.CAMPO_DESCONOCIDO);
+        rechazaCampo(() -> definicion.validarEstado(mapa("codigo", "01")), "activo");
+        rechazaCampo(() -> definicion.validarEstado(mapa("activo", true)), "codigo");
+    }
+
+    @Test
+    void testDeberiaUsarLosValoresPorDefectoDeLaClaveAlCambiarElEstado() {
+        CatalogoDef definicion = obtenerDefinicion(Catalogo.TARIFA_IMPUESTO);
+        Map<String, Object> valores = definicion.validarEstado(
+            mapa("impuesto_codigo", "2", "codigo_porcentaje", "4", "activo", true));
+        assertEquals("PORCENTAJE", valores.get("tipo_tarifa"));
+        assertEquals("1900-01-01", valores.get("vigente_desde"));
+    }
 }

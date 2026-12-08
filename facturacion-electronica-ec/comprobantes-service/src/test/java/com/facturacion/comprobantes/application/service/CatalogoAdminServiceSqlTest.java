@@ -17,7 +17,7 @@ import com.facturacion.comprobantes.domain.model.enums.Catalogo;
 class CatalogoAdminServiceSqlTest {
 
     private static String sql(Catalogo catalogo) {
-        return CatalogoAdminService.armarUpsertSql(CatalogoDef.buscar(catalogo.nombre()).orElseThrow());
+        return CatalogoAdminService.armarInsertSql(CatalogoDef.buscar(catalogo.nombre()).orElseThrow());
     }
 
     @Test
@@ -37,19 +37,30 @@ class CatalogoAdminServiceSqlTest {
     }
 
     @Test
-    void testDeberiaUsarLaClaveCompletaDelCatalogoEnElUpsert() {
+    void testDeberiaInsertarSinClausulaDeConflictoParaQueUnaClaveRepetidaFalle() {
         String sql = sql(Catalogo.RETENCION);
-        assertTrue(sql.contains("on conflict (impuesto_codigo, codigo, vigente_desde) do update set"), sql);
         assertTrue(sql.startsWith("insert into retencion ("), sql);
+        assertFalse(sql.contains("on conflict"), sql);
         assertTrue(sql.endsWith("activo"), sql);
+        assertEquals(1, sql.split("returning", -1).length - 1);
     }
 
     @Test
-    void testDeberiaNoActualizarUnaColumnaClaveEnElDoUpdate() {
-        String sql = sql(Catalogo.FORMA_PAGO);
-        String actualizacion = sql.substring(sql.indexOf("do update set"), sql.indexOf("returning"));
-        assertFalse(actualizacion.contains("codigo = EXCLUDED.codigo"), actualizacion);
-        assertTrue(actualizacion.contains("descripcion = EXCLUDED.descripcion"), actualizacion);
-        assertEquals(1, sql.split("returning", -1).length - 1);
+    void testDeberiaActualizarSoloLasColumnasNoClaveYBuscarPorLaClaveCompleta() {
+        String sql = CatalogoAdminService.armarUpdateSql(CatalogoDef.buscar(Catalogo.RETENCION.nombre()).orElseThrow());
+        String asignaciones = sql.substring(sql.indexOf(" set "), sql.indexOf(" where "));
+        assertFalse(asignaciones.contains("impuesto_codigo ="), asignaciones);
+        assertFalse(asignaciones.contains("vigente_desde ="), asignaciones);
+        assertTrue(asignaciones.contains("actualizado_en = now()"), asignaciones);
+        assertTrue(sql.contains(" where impuesto_codigo = $"), sql);
+        assertTrue(sql.contains("and vigente_desde = $"), sql);
+        assertTrue(sql.contains("::text::date"), sql);
+    }
+
+    @Test
+    void testDeberiaCambiarSoloElEstadoYNumerarLasClavesDesdeElSegundoParametro() {
+        String sql = CatalogoAdminService.armarEstadoSql(CatalogoDef.buscar(Catalogo.FORMA_PAGO.nombre()).orElseThrow());
+        assertEquals("update forma_pago set activo = $1, actualizado_en = now() where codigo = $2 returning "
+            + "codigo, descripcion, vigente_desde::text as vigente_desde, vigente_hasta::text as vigente_hasta, activo", sql);
     }
 }

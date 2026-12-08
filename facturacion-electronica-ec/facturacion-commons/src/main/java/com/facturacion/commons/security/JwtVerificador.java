@@ -48,6 +48,7 @@ public class JwtVerificador {
     private static final String CLAIM_PUNTO_EMISION = "puntoEmision";
     private static final String TIPO_API_KEY = "api_key";
     private static final String TIPO_SESION = "sesion";
+    private static final String TIPO_SUPER_ADMIN = "super_admin";
     private static final Pattern RUC = Pattern.compile("\\d{13}");
     private static final Pattern CODIGO_TRES_DIGITOS = Pattern.compile("\\d{3}");
     private static final Set<String> ROLES = Set.of("ADMIN", "OPERADOR", "LECTURA");
@@ -67,6 +68,18 @@ public class JwtVerificador {
             throw new TokenInvalidoException(ErrorComun.TOKEN_NO_ES_API_KEY);
         }
         return crearPrincipalDeApiKey(claims);
+    }
+
+    /** Solo para endpoints {@link SoloSuperAdmin}: exige el token de super admin, que no lleva ruc ni rol. */
+    public TokenPrincipal verificarSuperAdmin(String token) {
+        Claims claims = parsear(token);
+        if (!TIPO_SUPER_ADMIN.equals(leerTipo(claims))) {
+            throw new TokenInvalidoException(ErrorComun.TOKEN_NO_ES_SUPER_ADMIN);
+        }
+        TokenPrincipal principal = new TokenPrincipal();
+        principal.setUsuarioId(leerUsuarioId(claims));
+        principal.setSuperAdmin(true);
+        return principal;
     }
 
     /**

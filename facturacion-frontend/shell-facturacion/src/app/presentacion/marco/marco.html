@@ -1,0 +1,107 @@
+<div class="app" [class.nav-open]="menuAbierto()">
+  <header class="topbar">
+    <button
+      class="icon-btn menu-btn"
+      type="button"
+      [attr.aria-label]="menuAbierto() ? 'Cerrar menú' : 'Abrir menú'"
+      [attr.aria-expanded]="menuAbierto()"
+      aria-controls="sidebar"
+      (click)="menuAbierto.set(!menuAbierto())"
+    >
+      <span class="bars" aria-hidden="true"></span>
+    </button>
+    <a class="brand" routerLink="/" (click)="menuAbierto.set(false)">
+      <span class="brand-mark" aria-hidden="true">F</span>
+      <span class="brand-name">facturacion-frontend</span>
+    </a>
+    @if (opcionesEmpresa().length > 0) {
+      <ui-selector class="empresa-activa" identificador="empresa-activa" etiqueta="Empresa" [opciones]="opcionesEmpresa()" [formControl]="empresaActiva" />
+    }
+    <div class="user">
+      <span class="avatar" aria-hidden="true">{{ inicial() }}</span>
+      <span class="user-name">{{ usuario().nombre }}</span>
+    </div>
+    <button
+      class="icon-btn theme-btn"
+      type="button"
+      [attr.aria-label]="tema() === 'dark' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro'"
+      (click)="cambiarTema()"
+    >
+      <span class="theme-icon" aria-hidden="true"></span>
+    </button>
+    <button class="btn-ghost logout-btn" type="button" (click)="estado.cerrarSesion()">Salir</button>
+  </header>
+
+  <div class="scrim" aria-hidden="true" (click)="menuAbierto.set(false)"></div>
+
+  <aside id="sidebar" class="sidebar" aria-label="Módulos">
+    <p class="nav-title">Módulos</p>
+    <nav>
+      @if (estado.grupos() === null && !estado.errorMenu()) {
+        <p class="menu-note loading" role="status">Cargando menú…</p>
+      }
+      @if (estado.errorMenu()) {
+        <p class="alert" role="alert">{{ estado.errorMenu() }}</p>
+      }
+      @if (estado.grupos()?.length === 0) {
+        <p class="menu-note">No tienes módulos asignados.</p>
+      }
+      @for (g of estado.grupos() ?? []; track g.nombre) {
+        @if (g.items.length === 0) {
+          <a class="nav-link" [routerLink]="'/' + g.nombre" routerLinkActive="active" (click)="menuAbierto.set(false)">
+            @if (g.icono) {
+              <ui-icono [nombre]="g.icono" />
+            } @else {
+              <span class="dot" aria-hidden="true"></span>
+            }
+            {{ g.etiqueta }}
+          </a>
+        } @else {
+          <div class="nav-group" [class.open]="estaExpandido(g.nombre)">
+            <button
+              type="button"
+              class="nav-link nav-group-btn"
+              [class.active-group]="microActual() === g.nombre"
+              [attr.aria-expanded]="estaExpandido(g.nombre)"
+              [attr.aria-controls]="'grp-' + g.nombre"
+              (click)="alternarGrupo(g.nombre)"
+            >
+              @if (g.icono) {
+                <ui-icono [nombre]="g.icono" />
+              } @else {
+                <span class="dot" aria-hidden="true"></span>
+              }
+              {{ g.etiqueta }}
+              <span class="chev" aria-hidden="true"></span>
+            </button>
+            <ul class="nav-sub" [id]="'grp-' + g.nombre" [hidden]="!estaExpandido(g.nombre)">
+              @for (i of g.items; track i.ruta) {
+                <li>
+                  <a
+                    class="nav-link nav-sub-link"
+                    [routerLink]="'/' + g.nombre + '/' + i.ruta"
+                    routerLinkActive="active"
+                    ariaCurrentWhenActive="page"
+                    (click)="menuAbierto.set(false)"
+                  >
+                    @if (i.icono) {
+                      <ui-icono [nombre]="i.icono" />
+                    }
+                    {{ i.etiqueta }}
+                  </a>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      }
+    </nav>
+  </aside>
+
+  <main class="content">
+    <app-migas-pan />
+    <div class="surface">
+      <router-outlet />
+    </div>
+  </main>
+</div>

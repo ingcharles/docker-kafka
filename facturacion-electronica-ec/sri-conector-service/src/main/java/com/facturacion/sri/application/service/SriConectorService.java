@@ -24,6 +24,7 @@ import com.facturacion.commons.error.LogCodificado;
 import com.facturacion.commons.exception.ConflictoException;
 import com.facturacion.commons.exception.ErrorNegocioException;
 import com.facturacion.commons.exception.NoEncontradoException;
+import com.facturacion.commons.id.UuidV7;
 import com.facturacion.commons.json.SerializadorJson;
 import com.facturacion.sri.application.dto.EnvioSriResponse;
 import com.facturacion.sri.application.event.EnviarComprobanteCommand;
@@ -117,7 +118,7 @@ public class SriConectorService {
             RecepcionResultado resultado) {
         Instant ahora = Instant.now();
         EnvioSri envio = new EnvioSri();
-        envio.setId(UUID.randomUUID());
+        envio.setId(UuidV7.generar());
         envio.setComprobanteId(command.comprobanteId());
         envio.setClaveAcceso(command.claveAcceso());
         envio.setEmpresaRuc(command.empresaRuc());

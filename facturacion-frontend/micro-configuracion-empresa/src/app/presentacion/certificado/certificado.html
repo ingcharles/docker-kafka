@@ -1,0 +1,70 @@
+@if (fachada.aviso(); as aviso) {
+  <p class="exito" role="status">{{ aviso }}</p>
+}
+@if (fachada.errorAccion(); as error) {
+  <p class="alerta" role="alert">{{ error }}</p>
+}
+@if (fachada.errorCarga(); as error) {
+  <p class="alerta" role="alert">{{ error }}</p>
+}
+
+<section id="sec-certificado-firma" aria-label="Certificado de firma electrónica">
+  <h2>Certificado de firma electrónica</h2>
+
+  @if (fachada.certificado(); as certificado) {
+    <p class="nota">
+      Certificado <strong>{{ certificado.alias }}</strong>, {{ certificado.estado }}. Vence el
+      {{ certificado.fechaExpiracionCertificado | date: 'dd/MM/yyyy' }}.
+    </p>
+    @if (porVencer()) {
+      <p class="alerta" role="alert">
+        @if ((diasRestantes() ?? 0) < 0) {
+          El certificado venció: no se pueden firmar comprobantes. Sube uno nuevo.
+        } @else {
+          El certificado vence en {{ diasRestantes() }} días. Sube uno nuevo antes de esa fecha.
+        }
+      </p>
+    }
+    @if (fachada.puedeEscribir()) {
+      <div class="acciones">
+        <ui-boton identificador="certificado-revocar" etiqueta="Revocar el certificado" variante="secundario" [deshabilitado]="fachada.ocupado()" (pulsado)="revocarCertificado()">Revocar certificado</ui-boton>
+      </div>
+    }
+  } @else if (!fachada.cargando()) {
+    <p class="alerta" role="alert">La empresa no tiene certificado: no se pueden firmar comprobantes.</p>
+  }
+
+  @if (fachada.puedeEscribir()) {
+    <form class="formulario" id="frm-certificado-subir" aria-label="Subir un certificado" (submit)="$event.preventDefault(); subirCertificado()">
+      <ui-campo-archivo identificador="certificado-archivo" etiqueta="Archivo del certificado (.p12 o .pfx)" aceptar=".p12,.pfx" [formControl]="archivoCertificado" />
+      <ui-campo-contrasena identificador="certificado-contrasena" etiqueta="Contraseña del certificado" [control]="contrasena" />
+      <ui-boton identificador="certificado-subir" etiqueta="Subir el certificado" tipo="submit" [deshabilitado]="fachada.ocupado()">Subir certificado</ui-boton>
+    </form>
+  }
+</section>
+
+<section id="sec-certificado-logo" aria-label="Logo del RIDE">
+  <h2>Logo del RIDE</h2>
+
+  @if (fachada.logo(); as logo) {
+    <p class="nota">Hay un logo guardado ({{ logo.tipo }}, {{ logo.tamano }} bytes). Sale en los RIDE que se autoricen desde ahora.</p>
+    @if (fachada.puedeEscribir()) {
+      <div class="acciones">
+        <ui-boton identificador="logo-borrar" etiqueta="Borrar el logo" variante="secundario" [deshabilitado]="fachada.ocupado()" (pulsado)="borrarLogo()">Borrar logo</ui-boton>
+      </div>
+    }
+  } @else if (!fachada.cargando()) {
+    <p class="nota">La empresa no tiene logo.</p>
+  }
+
+  @if (fachada.puedeEscribir()) {
+    <form class="formulario" id="frm-certificado-logo" aria-label="Subir un logo" (submit)="$event.preventDefault(); subirLogo()">
+      <ui-campo-archivo identificador="logo-archivo" etiqueta="Imagen del logo (PNG o JPEG, hasta 512 KB)" aceptar="image/png,image/jpeg" [formControl]="archivoLogo" />
+      <ui-boton identificador="logo-subir" etiqueta="Subir el logo" tipo="submit" [deshabilitado]="fachada.ocupado()">Subir logo</ui-boton>
+    </form>
+  }
+</section>
+
+@if (!fachada.puedeEscribir()) {
+  <p class="nota">Tu rol solo puede consultar el certificado y el logo.</p>
+}

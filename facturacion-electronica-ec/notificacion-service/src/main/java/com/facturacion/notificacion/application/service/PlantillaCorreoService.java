@@ -18,6 +18,8 @@ import com.facturacion.commons.error.LogCodificado;
 import com.facturacion.commons.exception.ErrorNegocioException;
 import com.facturacion.commons.exception.NoEncontradoException;
 import com.facturacion.commons.time.FechasSri;
+import com.facturacion.commons.paging.Orden;
+import com.facturacion.commons.paging.PaginadoResponse;
 import com.facturacion.notificacion.application.dto.PlantillaCorreoRequest;
 import com.facturacion.notificacion.application.dto.PlantillaCorreoResponse;
 import com.facturacion.notificacion.application.dto.PlantillaPorDefectoResponse;
@@ -115,9 +117,10 @@ public class PlantillaCorreoService {
             .map(plantilla -> mapper.toResponse(exigirExistente(plantilla, tipo)));
     }
 
-    public Uni<List<PlantillaCorreoResponse>> listar(String empresaRuc) {
-        return Panache.withSession(() -> repository.listar(empresaRuc))
-            .map(mapper::toResponses);
+    public Uni<PaginadoResponse<PlantillaCorreoResponse>> listar(String empresaRuc, int page, int limit,
+            List<Orden> orden) {
+        return Panache.withSession(() -> repository.listar(empresaRuc, page, limit, orden))
+            .map(pagina -> PaginadoResponse.of(mapper.toResponses(pagina.items()), page, limit, pagina.total()));
     }
 
     /** Borra la plantilla de la empresa para ese tipo: desde entonces el correo sale con la plantilla por defecto. */
@@ -130,10 +133,12 @@ public class PlantillaCorreoService {
     }
 
     /** Las versiones anteriores de la plantilla, la más nueva primero (vacío si nunca cambió). */
-    public Uni<List<VersionPlantillaResponse>> listarHistorial(String empresaRuc, String tipoTexto) {
+    public Uni<PaginadoResponse<VersionPlantillaResponse>> listarHistorial(String empresaRuc, String tipoTexto, int page,
+            int limit, List<Orden> orden) {
         TipoComprobanteCorreo tipo = interpretarTipo(tipoTexto);
-        return Panache.withSession(() -> repository.listarHistorial(empresaRuc, tipo))
-            .map(mapper::toVersionResponses);
+        return Panache.withSession(() -> repository.listarHistorial(empresaRuc, tipo, page, limit, orden))
+            .map(pagina -> PaginadoResponse.of(mapper.toVersionResponses(pagina.items()), page, limit,
+                pagina.total()));
     }
 
     /** La plantilla por defecto del tipo, con las variables escritas, para que la empresa parta de ella. */

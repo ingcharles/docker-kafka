@@ -14,7 +14,10 @@ import io.smallrye.mutiny.Uni;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import com.facturacion.commons.paging.Orden;
+import com.facturacion.commons.paging.PaginadoResponse;
 import com.facturacion.commons.exception.ConflictoException;
+import com.facturacion.commons.exception.ErrorNegocioException;
 import com.facturacion.commons.exception.NoEncontradoException;
 import com.facturacion.commons.json.SerializadorJson;
 import com.facturacion.firma.application.dto.ConfiguracionEmpresaResponse;
@@ -22,6 +25,7 @@ import com.facturacion.firma.application.event.ConfiguracionEmpresaEventMessage;
 import com.facturacion.firma.application.mapper.ConfiguracionEmpresaResponseMapper;
 import com.facturacion.firma.domain.model.entity.ConfiguracionEmpresa;
 import com.facturacion.firma.domain.model.entity.Empresa;
+import com.facturacion.firma.domain.model.enums.ClaveConfiguracion;
 import com.facturacion.firma.domain.port.EventoSaliente;
 import com.facturacion.firma.domain.port.EventosSalientes;
 import com.facturacion.firma.domain.repository.ConfiguracionEmpresaRepository;
@@ -35,7 +39,7 @@ import com.facturacion.firma.shared.error.FirmaError;
  * separada en vez de columnas nuevas en {@code Empresa} cada vez que hace
  * falta un ajuste más. Cada {@code establecer}/{@code eliminar} publica un
  * evento en el outbox (mismo patrón que {@code EmpresaService}) para que
- * otros servicios (hoy solo comprobantes-service, para {@code ride.color})
+ * otros servicios (hoy solo comprobantes-service, para {@code empresa.color1})
  * mantengan su propia réplica de solo lectura.
  */
 @ApplicationScoped
@@ -61,6 +65,7 @@ public class ConfiguracionEmpresaService {
     /** POST — crea la clave por primera vez; 409 si ya existía para esta empresa (ver {@link #actualizar} para cambiarla). */
     @WithTransaction
     public Uni<ConfiguracionEmpresaResponse> crear(UUID empresaId, String clave, String valor) {
+        String valorFinal = normalizarValor(clave, valor);
         return empresaRepository.findById(empresaId)
             .onItem().ifNull().failWith(() -> new NoEncontradoException(FirmaError.EMPRESA_NO_ENCONTRADA, empresaId))
             .onItem().transformToUni(empresa -> configuracionRepository.findByEmpresaIdAndClave(empresaId, clave)
@@ -69,7 +74,7 @@ public class ConfiguracionEmpresaService {
                         return Uni.createFrom().failure(new ConflictoException(
                             FirmaError.CONFIGURACION_DUPLICADA, clave, empresaId));
                     }
-                    return guardarYPublicar(empresa, clave, valor);
+                    return guardarYPublicar(empresa, clave, valorFinal);
                 }))
             .map(mapper::toResponse);
     }
@@ -77,12 +82,24 @@ public class ConfiguracionEmpresaService {
     /** PATCH — cambia el valor de una clave que ya existe; 404 si todavía no se había creado (ver {@link #crear}). */
     @WithTransaction
     public Uni<ConfiguracionEmpresaResponse> actualizar(UUID empresaId, String clave, String valor) {
+        String valorFinal = normalizarValor(clave, valor);
         return empresaRepository.findById(empresaId)
             .onItem().ifNull().failWith(() -> new NoEncontradoException(FirmaError.EMPRESA_NO_ENCONTRADA, empresaId))
             .onItem().transformToUni(empresa -> configuracionRepository.findByEmpresaIdAndClave(empresaId, clave)
                 .onItem().ifNull().failWith(() -> new NoEncontradoException(FirmaError.CONFIGURACION_NO_ENCONTRADA, clave, empresaId))
-                .onItem().transformToUni(existente -> guardarYPublicar(empresa, clave, valor)))
+                .onItem().transformToUni(existente -> guardarYPublicar(empresa, clave, valorFinal)))
             .map(mapper::toResponse);
+    }
+
+    /** Los colores se validan y se guardan como #RRGGBB en mayúsculas; el resto de las claves son texto libre. */
+    private static String normalizarValor(String clave, String valor) {
+        if (!ClaveConfiguracion.esDeColor(clave)) {
+            return valor;
+        }
+        if (!ClaveConfiguracion.esColorValido(valor)) {
+            throw new ErrorNegocioException(FirmaError.COLOR_INVALIDO, clave, valor);
+        }
+        return ClaveConfiguracion.normalizarColor(valor);
     }
 
     private Uni<ConfiguracionEmpresa> guardarYPublicar(Empresa empresa, String clave, String valor) {
@@ -94,9 +111,10 @@ public class ConfiguracionEmpresaService {
     }
 
     @WithSession
-    public Uni<List<ConfiguracionEmpresaResponse>> listar(UUID empresaId) {
-        return configuracionRepository.findByEmpresaId(empresaId)
-            .map(items -> items.stream().map(mapper::toResponse).collect(Collectors.toList()));
+    public Uni<PaginadoResponse<ConfiguracionEmpresaResponse>> listar(UUID empresaId, int page, int limit, List<Orden> orden) {
+        return configuracionRepository.findPagedByEmpresaId(page, limit, empresaId, orden)
+            .map(pagina -> PaginadoResponse.of(
+                pagina.items().stream().map(mapper::toResponse).collect(Collectors.toList()), page, limit, pagina.total()));
     }
 
     @WithSession

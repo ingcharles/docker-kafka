@@ -1,0 +1,6 @@
+{
+  "items": [
+    { "label": "Listado", "path": "listado", "permission": "plantillas-correo:read" },
+    { "label": "Nuevo", "path": "nuevo", "permission": "plantillas-correo:write" }
+  ]
+}

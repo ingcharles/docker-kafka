@@ -6,9 +6,11 @@ import angular from 'angular-eslint';
 import tseslint from 'typescript-eslint';
 
 const CAPAS_EXTERNAS = ['**/aplicacion/**', '**/infraestructura/**', '**/presentacion/**'];
-const ADAPTADORES_HTTP = ['**/infraestructura/*-http', '@angular/common/http'];
+const ADAPTADORES_HTTP = ['**/infraestructura/**/*-http', '@angular/common/http'];
 
 export default tseslint.config(
+  // Copia generada de ui/ (npm run sincronizar-ui): se revisa y se prueba en ui/.
+  { ignores: ['src/app/compartido/**'] },
   {
     files: ['**/*.ts'],
     extends: [eslint.configs.recommended, ...tseslint.configs.recommended, ...tseslint.configs.stylistic, ...angular.configs.tsRecommended],

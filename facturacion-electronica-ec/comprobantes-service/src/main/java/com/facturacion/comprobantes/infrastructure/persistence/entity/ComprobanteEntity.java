@@ -131,6 +131,12 @@ public class ComprobanteEntity extends PanacheEntityBase {
     @Column(name = "motivo_rechazo")
     public String motivoRechazo;
 
+    @Column(name = "anulado_en")
+    public Instant anuladoEn;
+
+    @Column(name = "motivo_anulacion")
+    public String motivoAnulacion;
+
     // Sin @Lob a propósito (columna bytea, no LOB real) — ver la misma nota
     // en ImagenItemEntity de inventario-service; con @Lob, Hibernate lo
     // envuelve en un BlobProxy que el cliente reactivo no puede bindear.

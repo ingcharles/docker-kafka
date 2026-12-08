@@ -8,7 +8,7 @@ import com.facturacion.comprobantes.domain.model.vo.CatalogosSriAFecha;
  * conexión ni transacción abiertas. El comprobante ya lleva los datos de la autorización.
  *
  * @param comprobante comprobante con el número y la fecha de autorización ya puestos
- * @param colorRide   ajuste "ride.color" de la empresa; {@code null} si no tiene
+ * @param colorRide   ajuste "empresa.color1" de la empresa; {@code null} si no tiene
  * @param logo        logo decodificado del ajuste "ride.logo"; {@code null} si no tiene o no es válido
  * @param catalogos   catálogos del SRI vigentes en la fecha de emisión
  */

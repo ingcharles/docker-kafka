@@ -17,6 +17,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import com.facturacion.commons.exception.ErrorNegocioException;
 import com.facturacion.commons.exception.NoEncontradoException;
+import com.facturacion.commons.id.UuidV7;
 import com.facturacion.commons.json.SerializadorJson;
 import com.facturacion.commons.paging.PaginadoResponse;
 import com.facturacion.firma.application.dto.ActualizarEmpresaRequest;
@@ -121,7 +122,7 @@ public class EmpresaService {
      */
     private Uni<Empresa> crearEstablecimientoYPuntoEmisionPorDefecto(Empresa empresa) {
         Instant ahora = Instant.now();
-        Establecimiento establecimiento = new Establecimiento(UUID.randomUUID(), empresa.getId(),
+        Establecimiento establecimiento = new Establecimiento(UuidV7.generar(), empresa.getId(),
             empresa.getEstablecimientoDefecto(), empresa.getDireccionMatriz(), "MATRIZ", true, ahora, ahora);
         return establecimientoRepository.persist(establecimiento)
             .chain(establecimientoGuardado -> salientes
@@ -129,7 +130,7 @@ public class EmpresaService {
                     ConstantesMensajeria.EVENT_TYPE_ESTABLECIMIENTO_REGISTRADO))
                 .replaceWith(establecimientoGuardado))
             .chain(establecimientoGuardado -> {
-                PuntoEmision puntoEmision = new PuntoEmision(UUID.randomUUID(), establecimientoGuardado.getId(),
+                PuntoEmision puntoEmision = new PuntoEmision(UuidV7.generar(), establecimientoGuardado.getId(),
                     empresa.getPuntoEmisionDefecto(), null, true, ahora, ahora);
                 return puntoEmisionRepository.persist(puntoEmision)
                     .chain(puntoEmisionGuardado -> salientes

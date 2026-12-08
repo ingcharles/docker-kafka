@@ -1,10 +1,13 @@
 package com.facturacion.inventario.infrastructure.rest;
 
 import java.net.URI;
+import java.time.LocalDate;
+import java.util.Set;
 import java.util.UUID;
 
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.BeanParam;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
@@ -27,6 +30,11 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.rest.Respuestas;
+import com.facturacion.commons.time.FechasSri;
+import com.facturacion.inventario.domain.model.enums.TipoMovimientoKardex;
+import com.facturacion.inventario.domain.model.vo.FiltroItems;
+import com.facturacion.inventario.domain.model.vo.FiltroKardex;
+import com.facturacion.commons.paging.Orden;
 import com.facturacion.commons.paging.PaginaRequest;
 import com.facturacion.commons.paging.PaginadoResponse;
 import com.facturacion.commons.security.TokenPrincipal;
@@ -52,6 +60,12 @@ import com.facturacion.inventario.infrastructure.security.AccesoEmpresa;
 @Tag(name = "Ítems", description = "Catálogo de productos y servicios facturables, y su kardex de existencias")
 public class ItemResource {
 
+    private static final Set<String> CAMPOS_ORDENABLES_ITEMS = Set.of("descripcion", "codigoPrincipal", "precioUnitario",
+        "cantidadDisponible", "creadoEn", "actualizadoEn");
+    private static final Orden ORDEN_ITEMS_POR_DEFECTO = new Orden("descripcion", true);
+    private static final Set<String> CAMPOS_ORDENABLES_KARDEX = Set.of("creadoEn", "cantidad");
+    private static final Orden ORDEN_KARDEX_POR_DEFECTO = new Orden("creadoEn", false);
+
     private final ItemService itemService;
     private final KardexService kardexService;
     private final TokenPrincipal tokenPrincipal;
@@ -73,7 +87,7 @@ public class ItemResource {
         description = "Si es PRODUCTO y viene con cantidadInicial > 0, se registra de inmediato la primera entrada de kardex.")
     @APIResponse(responseCode = "201", description = "Ítem creado")
     @APIResponse(responseCode = "403", description = "La api-key no es del ruc del ítem")
-    public Uni<Response> crear(@Valid CrearItemRequest request, @Context UriInfo uriInfo) {
+    public Uni<Response> crear(@NotNull @Valid CrearItemRequest request, @Context UriInfo uriInfo) {
         tokenPrincipal.exigirEscritura();
         tokenPrincipal.exigirEmpresa(request.getRuc());
         return itemService.crear(request)
@@ -91,7 +105,7 @@ public class ItemResource {
     @APIResponse(responseCode = "404", description = "Ítem no encontrado")
     public Uni<Response> actualizar(
             @Parameter(description = "Id del ítem", required = true) @PathParam("id") UUID id,
-            @Valid ActualizarItemRequest request) {
+            @NotNull @Valid ActualizarItemRequest request) {
         return acceso.exigirItemEscritura(id).chain(() -> itemService.actualizar(id, request))
             .map(response -> Respuestas.actualizado(response));
     }
@@ -109,17 +123,21 @@ public class ItemResource {
 
     @GET
     @Path("/items")
-    @Operation(summary = "Listar ítems", description = "Paginado, con filtro opcional por tipo (PRODUCTO/SERVICIO), categoría y/o ruc de la empresa dueña.")
+    @Operation(summary = "Listar ítems", description = "Paginado (`page`, `limit`) y ordenable (`sort=campo,asc|desc`; campos: descripcion, codigoPrincipal, precioUnitario, cantidadDisponible, creadoEn, actualizadoEn). "
+        + "Filtros opcionales: tipo (PRODUCTO/SERVICIO), categoriaId, activo, stockBajo (productos en o bajo su stock mínimo) y q (descripción o códigos).")
     @APIResponse(responseCode = "200", description = "Listado")
+    @APIResponse(responseCode = "400", description = "Campo de orden no permitido")
     public Uni<Response> listar(@Valid @BeanParam PaginaRequest paginaRequest,
             @QueryParam("tipo") TipoItem tipo, @QueryParam("categoriaId") UUID categoriaId,
-            @QueryParam("ruc") String ruc) {
+            @QueryParam("activo") Boolean activo, @QueryParam("stockBajo") Boolean stockBajo,
+            @QueryParam("q") String texto, @QueryParam("ruc") String ruc) {
         // El listado es siempre de la empresa de la api-key; pedir el de otro RUC es un error, no un resultado vacío.
         if (ruc != null) {
             tokenPrincipal.exigirEmpresa(ruc);
         }
-        return itemService.listarPaginado(paginaRequest.getPage(), paginaRequest.getLimit(), tipo, categoriaId,
-                tokenPrincipal.getRuc())
+        FiltroItems filtro = new FiltroItems(tokenPrincipal.getRuc(), tipo, categoriaId, activo, stockBajo, texto);
+        return itemService.listarPaginado(paginaRequest.getPage(), paginaRequest.getLimit(), filtro,
+                paginaRequest.ordenar(CAMPOS_ORDENABLES_ITEMS, ORDEN_ITEMS_POR_DEFECTO))
             .map((PaginadoResponse<ItemResponse> paged) -> Response.ok(paged).build());
     }
 
@@ -133,7 +151,7 @@ public class ItemResource {
     @APIResponse(responseCode = "404", description = "Ítem no encontrado")
     public Uni<Response> registrarEntrada(
             @Parameter(description = "Id del ítem", required = true) @PathParam("id") UUID id,
-            @Valid RegistrarEntradaKardexRequest request) {
+            @NotNull @Valid RegistrarEntradaKardexRequest request) {
         return acceso.exigirItemEscritura(id).chain(() -> kardexService.registrarEntrada(id, request))
             .map(response -> Respuestas.creado(response));
     }
@@ -149,20 +167,24 @@ public class ItemResource {
     @APIResponse(responseCode = "409", description = "Stock insuficiente para un ajuste negativo")
     public Uni<Response> registrarAjuste(
             @Parameter(description = "Id del ítem", required = true) @PathParam("id") UUID id,
-            @Valid RegistrarAjusteKardexRequest request) {
+            @NotNull @Valid RegistrarAjusteKardexRequest request) {
         return acceso.exigirItemEscritura(id).chain(() -> kardexService.registrarAjuste(id, request))
             .map(response -> Respuestas.creado(response));
     }
 
     @GET
     @Path("/items/{id}/kardex")
-    @Operation(summary = "Listar los movimientos de kardex de un ítem", description = "Paginado, más recientes primero.")
+    @Operation(summary = "Listar los movimientos de kardex de un ítem", description = "Paginado y ordenable (`sort`: creadoEn, cantidad; por defecto los más recientes primero). Filtros opcionales: tipoMovimiento, desde y hasta (yyyy-MM-dd, ambas incluidas).")
     @APIResponse(responseCode = "200", description = "Listado")
     public Uni<Response> listarKardex(
             @Parameter(description = "Id del ítem", required = true) @PathParam("id") UUID id,
-            @Valid @BeanParam PaginaRequest paginaRequest) {
+            @QueryParam("tipoMovimiento") TipoMovimientoKardex tipoMovimiento, @QueryParam("desde") LocalDate desde,
+            @QueryParam("hasta") LocalDate hasta, @Valid @BeanParam PaginaRequest paginaRequest) {
+        FiltroKardex filtro = new FiltroKardex(id, tipoMovimiento, desde == null ? null : FechasSri.obtenerInicioDelDia(desde),
+            hasta == null ? null : FechasSri.obtenerInicioDelDia(hasta.plusDays(1)));
         return acceso.exigirItem(id)
-            .chain(() -> kardexService.listarMovimientos(id, paginaRequest.getPage(), paginaRequest.getLimit()))
+            .chain(() -> kardexService.listarMovimientos(filtro, paginaRequest.getPage(), paginaRequest.getLimit(),
+                paginaRequest.ordenar(CAMPOS_ORDENABLES_KARDEX, ORDEN_KARDEX_POR_DEFECTO)))
             .map((PaginadoResponse<MovimientoKardexResponse> paged) -> Response.ok(paged).build());
     }
 }

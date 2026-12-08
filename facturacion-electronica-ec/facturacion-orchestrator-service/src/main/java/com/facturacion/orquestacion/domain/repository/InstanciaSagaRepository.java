@@ -6,9 +6,11 @@ import java.util.UUID;
 
 import io.smallrye.mutiny.Uni;
 
+import com.facturacion.commons.paging.Orden;
 import com.facturacion.commons.paging.ResultadoPagina;
 import com.facturacion.orquestacion.domain.model.entity.InstanciaSaga;
 import com.facturacion.orquestacion.domain.model.enums.EstadoSaga;
+import com.facturacion.orquestacion.domain.model.vo.FiltroSagas;
 
 public interface InstanciaSagaRepository {
 
@@ -16,7 +18,7 @@ public interface InstanciaSagaRepository {
 
     Uni<InstanciaSaga> findById(UUID comprobanteId);
 
-    Uni<ResultadoPagina<InstanciaSaga>> findPaged(int page, int limit, EstadoSaga state, String empresaRuc);
+    Uni<ResultadoPagina<InstanciaSaga>> findPaged(int page, int limit, FiltroSagas filtro, List<Orden> orden);
 
     /**
      * Aplica una transición de estado únicamente si la saga se encuentra

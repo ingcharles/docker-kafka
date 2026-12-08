@@ -5,6 +5,8 @@ import java.util.UUID;
 
 import io.smallrye.mutiny.Uni;
 
+import com.facturacion.commons.paging.Orden;
+import com.facturacion.commons.paging.ResultadoPagina;
 import com.facturacion.inventario.domain.model.entity.ImagenItem;
 
 public interface ImagenItemRepository {
@@ -13,7 +15,8 @@ public interface ImagenItemRepository {
 
     Uni<ImagenItem> findById(UUID id);
 
-    Uni<List<ImagenItem>> findByItemId(UUID itemId);
+    /** Una página de las imágenes del ítem, ordenada y cortada por la base. */
+    Uni<ResultadoPagina<ImagenItem>> findPagedByItemId(int page, int limit, UUID itemId, List<Orden> orden);
 
     /** Antes de marcar una imagen como principal, desmarca cualquier otra del mismo ítem. */
     Uni<Integer> desmarcarPrincipal(UUID itemId);

@@ -1,9 +1,17 @@
 package com.facturacion.identidad.application.dto;
 
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+
+import com.facturacion.identidad.domain.model.enums.Rol;
+
+/** Una empresa (ruc) a la que el usuario tiene acceso, con su rol y, si lo tiene, el establecimiento y punto de emisión al que está acotado. */
 public class EmpresaRolResponse {
 
     private String ruc;
+    @Schema(implementation = Rol.class)
     private String rol;
+    private String establecimiento;
+    private String puntoEmision;
 
     public EmpresaRolResponse() {
     }
@@ -27,5 +35,21 @@ public class EmpresaRolResponse {
 
     public void setRol(String rol) {
         this.rol = rol;
+    }
+
+    public String getEstablecimiento() {
+        return establecimiento;
+    }
+
+    public void setEstablecimiento(String establecimiento) {
+        this.establecimiento = establecimiento;
+    }
+
+    public String getPuntoEmision() {
+        return puntoEmision;
+    }
+
+    public void setPuntoEmision(String puntoEmision) {
+        this.puntoEmision = puntoEmision;
     }
 }

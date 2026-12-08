@@ -1,0 +1,115 @@
+// Dobles en memoria de los puertos, SOLO para pruebas (no los importa la app). Cumplen el mismo contrato:
+// cortan por página y límite como lo hace el servidor.
+import type { ConsultaPagina, Pagina } from '@facturacion-frontend/comun';
+import type { Certificado } from '../dominio/certificado/certificado';
+import type { DatosEmpresa, Empresa } from '../dominio/empresa/empresa';
+import type { DatosEstablecimiento, DatosPuntoEmision, Establecimiento, PuntoEmision } from '../dominio/establecimiento/establecimiento';
+import type { InfoLogo, RepositorioCertificado, RepositorioEmpresa, RepositorioEstablecimientos, Shell } from './puertos';
+
+function cortar<T>(todas: readonly T[], consulta: ConsultaPagina): Pagina<T> {
+  const inicio = consulta.page * consulta.limit;
+  return {
+    items: todas.slice(inicio, inicio + consulta.limit),
+    page: consulta.page,
+    limit: consulta.limit,
+    total: todas.length,
+    totalPages: Math.ceil(todas.length / consulta.limit),
+  };
+}
+
+export class RepositorioEmpresaEnMemoria implements RepositorioEmpresa {
+  lecturas = 0;
+  readonly cambios: DatosEmpresa[] = [];
+  color = '';
+  constructor(private empresa: Empresa | null) {}
+  async obtenerActiva(): Promise<Empresa | null> {
+    this.lecturas += 1;
+    return this.empresa;
+  }
+  async actualizar(_id: string, datos: DatosEmpresa): Promise<void> {
+    this.cambios.push(datos);
+    if (this.empresa) {
+      this.empresa = { ...this.empresa, ...datos };
+    }
+  }
+  async obtenerColor(): Promise<string> {
+    return this.color;
+  }
+  async guardarColor(_id: string, color: string): Promise<void> {
+    this.color = color;
+  }
+}
+
+export class RepositorioEstablecimientosEnMemoria implements RepositorioEstablecimientos {
+  readonly creados: DatosEstablecimiento[] = [];
+  readonly puntosCreados: DatosPuntoEmision[] = [];
+  constructor(
+    private establecimientos: Establecimiento[] = [],
+    private readonly puntos: Record<string, PuntoEmision[]> = {},
+  ) {}
+  async listar(_empresaId: string, consulta: ConsultaPagina): Promise<Pagina<Establecimiento>> {
+    return cortar(this.establecimientos, consulta);
+  }
+  async crear(_empresaId: string, datos: DatosEstablecimiento): Promise<void> {
+    this.creados.push(datos);
+    this.establecimientos = [...this.establecimientos, { id: `e-${this.establecimientos.length + 1}`, ...datos }];
+  }
+  async actualizar(_empresaId: string, id: string, datos: Omit<DatosEstablecimiento, 'codigo'>): Promise<void> {
+    this.establecimientos = this.establecimientos.map((e) => (e.id === id ? { ...e, ...datos } : e));
+  }
+  async listarPuntos(_empresaId: string, establecimientoId: string, consulta: ConsultaPagina): Promise<Pagina<PuntoEmision>> {
+    return cortar(this.puntos[establecimientoId] ?? [], consulta);
+  }
+  async crearPunto(_empresaId: string, establecimientoId: string, datos: DatosPuntoEmision): Promise<void> {
+    this.puntosCreados.push(datos);
+    const actuales = this.puntos[establecimientoId] ?? [];
+    this.puntos[establecimientoId] = [...actuales, { id: `p-${actuales.length + 1}`, codigo: datos.codigo, descripcion: datos.descripcion, activo: datos.activo }];
+  }
+  async actualizarPunto(_empresaId: string, establecimientoId: string, id: string, datos: Omit<DatosPuntoEmision, 'codigo'>): Promise<void> {
+    this.puntos[establecimientoId] = (this.puntos[establecimientoId] ?? []).map((p) => (p.id === id ? { ...p, ...datos } : p));
+  }
+}
+
+export class RepositorioCertificadoEnMemoria implements RepositorioCertificado {
+  readonly subidas: { archivo: string; contrasena: string }[] = [];
+  revocaciones = 0;
+  constructor(private certificado: Certificado | null = null, private logo: InfoLogo | null = null) {}
+  async obtener(): Promise<Certificado | null> {
+    return this.certificado;
+  }
+  async subir(_empresaId: string, archivo: File, contrasena: string): Promise<void> {
+    this.subidas.push({ archivo: archivo.name, contrasena });
+    this.certificado = {
+      id: 'c-1', alias: archivo.name, huellaDigital: 'AA', estado: 'ACTIVO',
+      fechaEmisionCertificado: '2026-01-01T00:00:00Z', fechaExpiracionCertificado: '2028-01-01T00:00:00Z',
+    };
+  }
+  async revocar(): Promise<void> {
+    this.revocaciones += 1;
+    this.certificado = null;
+  }
+  async obtenerLogo(): Promise<InfoLogo | null> {
+    return this.logo;
+  }
+  async subirLogo(_empresaId: string, archivo: File): Promise<void> {
+    this.logo = { tipo: archivo.type, tamano: archivo.size };
+  }
+  async eliminarLogo(): Promise<void> {
+    this.logo = null;
+  }
+}
+
+export class ShellEnMemoria implements Shell {
+  readonly navegaciones: string[] = [];
+  readonly migas: (readonly { label: string }[])[] = [];
+  constructor(private readonly permisos: readonly string[] | null = null) {}
+  async obtenerPermisos(): Promise<readonly string[] | null> {
+    return this.permisos;
+  }
+  navegar(ruta: string): void {
+    this.navegaciones.push(ruta);
+  }
+  ponerMigas(migas: readonly { label: string }[]): void {
+    this.migas.push(migas);
+  }
+}

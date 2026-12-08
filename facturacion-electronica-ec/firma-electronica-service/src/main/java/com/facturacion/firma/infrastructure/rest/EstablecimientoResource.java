@@ -2,10 +2,13 @@ package com.facturacion.firma.infrastructure.rest;
 
 import java.net.URI;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import jakarta.ws.rs.BeanParam;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
@@ -25,10 +28,11 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 import io.smallrye.mutiny.Uni;
 
+import com.facturacion.commons.paging.Orden;
+import com.facturacion.commons.paging.PaginaRequest;
 import com.facturacion.commons.rest.Respuestas;
 import com.facturacion.firma.application.dto.ActualizarEstablecimientoRequest;
 import com.facturacion.firma.application.dto.CrearEstablecimientoRequest;
-import com.facturacion.firma.application.dto.EstablecimientoResponse;
 import com.facturacion.firma.application.service.EstablecimientoService;
 import com.facturacion.firma.infrastructure.security.AccesoEmpresa;
 
@@ -42,6 +46,9 @@ import com.facturacion.firma.infrastructure.security.AccesoEmpresa;
 @Produces(MediaType.APPLICATION_JSON)
 @Tag(name = "Establecimientos", description = "Establecimientos (estab) de una empresa")
 public class EstablecimientoResource {
+
+    private static final Set<String> CAMPOS_ORDENABLES = Set.of("codigo", "direccion", "creadoEn");
+    private static final Orden ORDEN_POR_DEFECTO = new Orden("codigo", true);
 
     private final EstablecimientoService establecimientoService;
     private final AccesoEmpresa acceso;
@@ -61,7 +68,7 @@ public class EstablecimientoResource {
     @APIResponse(responseCode = "409", description = "Ya existe un establecimiento con ese código para esta empresa")
     public Uni<Response> crear(
             @Parameter(description = "Id de la empresa", required = true) @PathParam("empresaId") UUID empresaId,
-            @Valid CrearEstablecimientoRequest request, @Context UriInfo uriInfo) {
+            @NotNull @Valid CrearEstablecimientoRequest request, @Context UriInfo uriInfo) {
         return acceso.exigirEmpresaAdmin(empresaId).chain(() -> establecimientoService.crear(empresaId, request))
             .map(response -> {
                 URI location = uriInfo.getBaseUriBuilder().path("establecimientos")
@@ -79,7 +86,7 @@ public class EstablecimientoResource {
     public Uni<Response> actualizar(
             @Parameter(description = "Id de la empresa", required = true) @PathParam("empresaId") UUID empresaId,
             @Parameter(description = "Id del establecimiento", required = true) @PathParam("id") UUID id,
-            @Valid ActualizarEstablecimientoRequest request) {
+            @NotNull @Valid ActualizarEstablecimientoRequest request) {
         return acceso.exigirEmpresaAdmin(empresaId).chain(() -> establecimientoService.actualizar(empresaId, id, request))
             .map(response -> Respuestas.actualizado(response));
     }
@@ -89,9 +96,12 @@ public class EstablecimientoResource {
     @Operation(summary = "Listar los establecimientos de una empresa")
     @APIResponse(responseCode = "200", description = "Listado")
     public Uni<Response> listar(
-            @Parameter(description = "Id de la empresa", required = true) @PathParam("empresaId") UUID empresaId) {
-        return acceso.exigirEmpresa(empresaId).chain(() -> establecimientoService.listarPorEmpresa(empresaId))
-            .map((List<EstablecimientoResponse> establecimientos) -> Response.ok(establecimientos).build());
+            @Parameter(description = "Id de la empresa", required = true) @PathParam("empresaId") UUID empresaId,
+            @Valid @BeanParam PaginaRequest pagina) {
+        List<Orden> orden = pagina.ordenar(CAMPOS_ORDENABLES, ORDEN_POR_DEFECTO);
+        return acceso.exigirEmpresa(empresaId)
+            .chain(() -> establecimientoService.listarPorEmpresa(empresaId, pagina.getPage(), pagina.getLimit(), orden))
+            .map(respuesta -> Response.ok(respuesta).build());
     }
 
     @GET

@@ -1,0 +1,12 @@
+<label [attr.for]="id()">
+  {{ etiqueta() }}
+  <input
+    type="file"
+    [id]="id()"
+    [disabled]="deshabilitado()"
+    [attr.aria-label]="etiqueta()"
+    [attr.accept]="aceptar() || null"
+    (change)="alElegir($event)"
+    (blur)="alSalir()"
+  />
+</label>

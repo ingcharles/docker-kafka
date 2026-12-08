@@ -10,14 +10,19 @@ import jakarta.inject.Inject;
 import io.quarkus.panache.common.Page;
 import io.smallrye.mutiny.Uni;
 
+import com.facturacion.commons.paging.ConsultaJpql;
+import com.facturacion.commons.paging.Orden;
 import com.facturacion.commons.paging.ResultadoPagina;
 import com.facturacion.inventario.domain.model.entity.Categoria;
+import com.facturacion.inventario.domain.model.vo.FiltroCategorias;
 import com.facturacion.inventario.domain.repository.CategoriaRepository;
 import com.facturacion.inventario.infrastructure.persistence.entity.CategoriaEntity;
 import com.facturacion.inventario.infrastructure.persistence.mapper.CategoriaMapper;
 
 @ApplicationScoped
 public class CategoriaRepositoryImpl implements CategoriaRepository {
+
+    private static final List<String> CAMPOS_TEXTO = List.of("nombre", "descripcion");
 
     private final CategoriaPanacheRepository repository;
     private final CategoriaMapper mapper;
@@ -52,8 +57,13 @@ public class CategoriaRepositoryImpl implements CategoriaRepository {
     }
 
     @Override
-    public Uni<ResultadoPagina<Categoria>> findPaged(int page, int limit, String ruc) {
-        var panacheQuery = repository.find("ruc = ?1 order by nombre", ruc).page(Page.of(page, limit));
+    public Uni<ResultadoPagina<Categoria>> findPaged(int page, int limit, FiltroCategorias filtro, List<Orden> orden) {
+        ConsultaJpql consulta = new ConsultaJpql()
+            .igual("ruc", filtro.ruc())
+            .igual("tipo", filtro.tipo() == null ? null : filtro.tipo().name())
+            .igual("activa", filtro.activa())
+            .cualquieraContiene(CAMPOS_TEXTO, filtro.texto());
+        var panacheQuery = repository.find(consulta.consulta(orden), consulta.parametros()).page(Page.of(page, limit));
         Uni<List<CategoriaEntity>> itemsUni = panacheQuery.list();
         Uni<Long> countUni = panacheQuery.count();
 

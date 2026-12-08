@@ -1,0 +1,78 @@
+@if (fachada.aviso(); as aviso) {
+  <p class="exito" role="status">{{ aviso }}</p>
+}
+@if (fachada.errorAccion(); as error) {
+  <p class="alerta" role="alert">{{ error }}</p>
+}
+
+<p class="nota">Empresa activa: <strong>{{ fachada.ruc() || "ninguna" }}</strong>. Para trabajar con otra, cámbiala en la barra superior.</p>
+
+@if (fachada.ruc()) {
+  @if (fachada.puedeEscribir()) {
+    <div class="acciones">
+      <ui-boton identificador="personas-agregar" [etiqueta]="mostrandoAlta() ? 'Cancelar el alta de una persona' : 'Agregar una persona'" (pulsado)="alternarAlta()">{{ mostrandoAlta() ? 'Cancelar' : 'Agregar persona' }}</ui-boton>
+    </div>
+  }
+
+  @if (mostrandoAlta()) {
+    <form class="formulario" id="frm-personas-alta" aria-label="Agregar una persona" [formGroup]="nuevo" (submit)="$event.preventDefault(); agregar()">
+      <ui-campo-texto identificador="personas-alta-correo" etiqueta="Correo (la persona ya debe tener cuenta)" tipo="email" formControlName="email" />
+      <ui-selector identificador="personas-alta-rol" etiqueta="Rol" [opciones]="opcionesRol" formControlName="rol" />
+      <ui-boton identificador="personas-alta-guardar" etiqueta="Agregar la persona" tipo="submit" [deshabilitado]="fachada.ocupado()">Agregar</ui-boton>
+    </form>
+  }
+
+  @if (cambiando(); as miembro) {
+    <form class="formulario" id="frm-personas-cambio-rol" aria-label="Cambiar el rol" (submit)="$event.preventDefault(); confirmarCambioRol()">
+      <p>Nuevo rol de <strong>{{ miembro.email }}</strong>. Sus api-keys vigentes se revocarán.</p>
+      <ui-selector identificador="personas-cambio-rol-selector" etiqueta="Rol" [opciones]="opcionesRol" [formControl]="cambioRol" />
+      <div class="acciones">
+        <ui-boton identificador="personas-cambio-rol-guardar" etiqueta="Guardar el rol" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar rol</ui-boton>
+        <ui-boton identificador="personas-cambio-rol-cancelar" etiqueta="Cancelar el cambio de rol" variante="secundario" (pulsado)="cambiando.set(null)">Cancelar</ui-boton>
+      </div>
+    </form>
+  }
+
+  <form class="filtros" id="frm-personas-filtros" aria-label="Buscar personas" (submit)="$event.preventDefault(); buscar()" role="search">
+    <ui-campo-texto identificador="personas-buscar" etiqueta="Buscar por correo o nombre" tipo="search" [formControl]="texto" />
+    <ui-boton identificador="personas-buscar-boton" etiqueta="Buscar personas" tipo="submit">Buscar</ui-boton>
+  </form>
+
+  <ui-tabla-paginada
+    identificador="personas-tabla"
+    titulo="Personas con acceso"
+    nombreArchivo="personas"
+    textoVacio="No hay personas con ese criterio."
+    [fachada]="fachada.miembros"
+    [columnas]="columnas"
+    [acciones]="acciones()"
+  />
+
+  @if (fachada.seleccionada(); as persona) {
+    <section id="sec-personas-excepciones" aria-label="Excepciones de permisos">
+      <h2>Permisos de {{ persona.email }}</h2>
+      <p class="nota">Lo que da su rol ({{ persona.rol }}) más o menos lo que se indique aquí.</p>
+
+      @if (fachada.puedeEscribir()) {
+        <form class="formulario" id="frm-personas-excepcion-formulario" aria-label="Nueva excepción" [formGroup]="excepcion" (submit)="$event.preventDefault(); guardarExcepcion()">
+          <ui-selector identificador="personas-excepcion-permiso" etiqueta="Permiso" marcador="Elige un permiso…" [opciones]="opcionesPermiso()" formControlName="permiso" />
+          <ui-selector identificador="personas-excepcion-efecto" etiqueta="Qué hacer" [opciones]="opcionesEfecto" formControlName="efecto" />
+          <ui-boton identificador="personas-excepcion-guardar" etiqueta="Guardar la excepción" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar excepción</ui-boton>
+        </form>
+      }
+
+      <ui-tabla-paginada
+        identificador="personas-excepciones-tabla"
+        titulo="Excepciones"
+        nombreArchivo="excepciones"
+        textoVacio="Esta persona no tiene excepciones: tiene exactamente lo que da su rol."
+        [fachada]="fachada.excepciones"
+        [columnas]="columnasExcepciones"
+        [acciones]="accionesExcepciones()"
+      />
+      <div class="acciones">
+        <ui-boton identificador="personas-excepciones-cerrar" etiqueta="Cerrar los permisos de la persona" variante="secundario" (pulsado)="fachada.cerrarExcepciones()">Cerrar</ui-boton>
+      </div>
+    </section>
+  }
+}

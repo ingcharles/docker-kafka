@@ -2,9 +2,7 @@ package com.facturacion.orquestacion.infrastructure.persistence.repository;
 
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -15,9 +13,12 @@ import io.quarkus.panache.common.Page;
 import io.quarkus.panache.common.Sort;
 import io.smallrye.mutiny.Uni;
 
+import com.facturacion.commons.paging.ConsultaJpql;
+import com.facturacion.commons.paging.Orden;
 import com.facturacion.commons.paging.ResultadoPagina;
 import com.facturacion.orquestacion.domain.model.entity.InstanciaSaga;
 import com.facturacion.orquestacion.domain.model.enums.EstadoSaga;
+import com.facturacion.orquestacion.domain.model.vo.FiltroSagas;
 import com.facturacion.orquestacion.domain.repository.InstanciaSagaRepository;
 import com.facturacion.orquestacion.infrastructure.persistence.entity.InstanciaSagaEntity;
 import com.facturacion.orquestacion.infrastructure.persistence.mapper.InstanciaSagaMapper;
@@ -45,15 +46,14 @@ public class InstanciaSagaRepositoryImpl implements InstanciaSagaRepository {
     }
 
     @Override
-    public Uni<ResultadoPagina<InstanciaSaga>> findPaged(int page, int limit, EstadoSaga state, String empresaRuc) {
-        String query = "empresaRuc = :empresaRuc";
-        Map<String, Object> parametros = new HashMap<>();
-        parametros.put("empresaRuc", empresaRuc);
-        if (state != null) {
-            query += " and state = :state";
-            parametros.put("state", state.name());
-        }
-        var panacheQuery = repository.find(query, parametros).page(Page.of(page, limit));
+    public Uni<ResultadoPagina<InstanciaSaga>> findPaged(int page, int limit, FiltroSagas filtro, List<Orden> orden) {
+        ConsultaJpql consulta = new ConsultaJpql()
+            .igual("empresaRuc", filtro.empresaRuc())
+            .igual("state", filtro.estado() == null ? null : filtro.estado().name())
+            .desde("createdAt", filtro.desde())
+            .antesDe("createdAt", filtro.hasta())
+            .empiezaCon("claveAcceso", filtro.claveAcceso());
+        var panacheQuery = repository.find(consulta.consulta(orden), consulta.parametros()).page(Page.of(page, limit));
         Uni<List<InstanciaSagaEntity>> itemsUni = panacheQuery.list();
         Uni<Long> countUni = panacheQuery.count();
         return Uni.combine().all().unis(itemsUni, countUni).asTuple()

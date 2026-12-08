@@ -3,6 +3,10 @@ package com.facturacion.firma.application.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
+
+import com.facturacion.firma.domain.model.enums.AmbienteSri;
+
 public class ActualizarEmpresaRequest {
 
     @NotBlank
@@ -24,6 +28,7 @@ public class ActualizarEmpresaRequest {
     private String numeroResolucionGranContribuyente;
 
     @NotNull
+    @Schema(implementation = AmbienteSri.class)
     private String ambiente;
 
     private String establecimientoDefecto;

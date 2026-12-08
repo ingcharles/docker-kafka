@@ -1,0 +1,79 @@
+<section class="tabla" [id]="'tbl-' + base()" [attr.aria-label]="etiquetaTabla()">
+  <header class="barra">
+    @if (titulo()) {
+      <h2 [id]="'tbl-' + base() + '-titulo'">{{ titulo() }}</h2>
+    }
+    @if (puedeExportar()) {
+      <div class="exportar">
+        @if (fachada().exportando()) {
+          <span role="status">
+            Exportando {{ fachada().avanceExportacion()?.descargados }} de {{ fachada().avanceExportacion()?.total }}…
+          </span>
+          <ui-boton [identificador]="base() + '-cancelar-exportacion'" etiqueta="Cancelar la exportación" variante="secundario" (pulsado)="fachada().cancelarExportacion()">Cancelar</ui-boton>
+        } @else {
+          <ui-boton [identificador]="base() + '-exportar'" etiqueta="Exportar a CSV" [deshabilitado]="fachada().cargando() || fachada().items().length === 0" (pulsado)="exportar()">Exportar a CSV</ui-boton>
+        }
+      </div>
+    }
+  </header>
+
+  @if (fachada().error()) {
+    <p class="alerta" role="alert">{{ fachada().error() }}</p>
+  }
+
+  <div class="contenedor" [attr.aria-busy]="fachada().cargando()">
+    <table [id]="'tbl-' + base() + '-datos'" [attr.aria-label]="etiquetaTabla()">
+      <thead>
+        <tr>
+          @for (columna of columnas(); track columna.titulo) {
+            <th scope="col" [attr.aria-sort]="ariaOrden(columna)">
+              @if (columna.campoOrden) {
+                <button type="button" class="orden" [id]="'btn-' + base() + '-orden-' + columna.campoOrden" [attr.aria-label]="'Ordenar por ' + columna.titulo" (click)="ordenar(columna)">
+                  {{ columna.titulo }} <span aria-hidden="true">{{ indicadorOrden(columna) }}</span>
+                </button>
+              } @else {
+                {{ columna.titulo }}
+              }
+            </th>
+          }
+          @if (acciones().length) {
+            <th scope="col">Acciones</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (fila of fachada().items(); track $index) {
+          <tr>
+            @for (columna of columnas(); track columna.titulo) {
+              <td>{{ columna.valor(fila) }}</td>
+            }
+            @if (acciones().length) {
+              <td class="acciones-fila">
+                <ui-acciones-fila [identificador]="base() + '-fila-' + $index" [fila]="fila" [acciones]="acciones()" />
+              </td>
+            }
+          </tr>
+        } @empty {
+          <tr>
+            <td class="nota" [attr.colspan]="columnas().length + (acciones().length ? 1 : 0)">
+              @if (fachada().cargando()) {
+                Cargando…
+              } @else {
+                {{ textoVacio() }}
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <footer class="paginador">
+    <ui-selector [identificador]="base() + '-tamano'" etiqueta="Filas por página" [opciones]="opcionesTamano" [formControl]="tamano" />
+    @if (fachada().resumen(); as resumen) {
+      <span class="rango" role="status">{{ resumen.desde }}–{{ resumen.hasta }} de {{ fachada().pagina()?.total }}</span>
+      <ui-boton [identificador]="base() + '-anterior'" etiqueta="Página anterior" variante="secundario" [deshabilitado]="!resumen.hayAnterior || fachada().cargando()" (pulsado)="fachada().anterior()">Anterior</ui-boton>
+      <ui-boton [identificador]="base() + '-siguiente'" etiqueta="Página siguiente" variante="secundario" [deshabilitado]="!resumen.haySiguiente || fachada().cargando()" (pulsado)="fachada().siguiente()">Siguiente</ui-boton>
+    }
+  </footer>
+</section>

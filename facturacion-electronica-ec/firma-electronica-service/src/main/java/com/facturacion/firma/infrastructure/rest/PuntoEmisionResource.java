@@ -2,10 +2,13 @@ package com.facturacion.firma.infrastructure.rest;
 
 import java.net.URI;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import jakarta.ws.rs.BeanParam;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
@@ -25,10 +28,11 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 import io.smallrye.mutiny.Uni;
 
+import com.facturacion.commons.paging.Orden;
+import com.facturacion.commons.paging.PaginaRequest;
 import com.facturacion.commons.rest.Respuestas;
 import com.facturacion.firma.application.dto.ActualizarPuntoEmisionRequest;
 import com.facturacion.firma.application.dto.CrearPuntoEmisionRequest;
-import com.facturacion.firma.application.dto.PuntoEmisionResponse;
 import com.facturacion.firma.application.service.PuntoEmisionService;
 import com.facturacion.firma.infrastructure.security.AccesoEmpresa;
 
@@ -37,6 +41,9 @@ import com.facturacion.firma.infrastructure.security.AccesoEmpresa;
 @Produces(MediaType.APPLICATION_JSON)
 @Tag(name = "Puntos de emisión", description = "Puntos de emisión (ptoEmi) de un establecimiento")
 public class PuntoEmisionResource {
+
+    private static final Set<String> CAMPOS_ORDENABLES = Set.of("codigo", "descripcion", "creadoEn");
+    private static final Orden ORDEN_POR_DEFECTO = new Orden("codigo", true);
 
     private final PuntoEmisionService puntoEmisionService;
     private final AccesoEmpresa acceso;
@@ -58,7 +65,7 @@ public class PuntoEmisionResource {
             @Parameter(description = "Id de la empresa", required = true) @PathParam("empresaId") UUID empresaId,
             @Parameter(description = "Id del establecimiento", required = true)
             @PathParam("establecimientoId") UUID establecimientoId,
-            @Valid CrearPuntoEmisionRequest request, @Context UriInfo uriInfo) {
+            @NotNull @Valid CrearPuntoEmisionRequest request, @Context UriInfo uriInfo) {
         return acceso.exigirEstablecimientoAdmin(empresaId, establecimientoId)
             .chain(() -> puntoEmisionService.crear(empresaId, establecimientoId, request))
             .map(response -> {
@@ -79,7 +86,7 @@ public class PuntoEmisionResource {
             @Parameter(description = "Id del establecimiento", required = true)
             @PathParam("establecimientoId") UUID establecimientoId,
             @Parameter(description = "Id del punto de emisión", required = true) @PathParam("id") UUID id,
-            @Valid ActualizarPuntoEmisionRequest request) {
+            @NotNull @Valid ActualizarPuntoEmisionRequest request) {
         return acceso.exigirEstablecimientoAdmin(empresaId, establecimientoId)
             .chain(() -> puntoEmisionService.actualizar(empresaId, establecimientoId, id, request))
             .map(response -> Respuestas.actualizado(response));
@@ -92,10 +99,12 @@ public class PuntoEmisionResource {
     public Uni<Response> listar(
             @Parameter(description = "Id de la empresa", required = true) @PathParam("empresaId") UUID empresaId,
             @Parameter(description = "Id del establecimiento", required = true)
-            @PathParam("establecimientoId") UUID establecimientoId) {
+            @PathParam("establecimientoId") UUID establecimientoId, @Valid @BeanParam PaginaRequest pagina) {
+        List<Orden> orden = pagina.ordenar(CAMPOS_ORDENABLES, ORDEN_POR_DEFECTO);
         return acceso.exigirEstablecimiento(empresaId, establecimientoId)
-            .chain(() -> puntoEmisionService.listarPorEstablecimiento(establecimientoId))
-            .map((List<PuntoEmisionResponse> puntos) -> Response.ok(puntos).build());
+            .chain(() -> puntoEmisionService.listarPorEstablecimiento(establecimientoId, pagina.getPage(),
+                pagina.getLimit(), orden))
+            .map(respuesta -> Response.ok(respuesta).build());
     }
 
     @GET

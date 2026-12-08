@@ -3,9 +3,7 @@ package com.facturacion.comprobantes.infrastructure.persistence.repository;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -17,10 +15,14 @@ import io.quarkus.hibernate.reactive.panache.Panache;
 import io.quarkus.panache.common.Page;
 import io.smallrye.mutiny.Uni;
 
+import com.facturacion.commons.id.UuidV7;
+import com.facturacion.commons.paging.ConsultaJpql;
+import com.facturacion.commons.paging.Orden;
 import com.facturacion.commons.paging.ResultadoPagina;
 import com.facturacion.comprobantes.domain.model.entity.Comprobante;
 import com.facturacion.comprobantes.domain.model.enums.EstadoComprobante;
 import com.facturacion.comprobantes.domain.model.enums.TipoComprobante;
+import com.facturacion.comprobantes.domain.model.vo.FiltroComprobantes;
 import com.facturacion.comprobantes.domain.repository.ComprobanteRepository;
 import com.facturacion.comprobantes.infrastructure.persistence.entity.ComprobanteEntity;
 import com.facturacion.comprobantes.infrastructure.persistence.entity.SecuencialComprobanteEntity;
@@ -28,6 +30,9 @@ import com.facturacion.comprobantes.infrastructure.persistence.mapper.Comprobant
 
 @ApplicationScoped
 public class ComprobanteRepositoryImpl implements ComprobanteRepository {
+
+    private static final String EXPRESION_NUMERO = "concat(establecimiento, '-', puntoEmision, '-', secuencial)";
+    private static final List<String> CAMPOS_TEXTO = List.of("compradorRazonSocial", "claveAcceso", "numeroAutorizacion");
 
     private static final String CONSULTA_POR_NUMERO = "empresaRuc = ?1 and tipoComprobante = ?2 and establecimiento = ?3 "
         + "and puntoEmision = ?4 and secuencial = ?5";
@@ -62,6 +67,8 @@ public class ComprobanteRepositoryImpl implements ComprobanteRepository {
                 entity.numeroAutorizacion = domain.getNumeroAutorizacion();
                 entity.fechaAutorizacion = domain.getFechaAutorizacion();
                 entity.motivoRechazo = domain.getMotivoRechazo();
+                entity.anuladoEn = domain.getAnuladoEn();
+                entity.motivoAnulacion = domain.getMotivoAnulacion();
                 entity.ridePdf = domain.getRidePdf();
                 entity.actualizadoEn = Instant.now();
                 return Uni.createFrom().item(mapper.toDomain(entity));
@@ -106,19 +113,20 @@ public class ComprobanteRepositoryImpl implements ComprobanteRepository {
     }
 
     @Override
-    public Uni<ResultadoPagina<Comprobante>> findPaged(int page, int limit, EstadoComprobante estado, String empresaRuc) {
-        StringBuilder query = new StringBuilder("1 = 1");
-        Map<String, Object> parametros = new HashMap<>();
-        if (estado != null) {
-            query.append(" and estado = :estado");
-            parametros.put("estado", estado.name());
-        }
-        if (empresaRuc != null) {
-            query.append(" and empresaRuc = :empresaRuc");
-            parametros.put("empresaRuc", empresaRuc);
-        }
+    public Uni<ResultadoPagina<Comprobante>> findPaged(int page, int limit, FiltroComprobantes filtro, List<Orden> orden) {
+        ConsultaJpql consulta = new ConsultaJpql()
+            .igual("empresaRuc", filtro.empresaRuc())
+            .igual("estado", filtro.estado() == null ? null : filtro.estado().name())
+            .igual("tipoComprobante", filtro.tipo() == null ? null : filtro.tipo().name())
+            .igual("establecimiento", filtro.establecimiento())
+            .igual("puntoEmision", filtro.puntoEmision())
+            .desde("fechaEmision", filtro.desde())
+            .antesDe("fechaEmision", filtro.hasta())
+            .empiezaCon("compradorIdentificacion", filtro.identificacionComprador())
+            .cualquieraContiene(List.of(EXPRESION_NUMERO), filtro.numero())
+            .cualquieraContiene(CAMPOS_TEXTO, filtro.texto());
 
-        var panacheQuery = repository.find(query.toString(), parametros).page(Page.of(page, limit));
+        var panacheQuery = repository.find(consulta.consulta(orden), consulta.parametros()).page(Page.of(page, limit));
         Uni<List<ComprobanteEntity>> itemsUni = panacheQuery.list();
         Uni<Long> countUni = panacheQuery.count();
 
@@ -139,7 +147,7 @@ public class ComprobanteRepositoryImpl implements ComprobanteRepository {
             .onItem().transformToUni(filasActualizadas -> {
                 if (filasActualizadas == 0) {
                     SecuencialComprobanteEntity nuevo = new SecuencialComprobanteEntity();
-                    nuevo.id = UUID.randomUUID();
+                    nuevo.id = UuidV7.generar();
                     nuevo.ruc = ruc;
                     nuevo.tipoComprobante = tipo.name();
                     nuevo.establecimiento = establecimiento;

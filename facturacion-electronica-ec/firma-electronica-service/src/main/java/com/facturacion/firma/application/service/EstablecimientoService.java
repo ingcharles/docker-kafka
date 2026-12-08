@@ -17,7 +17,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import com.facturacion.commons.exception.ConflictoException;
 import com.facturacion.commons.exception.NoEncontradoException;
+import com.facturacion.commons.id.UuidV7;
 import com.facturacion.commons.json.SerializadorJson;
+import com.facturacion.commons.paging.Orden;
+import com.facturacion.commons.paging.PaginadoResponse;
 import com.facturacion.firma.application.dto.ActualizarEstablecimientoRequest;
 import com.facturacion.firma.application.dto.CrearEstablecimientoRequest;
 import com.facturacion.firma.application.dto.EstablecimientoResponse;
@@ -71,7 +74,7 @@ public class EstablecimientoService {
                             FirmaError.ESTABLECIMIENTO_DUPLICADO, request.getCodigo()));
                     }
                     Instant ahora = Instant.now();
-                    Establecimiento establecimiento = new Establecimiento(UUID.randomUUID(), empresaId,
+                    Establecimiento establecimiento = new Establecimiento(UuidV7.generar(), empresaId,
                         request.getCodigo(), request.getDireccion(), request.getTipo(), true, ahora, ahora);
                     return guardarYPublicar(empresa, establecimiento, true);
                 }));
@@ -97,9 +100,10 @@ public class EstablecimientoService {
     }
 
     @WithSession
-    public Uni<List<EstablecimientoResponse>> listarPorEmpresa(UUID empresaId) {
-        return repository.findByEmpresaId(empresaId)
-            .map(items -> items.stream().map(mapper::toResponse).collect(Collectors.toList()));
+    public Uni<PaginadoResponse<EstablecimientoResponse>> listarPorEmpresa(UUID empresaId, int page, int limit, List<Orden> orden) {
+        return repository.findPagedByEmpresaId(page, limit, empresaId, orden)
+            .map(pagina -> PaginadoResponse.of(
+                pagina.items().stream().map(mapper::toResponse).collect(Collectors.toList()), page, limit, pagina.total()));
     }
 
     @WithSession

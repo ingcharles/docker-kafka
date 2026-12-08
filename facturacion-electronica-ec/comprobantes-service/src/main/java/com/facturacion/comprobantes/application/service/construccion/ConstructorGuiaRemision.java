@@ -8,7 +8,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.UUID;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -17,6 +16,7 @@ import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.correo.ListaCorreos;
 import com.facturacion.commons.exception.ErrorNegocioException;
+import com.facturacion.commons.id.UuidV7;
 import com.facturacion.commons.time.FechasSri;
 import com.facturacion.comprobantes.application.dto.CrearGuiaRemisionRequest;
 import com.facturacion.comprobantes.application.dto.DestinatarioGuiaRemisionRequest;
@@ -57,7 +57,7 @@ public class ConstructorGuiaRemision implements ConstructorComprobante<CrearGuia
         for (int posicion = 0; posicion < request.getDestinatarios().size(); posicion++) {
             DestinatarioGuiaRemisionRequest destinoRequest = request.getDestinatarios().get(posicion);
             DestinatarioGuiaRemision destinatario = new DestinatarioGuiaRemision();
-            destinatario.setId(UUID.randomUUID());
+            destinatario.setId(UuidV7.generar());
             destinatario.setIdentificacion(destinoRequest.getIdentificacion());
             destinatario.setRazonSocial(destinoRequest.getRazonSocial());
             destinatario.setDireccion(destinoRequest.getDireccion());
@@ -75,7 +75,7 @@ public class ConstructorGuiaRemision implements ConstructorComprobante<CrearGuia
 
             for (DetalleGuiaRemisionRequest detalleRequest : destinoRequest.getDetalles()) {
                 DetalleComprobante detalle = new DetalleComprobante();
-                detalle.setId(UUID.randomUUID());
+                detalle.setId(UuidV7.generar());
                 detalle.setItemId(detalleRequest.getItemId());
                 detalle.setCodigoPrincipal(detalleRequest.getCodigoPrincipal());
                 detalle.setDescripcion(detalleRequest.getDescripcion());

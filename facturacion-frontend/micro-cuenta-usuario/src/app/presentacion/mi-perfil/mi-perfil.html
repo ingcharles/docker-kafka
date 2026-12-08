@@ -1,0 +1,23 @@
+<h2>Mi perfil</h2>
+
+@if (fachada.aviso(); as aviso) {
+  <p class="exito" role="status">{{ aviso }}</p>
+}
+@if (fachada.error(); as error) {
+  <p class="alerta" role="alert">{{ error }}</p>
+}
+
+<form class="formulario" id="frm-perfil-datos" aria-label="Datos de la persona" [formGroup]="datos" (submit)="$event.preventDefault(); guardar()">
+  <p class="nota">Correo de acceso: <strong>{{ fachada.perfil()?.email }}</strong></p>
+  <ui-campo-texto identificador="perfil-nombres" etiqueta="Nombres" autocompletar="given-name" formControlName="nombres" />
+  <ui-campo-texto identificador="perfil-apellidos" etiqueta="Apellidos" autocompletar="family-name" formControlName="apellidos" />
+  <ui-boton identificador="perfil-guardar" etiqueta="Guardar datos" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar datos</ui-boton>
+</form>
+
+<form class="formulario" id="frm-perfil-contrasena" aria-label="Cambiar contraseña" [formGroup]="contrasena" (submit)="$event.preventDefault(); cambiarContrasena()">
+  <h3>Cambiar contraseña</h3>
+  <ui-campo-contrasena identificador="perfil-contrasena-actual" etiqueta="Contraseña actual" autocompletar="current-password" [control]="contrasena.controls.passwordActual" />
+  <ui-campo-contrasena identificador="perfil-contrasena-nueva" etiqueta="Contraseña nueva" autocompletar="new-password" [mostrarFortaleza]="true" [control]="contrasena.controls.passwordNueva" />
+  <ui-campo-contrasena identificador="perfil-contrasena-confirmacion" etiqueta="Confirmar contraseña nueva" autocompletar="new-password" [control]="contrasena.controls.confirmacion" />
+  <ui-boton identificador="perfil-cambiar-contrasena" etiqueta="Cambiar contraseña" tipo="submit" [deshabilitado]="fachada.ocupado()">Cambiar contraseña</ui-boton>
+</form>

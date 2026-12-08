@@ -73,7 +73,7 @@ Reemplaza <amb> por desarrollo o pruebas. Todo desde Git Bash.
       cp env/secretos.env.example env/<amb>.secretos.env
       Completa cada valor del archivo copiado (SIN comillas):
         openssl rand -base64 24    -> una vez por cada *_DB_PASSWORD (siete) y POSTGRES_PASSWORD
-        openssl rand -base64 32    -> FIRMA_CIFRADO_CLAVE_MAESTRA y CATALOGOS_ADMIN_TOKEN
+        openssl rand -base64 32    -> FIRMA_CIFRADO_CLAVE_MAESTRA
         ./scripts/generar-claves-jwt.sh >> env/<amb>.secretos.env    (agrega las dos llaves JWT)
         SMTP_USERNAME, SMTP_PASSWORD, SMTP_FROM -> tu cuenta de correo
       IMPORTANTE: guarda FIRMA_CIFRADO_CLAVE_MAESTRA en un lugar seguro: si se pierde, los

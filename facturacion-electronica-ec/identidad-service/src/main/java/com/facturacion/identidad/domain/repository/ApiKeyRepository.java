@@ -5,6 +5,8 @@ import java.util.UUID;
 
 import io.smallrye.mutiny.Uni;
 
+import com.facturacion.commons.paging.Orden;
+import com.facturacion.commons.paging.ResultadoPagina;
 import com.facturacion.identidad.domain.model.entity.ApiKey;
 
 public interface ApiKeyRepository {
@@ -14,6 +16,10 @@ public interface ApiKeyRepository {
     Uni<ApiKey> findById(UUID id);
 
     Uni<List<ApiKey>> findByUsuarioId(UUID usuarioId);
+
+    /** Una página de las api-keys del usuario; los filtros nulos no se aplican y el orden y el corte los hace la base. */
+    Uni<ResultadoPagina<ApiKey>> findPaged(int page, int limit, UUID usuarioId, String texto, String ruc, Boolean revocada,
+            List<Orden> orden);
 
     Uni<Boolean> existsByUsuarioIdAndNombre(UUID usuarioId, String nombre);
 

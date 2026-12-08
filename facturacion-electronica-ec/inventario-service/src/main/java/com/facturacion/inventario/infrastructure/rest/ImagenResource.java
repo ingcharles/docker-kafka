@@ -3,6 +3,7 @@ package com.facturacion.inventario.infrastructure.rest;
 import java.net.URI;
 import java.nio.file.Files;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import jakarta.inject.Inject;
@@ -28,9 +29,10 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.exception.ErrorNegocioException;
+import com.facturacion.commons.paging.Orden;
+import com.facturacion.commons.paging.PaginaRequest;
 import com.facturacion.commons.reactive.TrabajoBloqueante;
 import com.facturacion.commons.rest.Respuestas;
-import com.facturacion.inventario.application.dto.ImagenItemResponse;
 import com.facturacion.inventario.application.dto.SubirImagenRequest;
 import com.facturacion.inventario.application.service.ImagenService;
 import com.facturacion.inventario.domain.model.entity.ImagenItem;
@@ -49,6 +51,9 @@ import com.facturacion.inventario.shared.error.CodigoError;
 @Path("")
 @Tag(name = "Imágenes", description = "Imágenes de productos y servicios")
 public class ImagenResource {
+
+    private static final Set<String> CAMPOS_ORDENABLES = Set.of("orden", "nombreArchivo", "creadoEn");
+    private static final Orden ORDEN_POR_DEFECTO = new Orden("orden", true);
 
     private final ImagenService imagenService;
     private final AccesoEmpresa acceso;
@@ -91,10 +96,12 @@ public class ImagenResource {
     @Operation(summary = "Listar las imágenes de un ítem", description = "Metadata solamente — ver .../contenido para los bytes.")
     @APIResponse(responseCode = "200", description = "Listado")
     public Uni<Response> listarPorItem(
-            @Parameter(description = "Id del ítem", required = true) @PathParam("id") UUID id) {
+            @Parameter(description = "Id del ítem", required = true) @PathParam("id") UUID id,
+            @Valid @BeanParam PaginaRequest pagina) {
+        List<Orden> orden = pagina.ordenar(CAMPOS_ORDENABLES, ORDEN_POR_DEFECTO);
         return acceso.exigirItem(id)
-            .chain(() -> imagenService.listarPorItem(id))
-            .map((List<ImagenItemResponse> imagenes) -> Response.ok(imagenes).build());
+            .chain(() -> imagenService.listarPorItem(id, pagina.getPage(), pagina.getLimit(), orden))
+            .map(respuesta -> Response.ok(respuesta).build());
     }
 
     @GET

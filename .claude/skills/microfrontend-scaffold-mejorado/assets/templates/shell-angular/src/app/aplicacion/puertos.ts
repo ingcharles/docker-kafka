@@ -1,8 +1,8 @@
 // Puertos del shell: lo que la aplicación necesita del exterior. Las implementaciones viven en infraestructura
 // y se conectan en app.config.ts (raíz de composición). Las pruebas los reemplazan con dobles en memoria.
 import { InjectionToken } from '@angular/core';
-import type { GrupoMenu } from '../dominio/menu';
-import type { PerfilRemoto, PermisosPorRol } from '../dominio/sesion';
+import type { GrupoMenu } from '../dominio/menu/menu';
+import type { PerfilRemoto, PermisosPorRol } from '../dominio/sesion/sesion';
 
 export interface ConfiguracionTelemetria {
   url: string;

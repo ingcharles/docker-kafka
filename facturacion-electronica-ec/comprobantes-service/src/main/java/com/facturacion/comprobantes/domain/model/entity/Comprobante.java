@@ -70,6 +70,9 @@ public class Comprobante {
     private String numeroAutorizacion;
     private Instant fechaAutorizacion;
     private String motivoRechazo;
+    /** Cuándo se anuló en el SRI (la fecha que informó el usuario); null si no está anulado. */
+    private Instant anuladoEn;
+    private String motivoAnulacion;
     private byte[] ridePdf;
 
     // Campos específicos de los 5 tipos que no son Factura — quedan en null
@@ -398,6 +401,22 @@ public class Comprobante {
         this.fechaAutorizacion = fechaAutorizacion;
     }
 
+    public Instant getAnuladoEn() {
+        return anuladoEn;
+    }
+
+    public void setAnuladoEn(Instant anuladoEn) {
+        this.anuladoEn = anuladoEn;
+    }
+
+    public String getMotivoAnulacion() {
+        return motivoAnulacion;
+    }
+
+    public void setMotivoAnulacion(String motivoAnulacion) {
+        this.motivoAnulacion = motivoAnulacion;
+    }
+
     public String getMotivoRechazo() {
         return motivoRechazo;
     }
@@ -645,6 +664,19 @@ public class Comprobante {
     public void marcarNotificado() {
         exigirTransicionA(EstadoComprobante.NOTIFICADO);
         this.estado = EstadoComprobante.NOTIFICADO;
+    }
+
+    /**
+     * Registra que el comprobante se anuló en el portal del SRI. Solo se anula lo que el SRI autorizó; no hay vuelta atrás.
+     * No pasa por las transiciones del flujo de emisión: la anulación la pide un usuario, no el orquestador.
+     */
+    public void marcarAnulado(String motivo, Instant anuladoEnSri) {
+        if (!estado.puedeAnularse()) {
+            throw new IllegalStateException("El comprobante " + id + " está " + estado + " y no puede anularse");
+        }
+        this.estado = EstadoComprobante.ANULADO;
+        this.motivoAnulacion = motivo;
+        this.anuladoEn = anuladoEnSri;
     }
 
     private void exigirTransicionA(EstadoComprobante destino) {

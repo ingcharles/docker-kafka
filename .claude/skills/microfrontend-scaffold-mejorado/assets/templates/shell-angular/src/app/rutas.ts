@@ -1,6 +1,6 @@
 import { type Routes, type UrlMatcher, UrlSegment } from '@angular/router';
-import { ContenedorMicro } from './presentacion/contenedor-micro';
-import { Portada } from './presentacion/portada';
+import { ContenedorMicro } from './presentacion/contenedor-micro/contenedor-micro';
+import { Portada } from './presentacion/portada/portada';
 
 // /ventas/listado → micro="ventas", pantalla="listado" (llegan como inputs de ContenedorMicro).
 const coincidirMicro: UrlMatcher = (segmentos) =>

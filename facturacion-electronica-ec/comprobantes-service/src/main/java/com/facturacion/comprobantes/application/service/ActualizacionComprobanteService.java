@@ -40,6 +40,11 @@ import com.facturacion.comprobantes.shared.error.CodigoLog;
 @ApplicationScoped
 public class ActualizacionComprobanteService {
 
+    /** Color primario de la empresa (#RRGGBB): el del número del documento en el RIDE. */
+    private static final String CLAVE_COLOR_PRIMARIO = "empresa.color1";
+    /** Logo de la empresa en base64. */
+    private static final String CLAVE_RIDE_LOGO = "ride.logo";
+
     private static final Logger LOG = Logger.getLogger(ActualizacionComprobanteService.class);
 
     private final ComprobanteRepository comprobanteRepository;
@@ -184,9 +189,9 @@ public class ActualizacionComprobanteService {
     private Uni<DatosRide> leerAjustesDelRide(Comprobante comprobante) {
         // Las lecturas van encadenadas, no en paralelo: dos consultas Hibernate Reactive concurrentes sobre la misma
         // sesión rompen el procesamiento del result set.
-        return configuracionEmpresaLocalRepository.findByRucAndClave(comprobante.getEmpresaRuc(), "ride.color")
+        return configuracionEmpresaLocalRepository.findByRucAndClave(comprobante.getEmpresaRuc(), CLAVE_COLOR_PRIMARIO)
             .onItem().transformToUni(configuracionColor -> configuracionEmpresaLocalRepository
-                .findByRucAndClave(comprobante.getEmpresaRuc(), "ride.logo")
+                .findByRucAndClave(comprobante.getEmpresaRuc(), CLAVE_RIDE_LOGO)
                 .onItem().transformToUni(configuracionLogo -> catalogoSriRepository
                     .cargar(FechasSri.convertirAFecha(comprobante.getFechaEmision()))
                     .onItem().transform(catalogos -> new DatosRide(comprobante,

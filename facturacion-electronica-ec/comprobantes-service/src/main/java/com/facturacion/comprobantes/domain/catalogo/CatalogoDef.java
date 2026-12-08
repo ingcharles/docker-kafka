@@ -181,6 +181,49 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
         return valores;
     }
 
+    /**
+     * Valida el body de un PATCH de estado: solo las columnas clave (las que tienen valor por defecto pueden omitirse)
+     * y {@code activo}, obligatorio. Devuelve los valores normalizados de esas columnas.
+     */
+    public Map<String, Object> validarEstado(Map<String, Object> body) {
+        if (body == null) {
+            throw new ErrorNegocioException(CodigoError.CUERPO_OBLIGATORIO);
+        }
+        List<String> permitidas = columnas.stream()
+            .filter(columna -> columna.clave || COL_ACTIVO.equals(columna.nombre)).map(Columna::nombre).toList();
+        for (String campo : body.keySet()) {
+            if (!permitidas.contains(campo)) {
+                throw new ErrorNegocioException(CodigoError.CAMPO_DESCONOCIDO, campo, nombre(), permitidas);
+            }
+        }
+        Map<String, Object> valores = new LinkedHashMap<>();
+        List<String> errores = new ArrayList<>();
+        for (Columna columna : columnas) {
+            if (!permitidas.contains(columna.nombre)) {
+                continue;
+            }
+            Object crudo = body.get(columna.nombre);
+            boolean ausente = crudo == null || (crudo instanceof String s && s.isBlank());
+            if (ausente && columna.valorPorDefecto != null && columna.clave) {
+                crudo = columna.valorPorDefecto;
+                ausente = false;
+            }
+            if (ausente) {
+                errores.add(Mensajes.obtenerTexto(CodigoError.CAMPO_OBLIGATORIO, columna.nombre));
+                continue;
+            }
+            try {
+                valores.put(columna.nombre, normalizar(columna, crudo));
+            } catch (ErrorNegocioException excepcion) {
+                errores.add(excepcion.getMessage());
+            }
+        }
+        if (!errores.isEmpty()) {
+            throw ErrorNegocioException.crearConDetalles(CodigoError.CAMPOS_INVALIDOS, errores, nombre());
+        }
+        return valores;
+    }
+
     private static Object normalizar(Columna columna, Object crudo) {
         switch (columna.tipo) {
             case TEXTO -> {

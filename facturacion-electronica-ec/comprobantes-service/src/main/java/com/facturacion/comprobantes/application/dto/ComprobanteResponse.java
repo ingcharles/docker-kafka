@@ -30,6 +30,8 @@ public class ComprobanteResponse {
     private String numeroAutorizacion;
     private Instant fechaAutorizacion;
     private String motivoRechazo;
+    private Instant anuladoEn;
+    private String motivoAnulacion;
 
     private String direccionEstablecimiento;
     private String docModificadoTipo;
@@ -226,6 +228,22 @@ public class ComprobanteResponse {
 
     public void setFechaAutorizacion(Instant fechaAutorizacion) {
         this.fechaAutorizacion = fechaAutorizacion;
+    }
+
+    public Instant getAnuladoEn() {
+        return anuladoEn;
+    }
+
+    public void setAnuladoEn(Instant anuladoEn) {
+        this.anuladoEn = anuladoEn;
+    }
+
+    public String getMotivoAnulacion() {
+        return motivoAnulacion;
+    }
+
+    public void setMotivoAnulacion(String motivoAnulacion) {
+        this.motivoAnulacion = motivoAnulacion;
     }
 
     public String getMotivoRechazo() {

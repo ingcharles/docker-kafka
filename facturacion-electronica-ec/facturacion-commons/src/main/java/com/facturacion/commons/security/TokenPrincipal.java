@@ -22,6 +22,7 @@ public class TokenPrincipal {
     private String rol;
     private String establecimiento;
     private String puntoEmision;
+    private boolean superAdmin;
 
     /** Solo ADMIN y OPERADOR pueden crear o modificar; una api-key LECTURA (o sin rol) solo consulta. */
     public void exigirEscritura() {
@@ -62,6 +63,15 @@ public class TokenPrincipal {
     /** true si el recurso, identificado por el RUC de su empresa, es de la empresa de esta api-key. */
     public boolean esDeLaEmpresa(String rucDelRecurso) {
         return ruc != null && ruc.equals(rucDelRecurso);
+    }
+
+    /** {@code true} solo si el token es el de super admin de la plataforma (sin ruc ni rol). */
+    public boolean isSuperAdmin() {
+        return superAdmin;
+    }
+
+    public void setSuperAdmin(boolean superAdmin) {
+        this.superAdmin = superAdmin;
     }
 
     public UUID getUsuarioId() {

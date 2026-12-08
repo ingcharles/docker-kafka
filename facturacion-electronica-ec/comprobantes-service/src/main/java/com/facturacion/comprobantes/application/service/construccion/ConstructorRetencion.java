@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -12,6 +11,7 @@ import jakarta.inject.Inject;
 
 import io.smallrye.mutiny.Uni;
 
+import com.facturacion.commons.id.UuidV7;
 import com.facturacion.comprobantes.application.dto.CrearRetencionRequest;
 import com.facturacion.comprobantes.application.dto.DocumentoSustentoRequest;
 import com.facturacion.comprobantes.application.dto.RetencionLineaRequest;
@@ -81,7 +81,7 @@ public class ConstructorRetencion implements ConstructorComprobante<CrearRetenci
                 retenciones.add(impuesto);
 
                 DetalleComprobante detalle = new DetalleComprobante();
-                detalle.setId(UUID.randomUUID());
+                detalle.setId(UuidV7.generar());
                 detalle.setCodigoPrincipal("RET-" + contadorLinea);
                 detalle.setDescripcion("Retención " + lineaRequest.getCodigoRetencion() + " sobre "
                     + docRequest.getDocSustentoNumero());

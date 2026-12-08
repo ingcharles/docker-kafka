@@ -3,6 +3,7 @@ package com.facturacion.notificacion.domain.model.entity;
 import java.time.Instant;
 import java.util.UUID;
 
+import com.facturacion.commons.id.UuidV7;
 import com.facturacion.notificacion.domain.model.enums.TipoComprobanteCorreo;
 
 /**
@@ -36,7 +37,7 @@ public class PlantillaCorreoEmpresa {
     public static PlantillaCorreoEmpresa crear(String empresaRuc, TipoComprobanteCorreo tipo, String asunto,
             String cuerpoHtml, String cuerpoTexto, boolean activa, Instant ahora) {
         PlantillaCorreoEmpresa plantilla = new PlantillaCorreoEmpresa();
-        plantilla.id = UUID.randomUUID();
+        plantilla.id = UuidV7.generar();
         plantilla.empresaRuc = empresaRuc;
         plantilla.tipoComprobante = tipo.name();
         plantilla.asunto = asunto;

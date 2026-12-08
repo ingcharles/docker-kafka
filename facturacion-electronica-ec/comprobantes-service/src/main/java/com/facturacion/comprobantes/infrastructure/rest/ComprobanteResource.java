@@ -2,10 +2,14 @@ package com.facturacion.comprobantes.infrastructure.rest;
 
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.BeanParam;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DefaultValue;
@@ -32,9 +36,12 @@ import io.smallrye.mutiny.Uni;
 import com.facturacion.commons.limite.LimitadorDeUso;
 import com.facturacion.commons.limite.OperacionLimitada;
 import com.facturacion.commons.rest.Respuestas;
+import com.facturacion.commons.paging.Orden;
 import com.facturacion.commons.paging.PaginaRequest;
 import com.facturacion.commons.paging.PaginadoResponse;
 import com.facturacion.commons.security.TokenPrincipal;
+import com.facturacion.commons.time.FechasSri;
+import com.facturacion.comprobantes.application.dto.AnularComprobanteRequest;
 import com.facturacion.comprobantes.application.dto.ComprobanteResponse;
 import com.facturacion.comprobantes.application.dto.CrearFacturaRequest;
 import com.facturacion.comprobantes.application.dto.CrearGuiaRemisionRequest;
@@ -44,12 +51,15 @@ import com.facturacion.comprobantes.application.dto.CrearNotaDebitoRequest;
 import com.facturacion.comprobantes.application.dto.CrearRetencionRequest;
 import com.facturacion.comprobantes.application.dto.EmpresaRequest;
 import com.facturacion.comprobantes.application.dto.ResultadoEmision;
+import com.facturacion.comprobantes.application.service.AnulacionComprobanteService;
 import com.facturacion.comprobantes.application.service.ComprobanteConsultaService;
 import com.facturacion.comprobantes.application.service.ComprobanteService;
 import com.facturacion.comprobantes.application.service.ReenvioNotificacionService;
 import com.facturacion.comprobantes.application.service.TicketService;
 import com.facturacion.comprobantes.domain.model.entity.Comprobante;
 import com.facturacion.comprobantes.domain.model.enums.EstadoComprobante;
+import com.facturacion.comprobantes.domain.model.enums.TipoComprobante;
+import com.facturacion.comprobantes.domain.model.vo.FiltroComprobantes;
 import com.facturacion.comprobantes.domain.model.enums.FormatoTicket;
 import com.facturacion.comprobantes.domain.model.vo.AnchoTicket;
 import com.facturacion.comprobantes.shared.constant.ConstantesApi;
@@ -67,6 +77,10 @@ import com.facturacion.comprobantes.shared.constant.ConstantesApi;
 @Tag(name = "Comprobantes", description = "Comprobantes electrónicos — Factura, Nota de Crédito, Nota de Débito, Guía de Remisión, Retención y Liquidación de Compra")
 public class ComprobanteResource {
 
+    private static final Set<String> CAMPOS_ORDENABLES = Set.of("fechaEmision", "importeTotal", "estado", "tipoComprobante",
+        "secuencial", "compradorRazonSocial");
+    private static final Orden ORDEN_POR_DEFECTO = new Orden("fechaEmision", false);
+
     /** Parte de la cabecera Content-Disposition del ticket: nombre del archivo con la clave de acceso y la extensión. */
     private static final String NOMBRE_ARCHIVO = "; filename=\"ticket-%s%s\"";
 
@@ -77,17 +91,19 @@ public class ComprobanteResource {
     private final ComprobanteService comprobanteService;
     private final ComprobanteConsultaService consultaService;
     private final ReenvioNotificacionService reenvioService;
+    private final AnulacionComprobanteService anulacionService;
     private final TicketService ticketService;
     private final TokenPrincipal tokenPrincipal;
     private final LimitadorDeUso limitador;
 
     @Inject
     public ComprobanteResource(ComprobanteService comprobanteService, ComprobanteConsultaService consultaService,
-            ReenvioNotificacionService reenvioService, TicketService ticketService, TokenPrincipal tokenPrincipal,
-            LimitadorDeUso limitador) {
+            ReenvioNotificacionService reenvioService, AnulacionComprobanteService anulacionService,
+            TicketService ticketService, TokenPrincipal tokenPrincipal, LimitadorDeUso limitador) {
         this.comprobanteService = comprobanteService;
         this.consultaService = consultaService;
         this.reenvioService = reenvioService;
+        this.anulacionService = anulacionService;
         this.ticketService = ticketService;
         this.tokenPrincipal = tokenPrincipal;
         this.limitador = limitador;
@@ -130,7 +146,7 @@ public class ComprobanteResource {
     @APIResponse(responseCode = "201", description = "Factura creada en estado BORRADOR")
     @APIResponse(responseCode = "400", description = "Solicitud inválida")
     @APIResponse(responseCode = "403", description = "La api-key no es del ruc de la empresa")
-    public Uni<Response> crearFactura(@Valid CrearFacturaRequest request,
+    public Uni<Response> crearFactura(@NotNull @Valid CrearFacturaRequest request,
             @HeaderParam(ConstantesApi.HEADER_CLAVE_IDEMPOTENCIA) @Parameter(description = DESCRIPCION_CLAVE) String claveIdempotencia,
             @Context UriInfo uriInfo) {
         validarAlcance(request.getEmpresa());
@@ -146,7 +162,7 @@ public class ComprobanteResource {
     @APIResponse(responseCode = "201", description = "Nota de crédito creada en estado BORRADOR")
     @APIResponse(responseCode = "400", description = "Solicitud inválida")
     @APIResponse(responseCode = "403", description = "La api-key no es del ruc de la empresa")
-    public Uni<Response> crearNotaCredito(@Valid CrearNotaCreditoRequest request,
+    public Uni<Response> crearNotaCredito(@NotNull @Valid CrearNotaCreditoRequest request,
             @HeaderParam(ConstantesApi.HEADER_CLAVE_IDEMPOTENCIA) @Parameter(description = DESCRIPCION_CLAVE) String claveIdempotencia,
             @Context UriInfo uriInfo) {
         validarAlcance(request.getEmpresa());
@@ -162,7 +178,7 @@ public class ComprobanteResource {
     @APIResponse(responseCode = "201", description = "Nota de débito creada en estado BORRADOR")
     @APIResponse(responseCode = "400", description = "Solicitud inválida")
     @APIResponse(responseCode = "403", description = "La api-key no es del ruc de la empresa")
-    public Uni<Response> crearNotaDebito(@Valid CrearNotaDebitoRequest request,
+    public Uni<Response> crearNotaDebito(@NotNull @Valid CrearNotaDebitoRequest request,
             @HeaderParam(ConstantesApi.HEADER_CLAVE_IDEMPOTENCIA) @Parameter(description = DESCRIPCION_CLAVE) String claveIdempotencia,
             @Context UriInfo uriInfo) {
         validarAlcance(request.getEmpresa());
@@ -178,7 +194,7 @@ public class ComprobanteResource {
     @APIResponse(responseCode = "201", description = "Guía de remisión creada en estado BORRADOR")
     @APIResponse(responseCode = "400", description = "Solicitud inválida")
     @APIResponse(responseCode = "403", description = "La api-key no es del ruc de la empresa")
-    public Uni<Response> crearGuiaRemision(@Valid CrearGuiaRemisionRequest request,
+    public Uni<Response> crearGuiaRemision(@NotNull @Valid CrearGuiaRemisionRequest request,
             @HeaderParam(ConstantesApi.HEADER_CLAVE_IDEMPOTENCIA) @Parameter(description = DESCRIPCION_CLAVE) String claveIdempotencia,
             @Context UriInfo uriInfo) {
         validarAlcance(request.getEmpresa());
@@ -194,7 +210,7 @@ public class ComprobanteResource {
     @APIResponse(responseCode = "201", description = "Retención creada en estado BORRADOR")
     @APIResponse(responseCode = "400", description = "Solicitud inválida")
     @APIResponse(responseCode = "403", description = "La api-key no es del ruc de la empresa")
-    public Uni<Response> crearRetencion(@Valid CrearRetencionRequest request,
+    public Uni<Response> crearRetencion(@NotNull @Valid CrearRetencionRequest request,
             @HeaderParam(ConstantesApi.HEADER_CLAVE_IDEMPOTENCIA) @Parameter(description = DESCRIPCION_CLAVE) String claveIdempotencia,
             @Context UriInfo uriInfo) {
         validarAlcance(request.getEmpresa());
@@ -210,7 +226,7 @@ public class ComprobanteResource {
     @APIResponse(responseCode = "201", description = "Liquidación de compra creada en estado BORRADOR")
     @APIResponse(responseCode = "400", description = "Solicitud inválida")
     @APIResponse(responseCode = "403", description = "La api-key no es del ruc de la empresa")
-    public Uni<Response> crearLiquidacionCompra(@Valid CrearLiquidacionCompraRequest request,
+    public Uni<Response> crearLiquidacionCompra(@NotNull @Valid CrearLiquidacionCompraRequest request,
             @HeaderParam(ConstantesApi.HEADER_CLAVE_IDEMPOTENCIA) @Parameter(description = DESCRIPCION_CLAVE) String claveIdempotencia,
             @Context UriInfo uriInfo) {
         validarAlcance(request.getEmpresa());
@@ -231,16 +247,31 @@ public class ComprobanteResource {
 
     @GET
     @Path("/comprobantes")
-    @Operation(summary = "Listar comprobantes", description = "Paginado, con filtro opcional por estado y/o empresa.")
+    @Operation(summary = "Listar comprobantes",
+        description = "Paginado (`page`, `limit`) y ordenable (`sort=campo,asc|desc`; campos: fechaEmision, importeTotal, estado, tipoComprobante, secuencial, compradorRazonSocial). "
+            + "Filtros opcionales: estado, tipo, desde y hasta (fecha de emisión, yyyy-MM-dd, ambas incluidas), numero (parte de 001-001-000000123), "
+            + "identificacionComprador (empieza con), q (comprador, clave de acceso o autorización), establecimiento y puntoEmision. "
+            + "Una api-key acotada a un establecimiento o punto de emisión solo ve los suyos.")
     @APIResponse(responseCode = "200", description = "Listado")
+    @APIResponse(responseCode = "400", description = "Campo de orden no permitido")
     public Uni<Response> listar(@Valid @BeanParam PaginaRequest paginaRequest,
-            @QueryParam("estado") EstadoComprobante estado, @QueryParam("empresaRuc") String empresaRuc) {
+            @QueryParam("estado") EstadoComprobante estado, @QueryParam("tipo") TipoComprobante tipo,
+            @QueryParam("desde") LocalDate desde, @QueryParam("hasta") LocalDate hasta,
+            @QueryParam("numero") String numero,
+            @QueryParam("identificacionComprador") String identificacionComprador, @QueryParam("q") String texto,
+            @QueryParam("establecimiento") String establecimiento, @QueryParam("puntoEmision") String puntoEmision,
+            @QueryParam("empresaRuc") String empresaRuc) {
         // El listado es siempre de la empresa de la api-key; pedir el de otro RUC es un error, no un resultado vacío.
         if (empresaRuc != null) {
             tokenPrincipal.exigirEmpresa(empresaRuc);
         }
-        return consultaService.listarPaginado(paginaRequest.getPage(), paginaRequest.getLimit(), estado,
-                tokenPrincipal.getRuc())
+        FiltroComprobantes filtro = new FiltroComprobantes(tokenPrincipal.getRuc(), estado, tipo,
+            desde == null ? null : FechasSri.obtenerInicioDelDia(desde),
+            hasta == null ? null : FechasSri.obtenerInicioDelDia(hasta.plusDays(1)), numero, identificacionComprador, texto,
+            tokenPrincipal.getEstablecimiento() != null ? tokenPrincipal.getEstablecimiento() : establecimiento,
+            tokenPrincipal.getPuntoEmision() != null ? tokenPrincipal.getPuntoEmision() : puntoEmision);
+        List<Orden> orden = paginaRequest.ordenar(CAMPOS_ORDENABLES, ORDEN_POR_DEFECTO);
+        return consultaService.listarPaginado(paginaRequest.getPage(), paginaRequest.getLimit(), filtro, orden)
             .map((PaginadoResponse<ComprobanteResponse> paged) -> Response.ok(paged).build());
     }
 
@@ -324,5 +355,20 @@ public class ComprobanteResource {
         return exigirLimite(OperacionLimitada.REENVIO_CORREO)
             .chain(() -> reenvioService.reenviarCorreo(id, tokenPrincipal.getRuc()))
             .map(resultadoVacio -> Respuestas.aceptado());
+    }
+
+    @POST
+    @Path("/comprobantes/{id}/anulacion")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Operation(summary = "Registrar la anulación de un comprobante",
+        description = "Deja constancia (estado ANULADO, fecha y motivo) de que el comprobante autorizado se anuló en el portal del SRI; "
+            + "no lo anula ante el SRI. Solo el rol ADMIN. Un comprobante anulado deja de contar en los reportes. No devuelve el stock.")
+    @APIResponse(responseCode = "200", description = "Anulación registrada")
+    @APIResponse(responseCode = "404", description = "Comprobante no encontrado")
+    @APIResponse(responseCode = "409", description = "El comprobante no está autorizado por el SRI")
+    public Uni<Response> anular(@Parameter(description = "Id del comprobante", required = true) @PathParam("id") UUID id,
+            @NotNull @Valid AnularComprobanteRequest request) {
+        tokenPrincipal.exigirAdmin();
+        return anulacionService.anular(id, tokenPrincipal.getRuc(), request).map(Respuestas::actualizado);
     }
 }

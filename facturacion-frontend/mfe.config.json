@@ -1,0 +1,40 @@
+{
+  "name": "facturacion-frontend",
+  "angularVersion": "22",
+  "idioma": "es-EC",
+  "shell": {
+    "name": "shell",
+    "dir": "shell-facturacion",
+    "port": 4200
+  },
+  "api": {
+    "mock": false,
+    "port": 4000
+  },
+  "micros": [
+    {
+      "name": "cuenta-usuario",
+      "dir": "micro-cuenta-usuario",
+      "tag": "micro-cuenta-usuario",
+      "port": 4201
+    },
+    {
+      "name": "administracion-accesos",
+      "dir": "micro-administracion-accesos",
+      "tag": "micro-administracion-accesos",
+      "port": 4202
+    },
+    {
+      "name": "configuracion-empresa",
+      "dir": "micro-configuracion-empresa",
+      "tag": "micro-configuracion-empresa",
+      "port": 4203
+    },
+    {
+      "name": "plantillas-correo",
+      "dir": "micro-plantillas-correo",
+      "tag": "micro-plantillas-correo",
+      "port": 4204
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "cuenta-usuario": {
+    "label": "Cuenta Usuario",
+    "tag": "micro-cuenta-usuario",
+    "permission": "cuenta-usuario:access",
+    "menu": "http://localhost:4201/menu.json",
+    "remoteEntry": "http://localhost:4201/remoteEntry.json"
+  },
+  "administracion-accesos": {
+    "label": "Administracion Accesos",
+    "tag": "micro-administracion-accesos",
+    "permission": "administracion-accesos:access",
+    "menu": "http://localhost:4202/menu.json",
+    "remoteEntry": "http://localhost:4202/remoteEntry.json"
+  },
+  "configuracion-empresa": {
+    "label": "Configuracion Empresa",
+    "tag": "micro-configuracion-empresa",
+    "permission": "configuracion-empresa:access",
+    "menu": "http://localhost:4203/menu.json",
+    "remoteEntry": "http://localhost:4203/remoteEntry.json"
+  },
+  "plantillas-correo": {
+    "label": "Plantillas Correo",
+    "tag": "micro-plantillas-correo",
+    "permission": "plantillas-correo:access",
+    "menu": "http://localhost:4204/menu.json",
+    "remoteEntry": "http://localhost:4204/remoteEntry.json"
+  }
+}

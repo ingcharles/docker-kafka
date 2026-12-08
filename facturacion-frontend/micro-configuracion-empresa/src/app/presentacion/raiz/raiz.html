@@ -1,0 +1,13 @@
+@switch (path()) {
+  @case ('establecimientos') {
+    <micro-configuracion-empresa-establecimientos />
+  }
+  @case ('certificado') {
+    <micro-configuracion-empresa-certificado />
+  }
+  @default {
+    <micro-configuracion-empresa-datos-empresa />
+  }
+}
+
+<ui-confirmacion />

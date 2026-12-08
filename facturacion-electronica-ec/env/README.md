@@ -30,7 +30,7 @@ cp env/secretos.env.example env/<amb>.secretos.env
 
 # 2. Completa cada valor (usa valores DISTINTOS en cada ambiente)
 openssl rand -base64 24      # una vez por cada *_DB_PASSWORD (siete) y POSTGRES_PASSWORD si la necesitas
-openssl rand -base64 32      # FIRMA_CIFRADO_CLAVE_MAESTRA y CATALOGOS_ADMIN_TOKEN
+openssl rand -base64 32      # FIRMA_CIFRADO_CLAVE_MAESTRA
 ./scripts/generar-claves-jwt.sh >> env/<amb>.secretos.env    # agrega IDENTIDAD_JWT_CLAVE_PRIVADA y _PUBLICA
 # SMTP_USERNAME, SMTP_PASSWORD y SMTP_FROM: tu cuenta de correo. Con Gmail necesitas una "contraseña de aplicación"
 # (verificación en dos pasos); la contraseña normal no funciona.
@@ -86,7 +86,7 @@ En producción esos puertos no se exponen a internet: ponlos detrás de un proxy
 | Dónde | Qué contiene |
 |---|---|
 | `env/<amb>.env` | `POSTGRES_DB`, `DB_HOST`, `CORS_ORIGINS`, puertos, `SMTP_HOST`/`SMTP_PORT`, `INVENTARIO_DESCUENTO_HABILITADO` y las `SAGA_REENVIO_NOTIFICACIONES_*` (ver `ARQUITECTURA.md` 4.2) |
-| `env/<amb>.secretos.env` | contraseñas de Postgres y de cada rol de esquema, `FIRMA_CIFRADO_CLAVE_MAESTRA`, el par de claves JWT, `CATALOGOS_ADMIN_TOKEN` y la cuenta SMTP |
+| `env/<amb>.secretos.env` | contraseñas de Postgres y de cada rol de esquema, `FIRMA_CIFRADO_CLAVE_MAESTRA`, el par de claves JWT, `SUPER_ADMIN_EMAILS` y la cuenta SMTP |
 
 Compose solo lee `POSTGRES_DB` y `DB_HOST` de las variables de Postgres (dentro de Docker el puerto es siempre 5432); `POSTGRES_USER` y
 `POSTGRES_PORT` documentan el acceso desde el host (psql, DBeaver).

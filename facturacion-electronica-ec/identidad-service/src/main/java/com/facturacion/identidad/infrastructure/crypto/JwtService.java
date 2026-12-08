@@ -49,6 +49,7 @@ public class JwtService implements EmisorTokens {
     private static final String CLAIM_PUNTO_EMISION = "puntoEmision";
     private static final String TIPO_SESION = "sesion";
     private static final String TIPO_API_KEY = "api_key";
+    private static final String TIPO_SUPER_ADMIN = "super_admin";
 
     private final PrivateKey clavePrivada;
     private final PublicKey clavePublica;
@@ -114,6 +115,19 @@ public class JwtService implements EmisorTokens {
             builder.claim(CLAIM_PUNTO_EMISION, puntoEmision);
         }
         return builder.compact();
+    }
+
+    @Override
+    public String generarTokenSuperAdmin(UUID usuarioId, String jti, Instant expiracion) {
+        return Jwts.builder()
+            .issuer(JwtVerificador.EMISOR)
+            .id(jti)
+            .subject(usuarioId.toString())
+            .claim(CLAIM_TIPO, TIPO_SUPER_ADMIN)
+            .issuedAt(Date.from(Instant.now()))
+            .expiration(Date.from(expiracion))
+            .signWith(clavePrivada)
+            .compact();
     }
 
     private Claims parsear(String token) {

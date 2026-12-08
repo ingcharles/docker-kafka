@@ -1,5 +1,7 @@
 package com.facturacion.orquestacion.infrastructure.rest;
 
+import java.time.LocalDate;
+import java.util.Set;
 import java.util.UUID;
 
 import jakarta.inject.Inject;
@@ -28,12 +30,15 @@ import io.smallrye.mutiny.Uni;
 import com.facturacion.commons.limite.LimitadorDeUso;
 import com.facturacion.commons.limite.OperacionLimitada;
 import com.facturacion.commons.rest.Respuestas;
+import com.facturacion.commons.paging.Orden;
 import com.facturacion.commons.paging.PaginaRequest;
 import com.facturacion.commons.security.TokenPrincipal;
+import com.facturacion.commons.time.FechasSri;
 import com.facturacion.orquestacion.application.dto.ReenvioMasivoResponse;
 import com.facturacion.orquestacion.application.service.OrquestadorSagaService;
 import com.facturacion.orquestacion.application.service.ConsultaSagaService;
 import com.facturacion.orquestacion.domain.model.enums.EstadoSaga;
+import com.facturacion.orquestacion.domain.model.vo.FiltroSagas;
 
 /**
  * Superficie de operación/observabilidad de la saga — permite leer la
@@ -46,6 +51,9 @@ import com.facturacion.orquestacion.domain.model.enums.EstadoSaga;
 @Consumes(MediaType.APPLICATION_JSON)
 @Tag(name = "Sagas", description = "Instancias de saga — máquina de estados + línea de tiempo del flujo crear→firmar→enviar→autorizar→notificar")
 public class SagaResource {
+
+    private static final Set<String> CAMPOS_ORDENABLES = Set.of("createdAt", "updatedAt", "state", "reintentos");
+    private static final Orden ORDEN_POR_DEFECTO = new Orden("createdAt", false);
 
     private final ConsultaSagaService consultaSagaService;
     private final OrquestadorSagaService orquestadorSagaService;
@@ -73,10 +81,17 @@ public class SagaResource {
     }
 
     @GET
-    @Operation(summary = "Listar sagas", description = "Paginado, con filtro opcional por estado. Solo las sagas de la empresa de la api-key.")
+    @Operation(summary = "Listar sagas", description = "Paginado y ordenable (`sort`: createdAt, updatedAt, state, reintentos; por defecto las más recientes). Filtros opcionales: state, desde y hasta (fecha de creación, yyyy-MM-dd, ambas incluidas) y claveAcceso (empieza con). Solo las sagas de la empresa de la api-key.")
     @APIResponse(responseCode = "200", description = "Listado")
-    public Uni<Response> list(@Valid @BeanParam PaginaRequest paginaRequest, @QueryParam("state") EstadoSaga state) {
-        return consultaSagaService.listPaged(paginaRequest.getPage(), paginaRequest.getLimit(), state, tokenPrincipal.getRuc())
+    @APIResponse(responseCode = "400", description = "Campo de orden no permitido")
+    public Uni<Response> list(@Valid @BeanParam PaginaRequest paginaRequest, @QueryParam("state") EstadoSaga state,
+            @QueryParam("desde") LocalDate desde, @QueryParam("hasta") LocalDate hasta,
+            @QueryParam("claveAcceso") String claveAcceso) {
+        FiltroSagas filtro = new FiltroSagas(tokenPrincipal.getRuc(), state,
+            desde == null ? null : FechasSri.obtenerInicioDelDia(desde),
+            hasta == null ? null : FechasSri.obtenerInicioDelDia(hasta.plusDays(1)), claveAcceso);
+        return consultaSagaService.listPaged(paginaRequest.getPage(), paginaRequest.getLimit(), filtro,
+                paginaRequest.ordenar(CAMPOS_ORDENABLES, ORDEN_POR_DEFECTO))
             .map(paged -> Response.ok(paged).build());
     }
 

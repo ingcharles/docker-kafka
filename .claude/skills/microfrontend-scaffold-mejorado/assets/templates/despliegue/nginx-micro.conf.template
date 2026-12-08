@@ -1,4 +1,4 @@
-# Micro: publica su bundle (main.js), su menu.json y su config.json para que el shell los cargue desde otro origen.
+# Micro: publica su remoteEntry.json y sus chunks, su menu.json y su config.json para que el shell los cargue desde otro origen.
 # nginx reemplaza ${VARIABLES} al arrancar (los valores por defecto están en 05-valores-por-defecto.envsh).
 
 log_format json_acceso escape=json '{"tiempo":"$time_iso8601","metodo":"$request_method","ruta":"$uri",'

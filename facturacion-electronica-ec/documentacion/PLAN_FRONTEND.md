@@ -16,6 +16,12 @@ backend para facturar de verdad. Los puntos marcados **[DECIDIR]** necesitan res
 | Nombres | `shell-<nombre>` y `micro-<modulo-funcion>`, en minúsculas con guion medio (sección 6). Código en español con verbo en infinitivo. |
 | Telemetría | Grafana Faro → Alloy (Loki/Tempo), sin datos personales. |
 | Cobertura | Mínimo 80 % en `dominio` y `aplicacion`, exigido por `ng test` y en CI. |
+| Token del navegador (B1) | **Hecho (2026-12-06).** `POST /usuarios/me/empresas/{ruc}/token` emite un JWT de 30 min con los claims de una api-key (`ruc`, `rol`, `establecimiento`, `puntoEmision`). Cada miembro puede quedar acotado a **un** establecimiento y **un** punto de emisión (`PATCH /empresas/{ruc}/usuarios/{id}`); el token y las api-keys que cree lo heredan. El frontend necesita una pantalla para asociar usuario ↔ establecimiento ↔ punto de emisión. |
+| CORS (B3) | **Hecho.** `http://localhost:4200` en `CORS_ORIGINS` de desarrollo y pruebas; los 7 servicios permiten `GET,POST,PUT,PATCH,DELETE` y `traceparent`. Sin probar con los servicios levantados. |
+| Listados (B4) | **Hecho en el backend.** `page`, `limit`, `sort` y filtros en comprobantes, ítems, categorías, kárdex, sagas, api-keys y miembros (ver ARQUITECTURA.md sección 8, "Listados REST"). Pendiente: probar las consultas contra Postgres. |
+| Colores (D4) | **Hecho en el backend.** Claves `empresa.color1` (primario, también el del RIDE) y `empresa.color2` (secundario), validadas como `#RRGGBB`, editables solo por ADMIN de la empresa. Reemplazan a `ride.color`. |
+| Catálogos (D2) | **Hecho en el backend.** Solo el super admin de la plataforma (`POST /usuarios/me/token-plataforma`, correos en `SUPER_ADMIN_EMAILS`) puede editar catálogos; se eliminó `X-Catalogos-Admin-Token`. |
+| OpenAPI (B11) | **Parcial.** Esquema `ApiErrorResponse` y respuesta `default` en los 6 servicios de dominio; el documento se guarda en `target/openapi` al empaquetar con un perfil que habilite OpenAPI. Falta revisar tipos y enums servicio por servicio. |
 
 ---
 
@@ -95,17 +101,17 @@ establecimiento y punto de emisión.
 
 | # | Hueco | Impacto | Propuesta |
 |---|---|---|---|
-| B1 | **No hay token para el navegador.** El login devuelve un token de *sesión* que solo sirve en identidad (y en `POST /empresas`). Los demás servicios solo aceptan api-keys, que duran 365 días y se muestran una sola vez. | **Bloqueante**: sin esto el frontend no puede llamar a comprobantes, inventario, etc. | Endpoint nuevo en identidad: `POST /usuarios/me/empresas/{ruc}/token` (con la sesión) → JWT corto (p. ej. 30 min) con los mismos claims de una api-key (`ruc`, `rol`, `establecimiento`, `puntoEmision`, `jti`). Los servicios lo verifican igual que una api-key. **No** recomiendo crear api-keys desde el navegador (quedan vivas 365 días y tienen límite de creación). **[DECIDIR]** |
+| B1 ✔ resuelto, ver "Decisiones tomadas" | **No hay token para el navegador.** El login devuelve un token de *sesión* que solo sirve en identidad (y en `POST /empresas`). Los demás servicios solo aceptan api-keys, que duran 365 días y se muestran una sola vez. | **Bloqueante**: sin esto el frontend no puede llamar a comprobantes, inventario, etc. | Endpoint nuevo en identidad: `POST /usuarios/me/empresas/{ruc}/token` (con la sesión) → JWT corto (p. ej. 30 min) con los mismos claims de una api-key (`ruc`, `rol`, `establecimiento`, `puntoEmision`, `jti`). Los servicios lo verifican igual que una api-key. **No** recomiendo crear api-keys desde el navegador (quedan vivas 365 días y tienen límite de creación). **[DECIDIR]** |
 | B2 | Permisos para el menú: el shell espera `permissions: [...]`; el backend tiene roles. | Menú | El shell traduce el rol a permisos (tabla de la sección 6). El backend sigue validando todo. |
-| B3 | **CORS**: orígenes por defecto `localhost:3000,5173` (el shell va en `4200`); comprobantes solo permite `GET,POST,PUT` y hay `PATCH`/`DELETE` en otros servicios. | Bloqueante en local | Agregar `http://localhost:4200` a `CORS_ORIGINS` y revisar métodos y cabeceras (`traceparent`) por servicio. |
-| B4 | Listados **sin paginación ni filtro por fechas/número/cliente** (`GET /comprobantes`, `GET /items`). | Con volumen real la pantalla se vuelve lenta | `page`, `size`, `desde`, `hasta`, `tipo`, `numero`, `identificacionComprador`. |
-| B5 | `PUT /catalogos/{catalogo}` exige el encabezado `X-Catalogos-Admin-Token` (secreto compartido). | El navegador no debe tener ese secreto | Que acepte una api-key/token con rol `ADMIN`, o dejar catálogos fuera del frontend. **[DECIDIR]** |
+| B3 ✔ resuelto, ver "Decisiones tomadas" | **CORS**: orígenes por defecto `localhost:3000,5173` (el shell va en `4200`); comprobantes solo permite `GET,POST,PUT` y hay `PATCH`/`DELETE` en otros servicios. | Bloqueante en local | Agregar `http://localhost:4200` a `CORS_ORIGINS` y revisar métodos y cabeceras (`traceparent`) por servicio. |
+| B4 ✔ resuelto, ver "Decisiones tomadas" | Listados **sin paginación ni filtro por fechas/número/cliente** (`GET /comprobantes`, `GET /items`). | Con volumen real la pantalla se vuelve lenta | `page`, `size`, `desde`, `hasta`, `tipo`, `numero`, `identificacionComprador`. |
+| B5 ✔ resuelto, ver "Decisiones tomadas" | `PUT /catalogos/{catalogo}` exige el encabezado `X-Catalogos-Admin-Token` (secreto compartido). | El navegador no debe tener ese secreto | Que acepte una api-key/token con rol `ADMIN`, o dejar catálogos fuera del frontend. **[DECIDIR]** |
 | B6 | **No hay catálogo de clientes/compradores**: cada factura se escribe el comprador a mano. | Operación diaria lenta y con errores | Módulo de clientes (identificación, razón social, correos, dirección, teléfono). **[DECIDIR]** dónde vive (comprobantes-service o servicio nuevo). |
 | B7 | **Anulación** fuera de alcance (`ANULADO` existe pero no hay flujo). | En la vida real se anulan comprobantes (en el portal del SRI) | Mínimo: registrar "anulado en el SRI" con fecha y motivo. **[DECIDIR]** |
 | B8 | **Reportes**: no hay ventas por período, IVA por tarifa, retenciones emitidas ni exportación (Excel/ATS). | Contabilidad lo pide cada mes | Endpoint(s) de reportes. **[DECIDIR]** alcance (¿ATS?). |
 | B9 | **Recuperar contraseña** ("olvidé mi contraseña") no existe. | Soporte | Token de un solo uso por correo. **[DECIDIR]** |
 | B10 | Panel de inicio: no hay endpoint de resumen (emitidos hoy, rechazados, pendientes en el SRI). | Solo estético al inicio | Endpoint de resumen o calcularlo con el listado paginado. |
-| B11 | OpenAPI de cada servicio: hay que confirmar que `/q/openapi` esté expuesto y completo (tipos, enums, códigos de error) para generar los clientes. | Factor XIII | Revisarlo en la fase 1; completar anotaciones donde falte. |
+| B11 (parcial, ver "Decisiones tomadas") | OpenAPI de cada servicio: hay que confirmar que `/q/openapi` esté expuesto y completo (tipos, enums, códigos de error) para generar los clientes. | Factor XIII | Revisarlo en la fase 1; completar anotaciones donde falte. |
 
 Fuera de alcance salvo que digas lo contrario: proformas/cotizaciones, cuentas por cobrar y cobros, compras/proveedores.
 
@@ -152,7 +158,7 @@ cambio, permisos y carga distintos (formularios complejos frente a listados y se
 | `micro-plantillas-correo` | `/plantillas-correo` | notificacion | Plantillas por tipo, variables, vista previa con logo, historial, restaurar la de por defecto |
 | `micro-catalogos-sri` *(si se aprueba B5)* | `/catalogos-sri` | comprobantes | Ver y editar catálogos del SRI (tarifas IVA/ICE/IRBPNR, retenciones, formas de pago) |
 | `micro-operaciones-sri` | `/operaciones-sri` | orquestador, sri-conector | Comprobantes atascados o rechazados, reenviar notificaciones fallidas |
-| `micro-cuenta-usuario` | `/cuenta-usuario` | identidad | Perfil, cambiar contraseña, mis empresas (salir de una), api-keys para integraciones (crear, ver una sola vez, revocar) |
+| `micro-cuenta-usuario` | `/cuenta-usuario` | identidad | Perfil, cambiar contraseña, mis empresas (salir de una), api-keys para integraciones (crear, ver una sola vez, revocar) | **Hecho (2026-12-06):** listados paginados, crear api-key (valor visible una sola vez), revocar, salir de una empresa, perfil y cambio de contraseña; la escritura exige `cuenta-usuario:write`.
 
 ### Rol → permisos del menú (el backend vuelve a validar)
 
@@ -174,17 +180,17 @@ Va en `PERMISOS_POR_ROL` (configuración del shell), no en el código. Cada fila
 
 ## 7. Colores de la empresa
 
-- Lo que existe: la clave **`ride.color`** en `firma_electronica.configuracion_empresa` (un hexadecimal de 6 dígitos). Hoy la usa el RIDE para el número del comprobante; si no está, el RIDE usa rojo `#D92626`.
+- **Decidido (2026-12-06):** dos claves por empresa en `configuracion_empresa`, `empresa.color1` (primario; también el color del número en el RIDE, rojo `#D92626` si falta) y `empresa.color2` (secundario, acento de la app), ambas `#RRGGBB`. Solo las edita el ADMIN de la empresa (`POST`/`PATCH /empresas/{id}/configuracion/{clave}`); el backend ya las valida. `ride.color` desapareció.
 - En la base local **no hay ninguna empresa con color configurado** (la tabla de configuración está vacía; hay 1 empresa).
 - El shell del skill necesita `--brand` y `--brand-soft`; el resto se deriva.
-- Propuesta: **un solo color basta**. Del color de la empresa se calculan:
+- Del color primario se calculan:
   - `--brand-soft`: mezcla con blanco ~12 % (fondos suaves);
   - `--brand-contrast`: blanco o negro según la luminancia (contraste AA);
   - el tono de hover y el del tema oscuro (más claro);
   - si el color es muy claro (amarillo, por ejemplo), se oscurece para textos y enlaces.
 - Antes de elegir empresa (login) se usa una paleta neutra.
-- **Segundo color: no es necesario.** Solo sirve si la marca tiene dos colores y quieres un acento (insignias, destacados). En ese caso, clave opcional `ui.color.secundario`. **[DECIDIR]**
-- **[DECIDIR]**: ¿la app usa el mismo `ride.color` (factura y app iguales) o una clave aparte `ui.color.primario`?
+- `empresa.color2` es el acento (insignias, destacados); si no está, se deriva del primario.
+- La app y el RIDE comparten `empresa.color1`.
 - El shell aplica el color con `aplicarColorMarca` (ya en el skill) al elegir la empresa. En `micro-configuracion-empresa` va un selector de color con vista previa del contraste.
 
 ## 8. Orden de las tareas
@@ -265,11 +271,11 @@ Va en `PERMISOS_POR_ROL` (configuración del shell), no en el código. Cada fila
 - **[DECIDIR]** En local, ¿el frontend llama directo a cada servicio o pasa por WSO2? Por WSO2, la clave de aplicación quedaría visible en el navegador.
 - ✔ Cobertura mínima: 80 % en `dominio` y `aplicacion` (la exige `ng test`); la presentación se cubre con pruebas de componentes y de punta a punta.
 
-## 11. Pendientes (estado al 2026-12-04)
+## 11. Pendientes (estado al 2026-12-06)
 
 ### 11.1 Entorno
 
-- **Node ≥ 24.15** (o ^22.22.3, o >=26): Angular 22 no instala con el Node 24.0.0 del equipo. Con nvm-windows: `nvm install 24` y `nvm use <versión>`; después regenerar el proyecto de prueba con `--angular-version 22`.
+- **Node 24.15.0 ya está instalado con nvm, pero no activado**: falta `nvm use 24.15.0` y regenerar el proyecto de prueba con `--angular-version 22`.
 - Generar los proyectos **fuera de `%TEMP%`**: ahí Windows bloquea el `esbuild.exe` (`spawnSync … EPERM`).
 
 ### 11.2 Skill `microfrontend-scaffold-mejorado`
@@ -290,14 +296,33 @@ Probado con Angular 21 (shell `facturacion` + micro `inventario`):
 
 | # | Decisión | Sección |
 |---|---|---|
-| D1 | Token web por empresa (`POST /usuarios/me/empresas/{ruc}/token`): **bloquea el login real** | 4 (B1) |
-| D2 | Catálogos desde el frontend (token de administrador o fuera del frontend) | 4 (B5) |
-| D3 | Clientes, anulación, reportes y recuperar contraseña: alcance y dónde viven | 4 (B6–B9) |
-| D4 | Color de la app: `ride.color` o clave aparte `ui.color.primario`; segundo color opcional | 7 |
-| D5 | En local, ¿directo a cada servicio o por WSO2? | 10 |
-| D6 | Componentes de UI compartidos: copia por micro o paquete aparte | 8 (tarea 9) |
+| D1 | ✔ Resuelta: token web por empresa con alcance de un establecimiento y un punto de emisión (falta la pantalla de asociación en el frontend) | 4 (B1) |
+| D2 | ✔ Resuelta: solo el super admin de la plataforma edita catálogos (falta la pantalla `micro-catalogos-sri`, con el token de plataforma) | 4 (B5) |
+| D3 | ✔ Aprobado y construido en el backend: clientes (B6), anulación (B7), reportes (B8), recuperar contraseña (B9) y resumen del inicio (B10); probados contra Postgres | 4 (B6–B10) |
+| D4 | ✔ Resuelta: `empresa.color1` y `empresa.color2` (ver sección 7) | 7 |
+| D5 | Aplicado de forma provisional: `API_BASE_URL` por servicio, directo en local y por gateway en pruebas y producción; se revisa cuando se decida WSO2 | 10 |
+| D6 | Recomendación: librería Angular compartida `@facturacion-frontend/ui` declarada como dependencia compartida de Native Federation (pendiente de confirmar) | 8 (tarea 9) |
 
 ### 11.4 Backend antes de construir
 
-- B1 (token web), B3 (CORS con `http://localhost:4200`, métodos y `traceparent`) y B4 (paginación y filtros) antes de las pantallas de consulta.
-- B11: revisar que `/q/openapi` de cada servicio esté completo para generar los tipos.
+- ✔ Hechos y probados contra Postgres: B1 (token web), B3 (CORS), B4 (listados), B6 (clientes), B7 (anulación), B8 (reportes), B9 (recuperar contraseña), B10 (resumen), D2 (super admin con escritura de catálogos) y D4 (colores). Falta una llamada CORS real desde el navegador.
+- B11 parcial: esquema de error en el OpenAPI; falta generar los documentos y revisar tipos y enums por servicio.
+- Nuevos endpoints para las pantallas: `/clientes`, `POST /comprobantes/{id}/anulacion`, `/reportes/{ventas,impuestos,retenciones,resumen}`, `POST /usuarios/recuperar-password` y `/restablecer-password` (ver GUIA_PRUEBAS_MANUALES.md, secciones 12 a 15).
+
+### 11.5 Paginación y exportación (regla del proyecto, decidida el 2026-12-06)
+
+- **Todo endpoint que lista o exporta va paginado** (`page` desde 0, `limit` hasta 200) y responde `{items, page, limit, total, totalPages}`; el total va siempre en el cuerpo, nunca en cabeceras. Hecho en los 7 servicios: comprobantes, clientes, catálogos, reportes, ítems, categorías, kárdex, imágenes, valoración y movimientos de inventario, empresas, establecimientos, puntos de emisión, configuración, plantillas e historial, api-keys, miembros, "mis empresas" y sagas. Excepciones: objetos únicos (resumen del inicio) y listas fijas de metadatos (nombres de catálogos, variables de plantilla).
+- **No hay CSV en el servidor.** Exportar es del frontend: pide las páginas una tras otra (con límite 200) y arma el archivo (CSV/Excel). Lo hace el mismo componente común, no cada pantalla.
+- **Componente común de paginación (`@facturacion-frontend/ui`)**: una tabla/lista paginada reutilizable que recibe una función `(page, limit, sort, filtros) => Observable<Pagina<T>>`, muestra el paginador, el selector de tamaño, el orden y los estados de carga y vacío, y ofrece la acción "Exportar" (recorre las páginas con barra de avance y cancelación). Todos los micros listan con él; ninguna pantalla implementa su propia paginación. El tipo `Pagina<T>` (`items, page, limit, total, totalPages`) vive en la librería compartida.
+
+Estructura del frontend (decidida el 2026-12-06): una carpeta por componente o funcionalidad en cada capa (`presentacion/<componente>/`, `dominio/<concepto>/`, ...), estilos generales en una sola hoja por app (ningún componente lleva `.css`) y la librería `ui/` como única fuente de los componentes comunes, que cada app recibe copiada con `npm run sincronizar-ui`. Las reglas completas están en `facturacion-frontend/CLAUDE.md`.
+
+### 11.6 Reportes disponibles para las pantallas (`micro-reportes`)
+
+Comprobantes: `ventas`, `ventas-netas`, `ventas-por-cliente`, `ventas-por-item`, `ventas-por-forma-pago`, `ventas-por-establecimiento`, `impuestos`, `retenciones`, `observados` y `resumen` (inicio). Inventario: `valoracion`, `movimientos` y `salidas`. Rango máximo de 366 días; ver GUIA_PRUEBAS_MANUALES.md, sección 14.
+
+
+## Hecho (2026-12-06, noche)
+- **`micro-administracion-accesos`** (`/administracion-accesos`): *Personas y permisos* (un ADMIN elige su empresa, agrega personas, cambia su rol, quita su acceso y gestiona sus excepciones CONCEDER/DENEGAR) y *Roles y permisos* (consulta de qué da cada rol; cambiarlo solo lo permite la API a un super administrador). Todo paginado y exportable. Menú y permisos en la migración V13 de identidad.
+- **Componentes comunes nuevos en `ui`:** `<ui-acciones-fila>` (acciones por fila como icono con tooltip; hasta 2 a la vista y, con más, la primera visible y el resto en el menú de tres puntos), `<ui-icono>` (catálogo de iconos; el nombre puede venir de la base), y `<ui-confirmacion>` + `ServicioConfirmacion` (diálogo nativo `<dialog>` que reemplaza a `confirm()`).
+- Pendiente: que el shell lea `GET /usuarios/me/menu` (con los iconos de la base) en lugar de `mfes.json`/`menu.json`; CRUD de módulos y opciones de menú; avisos tipo toast.

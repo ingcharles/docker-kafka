@@ -1,0 +1,71 @@
+@if (fachada.aviso(); as aviso) {
+  <p class="exito" role="status">{{ aviso }}</p>
+}
+@if (fachada.errorAccion(); as error) {
+  <p class="alerta" role="alert">{{ error }}</p>
+}
+@if (fachada.errorCarga(); as error) {
+  <p class="alerta" role="alert">{{ error }}</p>
+}
+
+<p class="nota">Cada comprobante sale de un punto de emisión de un establecimiento (por ejemplo 001-001). El código no se cambia una vez creado.</p>
+
+@if (fachada.puedeEscribir()) {
+  <div class="acciones">
+    <ui-boton identificador="establecimientos-nuevo" [etiqueta]="mostrandoEstablecimiento() ? 'Cancelar el establecimiento' : 'Agregar un establecimiento'" (pulsado)="alternarEstablecimiento()">{{ mostrandoEstablecimiento() ? 'Cancelar' : 'Agregar establecimiento' }}</ui-boton>
+  </div>
+}
+
+@if (mostrandoEstablecimiento()) {
+  <form class="formulario" id="frm-establecimientos-datos" aria-label="Datos del establecimiento" [formGroup]="establecimiento" (submit)="$event.preventDefault(); guardarEstablecimiento()">
+    <ui-campo-texto identificador="establecimiento-codigo" etiqueta="Código" marcador="002" [maximoCaracteres]="3" modoEntrada="numeric" formControlName="codigo" />
+    <ui-campo-texto identificador="establecimiento-direccion" etiqueta="Dirección" formControlName="direccion" />
+    <ui-selector identificador="establecimiento-tipo" etiqueta="Tipo" [opciones]="opcionesTipo" formControlName="tipo" />
+    <ui-selector identificador="establecimiento-activo" etiqueta="Estado" [opciones]="opcionesActivo" formControlName="activo" />
+    <ui-boton identificador="establecimiento-guardar" etiqueta="Guardar el establecimiento" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar establecimiento</ui-boton>
+  </form>
+}
+
+<ui-tabla-paginada
+  identificador="establecimientos-tabla"
+  titulo="Establecimientos"
+  nombreArchivo="establecimientos"
+  textoVacio="La empresa no tiene establecimientos."
+  [fachada]="fachada.establecimientos"
+  [columnas]="columnasEstablecimientos"
+  [acciones]="accionesEstablecimientos()"
+/>
+
+@if (fachada.establecimientoElegido(); as elegido) {
+  <section id="sec-establecimientos-puntos" aria-label="Puntos de emisión del establecimiento">
+    <h2>Puntos de emisión del establecimiento {{ elegido.codigo }}</h2>
+
+    @if (fachada.puedeEscribir()) {
+      <div class="acciones">
+        <ui-boton identificador="puntos-nuevo" [etiqueta]="mostrandoPunto() ? 'Cancelar el punto de emisión' : 'Agregar un punto de emisión'" (pulsado)="alternarPunto()">{{ mostrandoPunto() ? 'Cancelar' : 'Agregar punto de emisión' }}</ui-boton>
+      </div>
+    }
+
+    @if (mostrandoPunto()) {
+      <form class="formulario" id="frm-establecimientos-punto" aria-label="Datos del punto de emisión" [formGroup]="punto" (submit)="$event.preventDefault(); guardarPunto()">
+        <ui-campo-texto identificador="punto-codigo" etiqueta="Código" marcador="002" [maximoCaracteres]="3" modoEntrada="numeric" formControlName="codigo" />
+        <ui-campo-texto identificador="punto-descripcion" etiqueta="Descripción (por ejemplo, Caja 2)" formControlName="descripcion" />
+        <ui-selector identificador="punto-activo" etiqueta="Estado" [opciones]="opcionesActivo" formControlName="activo" />
+        <ui-boton identificador="punto-guardar" etiqueta="Guardar el punto de emisión" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar punto de emisión</ui-boton>
+      </form>
+    }
+
+    <ui-tabla-paginada
+      identificador="puntos-tabla"
+      titulo="Puntos de emisión"
+      nombreArchivo="puntos-de-emision"
+      textoVacio="Este establecimiento no tiene puntos de emisión."
+      [fachada]="fachada.puntos"
+      [columnas]="columnasPuntos"
+      [acciones]="accionesPuntos()"
+    />
+    <div class="acciones">
+      <ui-boton identificador="puntos-cerrar" etiqueta="Cerrar los puntos de emisión" variante="secundario" (pulsado)="cerrarPuntos()">Cerrar</ui-boton>
+    </div>
+  </section>
+}

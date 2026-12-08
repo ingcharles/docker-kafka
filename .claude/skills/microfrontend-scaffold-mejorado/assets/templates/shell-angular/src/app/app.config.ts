@@ -1,9 +1,9 @@
 import { type ApplicationConfig, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { ALMACEN_TOKEN, CLIENTE_AUTENTICACION, CONFIGURACION_SHELL, FUENTE_MENU, type ConfiguracionShell } from './aplicacion/puertos';
-import { AlmacenTokenNavegador } from './infraestructura/almacen-token-navegador';
-import { ClienteAutenticacionHttp } from './infraestructura/cliente-autenticacion-http';
-import { FuenteMenuHttp } from './infraestructura/fuente-menu-http';
+import { AlmacenTokenNavegador } from './infraestructura/almacen-token-navegador/almacen-token-navegador';
+import { ClienteAutenticacionHttp } from './infraestructura/cliente-autenticacion-http/cliente-autenticacion-http';
+import { FuenteMenuHttp } from './infraestructura/fuente-menu-http/fuente-menu-http';
 import { rutas } from './rutas';
 
 // Raíz de composición: el único lugar que une cada puerto con su implementación (inversión de dependencias).

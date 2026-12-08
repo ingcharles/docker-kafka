@@ -3,10 +3,12 @@ package com.facturacion.firma.infrastructure.rest;
 import java.net.URI;
 import java.nio.file.Files;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.BeanParam;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
@@ -29,27 +31,27 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 import io.smallrye.mutiny.Uni;
 
+import com.facturacion.commons.exception.ErrorNegocioException;
 import com.facturacion.commons.limite.LimitadorDeUso;
 import com.facturacion.commons.limite.OperacionLimitada;
-import com.facturacion.commons.exception.ErrorNegocioException;
-import com.facturacion.commons.reactive.TrabajoBloqueante;
-import com.facturacion.commons.rest.Respuestas;
+import com.facturacion.commons.paging.Orden;
 import com.facturacion.commons.paging.PaginaRequest;
 import com.facturacion.commons.paging.PaginadoResponse;
+import com.facturacion.commons.reactive.TrabajoBloqueante;
+import com.facturacion.commons.rest.Respuestas;
 import com.facturacion.commons.security.PermiteSesion;
 import com.facturacion.commons.security.TokenPrincipal;
 import com.facturacion.firma.application.dto.ActualizarEmpresaRequest;
 import com.facturacion.firma.application.dto.CertificadoMetadataResponse;
-import com.facturacion.firma.application.dto.ConfiguracionEmpresaResponse;
 import com.facturacion.firma.application.dto.CrearEmpresaRequest;
 import com.facturacion.firma.application.dto.EmpresaResponse;
 import com.facturacion.firma.application.dto.EstablecerConfiguracionRequest;
 import com.facturacion.firma.application.dto.SubirCertificadoRequest;
 import com.facturacion.firma.application.dto.SubirLogoRequest;
-import com.facturacion.firma.application.service.LogoEmpresaService;
 import com.facturacion.firma.application.service.CertificadoService;
 import com.facturacion.firma.application.service.ConfiguracionEmpresaService;
 import com.facturacion.firma.application.service.EmpresaService;
+import com.facturacion.firma.application.service.LogoEmpresaService;
 import com.facturacion.firma.infrastructure.security.AccesoEmpresa;
 import com.facturacion.firma.shared.error.FirmaError;
 
@@ -65,6 +67,9 @@ import com.facturacion.firma.shared.error.FirmaError;
 @Produces(MediaType.APPLICATION_JSON)
 @Tag(name = "Empresas", description = "Contribuyentes que emiten comprobantes electrónicos, y su certificado de firma")
 public class EmpresaResource {
+
+    private static final Set<String> CAMPOS_CONFIGURACION = Set.of("clave", "creadoEn");
+    private static final Orden ORDEN_CONFIGURACION_POR_DEFECTO = new Orden("clave", true);
 
     private final EmpresaService empresaService;
     private final CertificadoService certificadoService;
@@ -110,7 +115,7 @@ public class EmpresaResource {
     @APIResponse(responseCode = "400", description = "Solicitud inválida")
     @APIResponse(responseCode = "403", description = "La api-key no es del ruc de la empresa")
     @APIResponse(responseCode = "409", description = "Ya existe una empresa con ese RUC")
-    public Uni<Response> crear(@Valid CrearEmpresaRequest request, @Context UriInfo uriInfo) {
+    public Uni<Response> crear(@NotNull @Valid CrearEmpresaRequest request, @Context UriInfo uriInfo) {
         // tokenPrincipal.getRuc() == null significa token de sesión (sin
         // claim ruc) — nada que comparar todavía, ver el javadoc de arriba.
         if (tokenPrincipal.getRuc() != null) {
@@ -131,7 +136,7 @@ public class EmpresaResource {
     @APIResponse(responseCode = "404", description = "Empresa no encontrada")
     public Uni<Response> actualizar(
             @Parameter(description = "Id de la empresa", required = true) @PathParam("id") UUID id,
-            @Valid ActualizarEmpresaRequest request) {
+            @NotNull @Valid ActualizarEmpresaRequest request) {
         return acceso.exigirEmpresaAdmin(id).chain(() -> empresaService.actualizarEmpresa(id, request))
             .map(response -> Respuestas.actualizado(response));
     }
@@ -261,7 +266,7 @@ public class EmpresaResource {
     public Uni<Response> crearConfiguracion(
             @Parameter(description = "Id de la empresa", required = true) @PathParam("id") UUID id,
             @Parameter(description = "Clave del ajuste", required = true) @PathParam("clave") String clave,
-            @Valid EstablecerConfiguracionRequest request) {
+            @NotNull @Valid EstablecerConfiguracionRequest request) {
         return acceso.exigirEmpresaAdmin(id).chain(() -> configuracionService.crear(id, clave, request.getValor()))
             .map(response -> Response.ok(response).build());
     }
@@ -276,7 +281,7 @@ public class EmpresaResource {
     public Uni<Response> actualizarConfiguracion(
             @Parameter(description = "Id de la empresa", required = true) @PathParam("id") UUID id,
             @Parameter(description = "Clave del ajuste", required = true) @PathParam("clave") String clave,
-            @Valid EstablecerConfiguracionRequest request) {
+            @NotNull @Valid EstablecerConfiguracionRequest request) {
         return acceso.exigirEmpresaAdmin(id).chain(() -> configuracionService.actualizar(id, clave, request.getValor()))
             .map(response -> Respuestas.actualizado(response));
     }
@@ -286,9 +291,12 @@ public class EmpresaResource {
     @Operation(summary = "Listar los ajustes de configuración de una empresa")
     @APIResponse(responseCode = "200", description = "Listado")
     public Uni<Response> listarConfiguracion(
-            @Parameter(description = "Id de la empresa", required = true) @PathParam("id") UUID id) {
-        return acceso.exigirEmpresa(id).chain(() -> configuracionService.listar(id))
-            .map((List<ConfiguracionEmpresaResponse> ajustes) -> Response.ok(ajustes).build());
+            @Parameter(description = "Id de la empresa", required = true) @PathParam("id") UUID id,
+            @Valid @BeanParam PaginaRequest pagina) {
+        List<Orden> orden = pagina.ordenar(CAMPOS_CONFIGURACION, ORDEN_CONFIGURACION_POR_DEFECTO);
+        return acceso.exigirEmpresa(id)
+            .chain(() -> configuracionService.listar(id, pagina.getPage(), pagina.getLimit(), orden))
+            .map(respuesta -> Response.ok(respuesta).build());
     }
 
     @GET

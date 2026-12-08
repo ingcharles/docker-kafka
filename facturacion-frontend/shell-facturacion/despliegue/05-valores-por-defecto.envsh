@@ -1,0 +1,22 @@
+#!/bin/sh
+# Valores por defecto de las variables de entorno (se carga antes de generar nginx y los JSON).
+# Cada ambiente los reemplaza con sus variables (ConfigMap en Kubernetes, env_file en compose).
+export API_URL="${API_URL:-}"
+export RUTA_LOGIN="${RUTA_LOGIN:-/auth/login}"
+export RUTA_PERFIL="${RUTA_PERFIL:-/auth/me}"
+export PANTALLA_INICIAL="${PANTALLA_INICIAL:-portada}"
+export CAMPO_USUARIO="${CAMPO_USUARIO:-username}"
+export CAMPO_CLAVE="${CAMPO_CLAVE:-password}"
+export PERMISOS_POR_ROL="${PERMISOS_POR_ROL:-{}}"
+export COLOR_MARCA="${COLOR_MARCA:-}"
+export TELEMETRIA_URL="${TELEMETRIA_URL:-}"
+export NOMBRE_APP="${NOMBRE_APP:-facturacion-frontend}"
+export VERSION_APP="${VERSION_APP:-0.0.0}"
+export AMBIENTE="${AMBIENTE:-desarrollo}"
+export ORIGENES_API="${ORIGENES_API:-}"
+export ORIGENES_MICROS="${ORIGENES_MICROS:-}"
+export ORIGEN_TELEMETRIA="${ORIGEN_TELEMETRIA:-}"
+export URL_MICRO_CUENTA_USUARIO="${URL_MICRO_CUENTA_USUARIO:-http://localhost:4201}"
+export URL_MICRO_ADMINISTRACION_ACCESOS="${URL_MICRO_ADMINISTRACION_ACCESOS:-http://localhost:4202}"
+export URL_MICRO_CONFIGURACION_EMPRESA="${URL_MICRO_CONFIGURACION_EMPRESA:-http://localhost:4203}"
+export URL_MICRO_PLANTILLAS_CORREO="${URL_MICRO_PLANTILLAS_CORREO:-http://localhost:4204}"

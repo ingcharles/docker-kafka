@@ -1,0 +1,49 @@
+{
+  "name": "shell-facturacion",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "sincronizar-ui": "node ../tools/sincronizar-ui.mjs",
+    "build": "ng build",
+    "test": "ng test --watch=false",
+    "lint": "ng lint",
+    "formatear": "prettier --write \"src/**/*.{ts,html,css,json}\"",
+    "auditar": "npm audit --audit-level=high",
+    "start": "ng serve --port 4200",
+    "prebuild": "npm run sincronizar-ui",
+    "pretest": "npm run sincronizar-ui",
+    "prelint": "npm run sincronizar-ui",
+    "prestart": "npm run sincronizar-ui"
+  },
+  "private": true,
+  "packageManager": "npm@11.12.1",
+  "dependencies": {
+    "@angular-architects/native-federation": "22.3.0",
+    "@angular/common": "22.3.2",
+    "@angular/compiler": "22.3.2",
+    "@angular/core": "22.3.2",
+    "@angular/forms": "22.3.2",
+    "@angular/platform-browser": "22.3.2",
+    "@angular/router": "22.3.2",
+    "@facturacion-frontend/comun": "file:../comun",
+    "@grafana/faro-web-sdk": "2.16.0",
+    "rxjs": "7.8.2",
+    "tslib": "2.9.1",
+    "es-module-shims": "2.8.0"
+  },
+  "devDependencies": {
+    "@angular/build": "22.3.0",
+    "@angular/cli": "22.3.0",
+    "@angular/compiler-cli": "22.3.2",
+    "@eslint/js": "9.39.5",
+    "@vitest/coverage-v8": "5.1.2",
+    "angular-eslint": "22.8.0",
+    "eslint": "9.39.5",
+    "jsdom": "31.0.1",
+    "prettier": "3.10.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2",
+    "@softarc/native-federation-orchestrator": "4.10.0"
+  }
+}

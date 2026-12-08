@@ -10,6 +10,9 @@ public interface EmisorTokens {
 
     String generarTokenSesion(UUID usuarioId, String email);
 
+    /** Token de super administrador de la plataforma: sin ruc ni rol, de corta duración. */
+    String generarTokenSuperAdmin(UUID usuarioId, String jti, Instant expiracion);
+
     String generarApiKey(UUID usuarioId, String ruc, Rol rol, String establecimiento, String puntoEmision, String jti,
             Instant expiracion);
 }

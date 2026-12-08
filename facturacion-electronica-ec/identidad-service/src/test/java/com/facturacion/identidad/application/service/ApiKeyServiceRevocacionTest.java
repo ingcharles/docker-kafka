@@ -18,6 +18,8 @@ import org.junit.jupiter.api.Test;
 import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.exception.NoEncontradoException;
+import com.facturacion.commons.paging.Orden;
+import com.facturacion.commons.paging.ResultadoPagina;
 import com.facturacion.identidad.domain.model.entity.ApiKey;
 import com.facturacion.identidad.domain.port.RevocacionApiKeysPublicador;
 import com.facturacion.identidad.domain.repository.ApiKeyRepository;
@@ -29,7 +31,7 @@ class ApiKeyServiceRevocacionTest {
     private final FakeApiKeys repositorio = new FakeApiKeys();
     private final FakePublicador publicador = new FakePublicador();
     private final ApiKeyService servicio =
-        new ApiKeyService(repositorio, null, null, null, null, null, publicador, 365);
+        new ApiKeyService(repositorio, null, null, null, null, publicador, 365);
 
     private ApiKey key(UUID dueno, String ruc, Instant vence, boolean revocada) {
         ApiKey apiKey = new ApiKey();
@@ -125,6 +127,12 @@ class ApiKeyServiceRevocacionTest {
 
         @Override
         public Uni<ApiKey> persist(ApiKey apiKey) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public Uni<ResultadoPagina<ApiKey>> findPaged(int page, int limit, UUID usuarioId, String texto, String ruc,
+                Boolean revocada, List<Orden> orden) {
             throw new UnsupportedOperationException();
         }
 

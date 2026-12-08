@@ -1,10 +1,12 @@
 package com.facturacion.inventario.infrastructure.rest;
 
 import java.net.URI;
+import java.util.Set;
 import java.util.UUID;
 
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.BeanParam;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.GET;
@@ -12,6 +14,7 @@ import jakarta.ws.rs.POST;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
@@ -26,6 +29,9 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.rest.Respuestas;
+import com.facturacion.inventario.domain.model.enums.TipoCategoria;
+import com.facturacion.inventario.domain.model.vo.FiltroCategorias;
+import com.facturacion.commons.paging.Orden;
 import com.facturacion.commons.paging.PaginaRequest;
 import com.facturacion.commons.paging.PaginadoResponse;
 import com.facturacion.commons.security.TokenPrincipal;
@@ -39,6 +45,9 @@ import com.facturacion.inventario.infrastructure.security.AccesoEmpresa;
 @Produces(MediaType.APPLICATION_JSON)
 @Tag(name = "Categorías", description = "Clasificación de ítems facturables (producto, servicio, o ambos)")
 public class CategoriaResource {
+
+    private static final Set<String> CAMPOS_ORDENABLES = Set.of("nombre", "creadoEn");
+    private static final Orden ORDEN_POR_DEFECTO = new Orden("nombre", true);
 
     private final CategoriaService categoriaService;
     private final TokenPrincipal tokenPrincipal;
@@ -57,7 +66,7 @@ public class CategoriaResource {
     @Consumes(MediaType.APPLICATION_JSON)
     @Operation(summary = "Crear una categoría", description = "Queda en la empresa (RUC) de la api-key.")
     @APIResponse(responseCode = "201", description = "Categoría creada")
-    public Uni<Response> crear(@Valid CrearCategoriaRequest request, @Context UriInfo uriInfo) {
+    public Uni<Response> crear(@NotNull @Valid CrearCategoriaRequest request, @Context UriInfo uriInfo) {
         tokenPrincipal.exigirEscritura();
         return categoriaService.crear(tokenPrincipal.getRuc(), request)
             .map(response -> {
@@ -74,7 +83,7 @@ public class CategoriaResource {
     @APIResponse(responseCode = "404", description = "Categoría no encontrada")
     public Uni<Response> actualizar(
             @Parameter(description = "Id de la categoría", required = true) @PathParam("id") UUID id,
-            @Valid ActualizarCategoriaRequest request) {
+            @NotNull @Valid ActualizarCategoriaRequest request) {
         return acceso.exigirCategoriaEscritura(id).chain(() -> categoriaService.actualizar(id, request))
             .map(response -> Respuestas.actualizado(response));
     }
@@ -92,10 +101,15 @@ public class CategoriaResource {
 
     @GET
     @Path("/categorias")
-    @Operation(summary = "Listar categorías", description = "Paginado; solo las de la empresa de la api-key.")
+    @Operation(summary = "Listar categorías", description = "Paginado y ordenable (`sort`: nombre, creadoEn); solo las de la empresa de la api-key. Filtros opcionales: tipo, activa y q (nombre o descripción).")
     @APIResponse(responseCode = "200", description = "Listado")
-    public Uni<Response> listar(@Valid @BeanParam PaginaRequest paginaRequest) {
-        return categoriaService.listarPaginado(paginaRequest.getPage(), paginaRequest.getLimit(), tokenPrincipal.getRuc())
+    @APIResponse(responseCode = "400", description = "Campo de orden no permitido")
+    public Uni<Response> listar(@Valid @BeanParam PaginaRequest paginaRequest,
+            @QueryParam("tipo") TipoCategoria tipo, @QueryParam("activa") Boolean activa,
+            @QueryParam("q") String texto) {
+        FiltroCategorias filtro = new FiltroCategorias(tokenPrincipal.getRuc(), tipo, activa, texto);
+        return categoriaService.listarPaginado(paginaRequest.getPage(), paginaRequest.getLimit(), filtro,
+                paginaRequest.ordenar(CAMPOS_ORDENABLES, ORDEN_POR_DEFECTO))
             .map((PaginadoResponse<CategoriaResponse> paged) -> Response.ok(paged).build());
     }
 }

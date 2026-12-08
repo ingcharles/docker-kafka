@@ -1,6 +1,6 @@
 # Alternativa: Native / Module Federation (mismo framework en todo)
 
-Úsala solo si shell y micros comparten framework **y** el usuario necesita compartir dependencias en runtime (una sola copia de Angular/React) o cargar rutas/componentes en vez de elementos. El generador de este skill NO crea este tipo de proyecto; la información de abajo viene de la documentación de cada herramienta y debe verificarse antes de usarla.
+Este generador ya usa Native Federation en Angular, con una sola finalidad: compartir Angular y rxjs entre el shell y los micros (cada micro sigue siendo un Web Component y se comunica por eventos `mfe:*`). Lo de abajo sirve para ir más allá: exponer rutas o componentes en vez de elementos, o usar otro framework. Verifica la información con la documentación de cada herramienta antes de usarla.
 
 ## Angular: `@angular-architects/native-federation`
 - La versión del paquete sigue la de Angular (21.x para Angular 21, 22.x para Angular 22). Existe un paquete puente `@angular-architects/native-federation-v4` para Angular 21 y 20.

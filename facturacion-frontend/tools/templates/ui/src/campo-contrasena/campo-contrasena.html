@@ -1,0 +1,47 @@
+<div class="campo-contrasena">
+  <label [for]="'pwd-' + base()">{{ etiqueta() }}</label>
+  <div class="campo-contrasena-entrada">
+    <input
+      [id]="'pwd-' + base()"
+      [attr.aria-label]="etiqueta()"
+      [type]="visible() ? 'text' : 'password'"
+      [formControl]="control()"
+      [attr.autocomplete]="autocompletar()"
+      [attr.aria-describedby]="mostrarFortaleza() ? 'pwd-' + base() + '-ayuda' : null"
+    />
+    <ui-boton [identificador]="base() + '-visibilidad'" [etiqueta]="(visible() ? 'Ocultar ' : 'Mostrar ') + etiqueta().toLowerCase()" variante="secundario" (pulsado)="alternarVisibilidad()">
+      {{ visible() ? 'Ocultar' : 'Mostrar' }}
+    </ui-boton>
+  </div>
+
+  @if (mostrarFortaleza()) {
+    <div class="fortaleza" [id]="'pwd-' + base() + '-ayuda'">
+      <div class="fortaleza-barra" role="meter" aria-label="Fortaleza de la contraseña" aria-valuemin="0" aria-valuemax="4"
+        [attr.aria-valuenow]="fortaleza().segmentos" [attr.aria-valuetext]="fortaleza().etiqueta || 'sin evaluar'">
+        @for (segmento of [1, 2, 3, 4]; track segmento) {
+          <span class="fortaleza-segmento" [class]="segmento <= fortaleza().segmentos ? 'nivel-' + fortaleza().nivel : ''"></span>
+        }
+      </div>
+      <p class="fortaleza-nivel" role="status" aria-live="polite">
+        @if (fortaleza().etiqueta) {
+          Fortaleza: <strong class="texto-{{ fortaleza().nivel }}">{{ fortaleza().etiqueta }}</strong>
+        } @else {
+          Escribe tu contraseña nueva.
+        }
+        @if (fortaleza().sugerencia) {
+          <span class="nota"> {{ fortaleza().sugerencia }}</span>
+        }
+      </p>
+      <ul class="fortaleza-requisitos">
+        @for (requisito of fortaleza().requisitos; track requisito.texto) {
+          <li [class.cumplido]="requisito.cumplido">
+            <span aria-hidden="true">{{ requisito.cumplido ? '✔' : '○' }}</span>
+            {{ requisito.texto }}
+            <span class="nota">{{ requisito.obligatorio ? '(obligatorio)' : '(recomendado)' }}</span>
+            <span class="visually-hidden">{{ requisito.cumplido ? ': cumplido' : ': pendiente' }}</span>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+</div>

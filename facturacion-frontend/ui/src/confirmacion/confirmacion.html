@@ -1,0 +1,10 @@
+<dialog #dialogo id="dlg-confirmacion" class="dialogo" aria-labelledby="dlg-confirmacion-titulo" aria-describedby="dlg-confirmacion-mensaje" (cancel)="cancelarConEscape($event)" (click)="cancelarSiPulsaFuera($event)">
+  @if (servicio.solicitud(); as solicitud) {
+    <h2 id="dlg-confirmacion-titulo">{{ solicitud.titulo }}</h2>
+    <p id="dlg-confirmacion-mensaje">{{ solicitud.mensaje }}</p>
+    <div class="acciones">
+      <ui-boton identificador="confirmacion-cancelar" [etiqueta]="solicitud.etiquetaCancelar" variante="secundario" (pulsado)="servicio.responder(false)">{{ solicitud.etiquetaCancelar }}</ui-boton>
+      <ui-boton identificador="confirmacion-aceptar" [etiqueta]="solicitud.etiquetaConfirmar" [variante]="solicitud.peligro ? 'peligro' : 'primario'" (pulsado)="servicio.responder(true)">{{ solicitud.etiquetaConfirmar }}</ui-boton>
+    </div>
+  }
+</dialog>

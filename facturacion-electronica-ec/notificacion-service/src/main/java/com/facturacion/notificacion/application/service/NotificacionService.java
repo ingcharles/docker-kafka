@@ -20,6 +20,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import com.facturacion.commons.error.LogCodificado;
 import com.facturacion.commons.exception.NoEncontradoException;
+import com.facturacion.commons.id.UuidV7;
 import com.facturacion.commons.json.SerializadorJson;
 import com.facturacion.notificacion.application.dto.NotificacionEnviadaResponse;
 import com.facturacion.notificacion.application.event.ComprobanteEventMessage;
@@ -108,7 +109,7 @@ public class NotificacionService {
             .onItem().transformToUni(existente -> {
                 NotificacionEnviada notificacion = existente != null ? existente : new NotificacionEnviada();
                 if (existente == null) {
-                    notificacion.setId(UUID.randomUUID());
+                    notificacion.setId(UuidV7.generar());
                     notificacion.setComprobanteId(evento.comprobanteId());
                     notificacion.setClaveAcceso(evento.claveAcceso());
                 }

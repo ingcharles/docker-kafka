@@ -18,7 +18,7 @@ package com.facturacion.comprobantes.domain.model.enums;
  * NO_AUTORIZADO: {@code motivo_rechazo} guardado — terminal; cubre tanto la no autorización como el rechazo en recepción del SRI (la saga sí los distingue). Se corrige emitiendo un comprobante nuevo.
  * STOCK_INSUFICIENTE: con el descuento de inventario habilitado, el orquestador no pudo reservar el stock de alguna línea; {@code motivo_rechazo} dice cuáles. Terminal: se emite un comprobante nuevo cuando haya stock.
  * NOTIFICADO: ya se envió por correo al receptor — estado terminal feliz.
- * ANULADO: fuera de alcance de esta versión (requiere el flujo de anulación formal del SRI, ver ARQUITECTURA.md) — el valor existe para no tener que migrar el enum más adelante.
+ * ANULADO: el usuario registró que el comprobante autorizado se anuló en el portal del SRI (con fecha y motivo); terminal. La anulación no se pide al SRI desde aquí.
  */
 public enum EstadoComprobante {
     BORRADOR,
@@ -43,6 +43,11 @@ public enum EstadoComprobante {
             case AUTORIZADO -> NOTIFICADO.equals(destino);
             case FIRMA_FALLIDA, NO_AUTORIZADO, NOTIFICADO, ANULADO, STOCK_INSUFICIENTE -> false;
         };
+    }
+
+    /** Solo un comprobante que el SRI autorizó (con o sin correo enviado) puede anularse. */
+    public boolean puedeAnularse() {
+        return AUTORIZADO.equals(this) || NOTIFICADO.equals(this);
     }
 
     /**

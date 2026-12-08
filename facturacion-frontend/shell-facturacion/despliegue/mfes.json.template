@@ -1,0 +1,30 @@
+{
+  "cuenta-usuario": {
+    "label": "Cuenta Usuario",
+    "tag": "micro-cuenta-usuario",
+    "permission": "cuenta-usuario:access",
+    "menu": "${URL_MICRO_CUENTA_USUARIO}/menu.json",
+    "remoteEntry": "${URL_MICRO_CUENTA_USUARIO}/remoteEntry.json"
+  },
+  "administracion-accesos": {
+    "label": "Administracion Accesos",
+    "tag": "micro-administracion-accesos",
+    "permission": "administracion-accesos:access",
+    "menu": "${URL_MICRO_ADMINISTRACION_ACCESOS}/menu.json",
+    "remoteEntry": "${URL_MICRO_ADMINISTRACION_ACCESOS}/remoteEntry.json"
+  },
+  "configuracion-empresa": {
+    "label": "Configuracion Empresa",
+    "tag": "micro-configuracion-empresa",
+    "permission": "configuracion-empresa:access",
+    "menu": "${URL_MICRO_CONFIGURACION_EMPRESA}/menu.json",
+    "remoteEntry": "${URL_MICRO_CONFIGURACION_EMPRESA}/remoteEntry.json"
+  },
+  "plantillas-correo": {
+    "label": "Plantillas Correo",
+    "tag": "micro-plantillas-correo",
+    "permission": "plantillas-correo:access",
+    "menu": "${URL_MICRO_PLANTILLAS_CORREO}/menu.json",
+    "remoteEntry": "${URL_MICRO_PLANTILLAS_CORREO}/remoteEntry.json"
+  }
+}

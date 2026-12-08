@@ -1,0 +1,22 @@
+// Componentes y casos de uso comunes de las pantallas (todos los micros listan y exportan con lo mismo).
+export { FachadaListadoPaginado } from './fachada-listado-paginado/fachada-listado-paginado';
+export type { AvanceExportacion, CargarPagina, ListadoPaginado, OpcionesListado } from './fachada-listado-paginado/fachada-listado-paginado';
+export { TablaPaginada } from './tabla-paginada/tabla-paginada';
+export type { ColumnaTabla } from './tabla-paginada/tabla-paginada';
+export { AccionesFila } from './acciones-fila/acciones-fila';
+export type { AccionTabla } from './acciones-fila/accion';
+export { MAXIMO_ACCIONES_VISIBLES, repartirAcciones } from './acciones-fila/reparto';
+export { Icono } from './icono/icono';
+export { ICONOS } from './icono/iconos';
+export type { NombreIcono } from './icono/iconos';
+export { CampoContrasena } from './campo-contrasena/campo-contrasena';
+export { Confirmacion } from './confirmacion/confirmacion';
+export { ServicioConfirmacion } from './confirmacion/servicio-confirmacion';
+export type { OpcionesConfirmacion } from './confirmacion/servicio-confirmacion';
+export { Boton } from './boton/boton';
+export type { VarianteBoton } from './boton/boton';
+export { CampoTexto } from './campo-texto/campo-texto';
+export type { TipoCampoTexto } from './campo-texto/campo-texto';
+export { Selector } from './selector/selector';
+export type { OpcionSelector } from './selector/selector';
+export { armarIdentificador, generarSufijo } from './identificador/identificador';

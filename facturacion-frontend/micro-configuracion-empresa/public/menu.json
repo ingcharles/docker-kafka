@@ -1,0 +1,7 @@
+{
+  "items": [
+    { "label": "Datos de la empresa", "path": "datos", "permission": "configuracion-empresa:read" },
+    { "label": "Establecimientos", "path": "establecimientos", "permission": "configuracion-empresa:read" },
+    { "label": "Certificado y logo", "path": "certificado", "permission": "configuracion-empresa:read" }
+  ]
+}

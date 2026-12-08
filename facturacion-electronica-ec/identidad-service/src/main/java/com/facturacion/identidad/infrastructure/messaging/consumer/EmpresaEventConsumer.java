@@ -11,6 +11,7 @@ import org.eclipse.microprofile.reactive.messaging.Incoming;
 import io.quarkus.hibernate.reactive.panache.common.WithTransaction;
 import io.smallrye.mutiny.Uni;
 
+import com.facturacion.commons.id.UuidV7;
 import com.facturacion.commons.interceptor.LogFallosMensajeria;
 import com.facturacion.identidad.application.event.EmpresaEventMessage;
 import com.facturacion.identidad.domain.model.entity.EmpresaLocal;
@@ -73,7 +74,7 @@ public class EmpresaEventConsumer {
                     return Uni.createFrom().voidItem();
                 }
                 UsuarioEmpresaRol nueva = new UsuarioEmpresaRol();
-                nueva.setId(UUID.randomUUID());
+                nueva.setId(UuidV7.generar());
                 nueva.setUsuarioId(usuarioId);
                 nueva.setRuc(evento.ruc());
                 nueva.setRol(Rol.ADMIN);

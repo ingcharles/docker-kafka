@@ -1,0 +1,82 @@
+import { Component, type OnInit, inject, signal } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { Boton, CampoTexto, ServicioConfirmacion, TablaPaginada, type AccionTabla, type ColumnaTabla } from '@facturacion-frontend/ui';
+import { FachadaCuenta } from '../../aplicacion/fachada-cuenta/fachada-cuenta';
+import { TEXTO_VIGENTE, describirAlcance, describirEstado, type ApiKey } from '../../dominio/cuenta/cuenta';
+import { EXPIRACION_POR_DEFECTO_DIAS } from '../../dominio/formularios/formularios';
+
+const FORMATO_FECHA = new Intl.DateTimeFormat('es-EC', { dateStyle: 'medium', timeZone: 'America/Guayaquil' });
+const CONFIRMAR_REVOCAR = '¿Revocar esta api-key? Las integraciones que la usan dejarán de funcionar.';
+
+// Pantalla contenedora: filtros, columnas, formulario de alta y acciones; la paginación, el orden y la exportación son comunes.
+@Component({
+  selector: 'micro-cuenta-usuario-api-keys',
+  imports: [Boton, CampoTexto, TablaPaginada, ReactiveFormsModule],
+  templateUrl: './api-keys.html',
+})
+export class ApiKeys implements OnInit {
+  protected readonly fachada = inject(FachadaCuenta);
+  private readonly confirmacion = inject(ServicioConfirmacion);
+  protected readonly texto = new FormControl('', { nonNullable: true });
+  protected readonly mostrandoFormulario = signal(false);
+  protected readonly copiada = signal(false);
+
+  protected readonly formulario = new FormGroup({
+    nombre: new FormControl('', { nonNullable: true }),
+    ruc: new FormControl('', { nonNullable: true }),
+    expiracionEnDias: new FormControl(EXPIRACION_POR_DEFECTO_DIAS, { nonNullable: true }),
+    establecimiento: new FormControl('', { nonNullable: true }),
+    puntoEmision: new FormControl('', { nonNullable: true }),
+  });
+
+  protected readonly columnas: readonly ColumnaTabla<ApiKey>[] = [
+    { titulo: 'Nombre', valor: (apiKey) => apiKey.nombre, campoOrden: 'nombre' },
+    { titulo: 'RUC', valor: (apiKey) => apiKey.ruc, campoOrden: 'ruc' },
+    { titulo: 'Rol', valor: (apiKey) => apiKey.rol },
+    { titulo: 'Alcance', valor: (apiKey) => describirAlcance(apiKey.establecimiento, apiKey.puntoEmision) },
+    { titulo: 'Creada', valor: (apiKey) => FORMATO_FECHA.format(new Date(apiKey.fechaCreacion)), campoOrden: 'fechaCreacion' },
+    { titulo: 'Vence', valor: (apiKey) => FORMATO_FECHA.format(new Date(apiKey.fechaExpiracion)), campoOrden: 'fechaExpiracion' },
+    { titulo: 'Estado', valor: (apiKey) => describirEstado(apiKey) },
+  ];
+
+  protected readonly acciones = signal<readonly AccionTabla<ApiKey>[]>([]);
+
+  ngOnInit(): void {
+    this.fachada.limpiarMensajes();
+    this.fachada.mostrarMigas(null);
+    void this.fachada.apiKeys.cargar();
+    void this.fachada.cargarPermisos().then(() => {
+      this.acciones.set(this.fachada.puedeEscribir() ? [{ etiqueta: 'Revocar', icono: 'revocar', visible: (apiKey) => describirEstado(apiKey) === TEXTO_VIGENTE, ejecutar: (apiKey) => this.revocar(apiKey) }] : []);
+    });
+  }
+
+  protected buscar(): void {
+    const q = this.texto.value.trim();
+    void this.fachada.apiKeys.aplicarFiltros(q ? { q } : {});
+  }
+
+  protected alternarFormulario(): void {
+    this.mostrandoFormulario.update((valor) => !valor);
+  }
+
+  protected async crear(): Promise<void> {
+    if (await this.fachada.crearApiKey(this.formulario.getRawValue())) {
+      this.formulario.reset({ expiracionEnDias: EXPIRACION_POR_DEFECTO_DIAS });
+      this.mostrandoFormulario.set(false);
+      this.copiada.set(false);
+    }
+  }
+
+  protected async copiarClave(valor: string): Promise<void> {
+    await navigator.clipboard.writeText(valor);
+    this.copiada.set(true);
+  }
+
+  private revocar(apiKey: ApiKey): void {
+    void this.confirmacion.confirmar({ mensaje: CONFIRMAR_REVOCAR, etiquetaConfirmar: 'Revocar', peligro: true }).then((aceptado) => {
+      if (aceptado) {
+        void this.fachada.revocarApiKey(apiKey);
+      }
+    });
+  }
+}

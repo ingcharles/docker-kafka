@@ -24,6 +24,7 @@ import io.smallrye.mutiny.Uni;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
+import com.facturacion.commons.paging.Orden;
 import com.facturacion.commons.paging.ResultadoPagina;
 import com.facturacion.orquestacion.application.event.ComprobanteEventMessage;
 import com.facturacion.orquestacion.application.event.ComprobanteFirmadoEventMessage;
@@ -33,6 +34,7 @@ import com.facturacion.orquestacion.application.event.StockEventMessage;
 import com.facturacion.orquestacion.domain.model.entity.InstanciaSaga;
 import com.facturacion.orquestacion.domain.model.entity.PasoSaga;
 import com.facturacion.orquestacion.domain.model.enums.EstadoSaga;
+import com.facturacion.orquestacion.domain.model.vo.FiltroSagas;
 import com.facturacion.orquestacion.domain.port.EventoSaliente;
 import com.facturacion.orquestacion.domain.port.EventosSalientes;
 import com.facturacion.orquestacion.domain.port.MensajesProcesados;
@@ -307,9 +309,9 @@ class SagaInventarioTest {
         }
 
         @Override
-        public Uni<ResultadoPagina<InstanciaSaga>> findPaged(int page, int limit, EstadoSaga state, String empresaRuc) {
+        public Uni<ResultadoPagina<InstanciaSaga>> findPaged(int page, int limit, FiltroSagas filtro, List<Orden> orden) {
             List<InstanciaSaga> items = datos.values().stream()
-                .filter(saga -> Objects.equals(saga.getState(), state) && (empresaRuc == null || empresaRuc.equals(saga.getEmpresaRuc())))
+                .filter(saga -> Objects.equals(saga.getState(), filtro.estado()) && (filtro.empresaRuc() == null || filtro.empresaRuc().equals(saga.getEmpresaRuc())))
                 .limit(limit).toList();
             return Uni.createFrom().item(new ResultadoPagina<>(items, items.size()));
         }

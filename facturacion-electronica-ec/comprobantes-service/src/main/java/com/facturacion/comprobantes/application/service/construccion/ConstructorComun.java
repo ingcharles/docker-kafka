@@ -4,7 +4,6 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.format.DateTimeParseException;
 import java.util.List;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -12,6 +11,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 import com.facturacion.commons.exception.ErrorNegocioException;
+import com.facturacion.commons.id.UuidV7;
 import com.facturacion.commons.time.FechasSri;
 import com.facturacion.comprobantes.application.dto.CampoAdicionalRequest;
 import com.facturacion.comprobantes.application.dto.EmpresaRequest;
@@ -53,7 +53,7 @@ public class ConstructorComun {
             ambiente, empresa.getEstablecimiento(), empresa.getPuntoEmision(), secuencial);
 
         Comprobante comprobante = new Comprobante();
-        comprobante.setId(UUID.randomUUID());
+        comprobante.setId(UuidV7.generar());
         comprobante.setTipoComprobante(tipo);
         comprobante.setClaveAcceso(claveAcceso);
         comprobante.setAmbiente(ambiente);
