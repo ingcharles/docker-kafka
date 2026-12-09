@@ -1,35 +1,41 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { LIMITE_MAXIMO } from '@facturacion-frontend/comun';
+import { LIMITE_MAXIMO, obtenerMensajeDeError } from '@facturacion-frontend/comun';
 import { FachadaListadoPaginado } from '@facturacion-frontend/ui';
-import type { EfectoPermiso, Excepcion, FiltroMiembros, Miembro, NuevoMiembro, Permiso } from '../../dominio/accesos/accesos';
-import { validarNuevoMiembro, validarPermiso, validarRuc } from '../../dominio/formularios/formularios';
+import type {
+  AlcanceMiembro, EfectoPermiso, EstablecimientoEmpresa, Excepcion, FiltroMiembros, Miembro, NuevoMiembro, Permiso, PuntoEmisionEmpresa,
+} from '../../dominio/accesos/accesos';
+import { validarAcceso, validarNuevoMiembro, validarPermiso, validarRuc } from '../../dominio/formularios/formularios';
 import { EstadoAcciones } from '../estado-acciones/estado-acciones';
-import { REPOSITORIO_CATALOGO, REPOSITORIO_EXCEPCIONES, REPOSITORIO_MIEMBROS } from '../puertos';
+import { REPOSITORIO_CATALOGO, REPOSITORIO_EXCEPCIONES, REPOSITORIO_MIEMBROS, REPOSITORIO_SEDES } from '../puertos';
 
 const ORDEN_MIEMBROS = 'email,asc';
 const ORDEN_EXCEPCIONES = 'permiso,asc';
 const ORDEN_PERMISOS = 'codigo,asc';
 
-export const AVISO_MIEMBRO_AGREGADO = 'Persona agregada a la empresa.';
-export const AVISO_ROL_CAMBIADO = 'Rol actualizado; sus api-keys vigentes se revocaron.';
-export const AVISO_MIEMBRO_REVOCADO = 'Se quitó el acceso de la persona.';
+export const AVISO_MIEMBRO_AGREGADO = 'Usuario agregado a la empresa.';
+export const AVISO_ACCESO_CAMBIADO = 'Rol y alcance actualizados; sus api-keys vigentes se revocaron.';
+export const AVISO_MIEMBRO_REVOCADO = 'Se quitó el acceso del usuario.';
 export const AVISO_EXCEPCION_GUARDADA = 'Excepción guardada.';
-export const AVISO_EXCEPCION_QUITADA = 'Excepción quitada: la persona vuelve a lo que da su rol.';
+export const AVISO_EXCEPCION_QUITADA = 'Excepción quitada: el usuario vuelve a lo que da su rol.';
 
 export const ERROR_SIN_EMPRESA_ACTIVA = 'No hay una empresa activa. Elige una en la barra superior.';
 
-// Caso de uso "personas de una empresa y sus excepciones". Un ADMIN elige su empresa (RUC), ve a las personas con
+// Caso de uso "usuarios de una empresa y sus excepciones". Un ADMIN elige su empresa (RUC), ve a los usuarios con
 // acceso y, por cada una, los permisos que se le agregan o quitan sobre su rol. Los listados los corta la API.
 @Injectable()
-export class FachadaPersonas extends EstadoAcciones {
+export class FachadaUsuarios extends EstadoAcciones {
   private readonly repositorioMiembros = inject(REPOSITORIO_MIEMBROS);
   private readonly repositorioExcepciones = inject(REPOSITORIO_EXCEPCIONES);
   private readonly repositorioCatalogo = inject(REPOSITORIO_CATALOGO);
+  private readonly repositorioSedes = inject(REPOSITORIO_SEDES);
 
   readonly ruc = signal('');
   readonly seleccionada = signal<Miembro | null>(null);
   /** Permisos que se pueden elegir al crear una excepción (el catálogo, ordenado por código). */
   readonly permisosDisponibles = signal<readonly Permiso[]>([]);
+  /** Establecimientos y puntos de emisión que se pueden elegir como alcance de un usuario. */
+  readonly establecimientos = signal<readonly EstablecimientoEmpresa[]>([]);
+  readonly puntos = signal<readonly PuntoEmisionEmpresa[]>([]);
 
   readonly miembros = new FachadaListadoPaginado<Miembro, FiltroMiembros>(
     (consulta, filtros) => this.repositorioMiembros.listar(this.ruc(), consulta, filtros),
@@ -49,7 +55,7 @@ export class FachadaPersonas extends EstadoAcciones {
     return ruc ? this.elegirEmpresa(ruc) : this.fallar([ERROR_SIN_EMPRESA_ACTIVA]);
   }
 
-  /** Fija la empresa con la que se trabaja y carga sus personas; con un RUC inválido avisa y no llama a la API. */
+  /** Fija la empresa con la que se trabaja y carga sus usuarios; con un RUC inválido avisa y no llama a la API. */
   async elegirEmpresa(ruc: string): Promise<boolean> {
     const errores = validarRuc(ruc);
     if (errores.length > 0) {
@@ -58,6 +64,8 @@ export class FachadaPersonas extends EstadoAcciones {
     this.limpiarMensajes();
     this.ruc.set(ruc.trim());
     this.seleccionada.set(null);
+    this.establecimientos.set([]);
+    this.puntos.set([]);
     await this.miembros.cargar();
     return this.miembros.error() === undefined;
   }
@@ -73,9 +81,14 @@ export class FachadaPersonas extends EstadoAcciones {
     });
   }
 
-  cambiarRol(miembro: Miembro, rol: string): Promise<boolean> {
-    return this.ejecutar(AVISO_ROL_CAMBIADO, async () => {
-      await this.repositorioMiembros.cambiarRol(this.ruc(), miembro.usuarioId, rol);
+  /** Cambia el rol y el alcance del usuario; la API reemplaza los dos a la vez, por eso siempre van juntos. */
+  async cambiarAcceso(miembro: Miembro, rol: string, alcance: AlcanceMiembro): Promise<boolean> {
+    const errores = validarAcceso(rol, alcance);
+    if (errores.length > 0) {
+      return this.fallar(errores);
+    }
+    return this.ejecutar(AVISO_ACCESO_CAMBIADO, async () => {
+      await this.repositorioMiembros.cambiarAcceso(this.ruc(), miembro.usuarioId, rol, alcance);
       await this.miembros.cargar(this.miembros.pagina()?.page);
     });
   }
@@ -88,6 +101,33 @@ export class FachadaPersonas extends EstadoAcciones {
       }
       await this.miembros.cargar(this.miembros.pagina()?.page);
     });
+  }
+
+  /** Trae los establecimientos de la empresa una sola vez, para elegir el alcance. */
+  async cargarEstablecimientos(): Promise<void> {
+    if (this.establecimientos().length > 0) {
+      return;
+    }
+    try {
+      this.establecimientos.set(await this.repositorioSedes.listarEstablecimientos());
+    } catch (error) {
+      this.errorAccion.set(obtenerMensajeDeError(error));
+    }
+  }
+
+  /** Trae los puntos de emisión del establecimiento con ese código; sin código (todos) no hay puntos que elegir. */
+  async cargarPuntos(codigoEstablecimiento: string): Promise<void> {
+    const establecimiento = this.establecimientos().find((candidato) => candidato.codigo === codigoEstablecimiento);
+    if (establecimiento === undefined) {
+      this.puntos.set([]);
+      return;
+    }
+    try {
+      this.puntos.set(await this.repositorioSedes.listarPuntos(establecimiento.id));
+    } catch (error) {
+      this.puntos.set([]);
+      this.errorAccion.set(obtenerMensajeDeError(error));
+    }
   }
 
   async verExcepciones(miembro: Miembro): Promise<void> {

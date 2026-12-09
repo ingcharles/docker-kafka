@@ -2,10 +2,10 @@
 // cortan por página y límite como lo hace el servidor.
 import { crearErrorApi, type ConsultaPagina, type Pagina } from '@facturacion-frontend/comun';
 import type {
-  DatosModulo, DatosOpcion, EfectoPermiso, Excepcion, FiltroMiembros, FiltroModulos, FiltroPermisosDeRol, Miembro, ModuloMenu,
-  NuevoMiembro, OpcionMenu, Permiso, PermisoDeRol, Rol,
+  AlcanceMiembro, DatosModulo, DatosOpcion, EfectoPermiso, EstablecimientoEmpresa, Excepcion, FiltroMiembros, FiltroModulos, FiltroPermisosDeRol, Miembro, ModuloMenu,
+  NuevoMiembro, OpcionMenu, Permiso, PermisoDeRol, PuntoEmisionEmpresa, Rol,
 } from '../dominio/accesos/accesos';
-import type { RepositorioCatalogo, RepositorioExcepciones, RepositorioMenu, RepositorioMiembros, Shell } from './puertos';
+import type { RepositorioCatalogo, RepositorioExcepciones, RepositorioMenu, RepositorioMiembros, RepositorioSedes, Shell } from './puertos';
 
 const ESTADO_NO_ENCONTRADO = 404;
 const ESTADO_PROHIBIDO = 403;
@@ -24,7 +24,7 @@ function cortar<T>(todas: readonly T[], consulta: ConsultaPagina): Pagina<T> {
 export class RepositorioMiembrosEnMemoria implements RepositorioMiembros {
   readonly consultas: { ruc: string; consulta: ConsultaPagina; filtros: FiltroMiembros }[] = [];
   readonly agregados: NuevoMiembro[] = [];
-  readonly cambios: { usuarioId: string; rol: string }[] = [];
+  readonly cambios: { usuarioId: string; rol: string; alcance: AlcanceMiembro }[] = [];
   readonly revocados: string[] = [];
   private miembros: Miembro[];
   constructor(miembros: readonly Miembro[] = []) {
@@ -39,13 +39,27 @@ export class RepositorioMiembrosEnMemoria implements RepositorioMiembros {
     this.agregados.push(datos);
     this.miembros.push({ usuarioId: `u-${this.miembros.length + 1}`, email: datos.email, nombres: '', apellidos: '', rol: datos.rol });
   }
-  async cambiarRol(_ruc: string, usuarioId: string, rol: string): Promise<void> {
-    this.cambios.push({ usuarioId, rol });
-    this.miembros = this.miembros.map((miembro) => (miembro.usuarioId === usuarioId ? { ...miembro, rol } : miembro));
+  async cambiarAcceso(_ruc: string, usuarioId: string, rol: string, alcance: AlcanceMiembro): Promise<void> {
+    this.cambios.push({ usuarioId, rol, alcance });
+    const { establecimiento, puntoEmision } = alcance;
+    this.miembros = this.miembros.map((miembro) => (miembro.usuarioId === usuarioId ? { ...miembro, rol, establecimiento: establecimiento || null, puntoEmision: puntoEmision || null } : miembro));
   }
   async revocar(_ruc: string, usuarioId: string): Promise<void> {
     this.revocados.push(usuarioId);
     this.miembros = this.miembros.filter((miembro) => miembro.usuarioId !== usuarioId);
+  }
+}
+
+export class RepositorioSedesEnMemoria implements RepositorioSedes {
+  constructor(
+    private readonly establecimientos: readonly EstablecimientoEmpresa[] = [],
+    private readonly puntos: Readonly<Record<string, readonly PuntoEmisionEmpresa[]>> = {},
+  ) {}
+  async listarEstablecimientos(): Promise<readonly EstablecimientoEmpresa[]> {
+    return this.establecimientos;
+  }
+  async listarPuntos(establecimientoId: string): Promise<readonly PuntoEmisionEmpresa[]> {
+    return this.puntos[establecimientoId] ?? [];
   }
 }
 
@@ -64,7 +78,7 @@ export class RepositorioExcepcionesEnMemoria implements RepositorioExcepciones {
   }
   async quitar(_ruc: string, _usuarioId: string, permiso: string): Promise<void> {
     if (!this.excepciones.some((e) => e.permiso === permiso)) {
-      throw crearErrorApi(ESTADO_NO_ENCONTRADO, { codigo: 'IDE-404-010', mensaje: `La persona no tiene una excepción para el permiso ${permiso}` });
+      throw crearErrorApi(ESTADO_NO_ENCONTRADO, { codigo: 'IDE-404-010', mensaje: `El usuario no tiene una excepción para el permiso ${permiso}` });
     }
     this.excepciones = this.excepciones.filter((e) => e.permiso !== permiso);
   }

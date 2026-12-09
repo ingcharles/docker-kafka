@@ -23,13 +23,15 @@
 }
 
 @if (mostrandoFormulario()) {
-  <form class="formulario" id="frm-api-keys-formulario" aria-label="Nueva api-key" [formGroup]="formulario" (submit)="$event.preventDefault(); crear()">
+  <form class="formulario formulario-rejilla" id="frm-api-keys-formulario" aria-label="Nueva api-key" [formGroup]="formulario" (submit)="$event.preventDefault(); crear()">
     <ui-campo-texto identificador="api-keys-nombre" etiqueta="Nombre" formControlName="nombre" />
     <ui-campo-texto identificador="api-keys-ruc" etiqueta="RUC de la empresa" modoEntrada="numeric" [maximoCaracteres]="13" formControlName="ruc" />
     <ui-campo-texto identificador="api-keys-expiracion" etiqueta="Expira en (días; 0 = no expira)" tipo="number" formControlName="expiracionEnDias" />
     <ui-campo-texto identificador="api-keys-establecimiento" etiqueta="Establecimiento (opcional)" modoEntrada="numeric" [maximoCaracteres]="3" marcador="001" formControlName="establecimiento" />
     <ui-campo-texto identificador="api-keys-punto-emision" etiqueta="Punto de emisión (opcional)" modoEntrada="numeric" [maximoCaracteres]="3" marcador="001" formControlName="puntoEmision" />
-    <ui-boton identificador="api-keys-crear" etiqueta="Crear api-key" tipo="submit" [deshabilitado]="fachada.ocupado()">Crear api-key</ui-boton>
+    <div class="acciones">
+      <ui-boton identificador="api-keys-crear" etiqueta="Crear api-key" tipo="submit" [deshabilitado]="fachada.ocupado()">Crear api-key</ui-boton>
+    </div>
   </form>
 }
 

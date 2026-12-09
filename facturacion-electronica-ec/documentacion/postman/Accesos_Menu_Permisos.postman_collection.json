@@ -1,6 +1,6 @@
 {
   "info" : {
-    "description" : "Complemento de las otras colecciones; mismo entorno Local. 1.x usa la sesión y el token web de la empresa (variable apikey). 3.x exige que el correo esté en SUPER_ADMIN_EMAILS. 4.x exige ADMIN y una segunda persona en la empresa (usuario_id) para ver el 403 de un permiso denegado.",
+    "description" : "Complemento de las otras colecciones; mismo entorno Local. 1.x usa la sesión y el token web de la empresa (variable apikey). 3.x exige que el correo esté en SUPER_ADMIN_EMAILS. 4.x exige ADMIN y un segundo usuario en la empresa (usuario_id) para ver el 403 de un permiso denegado.",
     "name" : "Accesos, menú y permisos del token web",
     "schema" : "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
@@ -107,7 +107,7 @@
               }
             }
           ],
-          "name" : "1.3 Menú de la persona en la empresa",
+          "name" : "1.3 Menú del usuario en la empresa",
           "request" : {
             "auth" : {
               "bearer" : [
@@ -689,7 +689,7 @@
               }
             }
           ],
-          "name" : "4.1 Miembros de la empresa (elegir usuario_id de una persona que no sea ADMIN)",
+          "name" : "4.1 Miembros de la empresa (elegir usuario_id de un usuario que no sea ADMIN)",
           "request" : {
             "auth" : {
               "bearer" : [
@@ -738,7 +738,7 @@
               }
             }
           ],
-          "name" : "4.2 Denegar inventario:write a esa persona",
+          "name" : "4.2 Denegar inventario:write a ese usuario",
           "request" : {
             "auth" : {
               "bearer" : [
@@ -789,7 +789,7 @@
               }
             }
           ],
-          "name" : "4.3 Excepciones de esa persona",
+          "name" : "4.3 Excepciones de ese usuario",
           "request" : {
             "auth" : {
               "bearer" : [
@@ -841,7 +841,7 @@
               }
             }
           ],
-          "name" : "4.4 Con el token web DE ESA PERSONA (1.1 y 1.2 con su cuenta): crear un ítem da 403 GEN-403-007",
+          "name" : "4.4 Con el token web DE ESE USUARIO (1.1 y 1.2 con su cuenta): crear un ítem da 403 GEN-403-007",
           "request" : {
             "auth" : {
               "bearer" : [
@@ -857,7 +857,7 @@
               "mode" : "raw",
               "raw" : "{\n  \"ruc\": \"{{ruc}}\",\n  \"tipo\": \"SERVICIO\",\n  \"codigoPrincipal\": \"PRUEBA-PERMISO\",\n  \"descripcion\": \"Prueba de permiso\",\n  \"precioUnitario\": 1.00,\n  \"codigoPorcentajeIva\": \"4\"\n}"
             },
-            "description" : "Solo el token web lleva perms. Con una api-key de la misma persona la creación sigue permitida por su rol: así las integraciones que emiten no cambian.",
+            "description" : "Solo el token web lleva perms. Con una api-key del mismo usuario la creación sigue permitida por su rol: así las integraciones que emiten no cambian.",
             "header" : [
               {
                 "key" : "Content-Type",

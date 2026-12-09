@@ -1,0 +1,84 @@
+@if (fachada.aviso(); as aviso) {
+  <p class="exito" role="status">{{ aviso }}</p>
+}
+@if (fachada.errorAccion(); as error) {
+  <p class="alerta" role="alert">{{ error }}</p>
+}
+
+<p class="nota">Empresa activa: <strong>{{ fachada.ruc() || "ninguna" }}</strong>. Para trabajar con otra, cámbiala en la barra superior.</p>
+
+@if (fachada.ruc()) {
+  @if (fachada.puedeEscribir()) {
+    <div class="acciones">
+      <ui-boton identificador="usuarios-agregar" [etiqueta]="mostrandoAlta() ? 'Cancelar el alta de un usuario' : 'Agregar un usuario'" (pulsado)="alternarAlta()">{{ mostrandoAlta() ? 'Cancelar' : 'Agregar usuario' }}</ui-boton>
+    </div>
+  }
+
+  @if (mostrandoAlta()) {
+    <form class="formulario formulario-rejilla" id="frm-usuarios-alta" aria-label="Agregar un usuario" [formGroup]="nuevo" (submit)="$event.preventDefault(); agregar()">
+      <ui-campo-texto identificador="usuarios-alta-correo" etiqueta="Correo (el usuario ya debe tener cuenta)" tipo="email" formControlName="email" />
+      <ui-selector identificador="usuarios-alta-rol" etiqueta="Rol" [opciones]="opcionesRol" formControlName="rol" />
+      <div class="acciones">
+        <ui-boton identificador="usuarios-alta-guardar" etiqueta="Agregar el usuario" tipo="submit" [deshabilitado]="fachada.ocupado()">Agregar</ui-boton>
+      </div>
+    </form>
+  }
+
+  @if (cambiando(); as miembro) {
+    <form class="formulario formulario-rejilla" id="frm-usuarios-cambio-acceso" aria-label="Cambiar el rol y el alcance" [formGroup]="cambioAcceso" (submit)="$event.preventDefault(); confirmarCambioAcceso()">
+      <p>Rol y alcance de <strong>{{ miembro.email }}</strong>. El alcance limita en qué establecimiento y punto de emisión puede emitir; sin elegir, puede en todos. Sus api-keys vigentes se revocarán.</p>
+      <ui-selector identificador="usuarios-cambio-rol-selector" etiqueta="Rol" [opciones]="opcionesRol" formControlName="rol" />
+      <ui-selector identificador="usuarios-cambio-establecimiento" etiqueta="Establecimiento" [marcador]="textoSinRestriccion" [opciones]="opcionesEstablecimiento()" formControlName="establecimiento" />
+      <ui-selector identificador="usuarios-cambio-punto" etiqueta="Punto de emisión" [marcador]="textoTodosLosPuntos" [opciones]="opcionesPunto()" formControlName="puntoEmision" />
+      <div class="acciones">
+        <ui-boton identificador="usuarios-cambio-acceso-guardar" etiqueta="Guardar el rol y el alcance" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar</ui-boton>
+        <ui-boton identificador="usuarios-cambio-acceso-cancelar" etiqueta="Cancelar el cambio de rol y alcance" variante="secundario" (pulsado)="cambiando.set(null)">Cancelar</ui-boton>
+      </div>
+    </form>
+  }
+
+  <form class="filtros" id="frm-usuarios-filtros" aria-label="Buscar usuarios" (submit)="$event.preventDefault(); buscar()" role="search">
+    <ui-campo-texto identificador="usuarios-buscar" etiqueta="Buscar por correo o nombre" tipo="search" [formControl]="texto" />
+    <ui-boton identificador="usuarios-buscar-boton" etiqueta="Buscar usuarios" tipo="submit">Buscar</ui-boton>
+  </form>
+
+  <ui-tabla-paginada
+    identificador="usuarios-tabla"
+    titulo="Usuarios con acceso"
+    nombreArchivo="usuarios"
+    textoVacio="No hay usuarios con ese criterio."
+    [fachada]="fachada.miembros"
+    [columnas]="columnas"
+    [acciones]="acciones()"
+  />
+
+  @if (fachada.seleccionada(); as usuario) {
+    <section id="sec-usuarios-excepciones" aria-label="Excepciones de permisos">
+      <h2>Permisos de {{ usuario.email }}</h2>
+      <p class="nota">Lo que da su rol ({{ usuario.rol }}) más o menos lo que se indique aquí.</p>
+
+      @if (fachada.puedeEscribir()) {
+        <form class="formulario formulario-rejilla" id="frm-usuarios-excepcion-formulario" aria-label="Nueva excepción" [formGroup]="excepcion" (submit)="$event.preventDefault(); guardarExcepcion()">
+          <ui-selector identificador="usuarios-excepcion-permiso" etiqueta="Permiso" marcador="Elige un permiso…" [opciones]="opcionesPermiso()" formControlName="permiso" />
+          <ui-selector identificador="usuarios-excepcion-efecto" etiqueta="Qué hacer" [opciones]="opcionesEfecto" formControlName="efecto" />
+          <div class="acciones">
+            <ui-boton identificador="usuarios-excepcion-guardar" etiqueta="Guardar la excepción" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar excepción</ui-boton>
+          </div>
+        </form>
+      }
+
+      <ui-tabla-paginada
+        identificador="usuarios-excepciones-tabla"
+        titulo="Excepciones"
+        nombreArchivo="excepciones"
+        textoVacio="Este usuario no tiene excepciones: tiene exactamente lo que da su rol."
+        [fachada]="fachada.excepciones"
+        [columnas]="columnasExcepciones"
+        [acciones]="accionesExcepciones()"
+      />
+      <div class="acciones">
+        <ui-boton identificador="usuarios-excepciones-cerrar" etiqueta="Cerrar los permisos del usuario" variante="secundario" (pulsado)="fachada.cerrarExcepciones()">Cerrar</ui-boton>
+      </div>
+    </section>
+  }
+}

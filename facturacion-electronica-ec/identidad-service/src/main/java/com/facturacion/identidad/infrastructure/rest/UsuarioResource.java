@@ -218,6 +218,7 @@ public Uni<Response> actualizarPerfil(@NotNull @Valid ActualizarPerfilRequest re
     @Autenticado
     @SecurityRequirement(name = "token")
     @Operation(summary = "Menú y permisos del usuario autenticado", description = "Sin ruc: lo de su cuenta. Con ruc: se suman los permisos de su rol en esa empresa y sus excepciones.")
+    @APIResponse(responseCode = "200", description = "Menú por módulo y permisos efectivos")
     @APIResponse(responseCode = "403", description = "El usuario no está asociado al ruc indicado")
     public Uni<MenuResponse> obtenerMenu(@Parameter(description = "RUC de la empresa (opcional)") @QueryParam("ruc") String ruc) {
         return menuService.obtener(sesionActual.getUsuarioId(), ruc);

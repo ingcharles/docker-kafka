@@ -5,7 +5,7 @@ Ambos en la rama `facturacion_api_manager_01_12_2026`. Las notas de memoria de C
 
 ## 0. Para retomar (estado al 2026-12-08, noche)
 
-Rama `facturacion_integracion_frontend_07_12_2026`. El último commit es `78c4a91`; **todo lo de esta lista está sin commitear** (unos 80 archivos entre backend, frontend y documentación).
+Rama `facturacion_integracion_frontend_07_12_2026`. Lo de esta lista quedó en los commits `075c54b` (permisos en el token web, OpenAPI tipado, micro de clientes, agente de retención/RIMPE) y `eda15b8`; lo posterior (2026-12-09) está en el árbol de trabajo hasta el siguiente commit.
 
 ### 0.1 Hecho y verificado solo con pruebas (sin servicios levantados)
 
@@ -13,15 +13,18 @@ Rama `facturacion_integracion_frontend_07_12_2026`. El último commit es `78c4a9
 |---|---|---|
 | Agente de retención y régimen RIMPE en la empresa | firma V13 (`empresa.agente_retencion`, `regimen_rimpe`), DTOs, *Datos de la empresa* y leyendas en *Nueva factura* | `mvn package`; lint, pruebas y build de los 2 micros |
 | Permisos en el token web | claim `perms` (identidad), `@PermisoDeModulo` en 11 recursos, `ApiKeyAuthFilter` exige `<modulo>:write` al escribir → 403 `GEN-403-007`. Las api-keys no llevan `perms` y siguen igual (la emisión al SRI no cambia) | pruebas unitarias (ARQUITECTURA.md §8) |
-| OpenAPI (B11) | GET tipados (`Uni<T>`) y esquema de la respuesta de cada escritura en los 7 servicios | documentos en `target/openapi` |
+| OpenAPI (B11) | GET tipados (`Uni<T>`) y esquema de la respuesta de cada escritura en los 7 servicios | documentos en `target/openapi` | Completado el 2026-12-09: `ApiKeyResponse`, `MenuResponse`, `ModuloMenuResponse`, `OpcionMenuResponse` (identidad) y `PlantillaPorDefectoResponse`, `VariablePlantillaResponse` (notificación) ya salen en el documento. Causa: SmallRye no deduce el 200 de un método que declara solo `@APIResponse` de error (400, 403); hay que declarar también el 200 |
 | Limpieza de `limite_uso` | `PurgaLimites` (commons), cada hora (`LIMITES_PURGA_CADA`), log `GEN-202` | `PurgaLimitesTest` |
 | Colección Postman | `documentacion/postman/Accesos_Menu_Permisos.postman_collection.json` (token web con `perms`, menú, roles, CRUD de módulos y opciones, DENEGAR → 403) | JSON válido; no ejecutada |
 | `micro-clientes` (4208, `/clientes`) | listado con filtros, alta, edición, activar/desactivar; menú en identidad V22 | lint, 12 pruebas y build; el shell lo sirve |
+| `micro-reportes` (4209, `/reportes`) | una pantalla para los 12 reportes (ventas, ventas netas, por cliente, por producto, por forma de pago, por establecimiento, observados, impuestos, retenciones, valoración, movimientos y salidas); menú en identidad V24 | lint, pruebas y build; sin probar con datos reales |
+| Vocabulario «usuario» | la persona con cuenta es un *usuario* en pantallas, textos de la API y comentarios; la ruta de *Usuarios y permisos* y los textos de roles/tablas pasaron a V23 de identidad. «Persona» queda solo para persona natural o jurídica del SRI | pruebas del frontend; V23 aplicada |
+| Formularios en rejilla | `.formulario-rejilla` de `ui`: filas de dos columnas 6 y 6 (una en pantallas angostas); los micros ya no la redefinen | build; sin ver en navegador |
 | Validación de identificación compartida | `comun/src/identificacion.ts` (antes en emisión) | pruebas de `comun` y de emisión |
 
 Regresión: `mvn -B install` de los 8 módulos, **638 pruebas, 0 fallos**.
 
-### 0.2 Bloqueo: Docker no arranca en este equipo
+### 0.2 Si Docker no arranca (pasó en otro equipo; en el de 2026-12-09 funciona)
 
 Docker Desktop abre, pero el motor no sube: la virtualización está apagada en el firmware (`(Get-CimInstance Win32_Processor).VirtualizationFirmwareEnabled` → `False`) y WSL2 falla con `HCS_E_HYPERV_NOT_INSTALLED`. Antes de seguir:
 
@@ -38,18 +41,19 @@ Docker Desktop abre, pero el motor no sube: la virtualización está apagada en 
 2. **Probar, en este orden**:
    1. Emisión por api-key hasta `NOTIFICADO`: que nada se haya roto.
    2. *Nueva factura* desde el navegador, con la empresa marcada como agente de retención y RIMPE (leyendas en pantalla y en el RIDE).
-   3. Una persona con DENEGAR `inventario:write` recibe 403 `GEN-403-007` al crear un ítem (colección Postman, carpeta 4). Quitar la excepción después.
+   3. Un usuario con DENEGAR `inventario:write` recibe 403 `GEN-403-007` al crear un ítem (colección Postman, carpeta 4). Quitar la excepción después.
    4. `micro-clientes` con `clientes:write` y con solo lectura.
    5. inventario y consulta de comprobantes en el navegador (sección 8).
    - Ojo: "Reenviar correo" envía un correo real; avisar antes de usarlo.
 3. **Commit** de lo probado, cuando el usuario lo pida.
 4. **Lo siguiente por construir**:
-   - `micro-reportes`: ventas, impuestos, retenciones y resumen; la API ya existe (`/reportes/...`).
    - `micro-catalogos-sri`: catálogos con el token de plataforma (super admin).
-   - Autocompletar el comprador desde clientes en *Nueva factura*.
-   - Pantalla de asociar usuario ↔ establecimiento ↔ punto de emisión.
-   - OpenAPI: faltan en el documento `ApiKeyResponse`, `MenuResponse`, `ModuloMenuResponse` y `OpcionMenuResponse` (identidad; sus métodos ya devuelven el tipo, hay que ver por qué SmallRye no los incluye) y `PlantillaPorDefectoResponse` y `VariablePlantillaResponse` (notificación).
-   - Contabilidad: Fase 0 (sección 9).
+   - `micro-operaciones-sri`: comprobantes atascados o rechazados y reenvío de notificaciones fallidas (ver PLAN_FRONTEND, tabla de micros).
+   - Reportes: mostrar `valorTotal` en la valoración del inventario (la API lo devuelve junto a la página; hoy la pantalla solo lista los ítems).
+   - Usuarios: pedir el alcance (establecimiento y punto) también al agregar un usuario; hoy solo se fija al cambiar su rol (la API del alta ya lo acepta).
+   - `npm start` no recompila `comun`: tras cambiar `comun/src` hay que correr `npm run build` en `comun` (los micros lo consumen desde `comun/dist`). Decidir si `start` lo hace solo.
+   - CORS en desarrollo: `CORS_ORIGINS` solo admite 4200, 3000 y 5173. Un micro abierto solo en su puerto (`dev:solo`, 4201–4209) recibe `403 CORS Rejected - Invalid origin`; dentro del shell (4200) no hay problema. Ampliar la lista solo si se va a usar `dev:solo` contra los servicios.
+   - Contabilidad: la Fase 0 está escrita y probada con pruebas unitarias (sección 9); falta correrla contra Kafka y Postgres reales y la Fase 1 (`contabilidad-service`), que espera las preguntas al dueño del producto.
 
 ## 1. Cómo retomar en otra computadora
 
@@ -123,7 +127,6 @@ bash docker-kafka/wso2/scripts/exponer-servicios-k3s.sh &        # y reconfigura
 Detalle en `documentacion/AUDITORIA_15_FACTORES_SOLID.md`.
 - **A5** (construir una sola vez y promover el digest entre ambientes): descartado; cada ambiente construye.
 - OpenTelemetry (necesita un colector).
-- `MensajeRevocacion` lanza `IllegalArgumentException` por un mensaje de Kafka inválido; la regla del proyecto pide `ErrorNegocioException` y su prueba espera la excepción de Java. **Preguntar antes de cambiarlo.**
 - El formateo de montos se repite en 4 clases con criterios distintos de `null`: unificarlo cambia lo que muestran el RIDE y los correos.
 - Nombres con abreviaturas que reflejan etiquetas del SRI (`docSustento`, `impuestosDocSustento`…): no se renombraron.
 
@@ -135,7 +138,7 @@ Detalle en `documentacion/AUDITORIA_15_FACTORES_SOLID.md`.
 
 ## 6. Frontend
 
-Rama `facturacion_integracion_frontend_07_12_2026`. Lo no probado está en la sección 8. El estado más reciente y el orden para retomar están en la sección 0. Plan, decisiones y pendientes en [`PLAN_FRONTEND.md`](PLAN_FRONTEND.md) (secciones 11 y "Hecho (2026-12-08)"). Lo más cercano: probar en el navegador inventario, emisión y consulta contra los servicios levantados. `agenteRetencion` y `regimenRimpe` ya están en la empresa (firma V13) y en las pantallas de datos de la empresa y de factura, sin probar en el navegador. El token web lleva `perms` y los servicios exigen `<modulo>:write` al escribir (ARQUITECTURA.md, sección 8); probado con pruebas unitarias, falta probarlo con los servicios levantados (una persona con DENEGAR `inventario:write` debe recibir 403 `GEN-403-007` al crear un ítem, y la emisión por api-key debe seguir igual).
+Rama `facturacion_integracion_frontend_07_12_2026`. Lo no probado está en la sección 8. El estado más reciente y el orden para retomar están en la sección 0. Plan, decisiones y pendientes en [`PLAN_FRONTEND.md`](PLAN_FRONTEND.md) (secciones 11 y "Hecho (2026-12-08)"). Lo más cercano: probar en el navegador inventario, emisión y consulta contra los servicios levantados. `agenteRetencion` y `regimenRimpe` ya están en la empresa (firma V13) y en las pantallas de datos de la empresa y de factura, sin probar en el navegador. El token web lleva `perms` y los servicios exigen `<modulo>:write` al escribir (ARQUITECTURA.md, sección 8); probado con pruebas unitarias, falta probarlo con los servicios levantados (un usuario con DENEGAR `inventario:write` debe recibir 403 `GEN-403-007` al crear un ítem, y la emisión por api-key debe seguir igual).
 
 ## 7. Qué hay hecho y probado (para no repetirlo)
 
@@ -151,7 +154,7 @@ Rama `facturacion_integracion_frontend_07_12_2026`. Lo no probado está en la se
 Probado en Chrome con datos reales: shell + `cuenta-usuario`, `administracion-accesos` y `configuracion-empresa` (carga por Native Federation, Angular compartido una sola vez, token de la empresa activa). Todo lo siguiente está **sin probar**:
 
 - **configuracion-empresa**: guardar el formulario de datos desde la pantalla (la API sí se probó por curl con los mismos cuerpos); subir un `.p12` y un logo reales; ver un certificado vigente, por vencer (30 días) y vencido; revocar el certificado; crear/editar un punto de emisión desde la pantalla; el color del RIDE (PATCH→POST) desde la pantalla; usar la pantalla con un rol LECTURA u OPERADOR.
-- **administracion-accesos / Personas**: ahora toma la empresa activa del shell (ya no pide el RUC). Probado solo con lint/tests; falta verlo en el navegador, incluido el cambio de empresa en la barra superior (el shell vuelve a montar el micro) y el caso "sin empresa activa".
+- **administracion-accesos / Usuarios**: ahora toma la empresa activa del shell (ya no pide el RUC). Probado solo con lint/tests; falta verlo en el navegador, incluido el cambio de empresa en la barra superior (el shell vuelve a montar el micro) y el caso "sin empresa activa".
 - **Native Federation en producción**: imagen nginx, CSP (`script-src 'self'` frente al import map), carga de `remoteEntry.json` por la CDN/nginx, y el riesgo de optimización de chunks de Angular 22 con singleton (`NG_BUILD_OPTIMIZE_CHUNKS=0`).
 - **Generador del skill**: `init` completo con Federation (solo `add` se probó, y funcionó tras corregir `@22`).
 - **Micros**: que el shell recuerde la empresa activa al recargar, avisos tipo toast.
@@ -159,8 +162,9 @@ Probado en Chrome con datos reales: shell + `cuenta-usuario`, `administracion-ac
 
 - **inventario, emision-comprobantes y consulta-comprobantes** (2026-12-08): solo lint, pruebas y build; falta usarlos en el navegador contra los servicios. En consulta, "Reenviar correo" envía un correo real (la red de la oficina corta SMTP) y "Registrar anulación" exige ADMIN.
 - **clientes** (2026-12-08): solo lint, pruebas y build; falta usarlo en el navegador (con `clientes:write` y con solo lectura) y aplicar la migración V22 de identidad.
+- **reportes, usuarios y alcance, formularios en rejilla** (2026-12-09): solo lint, pruebas y build; falta verlos en el navegador con una cuenta (reportes con rango de 366 días y sin datos, valoración e inventario, rol LECTURA; alcance al cambiar el rol; los 19 formularios en dos columnas y en pantalla angosta). No hay cuenta de prueba entregada: hay que crear una o recibirla.
 
-Micros que faltan (uno por funcionalidad, no se agrupan): reportes, catalogos-sri. Falta también autocompletar el comprador desde clientes en *Nueva factura*.
+Micros que faltan (uno por funcionalidad, no se agrupan): catalogos-sri y operaciones-sri (reportes ya está, 2026-12-09; falta verlo en el navegador). El comprador ya se busca entre los clientes en *Nueva factura*; la asociación usuario ↔ establecimiento ↔ punto de emisión está en *Usuarios* (administracion-accesos).
 
 ## 9. Contabilidad: cuántos microservicios
 
@@ -168,10 +172,10 @@ Según `DISENO_SISTEMA_CONTABLE.md` son **siete** en total, construidos por fase
 
 | Fase | Servicio | Qué lleva |
 |---|---|---|
-| 0 | cambios en `comprobantes-service` | evento fiscal completo, anulaciones, totales de control diarios, republicación (no es un servicio nuevo) |
+| 0 | cambios en `comprobantes-service` | **Hecho en código (2026-12-09)**: eventos `ComprobanteContabilizable` y `ComprobanteAnulado`, totales de control diarios, comando `REPUBLICAR_CONTABLE`, tópicos nuevos; detalle en ARQUITECTURA 6.7 (no es un servicio nuevo) |
 | 1 | `contabilidad-service` | plan de cuentas, ejercicios/periodos, asientos y reversos, reglas de contabilización, libros y estados, pendientes, conciliación con facturación |
 | 2 | `compras-service`, `impuestos-service` | compras y retenciones recibidas; formularios 103/104 y ATS |
 | 3 | `cartera-service`, `tesoreria-service` | CXC/CXP y anticipos; bancos, caja chica, conciliación |
 | 4 | `activos-fijos-service`, `nomina-service` | depreciación; roles de pago |
 
-Contabilidad no entra a la saga ni al orquestador: consume eventos Kafka con inbox. Antes de la Fase 1 hay 9+ preguntas abiertas para el dueño del producto (sección 7 del diseño) y una validación de las reglas de cuentas con un contador. **Estado: no iniciado** (solo el diseño).
+Contabilidad no entra a la saga ni al orquestador: consume eventos Kafka con inbox. Antes de la Fase 1 hay 9+ preguntas abiertas para el dueño del producto (sección 7 del diseño) y una validación de las reglas de cuentas con un contador. **Estado:** la Fase 0 está hecha (sin probar contra servicios levantados); la Fase 1 no está iniciada.

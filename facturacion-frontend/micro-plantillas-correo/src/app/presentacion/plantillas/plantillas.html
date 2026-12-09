@@ -30,8 +30,9 @@
     }
 
     <div class="editor-columnas">
-      <form class="formulario formulario-ancho" id="frm-plantillas-datos" aria-label="Datos de la plantilla" [formGroup]="formulario" (submit)="$event.preventDefault(); guardar()">
+      <form class="formulario formulario-rejilla" id="frm-plantillas-datos" aria-label="Datos de la plantilla" [formGroup]="formulario" (submit)="$event.preventDefault(); guardar()">
         <ui-campo-texto identificador="plantilla-asunto" etiqueta="Asunto" [maximoCaracteres]="asuntoMaximo" formControlName="asunto" />
+        <ui-selector identificador="plantilla-estado" etiqueta="Estado" [opciones]="opcionesEstado" formControlName="activa" />
         <ui-area-texto identificador="plantilla-html" etiqueta="Cuerpo HTML" [filas]="filasHtml" [maximoCaracteres]="htmlMaximo" [monoespaciado]="true" formControlName="cuerpoHtml" />
         <ui-area-texto
           identificador="plantilla-texto"
@@ -40,7 +41,6 @@
           [maximoCaracteres]="textoMaximo"
           formControlName="cuerpoTexto"
         />
-        <ui-selector identificador="plantilla-estado" etiqueta="Estado" [opciones]="opcionesEstado" formControlName="activa" />
         <div class="acciones">
           <ui-boton identificador="plantilla-vista-previa" etiqueta="Ver cómo queda el correo" variante="secundario" [deshabilitado]="fachada.ocupado()" (pulsado)="armarVistaPrevia()">Vista previa</ui-boton>
           @if (fachada.puedeEscribir()) {

@@ -14,7 +14,7 @@ import com.facturacion.identidad.application.dto.OpcionMenuResponse;
 import com.facturacion.identidad.domain.model.valueobject.OpcionMenu;
 
 /**
- * Arma el menú de una persona: solo las pantallas cuyo permiso tiene y cuyo módulo puede ver (permiso
+ * Arma el menú de un usuario: solo las pantallas cuyo permiso tiene y cuyo módulo puede ver (permiso
  * {@code <modulo>:access}); un módulo sin ninguna pantalla visible no aparece.
  */
 @ApplicationScoped

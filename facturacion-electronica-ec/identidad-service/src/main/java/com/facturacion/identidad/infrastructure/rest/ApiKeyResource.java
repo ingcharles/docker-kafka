@@ -77,6 +77,7 @@ public class ApiKeyResource {
     @GET
     @Operation(summary = "Listar las api-keys del usuario autenticado",
         description = "Paginado y ordenable (`sort`: nombre, ruc, fechaCreacion, fechaExpiracion). Filtros opcionales: q (nombre), ruc y revocada. Nunca incluye el valor real de la key.")
+    @APIResponse(responseCode = "200", description = "Listado de api-keys")
     @APIResponse(responseCode = "400", description = "Campo de orden no permitido")
     public Uni<PaginadoResponse<ApiKeyResponse>> listar(@Valid @BeanParam PaginaRequest paginaRequest,
             @QueryParam("q") String texto, @QueryParam("ruc") String ruc, @QueryParam("revocada") Boolean revocada) {

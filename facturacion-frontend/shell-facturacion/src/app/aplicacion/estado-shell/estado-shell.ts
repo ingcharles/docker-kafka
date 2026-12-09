@@ -17,7 +17,7 @@ export class EstadoShell {
   readonly sesion = signal<Sesion | null | undefined>(undefined);
   readonly grupos = signal<GrupoMenu[] | null>(null);
   readonly errorMenu = signal<string | undefined>(undefined);
-  /** Empresa con la que se calcula el menú; por defecto, la primera de la persona. */
+  /** Empresa con la que se calcula el menú; por defecto, la primera del usuario. */
   readonly rucActivo = signal<string | undefined>(undefined);
 
   async restaurar(): Promise<void> {
@@ -28,7 +28,7 @@ export class EstadoShell {
     this.sesion.set(await this.servicioSesion.iniciarSesion(usuario, clave));
   }
 
-  /** El micro de la cuenta cambió el nombre de la persona: la barra superior debe mostrar el nuevo. */
+  /** El micro de la cuenta cambió el nombre del usuario: la barra superior debe mostrar el nuevo. */
   actualizarNombreUsuario(nombre: string): void {
     this.sesion.update((actual) => (actual ? { ...actual, usuario: { ...actual.usuario, nombre } } : actual));
   }

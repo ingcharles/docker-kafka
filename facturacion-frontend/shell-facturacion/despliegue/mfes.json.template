@@ -54,5 +54,12 @@
     "permission": "clientes:access",
     "menu": "${URL_MICRO_CLIENTES}/menu.json",
     "remoteEntry": "${URL_MICRO_CLIENTES}/remoteEntry.json"
+  },
+  "reportes": {
+    "label": "Reportes",
+    "tag": "micro-reportes",
+    "permission": "reportes:access",
+    "menu": "${URL_MICRO_REPORTES}/menu.json",
+    "remoteEntry": "${URL_MICRO_REPORTES}/remoteEntry.json"
   }
 }

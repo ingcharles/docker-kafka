@@ -74,7 +74,7 @@ export class FachadaFactura extends EstadoAcciones {
   readonly emitido = signal<ComprobanteEmitido | null>(null);
 
   readonly totales = computed(() => calcularTotalesFactura(this.lineas()));
-  /** Con una sola forma de pago, su valor es siempre el total; con varias, la persona reparte el total. */
+  /** Con una sola forma de pago, su valor es siempre el total; con varias, el usuario reparte el total. */
   readonly pagosEfectivos = computed<readonly PagoComprobante[]>(() => {
     const pagos = this.pagos();
     return pagos.length === 1 ? [{ ...pagos[0], total: this.totales().importeTotal }] : pagos;
@@ -207,7 +207,7 @@ export class FachadaFactura extends EstadoAcciones {
     return { comprador: this.comprador(), lineas: this.lineas(), pagos: this.pagosEfectivos(), adicionales: this.adicionales() };
   }
 
-  /** Valida sin llamar a la API; la pantalla confirma con la persona solo si no hay errores. */
+  /** Valida sin llamar a la API; la pantalla confirma con el usuario solo si no hay errores. */
   validar(): boolean {
     this.limpiarMensajes();
     if (!this.empresa()) {

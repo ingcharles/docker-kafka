@@ -17,13 +17,13 @@ import com.facturacion.identidad.domain.model.valueobject.PermisoCatalogo;
 import com.facturacion.identidad.domain.model.valueobject.PermisoDeRol;
 import com.facturacion.identidad.domain.model.valueobject.RolCatalogo;
 
-/** Catálogo de módulos, permisos y menú, y las excepciones por persona (ver la migración V11). */
+/** Catálogo de módulos, permisos y menú, y las excepciones por usuario (ver la migración V11). */
 public interface AccesoRepository {
 
     /** Los permisos que dan esos roles. */
     Uni<Set<String>> listarPermisosDeRoles(Collection<String> roles);
 
-    /** Las excepciones de una persona en una empresa, por permiso. */
+    /** Las excepciones de un usuario en una empresa, por permiso. */
     Uni<Map<String, EfectoPermiso>> listarExcepcionesDeMiembro(UUID miembroId);
 
     /** Todas las opciones del menú, ordenadas por módulo y por posición. */
@@ -39,7 +39,7 @@ public interface AccesoRepository {
     Uni<ResultadoPagina<PermisoDeRol>> listarPermisosDeRol(int page, int limit, String rol, Boolean asignado,
             List<Orden> orden);
 
-    /** Una página de las excepciones de una persona en una empresa. */
+    /** Una página de las excepciones de un usuario en una empresa. */
     Uni<ResultadoPagina<ExcepcionPermiso>> listarExcepciones(int page, int limit, UUID miembroId, List<Orden> orden);
 
     Uni<Boolean> existeRol(String rol);

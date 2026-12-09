@@ -28,7 +28,7 @@ import com.facturacion.commons.error.ErrorComun;
 import com.facturacion.commons.exception.SinPermisoException;
 
 /**
- * El token web trae los permisos de la persona y el filtro exige {@code <modulo>:write} al escribir en un recurso con
+ * El token web trae los permisos del usuario y el filtro exige {@code <modulo>:write} al escribir en un recurso con
  * {@link PermisoDeModulo}. Una api-key (sin permisos) sigue igual: así la emisión por integraciones no cambia.
  */
 class ApiKeyAuthFilterPermisosTest {

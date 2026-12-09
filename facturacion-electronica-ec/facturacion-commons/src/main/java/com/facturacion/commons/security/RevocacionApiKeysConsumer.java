@@ -8,6 +8,7 @@ import org.jboss.logging.Logger;
 
 import com.facturacion.commons.error.CodigoLogComun;
 import com.facturacion.commons.error.LogCodificado;
+import com.facturacion.commons.exception.ErrorNegocioException;
 import com.facturacion.commons.interceptor.LogFallosMensajeria;
 
 /**
@@ -34,7 +35,7 @@ public class RevocacionApiKeysConsumer {
         try {
             MensajeRevocacion revocacion = MensajeRevocacion.parsear(mensaje);
             revocaciones.revocar(revocacion.jti(), revocacion.venceEn());
-        } catch (IllegalArgumentException excepcion) {
+        } catch (ErrorNegocioException excepcion) {
             // Un mensaje ilegible no debe detener el canal: se descarta y queda en el log.
             LogCodificado.warn(LOG, CodigoLogComun.REVOCACION_IGNORADA, null, excepcion.getMessage());
         }

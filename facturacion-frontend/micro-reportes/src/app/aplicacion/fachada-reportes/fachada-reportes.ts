@@ -1,0 +1,52 @@
+import { Injectable, inject, signal } from '@angular/core';
+import { obtenerHoyEcuador } from '@facturacion-frontend/comun';
+import { FachadaListadoPaginado } from '@facturacion-frontend/ui';
+import { REPORTES, buscarReporte } from '../../dominio/catalogo-reportes/catalogo-reportes';
+import { armarFiltrosIniciales, validarFiltros, type DefinicionReporte, type FiltrosReporte } from '../../dominio/reporte/reporte';
+import { type FilaReporte, LECTURA_REPORTES, SHELL } from '../puertos';
+
+// Caso de uso "consultar un reporte": se elige cuál, se indican sus filtros y la API devuelve una página a la vez
+// (la tabla común pagina y exporta). Todos los reportes los sirve este mismo caso de uso.
+@Injectable()
+export class FachadaReportes {
+  private readonly lectura = inject(LECTURA_REPORTES);
+  private readonly shell = inject(SHELL);
+
+  readonly reportes = REPORTES;
+  readonly definicion = signal<DefinicionReporte>(REPORTES[0]);
+  /** Hasta que se consulta no hay tabla que mostrar: elegir un reporte no llama a la API. */
+  readonly consultado = signal(false);
+  /** Lo que la pantalla rechaza antes de llamar a la API (fechas, códigos); los errores de la API los muestra la tabla. */
+  readonly errorFiltros = signal<string | undefined>(undefined);
+
+  readonly listado = new FachadaListadoPaginado<FilaReporte, FiltrosReporte>(
+    (consulta, filtros) => this.lectura.listar(this.definicion(), filtros, consulta),
+    armarFiltrosIniciales(obtenerHoyEcuador()),
+  );
+
+  /** Cambia de reporte y limpia lo que había: cada uno tiene sus columnas. */
+  elegir(id: string): void {
+    const definicion = buscarReporte(id);
+    if (definicion === undefined) {
+      return;
+    }
+    this.definicion.set(definicion);
+    this.consultado.set(false);
+    this.errorFiltros.set(undefined);
+  }
+
+  async consultar(filtros: FiltrosReporte): Promise<boolean> {
+    const errores = validarFiltros(this.definicion(), filtros);
+    this.errorFiltros.set(errores.length > 0 ? errores.join(' ') : undefined);
+    if (errores.length > 0) {
+      return false;
+    }
+    this.consultado.set(true);
+    await this.listado.aplicarFiltros(filtros);
+    return this.listado.error() === undefined;
+  }
+
+  mostrarMigas(etiqueta: string | null): void {
+    this.shell.ponerMigas(etiqueta ? [{ label: etiqueta }] : []);
+  }
+}

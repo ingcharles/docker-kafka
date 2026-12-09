@@ -1,6 +1,6 @@
-// Modelos y reglas puras de la cuenta de la persona (sin Angular ni HTTP).
+// Modelos y reglas puras de la cuenta del usuario (sin Angular ni HTTP).
 
-/** Empresa a la que pertenece la persona, con su rol y alcance. */
+/** Empresa a la que pertenece el usuario, con su rol y alcance. */
 export interface EmpresaRol {
   ruc: string;
   rol: string;

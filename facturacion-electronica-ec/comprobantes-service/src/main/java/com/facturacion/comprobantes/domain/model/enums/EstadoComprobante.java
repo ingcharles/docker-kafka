@@ -1,5 +1,7 @@
 package com.facturacion.comprobantes.domain.model.enums;
 
+import java.util.List;
+
 /**
  * BORRADOR: creado, {@code xml_generado} guardado, sin firmar todavía.
  * FIRMADO: {@code xml_firmado} guardado (respuesta de firma-electronica-service).
@@ -43,6 +45,14 @@ public enum EstadoComprobante {
             case AUTORIZADO -> NOTIFICADO.equals(destino);
             case FIRMA_FALLIDA, NO_AUTORIZADO, NOTIFICADO, ANULADO, STOCK_INSUFICIENTE -> false;
         };
+    }
+
+    /**
+     * Los estados cuya foto fiscal se publica a contabilidad: lo que el SRI autorizó (con o sin correo enviado) y lo que
+     * después se anuló. Los demás (borrador, firmado, rechazados) no existen legalmente y no tienen asiento.
+     */
+    public static List<EstadoComprobante> obtenerEstadosContables() {
+        return List.of(AUTORIZADO, NOTIFICADO, ANULADO);
     }
 
     /** Solo un comprobante que el SRI autorizó (con o sin correo enviado) puede anularse. */

@@ -1,32 +1,38 @@
 import { TestBed } from '@angular/core/testing';
 import type { Miembro } from '../../dominio/accesos/accesos';
-import { ERROR_CORREO, ERROR_PERMISO, ERROR_RUC } from '../../dominio/formularios/formularios';
-import { RepositorioCatalogoEnMemoria, RepositorioExcepcionesEnMemoria, RepositorioMiembrosEnMemoria, ShellEnMemoria } from '../dobles-en-memoria';
-import { REPOSITORIO_CATALOGO, REPOSITORIO_EXCEPCIONES, REPOSITORIO_MIEMBROS, SHELL } from '../puertos';
+import { ERROR_ALCANCE_PUNTO_SIN_ESTABLECIMIENTO, ERROR_CORREO, ERROR_PERMISO, ERROR_RUC } from '../../dominio/formularios/formularios';
+import { RepositorioCatalogoEnMemoria, RepositorioExcepcionesEnMemoria, RepositorioMiembrosEnMemoria, RepositorioSedesEnMemoria, ShellEnMemoria } from '../dobles-en-memoria';
+import { REPOSITORIO_CATALOGO, REPOSITORIO_EXCEPCIONES, REPOSITORIO_MIEMBROS, REPOSITORIO_SEDES, SHELL } from '../puertos';
 import {
-  AVISO_EXCEPCION_GUARDADA, AVISO_EXCEPCION_QUITADA, AVISO_MIEMBRO_AGREGADO, AVISO_MIEMBRO_REVOCADO, AVISO_ROL_CAMBIADO, ERROR_SIN_EMPRESA_ACTIVA, FachadaPersonas,
-} from './fachada-personas';
+  AVISO_EXCEPCION_GUARDADA, AVISO_EXCEPCION_QUITADA, AVISO_MIEMBRO_AGREGADO, AVISO_MIEMBRO_REVOCADO, AVISO_ACCESO_CAMBIADO, ERROR_SIN_EMPRESA_ACTIVA, FachadaUsuarios,
+} from './fachada-usuarios';
 
 const RUC = '1722039953001';
 const ANA: Miembro = { usuarioId: 'u1', email: 'ana@example.com', nombres: 'Ana', apellidos: 'Paz', rol: 'OPERADOR' };
+const SIN_ALCANCE = { establecimiento: '', puntoEmision: '' };
 
 function crear(permisos: readonly string[] | null = ['administracion-accesos:*'], rucActivo: string | null = RUC) {
   const miembros = new RepositorioMiembrosEnMemoria([ANA]);
   const excepciones = new RepositorioExcepcionesEnMemoria([{ permiso: 'inventario:write', descripcion: 'x', efecto: 'DENEGAR' }]);
   const catalogo = new RepositorioCatalogoEnMemoria([], [{ codigo: 'inventario:write', modulo: 'inventario', accion: 'write', descripcion: 'x' }]);
+  const sedes = new RepositorioSedesEnMemoria(
+    [{ id: 'e1', codigo: '001', direccion: 'Matriz' }, { id: 'e2', codigo: '002', direccion: 'Sucursal' }],
+    { e1: [{ id: 'p1', codigo: '001', descripcion: null }, { id: 'p2', codigo: '002', descripcion: 'Caja 2' }] },
+  );
   TestBed.configureTestingModule({
     providers: [
-      FachadaPersonas,
+      FachadaUsuarios,
       { provide: REPOSITORIO_MIEMBROS, useValue: miembros },
       { provide: REPOSITORIO_EXCEPCIONES, useValue: excepciones },
       { provide: REPOSITORIO_CATALOGO, useValue: catalogo },
+      { provide: REPOSITORIO_SEDES, useValue: sedes },
       { provide: SHELL, useValue: new ShellEnMemoria(permisos, rucActivo) },
     ],
   });
-  return { fachada: TestBed.inject(FachadaPersonas), miembros, excepciones };
+  return { fachada: TestBed.inject(FachadaUsuarios), miembros, excepciones };
 }
 
-describe('FachadaPersonas', () => {
+describe('FachadaUsuarios', () => {
   it('deberia trabajar con la empresa activa del shell sin pedir el RUC', async () => {
     const { fachada } = crear();
     expect(await fachada.usarEmpresaDelShell()).toBe(true);
@@ -53,14 +59,14 @@ describe('FachadaPersonas', () => {
     expect(miembros.consultas).toHaveLength(0);
   });
 
-  it('deberia cargar las personas de la empresa elegida', async () => {
+  it('deberia cargar los usuarios de la empresa elegida', async () => {
     const { fachada, miembros } = crear();
     expect(await fachada.elegirEmpresa(` ${RUC} `)).toBe(true);
     expect(miembros.consultas[0]?.ruc).toBe(RUC);
     expect(fachada.miembros.items()).toEqual([ANA]);
   });
 
-  it('deberia agregar una persona y recargar el listado desde la API', async () => {
+  it('deberia agregar un usuario y recargar el listado desde la API', async () => {
     const { fachada, miembros } = crear();
     await fachada.elegirEmpresa(RUC);
     expect(await fachada.agregarMiembro({ email: ' luis@example.com ', rol: 'LECTURA' })).toBe(true);
@@ -80,15 +86,43 @@ describe('FachadaPersonas', () => {
   it('deberia cambiar el rol y quitar el acceso', async () => {
     const { fachada, miembros } = crear();
     await fachada.elegirEmpresa(RUC);
-    await fachada.cambiarRol(ANA, 'ADMIN');
-    expect(miembros.cambios).toEqual([{ usuarioId: 'u1', rol: 'ADMIN' }]);
-    expect(fachada.aviso()).toBe(AVISO_ROL_CAMBIADO);
+    await fachada.cambiarAcceso(ANA, 'ADMIN', SIN_ALCANCE);
+    expect(miembros.cambios).toEqual([{ usuarioId: 'u1', rol: 'ADMIN', alcance: SIN_ALCANCE }]);
+    expect(fachada.aviso()).toBe(AVISO_ACCESO_CAMBIADO);
     await fachada.revocarMiembro(ANA);
     expect(fachada.aviso()).toBe(AVISO_MIEMBRO_REVOCADO);
     expect(fachada.miembros.items()).toEqual([]);
   });
 
-  it('deberia mostrar las excepciones de la persona, guardar y quitar una', async () => {
+  it('deberia acotar a un usuario a un establecimiento y un punto de emision', async () => {
+    const { fachada, miembros } = crear();
+    await fachada.elegirEmpresa(RUC);
+    await fachada.cambiarAcceso(ANA, 'OPERADOR', { establecimiento: '001', puntoEmision: '002' });
+    expect(miembros.cambios).toEqual([{ usuarioId: 'u1', rol: 'OPERADOR', alcance: { establecimiento: '001', puntoEmision: '002' } }]);
+    expect(fachada.miembros.items()[0]).toMatchObject({ establecimiento: '001', puntoEmision: '002' });
+  });
+
+  it('deberia rechazar un punto de emision sin establecimiento y no llamar a la API', async () => {
+    const { fachada, miembros } = crear();
+    await fachada.elegirEmpresa(RUC);
+    expect(await fachada.cambiarAcceso(ANA, 'OPERADOR', { establecimiento: '', puntoEmision: '002' })).toBe(false);
+    expect(fachada.errorAccion()).toContain(ERROR_ALCANCE_PUNTO_SIN_ESTABLECIMIENTO);
+    expect(miembros.cambios).toHaveLength(0);
+  });
+
+  it('deberia cargar los establecimientos una vez y los puntos del establecimiento elegido', async () => {
+    const { fachada } = crear();
+    await fachada.cargarEstablecimientos();
+    expect(fachada.establecimientos().map((sede) => sede.codigo)).toEqual(['001', '002']);
+    await fachada.cargarPuntos('001');
+    expect(fachada.puntos().map((punto) => punto.codigo)).toEqual(['001', '002']);
+    await fachada.cargarPuntos('002');
+    expect(fachada.puntos()).toEqual([]);
+    await fachada.cargarPuntos('');
+    expect(fachada.puntos()).toEqual([]);
+  });
+
+  it('deberia mostrar las excepciones del usuario, guardar y quitar una', async () => {
     const { fachada, excepciones } = crear();
     await fachada.elegirEmpresa(RUC);
     await fachada.verExcepciones(ANA);
@@ -115,7 +149,7 @@ describe('FachadaPersonas', () => {
     expect(fachada.errorAccion()).toContain('IDE-404-010');
   });
 
-  it('deberia no hacer nada con excepciones si no hay una persona elegida', async () => {
+  it('deberia no hacer nada con excepciones si no hay un usuario elegida', async () => {
     const { fachada } = crear();
     expect(await fachada.quitarExcepcion({ permiso: 'a:b', descripcion: '', efecto: 'DENEGAR' })).toBe(false);
     fachada.cerrarExcepciones();

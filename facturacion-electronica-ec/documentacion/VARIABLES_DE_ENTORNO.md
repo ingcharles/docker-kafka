@@ -76,6 +76,10 @@ Una variable de entorno es un valor que se le pasa a un programa desde afuera, s
 | `KAFKA_REPLICATION_FACTOR` | `1` | `2` | `3` | Copias de cada tópico. |
 | `KAFKA_MIN_ISR` | `1` | `2` | `2` | Copias sincronizadas mínimas para aceptar un mensaje. |
 | `KAFKA_DLQ_RETENCION_MS` | `2592000000` | igual | igual | Cuánto se conservan las colas de mensajes fallidos (30 días). |
+| `KAFKA_CONTABLE_RETENCION_MS` | `2592000000` | igual | igual | Cuánto se conserva el tópico fiscal para contabilidad `facturacion.comprobante.contable.eventos.v1` (30 días, más que el resto). |
+| `CONTABLE_CONTROL_CRON` | `0 15 0 * * ?` | igual | igual | Hora a la que comprobantes-service publica los totales de control del día anterior (formato cron de Quarkus). |
+| `CONTABLE_CONTROL_ZONA` | `America/Guayaquil` | igual | igual | Zona horaria de esa hora. |
+| `CONTABLE_REPUBLICACION_MAXIMO` | `5000` | igual | igual | Máximo de comprobantes que atiende un comando `REPUBLICAR_CONTABLE`; más se rechaza (hay que partir el rango). |
 | `KAFKA_EXPORTER_BROKER` | `broker:9092` | `broker-1:9092` | `broker-1:9092` | Broker al que se conecta el exportador de métricas. |
 
 **Del compose de Kafka** (`../kafka/env/desarrollo.env`, `pruebas.env` y `produccion.env`; el clúster de 2, 3 o 4 nodos):

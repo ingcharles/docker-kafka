@@ -14,12 +14,14 @@
 }
 
 @if (mostrandoModulo()) {
-  <form class="formulario" id="frm-menu-modulo" aria-label="Datos del módulo" [formGroup]="modulo" (submit)="$event.preventDefault(); guardarModulo()">
+  <form class="formulario formulario-rejilla" id="frm-menu-modulo" aria-label="Datos del módulo" [formGroup]="modulo" (submit)="$event.preventDefault(); guardarModulo()">
     <ui-campo-texto identificador="menu-modulo-codigo" etiqueta="Código (igual al del micro)" formControlName="codigo" />
     <ui-campo-texto identificador="menu-modulo-etiqueta" etiqueta="Texto del menú" formControlName="etiqueta" />
     <ui-campo-texto identificador="menu-modulo-orden" etiqueta="Orden" tipo="number" formControlName="orden" />
     <ui-selector identificador="menu-modulo-icono" etiqueta="Icono" marcador="Sin icono" [opciones]="opcionesIcono" formControlName="icono" />
-    <ui-boton identificador="menu-modulo-guardar" etiqueta="Guardar el módulo" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar módulo</ui-boton>
+    <div class="acciones">
+      <ui-boton identificador="menu-modulo-guardar" etiqueta="Guardar el módulo" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar módulo</ui-boton>
+    </div>
   </form>
 }
 
@@ -49,13 +51,15 @@
     }
 
     @if (mostrandoOpcion()) {
-      <form class="formulario" id="frm-menu-opcion" aria-label="Datos de la pantalla" [formGroup]="opcion" (submit)="$event.preventDefault(); guardarOpcion()">
+      <form class="formulario formulario-rejilla" id="frm-menu-opcion" aria-label="Datos de la pantalla" [formGroup]="opcion" (submit)="$event.preventDefault(); guardarOpcion()">
         <ui-campo-texto identificador="menu-opcion-ruta" etiqueta="Ruta dentro del micro" formControlName="ruta" />
         <ui-campo-texto identificador="menu-opcion-etiqueta" etiqueta="Texto del menú" formControlName="etiqueta" />
         <ui-campo-texto identificador="menu-opcion-orden" etiqueta="Orden" tipo="number" formControlName="orden" />
         <ui-campo-texto identificador="menu-opcion-permiso" etiqueta="Permiso para verla (de este módulo)" marcador="modulo:read" formControlName="permiso" />
         <ui-selector identificador="menu-opcion-icono" etiqueta="Icono" marcador="Usa el del módulo" [opciones]="opcionesIcono" formControlName="icono" />
-        <ui-boton identificador="menu-opcion-guardar" etiqueta="Guardar la pantalla" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar pantalla</ui-boton>
+        <div class="acciones">
+          <ui-boton identificador="menu-opcion-guardar" etiqueta="Guardar la pantalla" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar pantalla</ui-boton>
+        </div>
       </form>
     }
 

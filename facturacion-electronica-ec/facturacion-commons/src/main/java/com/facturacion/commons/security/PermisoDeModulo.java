@@ -8,7 +8,7 @@ import java.lang.annotation.Target;
 
 /**
  * Módulo del menú al que pertenece un recurso REST (el mismo código de la tabla {@code modulo} de identidad, p. ej.
- * {@code inventario}). Con un token web, que trae los permisos efectivos de la persona, {@link ApiKeyAuthFilter} exige
+ * {@code inventario}). Con un token web, que trae los permisos efectivos del usuario, {@link ApiKeyAuthFilter} exige
  * {@code <modulo>:write} en {@code POST}, {@code PUT}, {@code PATCH} y {@code DELETE}. Una api-key no trae permisos y
  * sigue con las reglas de su rol. En el método reemplaza a la de la clase.
  */

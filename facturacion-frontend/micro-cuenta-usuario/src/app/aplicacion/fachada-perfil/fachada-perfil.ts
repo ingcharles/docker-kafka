@@ -10,7 +10,7 @@ const ETIQUETA_MIGAS = 'Mi perfil';
 export const AVISO_PERFIL_GUARDADO = 'Datos guardados.';
 export const AVISO_CONTRASENA_CAMBIADA = 'Contraseña cambiada.';
 
-// Fachada del perfil de la persona: ver y editar nombres y apellidos, y cambiar su contraseña.
+// Fachada del perfil del usuario: ver y editar nombres y apellidos, y cambiar su contraseña.
 @Injectable()
 export class FachadaPerfil {
   private readonly shell = inject(SHELL);

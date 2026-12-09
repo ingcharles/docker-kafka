@@ -19,14 +19,16 @@
 }
 
 @if (mostrandoFormulario()) {
-  <form class="formulario" id="frm-categorias-datos" aria-label="Datos de la categoría" [formGroup]="formulario" (submit)="$event.preventDefault(); guardar()">
+  <form class="formulario formulario-rejilla" id="frm-categorias-datos" aria-label="Datos de la categoría" [formGroup]="formulario" (submit)="$event.preventDefault(); guardar()">
     <ui-campo-texto identificador="categoria-nombre" etiqueta="Nombre" formControlName="nombre" />
     <ui-selector identificador="categoria-tipo" etiqueta="Para" [opciones]="opcionesTipo" formControlName="tipo" />
     <ui-campo-texto identificador="categoria-descripcion" etiqueta="Descripción (opcional)" formControlName="descripcion" />
     @if (editando()) {
       <ui-selector identificador="categoria-activa" etiqueta="Estado" [opciones]="opcionesActiva" formControlName="activa" />
     }
-    <ui-boton identificador="categoria-guardar" etiqueta="Guardar la categoría" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar categoría</ui-boton>
+    <div class="acciones">
+      <ui-boton identificador="categoria-guardar" etiqueta="Guardar la categoría" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar categoría</ui-boton>
+    </div>
   </form>
 }
 

@@ -11,7 +11,7 @@ describe('generarSufijo', () => {
 
 describe('armarIdentificador', () => {
   it('deberia anteponer la abreviatura del componente al identificador indicado', () => {
-    expect(armarIdentificador(PREFIJO_BOTON, 'personas-agregar', '7')).toBe('btn-personas-agregar');
+    expect(armarIdentificador(PREFIJO_BOTON, 'usuarios-agregar', '7')).toBe('btn-usuarios-agregar');
   });
 
   it('deberia usar el identificador generado cuando no se indica uno', () => {

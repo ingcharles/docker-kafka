@@ -19,7 +19,7 @@ const ETIQUETA_CANCELAR_POR_DEFECTO = 'Cancelar';
 
 /**
  * Reemplazo de `window.confirm`: `confirmar` abre el diálogo común (`<ui-confirmacion>`) y devuelve una promesa que se
- * cumple con `true` si la persona acepta y con `false` si cancela, pulsa Escape o hace clic fuera.
+ * cumple con `true` si el usuario acepta y con `false` si cancela, pulsa Escape o hace clic fuera.
  */
 @Injectable({ providedIn: 'root' })
 export class ServicioConfirmacion {

@@ -52,14 +52,14 @@ public class TokenSuperAdminService {
         this.duracionMinutos = duracionMinutos;
     }
 
-    /** {@code true} si el correo de esa persona está en la lista de super administradores del ambiente. */
+    /** {@code true} si el correo de ese usuario está en la lista de super administradores del ambiente. */
     @WithSession
     public Uni<Boolean> esSuperAdmin(UUID usuarioId) {
         return usuarioRepository.findById(usuarioId)
             .map(usuario -> usuario != null && correosSuperAdmin.contains(UsuarioService.normalizarEmail(usuario.getEmail())));
     }
 
-    /** 403 si la persona no es super administrador. */
+    /** 403 si el usuario no es super administrador. */
     public Uni<Void> exigirSuperAdmin(UUID usuarioId) {
         return esSuperAdmin(usuarioId).onItem().transformToUni(esSuper -> Boolean.TRUE.equals(esSuper)
             ? Uni.createFrom().voidItem()

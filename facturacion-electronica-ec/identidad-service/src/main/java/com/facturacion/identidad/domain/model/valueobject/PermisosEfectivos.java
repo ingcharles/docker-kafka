@@ -7,7 +7,7 @@ import java.util.TreeSet;
 import com.facturacion.identidad.domain.model.enums.EfectoPermiso;
 
 /**
- * Los permisos con que una persona trabaja en una empresa: los de sus roles, más los que se le conceden y menos los que
+ * Los permisos con que un usuario trabaja en una empresa: los de sus roles, más los que se le conceden y menos los que
  * se le deniegan. Cada permiso tiene a lo sumo una excepción (la clave es única), así que no hay empate que resolver.
  */
 public final class PermisosEfectivos {

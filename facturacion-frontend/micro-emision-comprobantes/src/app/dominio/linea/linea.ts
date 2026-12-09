@@ -28,7 +28,7 @@ export interface LineaComprobante {
   readonly impuestos: readonly ImpuestoLinea[];
 }
 
-/** Lo que la persona edita en una línea. */
+/** Lo que el usuario edita en una línea. */
 export interface CambiosLinea {
   readonly codigoPrincipal: string;
   readonly descripcion: string;

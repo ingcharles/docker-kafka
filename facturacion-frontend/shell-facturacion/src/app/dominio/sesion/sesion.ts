@@ -4,7 +4,7 @@ export interface Usuario {
   correo?: string;
 }
 
-/** Empresa a la que pertenece la persona y su rol allí. */
+/** Empresa a la que pertenece el usuario y su rol allí. */
 export interface EmpresaSesion {
   ruc: string;
   rol: string;

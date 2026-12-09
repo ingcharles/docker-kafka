@@ -97,7 +97,7 @@ public class CatalogoMenuResource {
     @DELETE
     @Path("/{codigo}")
     @Operation(summary = "Borrar un módulo", description = "Solo un super administrador. El módulo no debe tener pantallas; "
-        + "se borran también sus permisos y lo que los roles y las personas tenían asignado de ellos.")
+        + "se borran también sus permisos y lo que los roles y los usuarios tenían asignado de ellos.")
     @APIResponse(responseCode = "204", description = "Borrado")
     @APIResponse(responseCode = "403", description = "No es super administrador")
     @APIResponse(responseCode = "404", description = "No existe el módulo")

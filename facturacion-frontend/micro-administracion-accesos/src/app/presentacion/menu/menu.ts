@@ -10,7 +10,7 @@ import type { ModuloMenu, OpcionMenu } from '../../dominio/accesos/accesos';
 const SIN_ICONO = '—';
 const ORDEN_INICIAL = 10;
 const CONFIRMAR_BORRAR_MODULO =
-  'Se borra el módulo con sus permisos y lo que los roles y las personas tenían de ellos. Esto aplica a toda la plataforma.';
+  'Se borra el módulo con sus permisos y lo que los roles y los usuarios tenían de ellos. Esto aplica a toda la plataforma.';
 const CONFIRMAR_BORRAR_OPCION = 'La pantalla deja de aparecer en el menú de toda la plataforma.';
 
 // Pantalla contenedora: módulos del menú y, al elegir uno, sus pantallas, con el icono de cada una. Cambiarlos solo lo permite

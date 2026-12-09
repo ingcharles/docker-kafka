@@ -29,7 +29,7 @@ export class Marco {
   /** Sigue a la sesión del estado: cambia si el micro de la cuenta actualiza el nombre. */
   protected readonly usuario = computed(() => (this.estado.sesion() as Sesion | null)?.usuario ?? this.sesion.usuario);
   protected readonly inicial = computed(() => obtenerInicial(this.usuario()));
-  /** Empresas de la persona; con ellas elige la activa, que define el menú y los permisos. */
+  /** Empresas del usuario; con ellas elige la activa, que define el menú y los permisos. */
   protected readonly opcionesEmpresa = computed<readonly OpcionSelector[]>(() =>
     ((this.estado.sesion() as Sesion | null)?.empresas ?? []).map((empresa) => ({ valor: empresa.ruc, texto: `${empresa.ruc} · ${empresa.rol}` })),
   );

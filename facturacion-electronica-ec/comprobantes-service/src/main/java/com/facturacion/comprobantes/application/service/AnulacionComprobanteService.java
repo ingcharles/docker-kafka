@@ -17,6 +17,7 @@ import com.facturacion.comprobantes.application.dto.AnularComprobanteRequest;
 import com.facturacion.comprobantes.application.dto.ComprobanteResponse;
 import com.facturacion.comprobantes.application.mapper.ComprobanteResponseMapper;
 import com.facturacion.comprobantes.domain.model.entity.Comprobante;
+import com.facturacion.comprobantes.domain.port.EventosSalientes;
 import com.facturacion.comprobantes.domain.repository.ComprobanteRepository;
 import com.facturacion.comprobantes.shared.error.CodigoError;
 
@@ -30,11 +31,16 @@ public class AnulacionComprobanteService {
 
     private final ComprobanteRepository comprobanteRepository;
     private final ComprobanteResponseMapper mapper;
+    private final EventosSalientes salientes;
+    private final EventosContables eventosContables;
 
     @Inject
-    public AnulacionComprobanteService(ComprobanteRepository comprobanteRepository, ComprobanteResponseMapper mapper) {
+    public AnulacionComprobanteService(ComprobanteRepository comprobanteRepository, ComprobanteResponseMapper mapper,
+            EventosSalientes salientes, EventosContables eventosContables) {
         this.comprobanteRepository = comprobanteRepository;
         this.mapper = mapper;
+        this.salientes = salientes;
+        this.eventosContables = eventosContables;
     }
 
     /** @param empresaRuc el de la api-key: un comprobante de otra empresa se trata como inexistente (404). */
@@ -53,8 +59,16 @@ public class AnulacionComprobanteService {
                         new ConflictoException(CodigoError.ANULACION_NO_PERMITIDA, comprobante.getEstado()));
                 }
                 comprobante.marcarAnulado(request.motivo().trim(), FechasSri.obtenerInicioDelDia(dia));
-                return comprobanteRepository.update(comprobante);
+                return comprobanteRepository.update(comprobante).chain(this::publicarAnulado);
             })
             .map(mapper::toResponse);
+    }
+
+    /** El evento fiscal de la anulación sale en la misma transacción que el cambio de estado. */
+    private Uni<Comprobante> publicarAnulado(Comprobante comprobante) {
+        if (!EventosContables.esContable(comprobante)) {
+            return Uni.createFrom().item(comprobante);
+        }
+        return salientes.registrar(eventosContables.construirEventoAnulado(comprobante)).replaceWith(comprobante);
     }
 }

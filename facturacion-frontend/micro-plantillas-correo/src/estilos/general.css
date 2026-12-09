@@ -6,7 +6,6 @@
 /* Editor de plantillas: formulario y variables lado a lado; en pantallas angostas, una debajo de otra */
 .editor-plantilla { margin-bottom: 1.5rem; }
 .editor-columnas { display: grid; grid-template-columns: minmax(0, 2fr) minmax(14rem, 1fr); gap: 1rem; align-items: start; }
-.formulario.formulario-ancho { max-width: none; }
 .variables { padding: 1rem; background: var(--surface, #fff); border: 1px solid var(--border, #d9dcec); border-radius: var(--radius, 12px); }
 .variables h3 { margin: 0 0 0.5rem; font-size: 1rem; }
 .variables dl { margin: 0; display: grid; gap: 0.25rem; }

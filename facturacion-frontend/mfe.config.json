@@ -59,6 +59,12 @@
       "dir": "micro-clientes",
       "tag": "micro-clientes",
       "port": 4208
+    },
+    {
+      "name": "reportes",
+      "dir": "micro-reportes",
+      "tag": "micro-reportes",
+      "port": 4209
     }
   ]
 }

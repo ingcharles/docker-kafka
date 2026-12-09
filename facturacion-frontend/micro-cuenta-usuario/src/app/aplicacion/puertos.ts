@@ -32,7 +32,7 @@ export interface Shell {
   obtenerPermisos(): Promise<readonly string[] | null>;
   navegar(ruta: string): void;
   ponerMigas(migas: readonly { label: string; href?: string }[]): void;
-  /** Avisa al shell que cambió el nombre de la persona, para que la barra superior lo muestre. */
+  /** Avisa al shell que cambió el nombre del usuario, para que la barra superior lo muestre. */
   avisarPerfilActualizado(nombre: string): void;
 }
 

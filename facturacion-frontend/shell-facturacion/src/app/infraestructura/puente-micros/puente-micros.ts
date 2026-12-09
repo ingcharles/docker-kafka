@@ -5,7 +5,7 @@
 //   mfe:permissions-request  { respond(permisos) }     el micro pide los permisos para ocultar acciones
 //   mfe:navigate             { mfe, path }             el micro pide ir a /<mfe>/<path>
 //   mfe:unauthorized                                   la API respondió 401 al micro: cerrar sesión
-//   mfe:profile-updated       { nombre }                 el micro de la cuenta cambió el nombre de la persona: el shell lo muestra
+//   mfe:profile-updated       { nombre }                 el micro de la cuenta cambió el nombre del usuario: el shell lo muestra
 export interface ManejadoresPuente {
   obtenerToken(): string | null;
   obtenerPermisos(): readonly string[];

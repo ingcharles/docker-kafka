@@ -9,6 +9,8 @@ import java.time.Instant;
 
 import org.junit.jupiter.api.Test;
 
+import com.facturacion.commons.exception.ErrorNegocioException;
+
 class RevocacionApiKeysTest {
 
     private final RevocacionApiKeys revocaciones = new RevocacionApiKeys();
@@ -46,9 +48,9 @@ class RevocacionApiKeysTest {
 
     @Test
     void testDeberiaRechazarUnMensajeDeRevocacionMalFormado() {
-        assertThrows(IllegalArgumentException.class, () -> MensajeRevocacion.parsear(null));
-        assertThrows(IllegalArgumentException.class, () -> MensajeRevocacion.parsear("sin-separador"));
-        assertThrows(IllegalArgumentException.class, () -> MensajeRevocacion.parsear("|123"));
-        assertThrows(IllegalArgumentException.class, () -> MensajeRevocacion.parsear("jti|abc"));
+        assertThrows(ErrorNegocioException.class, () -> MensajeRevocacion.parsear(null));
+        assertThrows(ErrorNegocioException.class, () -> MensajeRevocacion.parsear("sin-separador"));
+        assertThrows(ErrorNegocioException.class, () -> MensajeRevocacion.parsear("|123"));
+        assertThrows(ErrorNegocioException.class, () -> MensajeRevocacion.parsear("jti|abc"));
     }
 }

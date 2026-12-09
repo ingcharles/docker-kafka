@@ -2,7 +2,7 @@ package com.facturacion.identidad.application.dto;
 
 import java.util.List;
 
-/** El menú de una persona (en una empresa, si se indicó) y los permisos con que trabaja. */
+/** El menú de un usuario (en una empresa, si se indicó) y los permisos con que trabaja. */
 public class MenuResponse {
 
     private String ruc;

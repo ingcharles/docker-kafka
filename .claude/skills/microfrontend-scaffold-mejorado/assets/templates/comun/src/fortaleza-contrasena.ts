@@ -1,4 +1,4 @@
-// Fortaleza de una contraseña, para orientar a la persona mientras escribe. La API solo exige la longitud
+// Fortaleza de una contraseña, para orientar al usuario mientras escribe. La API solo exige la longitud
 // (LONGITUD_MINIMA a LONGITUD_MAXIMA); el resto son recomendaciones que suben el nivel.
 
 export const LONGITUD_MINIMA_CONTRASENA = 8;

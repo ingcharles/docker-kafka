@@ -46,7 +46,7 @@ class ActualizacionComprobanteResultadoTest {
                     default -> throw new UnsupportedOperationException(metodo.getName());
                 };
             });
-        return new ActualizacionComprobanteService(repositorio, null, null, null, null, null);
+        return new ActualizacionComprobanteService(repositorio, null, null, null, null, null, null);
     }
 
     private ActualizarComprobanteCommand comando(String tipo) {

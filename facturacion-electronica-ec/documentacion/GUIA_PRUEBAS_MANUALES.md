@@ -5,7 +5,7 @@ JSON listo para pegar en `curl` o Postman (o en Swagger UI, solo en desarrollo),
 levantado, o recién reseteado con la sección 8) — las secciones están ordenadas
 para que, leyéndolas de arriba hacia abajo, cada paso ya tenga lo que necesita del
 paso anterior, sin saltos entre servicios. Si tu ambiente **ya tiene** una empresa
-creada por otra persona/sesión, ve a la sección 2.1 en vez de repetir la 1.3.
+creada por otro usuario/sesión, ve a la sección 2.1 en vez de repetir la 1.3.
 
 ## 0. Puertos y prefijos
 
@@ -179,7 +179,7 @@ api-keys vigentes de ese ruc**. Ninguno de los 3 deja a un ruc sin ningún `ADMI
 
 `POST http://localhost:8097/identidad/api/v1/empresas/{ruc}/usuarios` (auth: token de sesión, debes ser `ADMIN` de `{ruc}`) — da acceso a un usuario **ya registrado**, por su correo (`404` si no existe, `409` si ya tiene acceso):
 ```json
-{ "email": "otra-persona@ejemplo.com", "rol": "OPERADOR" }
+{ "email": "otro-usuario@ejemplo.com", "rol": "OPERADOR" }
 ```
 
 `GET http://localhost:8097/identidad/api/v1/empresas/{ruc}/usuarios` (auth: token de sesión, debes ser `ADMIN` de `{ruc}`) — lista `{ usuarioId, email, nombres, apellidos, rol, creadoEn }` de cada miembro.

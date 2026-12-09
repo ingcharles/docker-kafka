@@ -20,13 +20,13 @@ import com.facturacion.identidad.domain.repository.UsuarioEmpresaRolRepository;
 import com.facturacion.identidad.shared.exception.SinAsociacionException;
 
 /**
- * Calcula el menú y los permisos de una persona. Sin empresa vale solo lo de su cuenta (rol {@code USUARIO}); con
+ * Calcula el menú y los permisos de un usuario. Sin empresa vale solo lo de su cuenta (rol {@code USUARIO}); con
  * empresa se suman los permisos de su rol allí y se aplican sus excepciones (concedidos y denegados).
  */
 @ApplicationScoped
 public class MenuService {
 
-    /** Rol que tiene toda persona autenticada: su propia cuenta. */
+    /** Rol que tiene todo usuario autenticado: su propia cuenta. */
     public static final String ROL_BASE = "USUARIO";
 
     private final UsuarioEmpresaRolRepository empresaRolRepository;

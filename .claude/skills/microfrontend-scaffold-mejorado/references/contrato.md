@@ -46,7 +46,7 @@ Angular no lo usan). En el contenedor, `mfes.json` se genera desde `mfes.json.te
 | `mfe:navigate` | micro | `{ mfe, path }` | ir a `/<mfe>/<path>` |
 | `mfe:company-request` | micro | `{ respond(credencial) }` | el micro pide la empresa activa y un token para operarla: `respond({ ruc, token })` o `respond(null)` si no hay empresa. El shell lo pide a la API, lo guarda solo en memoria y lo renueva antes de que venza |
 | `mfe:unauthorized` | micro | — | la API respondió 401: el shell cierra la sesión |
-| `mfe:profile-updated` | micro | `{ nombre }` | la persona cambió su nombre: el shell actualiza el de la barra superior (se recorta a 80 caracteres y se descarta si no es texto) |
+| `mfe:profile-updated` | micro | `{ nombre }` | el usuario cambió su nombre: el shell actualiza el de la barra superior (se recorta a 80 caracteres y se descarta si no es texto) |
 | `mfe:breadcrumb` | micro | `{ mfe, items: [{ label, href? }] }` | añadir niveles a las migas (`[]` para volver) |
 | `mfe:breadcrumb-root` | shell | `{ mfe }` | el usuario pulsó la miga del micro |
 | `mfe:error` | micro | `{ mfe, mensaje }` | error no controlado hacia la telemetría (sin datos personales) |

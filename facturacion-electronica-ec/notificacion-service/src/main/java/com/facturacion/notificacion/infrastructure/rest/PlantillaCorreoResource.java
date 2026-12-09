@@ -21,6 +21,7 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 
 import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
@@ -37,6 +38,8 @@ import com.facturacion.commons.security.PermisoDeModulo;
 import com.facturacion.commons.security.TokenPrincipal;
 import com.facturacion.notificacion.application.dto.PlantillaCorreoRequest;
 import com.facturacion.notificacion.application.dto.PlantillaCorreoResponse;
+import com.facturacion.notificacion.application.dto.PlantillaPorDefectoResponse;
+import com.facturacion.notificacion.application.dto.VariablePlantillaResponse;
 import com.facturacion.notificacion.application.dto.VersionPlantillaResponse;
 import com.facturacion.notificacion.application.dto.VistaPreviaRequest;
 import com.facturacion.notificacion.application.dto.VistaPreviaResponse;
@@ -82,6 +85,8 @@ public class PlantillaCorreoResource {
     @GET
     @Path("/variables")
     @Operation(summary = "Variables que se pueden usar en una plantilla, escritas con dobles llaves")
+    @APIResponse(responseCode = "200", description = "Las variables disponibles, con su descripción",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(type = SchemaType.ARRAY, implementation = VariablePlantillaResponse.class)))
     public Response listarVariables() {
         return Response.ok(plantillaService.listarVariables()).build();
     }
@@ -89,7 +94,8 @@ public class PlantillaCorreoResource {
     @GET
     @Path("/por-defecto/{tipo}")
     @Operation(summary = "La plantilla por defecto de un tipo, con las variables sin reemplazar, como punto de partida")
-    @APIResponse(responseCode = "200", description = "Asunto, cuerpo HTML (sin html/head/body) y cuerpo en texto")
+    @APIResponse(responseCode = "200", description = "Asunto, cuerpo HTML (sin html/head/body) y cuerpo en texto",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = PlantillaPorDefectoResponse.class)))
     @APIResponse(responseCode = "400", description = "Tipo de comprobante inexistente")
     public Response obtenerPorDefecto(
             @Parameter(description = TIPO_DESCRIPCION, required = true) @PathParam("tipo") String tipo) {

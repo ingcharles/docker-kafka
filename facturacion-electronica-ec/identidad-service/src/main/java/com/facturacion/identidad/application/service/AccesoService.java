@@ -29,7 +29,7 @@ import com.facturacion.identidad.shared.error.IdentidadError;
 
 /**
  * Administración de accesos. El catálogo de roles y lo que da cada rol es de toda la plataforma: lo cambia solo un super
- * administrador. Las excepciones de una persona dentro de una empresa las gestiona un ADMIN de esa empresa, que no puede
+ * administrador. Las excepciones de un usuario dentro de una empresa las gestiona un ADMIN de esa empresa, que no puede
  * tocar las suyas (así nadie se quita o se da permisos a sí mismo).
  */
 @ApplicationScoped
@@ -106,7 +106,7 @@ public class AccesoService {
                 pagina.total()));
     }
 
-    /** Crea o cambia la excepción de una persona. Un ADMIN de la empresa, y nunca sobre sí mismo. */
+    /** Crea o cambia la excepción de un usuario. Un ADMIN de la empresa, y nunca sobre sí mismo. */
     @WithSession
     public Uni<ExcepcionPermisoResponse> guardarExcepcion(UUID solicitanteId, String ruc, UUID usuarioId, String permiso,
             EfectoPermiso efecto) {
@@ -119,7 +119,7 @@ public class AccesoService {
                     .replaceWith(new ExcepcionPermisoResponse(permiso, catalogo.descripcion(), efecto))));
     }
 
-    /** Quita la excepción de una persona. Un ADMIN de la empresa, y nunca sobre sí mismo. */
+    /** Quita la excepción de un usuario. Un ADMIN de la empresa, y nunca sobre sí mismo. */
     @WithSession
     public Uni<Void> eliminarExcepcion(UUID solicitanteId, String ruc, UUID usuarioId, String permiso) {
         return usuarioService.exigirAdmin(solicitanteId, ruc)

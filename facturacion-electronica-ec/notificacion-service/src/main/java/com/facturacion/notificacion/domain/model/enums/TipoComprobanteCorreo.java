@@ -40,7 +40,7 @@ public enum TipoComprobanteCorreo {
         return buscarPorNombre(nombre).orElse(GENERICO);
     }
 
-    /** El tipo con ese nombre exacto, o vacío si no existe (para validar lo que escribe una persona). */
+    /** El tipo con ese nombre exacto, o vacío si no existe (para validar lo que escribe un usuario). */
     public static Optional<TipoComprobanteCorreo> buscarPorNombre(String nombre) {
         return Arrays.stream(values()).filter(tipo -> tipo.name().equals(nombre)).findFirst();
     }

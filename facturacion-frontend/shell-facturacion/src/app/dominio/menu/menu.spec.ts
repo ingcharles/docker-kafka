@@ -47,7 +47,7 @@ describe('leerModulosDeApi', () => {
           codigo: 'administracion-accesos',
           etiqueta: 'Administración de accesos',
           icono: 'permisos',
-          opciones: [{ ruta: 'personas', etiqueta: 'Personas y permisos', icono: 'clientes', permiso: 'administracion-accesos:read' }],
+          opciones: [{ ruta: 'usuarios', etiqueta: 'Usuarios y permisos', icono: 'clientes', permiso: 'administracion-accesos:read' }],
         },
       ],
     };
@@ -56,7 +56,7 @@ describe('leerModulosDeApi', () => {
         nombre: 'administracion-accesos',
         etiqueta: 'Administración de accesos',
         icono: 'permisos',
-        items: [{ etiqueta: 'Personas y permisos', ruta: 'personas', permiso: 'administracion-accesos:read', icono: 'clientes' }],
+        items: [{ etiqueta: 'Usuarios y permisos', ruta: 'usuarios', permiso: 'administracion-accesos:read', icono: 'clientes' }],
       },
     ]);
   });

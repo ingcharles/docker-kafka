@@ -53,18 +53,20 @@ public class ActualizacionComprobanteService {
     private final GeneradorRide rideGenerador;
     private final EventosSalientes salientes;
     private final EventosComprobante eventos;
+    private final EventosContables eventosContables;
 
     @Inject
     public ActualizacionComprobanteService(ComprobanteRepository comprobanteRepository,
             ConfiguracionEmpresaLocalRepository configuracionEmpresaLocalRepository,
             CatalogoSriRepository catalogoSriRepository, GeneradorRide rideGenerador,
-            EventosSalientes salientes, EventosComprobante eventos) {
+            EventosSalientes salientes, EventosComprobante eventos, EventosContables eventosContables) {
         this.comprobanteRepository = comprobanteRepository;
         this.configuracionEmpresaLocalRepository = configuracionEmpresaLocalRepository;
         this.catalogoSriRepository = catalogoSriRepository;
         this.rideGenerador = rideGenerador;
         this.salientes = salientes;
         this.eventos = eventos;
+        this.eventosContables = eventosContables;
     }
 
     /** Estado al que lleva cada comando; un comando desconocido es un error de programación del orquestador. */
@@ -155,7 +157,8 @@ public class ActualizacionComprobanteService {
             : leerAjustesDelRide(comprobante).chain(this::generarRide);
         return ride.chain(pdf -> {
             comprobante.adjuntarRide(pdf);
-            return comprobanteRepository.update(comprobante).chain(this::publicarAutorizadoSiHayCorreo);
+            return comprobanteRepository.update(comprobante).chain(this::publicarContabilizable)
+                .chain(this::publicarAutorizadoSiHayCorreo);
         });
     }
 
@@ -223,6 +226,17 @@ public class ActualizacionComprobanteService {
             LogCodificado.warn(LOG, CodigoLog.LOGO_NO_VALIDO, null);
             return null;
         }
+    }
+
+    /**
+     * Deja el evento fiscal para contabilidad en la misma transacción que la autorización, con o sin correo del receptor.
+     * La guía de remisión no tiene efecto contable y no lo publica.
+     */
+    private Uni<Comprobante> publicarContabilizable(Comprobante comprobante) {
+        if (!EventosContables.esContable(comprobante)) {
+            return Uni.createFrom().item(comprobante);
+        }
+        return salientes.registrar(eventosContables.construirEventoContabilizable(comprobante)).replaceWith(comprobante);
     }
 
     /** Si el llamador nunca dio un correo no hay nada que notificar: no es un error, simplemente no se publica. */

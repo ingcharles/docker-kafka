@@ -3,6 +3,8 @@
 // En el contenedor se genera desde variables de entorno al arrancar (despliegue/40-configuracion.sh).
 export interface ConfiguracionMicro {
   apiUrl: string;
+  /** firma-electronica-service: empresa, establecimientos y puntos de emisión. */
+  apiEmpresasUrl: string;
 }
 
 const ARCHIVO = 'config.json';

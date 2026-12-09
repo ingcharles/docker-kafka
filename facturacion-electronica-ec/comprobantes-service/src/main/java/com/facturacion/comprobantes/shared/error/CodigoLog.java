@@ -13,11 +13,15 @@ public enum CodigoLog implements MensajeCatalogo {
     COMANDO_APLICADO("COMP-202", "log.comando_aplicado"),
     EMISION_REPETIDA_DEVUELTA("COMP-203", "log.emision_repetida_devuelta"),
     IDEMPOTENCIA_PURGADA("COMP-204", "log.idempotencia_purgada"),
+    CONTROL_CONTABLE_PUBLICADO("COMP-205", "log.control_contable_publicado"),
+    REPUBLICACION_CONTABLE_APLICADA("COMP-206", "log.republicacion_contable_aplicada"),
     COMANDO_IGNORADO("COMP-301", "log.comando_ignorado"),
     REENVIO_NO_APLICA("COMP-302", "log.reenvio_no_aplica"),
     LOGO_NO_VALIDO("COMP-303", "log.logo_no_valido"),
+    REPUBLICACION_CONTABLE_RECHAZADA("COMP-304", "log.republicacion_contable_rechazada"),
     COMANDO_FUERA_DE_ORDEN("COMP-401", "log.comando_fuera_de_orden"),
-    OUTBOX_PUBLICACION_FALLIDA("COMP-402", "log.outbox_publicacion_fallida");
+    OUTBOX_PUBLICACION_FALLIDA("COMP-402", "log.outbox_publicacion_fallida"),
+    CONTROL_CONTABLE_FALLIDO("COMP-403", "log.control_contable_fallido");
 
     private final String codigo;
     private final String claveMensaje;

@@ -3,16 +3,23 @@
 import { InjectionToken } from '@angular/core';
 import type { ConsultaPagina, Pagina } from '@facturacion-frontend/comun';
 import type {
-  DatosModulo, DatosOpcion, EfectoPermiso, Excepcion, FiltroMiembros, FiltroModulos, FiltroPermisosDeRol, Miembro, ModuloMenu,
-  NuevoMiembro, OpcionMenu, Permiso, PermisoDeRol, Rol,
+  AlcanceMiembro, DatosModulo, DatosOpcion, EfectoPermiso, EstablecimientoEmpresa, Excepcion, FiltroMiembros, FiltroModulos, FiltroPermisosDeRol, Miembro, ModuloMenu,
+  NuevoMiembro, OpcionMenu, Permiso, PermisoDeRol, PuntoEmisionEmpresa, Rol,
 } from '../dominio/accesos/accesos';
 
 /** Cada listado pide una página a la API: el servidor ordena, filtra y corta en la base de datos. */
 export interface RepositorioMiembros {
   listar(ruc: string, consulta: ConsultaPagina, filtros: FiltroMiembros): Promise<Pagina<Miembro>>;
   agregar(ruc: string, datos: NuevoMiembro): Promise<void>;
-  cambiarRol(ruc: string, usuarioId: string, rol: string): Promise<void>;
+  /** La API reemplaza el rol y el alcance juntos (y revoca las api-keys): siempre se envían los dos. */
+  cambiarAcceso(ruc: string, usuarioId: string, rol: string, alcance: AlcanceMiembro): Promise<void>;
   revocar(ruc: string, usuarioId: string): Promise<void>;
+}
+
+/** Establecimientos y puntos de emisión de la empresa activa, para elegir hasta dónde puede emitir un usuario (firma-electronica-service). */
+export interface RepositorioSedes {
+  listarEstablecimientos(): Promise<readonly EstablecimientoEmpresa[]>;
+  listarPuntos(establecimientoId: string): Promise<readonly PuntoEmisionEmpresa[]>;
 }
 
 export interface RepositorioExcepciones {
@@ -42,6 +49,7 @@ export interface RepositorioMenu {
 }
 
 export const REPOSITORIO_MIEMBROS = new InjectionToken<RepositorioMiembros>('RepositorioMiembros');
+export const REPOSITORIO_SEDES = new InjectionToken<RepositorioSedes>('RepositorioSedes');
 export const REPOSITORIO_EXCEPCIONES = new InjectionToken<RepositorioExcepciones>('RepositorioExcepciones');
 export const REPOSITORIO_CATALOGO = new InjectionToken<RepositorioCatalogo>('RepositorioCatalogo');
 export const REPOSITORIO_MENU = new InjectionToken<RepositorioMenu>('RepositorioMenu');

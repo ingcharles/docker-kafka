@@ -58,7 +58,7 @@ export interface FuenteMenu {
 
 export const FUENTE_MENU = new InjectionToken<FuenteMenu>('FuenteMenu');
 
-/** Pide a la API el token con el que se opera una empresa (con el rol que la persona tiene en ella). */
+/** Pide a la API el token con el que se opera una empresa (con el rol que el usuario tiene en ella). */
 export interface FuenteTokenEmpresa {
   obtener(ruc: string, tokenSesion: string): Promise<TokenEmpresa>;
 }

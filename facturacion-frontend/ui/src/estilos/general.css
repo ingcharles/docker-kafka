@@ -82,6 +82,11 @@ ui-acciones-fila { display: inline-flex; gap: 0.25rem; align-items: center; }
 .formulario { display: grid; gap: 0.75rem; max-width: 30rem; margin-bottom: 1.25rem; padding: 1rem; background: var(--surface, #fff); border: 1px solid var(--border, #d9dcec); border-radius: var(--radius, 12px); }
 .formulario label { display: grid; gap: 0.25rem; font-size: 0.875rem; }
 .formulario .campo-error { color: var(--danger, #b42318); font-size: 0.8rem; }
+/* Formulario en rejilla: filas de dos columnas iguales (6 y 6 de 12). En pantallas angostas, una sola columna. Lo que ocupa la fila entera (acciones, áreas de texto) lleva `grid-column: 1 / -1`. */
+.formulario.formulario-rejilla { max-width: none; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
+.formulario.formulario-rejilla .acciones, .formulario.formulario-rejilla .area-texto, .formulario.formulario-rejilla .ancho-completo,
+.formulario.formulario-rejilla > p, .formulario.formulario-rejilla > h3 { grid-column: 1 / -1; margin-bottom: 0; }
+@media (max-width: 40rem) { .formulario.formulario-rejilla { grid-template-columns: minmax(0, 1fr); } }
 .exito { margin: 0 0 1rem; padding: 0.6rem 0.9rem; border-radius: var(--radius-sm, 9px); color: var(--success, #05603a); background: var(--success-soft, #e6f4ea); }
 .clave-secreta { display: block; margin-top: 0.4rem; padding: 0.5rem; overflow-wrap: anywhere; font-family: ui-monospace, monospace; background: var(--surface, #fff); border-radius: var(--radius-sm, 9px); }
 

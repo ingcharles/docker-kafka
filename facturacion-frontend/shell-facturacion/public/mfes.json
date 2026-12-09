@@ -54,5 +54,12 @@
     "permission": "clientes:access",
     "menu": "http://localhost:4208/menu.json",
     "remoteEntry": "http://localhost:4208/remoteEntry.json"
+  },
+  "reportes": {
+    "label": "Reportes",
+    "tag": "micro-reportes",
+    "permission": "reportes:access",
+    "menu": "http://localhost:4209/menu.json",
+    "remoteEntry": "http://localhost:4209/remoteEntry.json"
   }
 }

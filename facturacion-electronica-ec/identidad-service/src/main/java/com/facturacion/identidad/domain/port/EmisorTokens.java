@@ -18,7 +18,7 @@ public interface EmisorTokens {
             Instant expiracion);
 
     /**
-     * Token del navegador: los mismos claims de una api-key más los permisos efectivos de la persona en la empresa
+     * Token del navegador: los mismos claims de una api-key más los permisos efectivos del usuario en la empresa
      * ({@code modulo:accion}), con los que cada servicio exige el permiso del módulo al escribir.
      */
     String generarTokenWeb(UUID usuarioId, String ruc, Rol rol, String establecimiento, String puntoEmision,

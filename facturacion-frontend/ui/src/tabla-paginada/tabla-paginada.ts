@@ -50,7 +50,7 @@ export class TablaPaginada<T> {
   protected readonly tamano = new FormControl(String(TAMANOS_PAGINA[0]), { nonNullable: true });
 
   constructor() {
-    // El control sigue al límite de la fachada y, al cambiarlo la persona, se pide la página con el nuevo tamaño.
+    // El control sigue al límite de la fachada y, al cambiarlo el usuario, se pide la página con el nuevo tamaño.
     effect(() => this.tamano.setValue(String(this.fachada().limite()), { emitEvent: false }));
     this.tamano.valueChanges.pipe(takeUntilDestroyed()).subscribe((valor) => void this.fachada().cambiarLimite(Number(valor)));
   }

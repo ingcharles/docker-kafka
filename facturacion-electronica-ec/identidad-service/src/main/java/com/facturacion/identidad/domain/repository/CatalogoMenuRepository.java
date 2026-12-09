@@ -23,7 +23,7 @@ public interface CatalogoMenuRepository {
     /** {@code false} si el módulo no existe. */
     Uni<Boolean> actualizarModulo(String codigo, String etiqueta, int orden, String icono);
 
-    /** Borra el módulo con sus permisos, y con ellos lo que los roles y las personas tenían asignado. */
+    /** Borra el módulo con sus permisos, y con ellos lo que los roles y los usuarios tenían asignado. */
     Uni<Void> eliminarModulo(String codigo);
 
     Uni<ResultadoPagina<OpcionCatalogo>> listarOpciones(int page, int limit, String modulo, List<Orden> orden);

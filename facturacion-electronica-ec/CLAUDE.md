@@ -18,6 +18,8 @@ Lo que un caso de uso necesita del exterior (BD, Kafka, SOAP, correo, cifrado, P
 en `infrastructure.persistence.mapper`. La lógica de negocio va en el dominio (p. ej. `Comprobante.marcarAutorizado`), no en
 setters sueltos desde el servicio.
 
+**OpenAPI.** Si un método declara algún `@APIResponse` de error (400, 403…), declara también el `200`: sin él SmallRye no incluye en el documento el tipo que devuelve el método. Un método que devuelve `Response` suelto lleva el `200` con `@Content` y `@Schema(implementation = …)` (`type = SchemaType.ARRAY` si es una lista).
+
 **REST que escribe** (`@POST/@PUT/@PATCH/@DELETE`): devuelve `Uni<Response>` armado con `Respuestas` (facturacion-commons):
 crear = `201` + recurso (+ `Location` si tiene `GET`), actualizar = `200` + recurso, borrar/orden sin resultado = `204`,
 asíncrono = `202`. Nunca un DTO suelto ni `Response.status(CREATED)` a mano. Errores: lanzar una `ApiException`.

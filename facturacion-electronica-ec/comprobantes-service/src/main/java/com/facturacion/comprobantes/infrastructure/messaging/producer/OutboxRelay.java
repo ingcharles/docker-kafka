@@ -35,8 +35,12 @@ import com.facturacion.comprobantes.shared.error.CodigoLog;
  * Revisa {@code outbox_event} cada segundo y reenvía a Kafka lo pendiente,
  * usando {@code aggregateId} (el {@code comprobanteId}) como key — es la
  * pieza que satisface "transmisión inmediata" (Resolución NAC-DGERCGC25-00000017,
- * vigente desde 2026-01-01): nada queda encolado más de ~1 segundo. El
- * "delayed" evita la carrera de arranque con los emitters de Reactive
+ * vigente desde 2026-01-01): nada queda encolado más de ~1 segundo.
+ *
+ * El tópico de cada evento es el de su fila del outbox (el canal solo define el valor por defecto): así los eventos
+ * contables salen a su propio tópico por el mismo relay y con el mismo orden por agregado.
+ *
+ * El "delayed" evita la carrera de arranque con los emitters de Reactive
  * Messaging documentada en la memoria de gotchas del proyecto.
  */
 @ApplicationScoped
@@ -79,6 +83,7 @@ public class OutboxRelay {
         Message<String> message = Message.of(event.payload,
                 Metadata.of(OutgoingKafkaRecordMetadata.<String>builder()
                     .withKey(event.aggregateId.toString())
+                    .withTopic(event.topic)
                     .build()))
             .withAck(() -> {
                 delivered.complete(null);

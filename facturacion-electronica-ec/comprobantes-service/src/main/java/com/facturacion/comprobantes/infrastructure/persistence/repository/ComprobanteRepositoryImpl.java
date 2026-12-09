@@ -36,6 +36,10 @@ public class ComprobanteRepositoryImpl implements ComprobanteRepository {
 
     private static final String CONSULTA_POR_NUMERO = "empresaRuc = ?1 and tipoComprobante = ?2 and establecimiento = ?3 "
         + "and puntoEmision = ?4 and secuencial = ?5";
+    private static final String REPUBLICAR_POR_IDS = "empresaRuc = ?1 and id in ?2 and estado in ?3 and tipoComprobante <> ?4 "
+        + "order by fechaEmision, id";
+    private static final String REPUBLICAR_POR_RANGO = "empresaRuc = ?1 and fechaEmision >= ?2 and fechaEmision < ?3 "
+        + "and estado in ?4 and tipoComprobante <> ?5 order by fechaEmision, id";
     private static final String SUMA_NOTAS_CREDITO = "select sum(c.importeTotal) from ComprobanteEntity c "
         + "where c.empresaRuc = :ruc and c.tipoComprobante = :tipo and c.docModificadoTipo = :docTipo "
         + "and c.docModificadoNumero = :docNumero and c.estado in :estados";
@@ -110,6 +114,18 @@ public class ComprobanteRepositoryImpl implements ComprobanteRepository {
                 .setParameter("estados", estadosVigentes)
                 .getSingleResult())
             .map(suma -> suma == null ? BigDecimal.ZERO : suma);
+    }
+
+    @Override
+    public Uni<List<Comprobante>> buscarParaRepublicar(String empresaRuc, List<UUID> ids, Instant desde, Instant hasta,
+            int limite) {
+        List<String> estados = EstadoComprobante.obtenerEstadosContables().stream().map(EstadoComprobante::name).toList();
+        String guia = TipoComprobante.GUIA_REMISION.name();
+        var consulta = ids == null || ids.isEmpty()
+            ? repository.find(REPUBLICAR_POR_RANGO, empresaRuc, desde, hasta, estados, guia)
+            : repository.find(REPUBLICAR_POR_IDS, empresaRuc, ids, estados, guia);
+        return consulta.page(Page.ofSize(limite)).<ComprobanteEntity>list()
+            .map(entidades -> entidades.stream().map(mapper::toDomain).collect(Collectors.toList()));
     }
 
     @Override

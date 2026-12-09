@@ -35,10 +35,12 @@
   }
 
   @if (fachada.puedeEscribir()) {
-    <form class="formulario" id="frm-certificado-subir" aria-label="Subir un certificado" (submit)="$event.preventDefault(); subirCertificado()">
+    <form class="formulario formulario-rejilla" id="frm-certificado-subir" aria-label="Subir un certificado" (submit)="$event.preventDefault(); subirCertificado()">
       <ui-campo-archivo identificador="certificado-archivo" etiqueta="Archivo del certificado (.p12 o .pfx)" aceptar=".p12,.pfx" [formControl]="archivoCertificado" />
       <ui-campo-contrasena identificador="certificado-contrasena" etiqueta="Contraseña del certificado" [control]="contrasena" />
-      <ui-boton identificador="certificado-subir" etiqueta="Subir el certificado" tipo="submit" [deshabilitado]="fachada.ocupado()">Subir certificado</ui-boton>
+      <div class="acciones">
+        <ui-boton identificador="certificado-subir" etiqueta="Subir el certificado" tipo="submit" [deshabilitado]="fachada.ocupado()">Subir certificado</ui-boton>
+      </div>
     </form>
   }
 </section>

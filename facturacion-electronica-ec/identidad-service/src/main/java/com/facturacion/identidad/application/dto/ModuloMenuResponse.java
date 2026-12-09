@@ -2,7 +2,7 @@ package com.facturacion.identidad.application.dto;
 
 import java.util.List;
 
-/** Un módulo del menú con las pantallas que la persona puede ver. */
+/** Un módulo del menú con las pantallas que el usuario puede ver. */
 public class ModuloMenuResponse {
 
     private String codigo;

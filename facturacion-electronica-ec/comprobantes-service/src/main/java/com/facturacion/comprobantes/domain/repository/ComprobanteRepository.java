@@ -1,6 +1,7 @@
 package com.facturacion.comprobantes.domain.repository;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -39,5 +40,12 @@ public interface ComprobanteRepository {
      * ruc+tipo+establecimiento+puntoEmision, de forma atómica — el SRI
      * exige que sea consecutivo y sin huecos (Tabla 1, campo "N° del comprobante").
      */
+    /**
+     * Comprobantes de una empresa para volver a publicarlos a contabilidad (autorizados, notificados y anulados; sin guías de
+     * remisión), por ids o, si no hay ids, por rango de fecha de emisión ({@code desde} incluida, {@code hasta} excluida).
+     * Devuelve como máximo {@code limite} comprobantes, del más antiguo al más reciente.
+     */
+    Uni<List<Comprobante>> buscarParaRepublicar(String empresaRuc, List<UUID> ids, Instant desde, Instant hasta, int limite);
+
     Uni<Long> obtenerSiguienteSecuencial(String ruc, TipoComprobante tipo, String establecimiento, String puntoEmision);
 }

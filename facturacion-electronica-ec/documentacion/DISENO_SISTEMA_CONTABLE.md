@@ -448,6 +448,8 @@ Se corre automáticamente (job `@Scheduled` con las convenciones de `ReenvioNoti
 
 Todos son aditivos y compatibles hacia atrás: ningún consumidor actual se ve afectado.
 
+**Estado (2026-12-09):** los puntos 1 a 7 están hechos en `comprobantes-service` (ver `ARQUITECTURA.md`, 6.7) con pruebas unitarias; falta correrlos contra Kafka y Postgres reales. El punto 8 ya existía: la alerta `MensajesEnDlq` de `observabilidad/prometheus/reglas/alertas.yml` cubre todo `*.dlq`, también los nuevos. Los tópicos nuevos están en `docker-compose.yml`; en Kubernetes hay que agregarlos en el repo `facturacion-despliegue`. Decisiones al implementar: el evento de control usa como clave del outbox un UUID estable derivado del RUC; `REPUBLICAR_CONTABLE` atiende hasta 5000 comprobantes por comando y rechaza el resto; una anulación republicada sale solo como `ComprobanteAnulado` (ya lleva la foto completa).
+
 ---
 
 ## 5. Seguridad y multiempresa reutilizando identidad

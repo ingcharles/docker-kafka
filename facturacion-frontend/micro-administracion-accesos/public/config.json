@@ -1,3 +1,4 @@
 {
-  "apiUrl": "http://localhost:8097/identidad/api/v1"
+  "apiUrl": "http://localhost:8097/identidad/api/v1",
+  "apiEmpresasUrl": "http://localhost:8091/empresas/api/v1"
 }

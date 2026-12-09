@@ -28,7 +28,7 @@ public class TokenPrincipal {
     private Set<String> permisos;
 
     /**
-     * Con un token web exige que la persona tenga el permiso (su rol más sus excepciones en la empresa). Una api-key no
+     * Con un token web exige que el usuario tenga el permiso (su rol más sus excepciones en la empresa). Una api-key no
      * trae permisos: no se le aplica, sigue con {@link #exigirEscritura()} y {@link #exigirAdmin()}.
      */
     public void exigirPermiso(String permiso) {

@@ -1,4 +1,5 @@
 // Plantilla del correo que recibe el comprador, propia de la empresa y por tipo de comprobante. Reglas puras, sin Angular.
+import { obtenerNombreTipoComprobante } from '@facturacion-frontend/comun';
 
 /** Tipos con plantilla propia; GENERICO cubre a cualquier tipo que no tenga la suya. */
 export const TIPOS_PLANTILLA = [
@@ -13,15 +14,7 @@ export const TIPOS_PLANTILLA = [
 
 export type TipoPlantilla = (typeof TIPOS_PLANTILLA)[number];
 
-const NOMBRES_TIPO: Record<TipoPlantilla, string> = {
-  FACTURA: 'Factura',
-  NOTA_CREDITO: 'Nota de crédito',
-  NOTA_DEBITO: 'Nota de débito',
-  GUIA_REMISION: 'Guía de remisión',
-  RETENCION: 'Comprobante de retención',
-  LIQUIDACION_COMPRA: 'Liquidación de compra',
-  GENERICO: 'Genérica (tipos sin plantilla propia)',
-};
+const NOMBRE_TIPO_GENERICO = 'Genérica (tipos sin plantilla propia)';
 
 /** Límites de la API (PlantillaCorreoEmpresa en notificacion-service). */
 export const ASUNTO_MAXIMO = 200;
@@ -34,7 +27,7 @@ export const ERROR_HTML_OBLIGATORIO = 'Escribe el cuerpo HTML del correo.';
 export const ERROR_HTML_LARGO = `El cuerpo HTML admite hasta ${HTML_MAXIMO} caracteres.`;
 export const ERROR_TEXTO_LARGO = `El cuerpo en texto admite hasta ${TEXTO_MAXIMO} caracteres.`;
 
-/** Lo que la persona edita y se envía al guardar o al pedir la vista previa. */
+/** Lo que el usuario edita y se envía al guardar o al pedir la vista previa. */
 export interface DatosPlantilla {
   readonly asunto: string;
   readonly cuerpoHtml: string;
@@ -76,7 +69,7 @@ export interface VistaPrevia {
 }
 
 export function obtenerNombreTipo(tipo: TipoPlantilla): string {
-  return NOMBRES_TIPO[tipo];
+  return tipo === 'GENERICO' ? NOMBRE_TIPO_GENERICO : obtenerNombreTipoComprobante(tipo);
 }
 
 export function obtenerTextoAccion(accion: AccionVersion): string {

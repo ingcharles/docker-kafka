@@ -2,14 +2,14 @@
 -- Accesos y menú: ejemplo real y consultas de apoyo (esquema identidad, migración V11).
 --
 -- Modelo (no duplica nada de lo que ya existía):
---   usuario_empresa_rol  persona + empresa + rol + alcance (ya existía). Una fila = "esta persona en esta empresa".
---   rol                  catálogo de roles (USUARIO es la base de toda persona; ADMIN, OPERADOR y LECTURA se asignan por empresa).
+--   usuario_empresa_rol  usuario + empresa + rol + alcance (ya existía). Una fila = "este usuario en esta empresa".
+--   rol                  catálogo de roles (USUARIO es la base de todo usuario; ADMIN, OPERADOR y LECTURA se asignan por empresa).
 --   modulo / permiso     módulos del frontend y sus permisos modulo:access | modulo:read | modulo:write.
 --   opcion_menu          pantallas de cada módulo y el permiso que exige cada una.
 --   rol_permiso          permisos que da cada rol por defecto.
 --   usuario_empresa_rol_permiso      excepciones sobre UNA fila de usuario_empresa_rol: CONCEDER agrega, DENEGAR quita.
 --
--- Permisos efectivos de una persona en una empresa = permisos del rol USUARIO
+-- Permisos efectivos de un usuario en una empresa = permisos del rol USUARIO
 --                                                  + permisos de su rol en esa empresa
 --                                                  + sus CONCEDER  - sus DENEGAR.
 -- La API los entrega ya calculados: GET /usuarios/me/menu?ruc=<ruc> (sin ruc, solo lo de la cuenta).
@@ -17,12 +17,12 @@
 -- Cómo correrlo (desde la carpeta facturacion-electronica-ec, con el contenedor facturacion-db arriba):
 --   docker exec -i facturacion-db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
 --       -v email=correo@ejemplo.test -v ruc=1722039953001' < scripts/sql/accesos_ejemplo.sql
--- Reemplaza email y ruc por una persona y una empresa a la que pertenezca. Es idempotente: se puede repetir.
+-- Reemplaza email y ruc por un usuario y una empresa a la que pertenezca. Es idempotente: se puede repetir.
 -- =============================================================================================================
 
 set search_path to identidad;
 
--- 1) Quién es la persona en esa empresa (la fila de usuario_empresa_rol a la que se le cuelgan las excepciones).
+-- 1) Quién es el usuario en esa empresa (la fila de usuario_empresa_rol a la que se le cuelgan las excepciones).
 \echo '--- 1) Pertenencia'
 select m.id as usuario_empresa_rol_id, u.email, m.ruc, m.rol, m.establecimiento, m.punto_emision
 from usuario_empresa_rol m
@@ -38,7 +38,7 @@ join rol_permiso rp on rp.rol = m.rol
 where lower(u.email) = lower(:'email') and m.ruc = :'ruc'
 order by rp.permiso;
 
--- 3) EJEMPLO REAL: a esta persona, en esta empresa, se le quita poder crear, cambiar o borrar en inventario
+-- 3) EJEMPLO REAL: a este usuario, en esta empresa, se le quita poder crear, cambiar o borrar en inventario
 --    (sigue consultando) y se le agrega poder cambiar en reportes aunque su rol (ADMIN) solo consulta.
 --    DENEGAR gana sobre el rol; CONCEDER agrega sobre el rol. La clave (usuario_empresa_rol_id, permiso) es única.
 \echo '--- 3) Excepciones del ejemplo'
@@ -57,7 +57,7 @@ join usuario u on u.id = m.usuario_id
 where lower(u.email) = lower(:'email') and m.ruc = :'ruc'
 order by e.permiso;
 
--- 4) Para ver el resultado, consulta con la sesión de esa persona:
+-- 4) Para ver el resultado, consulta con la sesión de ese usuario:
 --      GET /identidad/api/v1/usuarios/me/menu?ruc=<ruc>
 --    "permisos" ya no trae inventario:write y sí trae reportes:write.
 

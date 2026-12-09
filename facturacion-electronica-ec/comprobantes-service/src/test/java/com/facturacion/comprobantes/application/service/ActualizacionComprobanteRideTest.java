@@ -17,9 +17,14 @@ import org.junit.jupiter.api.Test;
 
 import io.smallrye.mutiny.Uni;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import com.facturacion.comprobantes.application.event.ActualizarComprobanteCommand;
 import com.facturacion.comprobantes.domain.model.entity.Comprobante;
+import com.facturacion.comprobantes.domain.model.enums.AmbienteSri;
 import com.facturacion.comprobantes.domain.model.enums.EstadoComprobante;
+import com.facturacion.comprobantes.domain.model.enums.TipoComprobante;
+import com.facturacion.comprobantes.domain.port.EventoSaliente;
 import com.facturacion.comprobantes.domain.port.GeneradorRide;
 import com.facturacion.comprobantes.domain.repository.CatalogoSriRepository;
 import com.facturacion.comprobantes.domain.repository.ComprobanteRepository;
@@ -37,6 +42,7 @@ class ActualizacionComprobanteRideTest {
     private final UUID id = UUID.randomUUID();
     private final List<String> operacionesDelRepositorio = new ArrayList<>();
     private final AtomicInteger veces = new AtomicInteger();
+    private final List<EventoSaliente> publicados = new ArrayList<>();
     private Comprobante comprobante;
 
     private ActualizacionComprobanteService servicio(EstadoComprobante estadoInicial) {
@@ -44,6 +50,8 @@ class ActualizacionComprobanteRideTest {
         comprobante.setId(id);
         comprobante.setEstado(estadoInicial);
         comprobante.setFechaEmision(Instant.now());
+        comprobante.setTipoComprobante(TipoComprobante.FACTURA);
+        comprobante.setAmbiente(AmbienteSri.PRUEBAS);
         ComprobanteRepository comprobantes = (ComprobanteRepository) Proxy.newProxyInstance(
             getClass().getClassLoader(), new Class<?>[] {ComprobanteRepository.class}, (proxy, metodo, argumentos) -> {
                 operacionesDelRepositorio.add(metodo.getName());
@@ -63,7 +71,11 @@ class ActualizacionComprobanteRideTest {
             veces.incrementAndGet();
             return PDF;
         };
-        return new ActualizacionComprobanteService(comprobantes, configuracion, catalogos, generador, null, null);
+        EventosContables eventosContables = new EventosContables(new ObjectMapper().findAndRegisterModules());
+        return new ActualizacionComprobanteService(comprobantes, configuracion, catalogos, generador, evento -> {
+            publicados.add(evento);
+            return Uni.createFrom().voidItem();
+        }, null, eventosContables);
     }
 
     private ActualizarComprobanteCommand comando(String tipo) {
@@ -142,5 +154,27 @@ class ActualizacionComprobanteRideTest {
         assertEquals(ResultadoComando.APLICADO, resultado);
         assertArrayEquals(PDF, comprobante.getRidePdf());
         assertEquals(1, veces.get());
+    }
+
+    @Test
+    void testDeberiaPublicarElEventoContableAlAutorizarAunqueElReceptorNoTengaCorreo() {
+        ActualizacionComprobanteService servicio = servicio(EstadoComprobante.FIRMADO);
+
+        esperar(servicio.aplicarComando(comando(ConstantesMensajeria.COMANDO_MARCAR_AUTORIZADO), PDF));
+
+        assertEquals(1, publicados.size());
+        assertEquals(ConstantesMensajeria.EVENT_TYPE_COMPROBANTE_CONTABILIZABLE, publicados.get(0).eventType());
+        assertEquals(ConstantesMensajeria.COMPROBANTE_CONTABLE_EVENTS_TOPIC, publicados.get(0).topic());
+        assertEquals(id, publicados.get(0).aggregateId());
+    }
+
+    @Test
+    void testDeberiaNoPublicarEventoContableParaUnaGuiaDeRemision() {
+        ActualizacionComprobanteService servicio = servicio(EstadoComprobante.FIRMADO);
+        comprobante.setTipoComprobante(TipoComprobante.GUIA_REMISION);
+
+        esperar(servicio.aplicarComando(comando(ConstantesMensajeria.COMANDO_MARCAR_AUTORIZADO), PDF));
+
+        assertEquals(0, publicados.size());
     }
 }

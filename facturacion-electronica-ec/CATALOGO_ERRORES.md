@@ -217,7 +217,7 @@ Toda respuesta de error de los microservicios tiene el mismo cuerpo (`ApiErrorRe
 | `IDE-404-007` | 404 | No hay una api-key {0} para este usuario |
 | `IDE-404-008` | 404 | No existe el rol {0} |
 | `IDE-404-009` | 404 | No existe el permiso {0} |
-| `IDE-404-010` | 404 | La persona no tiene una excepción para el permiso {0} |
+| `IDE-404-010` | 404 | El usuario no tiene una excepción para el permiso {0} |
 | `IDE-404-011` | 404 | El rol {0} no da el permiso {1} |
 | `IDE-404-012` | 404 | No existe el módulo {0} |
 | `IDE-404-013` | 404 | El módulo {0} no tiene la pantalla {1} |
@@ -308,11 +308,15 @@ Todo log del código propio lleva un código estable: `[FIR-401] texto (comproba
 | `COMP-202` | INFO | Comando {0} ({1}): {2} |
 | `COMP-203` | INFO | Se devolvió el comprobante ya emitido por una solicitud repetida (clave de idempotencia) |
 | `COMP-204` | INFO | Se purgaron las claves de idempotencia vencidas |
+| `COMP-205` | INFO | Totales de control contable de {0}: {1} eventos publicados |
+| `COMP-206` | INFO | Republicación contable {0}: {1} comprobantes vueltos a publicar |
 | `COMP-301` | WARN | Se ignora el comando {0} ({1}): no se puede pasar de {2} a {3} |
 | `COMP-302` | WARN | No se reenvía la notificación: {0} |
 | `COMP-303` | WARN | El ajuste ride.logo no es base64 válido; el RIDE sale sin logo |
+| `COMP-304` | WARN | Republicación contable {0} rechazada: {1} |
 | `COMP-401` | ERROR | El comando {0} ({1}) salta pasos del ciclo ({2} -> {3}): el comprobante puede quedar atascado |
 | `COMP-402` | ERROR | No se pudo publicar el evento del outbox en Kafka; se reintenta en el siguiente ciclo |
+| `COMP-403` | ERROR | No se pudieron publicar los totales de control contable de {0}; se reintenta en la próxima corrida |
 
 ### firma-electronica-service — `FIR`
 

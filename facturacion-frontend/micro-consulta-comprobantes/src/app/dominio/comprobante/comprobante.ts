@@ -1,12 +1,12 @@
 // Comprobante emitido tal como lo devuelve comprobantes-service, y qué se puede hacer con él según su estado.
+import { obtenerNombreTipoComprobante, TIPOS_COMPROBANTE, type TipoComprobante } from '@facturacion-frontend/comun';
 
 export const ESTADOS_COMPROBANTE = [
   'BORRADOR', 'FIRMADO', 'FIRMA_FALLIDA', 'AUTORIZADO', 'NO_AUTORIZADO', 'NOTIFICADO', 'ANULADO', 'STOCK_INSUFICIENTE',
 ] as const;
 export type EstadoComprobante = (typeof ESTADOS_COMPROBANTE)[number];
 
-export const TIPOS_COMPROBANTE = ['FACTURA', 'LIQUIDACION_COMPRA', 'NOTA_CREDITO', 'NOTA_DEBITO', 'GUIA_REMISION', 'RETENCION'] as const;
-export type TipoComprobante = (typeof TIPOS_COMPROBANTE)[number];
+export { TIPOS_COMPROBANTE, type TipoComprobante };
 
 const NOMBRES_ESTADO: Readonly<Record<EstadoComprobante, string>> = {
   BORRADOR: 'En proceso',
@@ -17,15 +17,6 @@ const NOMBRES_ESTADO: Readonly<Record<EstadoComprobante, string>> = {
   NOTIFICADO: 'Autorizado y enviado por correo',
   ANULADO: 'Anulado',
   STOCK_INSUFICIENTE: 'Sin stock suficiente',
-};
-
-const NOMBRES_TIPO: Readonly<Record<TipoComprobante, string>> = {
-  FACTURA: 'Factura',
-  LIQUIDACION_COMPRA: 'Liquidación de compra',
-  NOTA_CREDITO: 'Nota de crédito',
-  NOTA_DEBITO: 'Nota de débito',
-  GUIA_REMISION: 'Guía de remisión',
-  RETENCION: 'Retención',
 };
 
 /** Autorizado por el SRI (con o sin correo enviado): tiene XML autorizado y RIDE, y se puede anular o reenviar. */
@@ -114,7 +105,7 @@ export function obtenerNombreEstado(estado: EstadoComprobante): string {
 }
 
 export function obtenerNombreTipo(tipo: TipoComprobante): string {
-  return NOMBRES_TIPO[tipo] ?? tipo;
+  return obtenerNombreTipoComprobante(tipo);
 }
 
 /** estab-ptoEmi-secuencial, p. ej. 001-001-000000123. */

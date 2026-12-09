@@ -11,7 +11,7 @@
 @if (fachada.empresa(); as empresa) {
   <p class="nota">RUC <strong>{{ empresa.ruc }}</strong>. El RUC no se puede cambiar.</p>
 
-  <form class="formulario" id="frm-empresa-datos" aria-label="Datos de la empresa" [formGroup]="formulario" (submit)="$event.preventDefault(); guardar()">
+  <form class="formulario formulario-rejilla" id="frm-empresa-datos" aria-label="Datos de la empresa" [formGroup]="formulario" (submit)="$event.preventDefault(); guardar()">
     <ui-campo-texto identificador="empresa-razon-social" etiqueta="Razón social" formControlName="razonSocial" />
     <ui-campo-texto identificador="empresa-nombre-comercial" etiqueta="Nombre comercial" formControlName="nombreComercial" />
     <ui-campo-texto identificador="empresa-direccion-matriz" etiqueta="Dirección de la matriz" formControlName="direccionMatriz" />
@@ -34,7 +34,9 @@
     <ui-campo-texto identificador="empresa-punto-defecto" etiqueta="Punto de emisión por defecto" marcador="001" [maximoCaracteres]="3" modoEntrada="numeric" formControlName="puntoEmisionDefecto" />
     <ui-campo-texto identificador="empresa-color" etiqueta="Color del RIDE (#rrggbb, vacío = el de la plataforma)" marcador="#1a73e8" [maximoCaracteres]="7" formControlName="color" />
     @if (fachada.puedeEscribir()) {
-      <ui-boton identificador="empresa-guardar" etiqueta="Guardar los datos de la empresa" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar</ui-boton>
+      <div class="acciones">
+        <ui-boton identificador="empresa-guardar" etiqueta="Guardar los datos de la empresa" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar</ui-boton>
+      </div>
     } @else {
       <p class="nota">Tu rol solo puede consultar estos datos.</p>
     }

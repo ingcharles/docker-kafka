@@ -51,7 +51,7 @@ export class ClienteAutenticacionHttp implements ClienteAutenticacion {
     return { ...perfil, roles: [...new Set([ROL_USUARIO, ...perfil.roles, ...rolesEnEmpresas])], empresas };
   }
 
-  /** Las empresas de la persona y su rol en cada una (una página de hasta 200). */
+  /** Las empresas del usuario y su rol en cada una (una página de hasta 200). */
   private async obtenerEmpresas(token: string): Promise<EmpresaSesion[]> {
     const { apiUrl, rutaPerfil } = this.configuracion;
     const respuesta = await this.enviar(`${apiUrl}${rutaPerfil}/empresas?limit=${LIMITE_EMPRESAS}`, {

@@ -151,14 +151,17 @@ cambio, permisos y carga distintos (formularios complejos frente a listados y se
 | **`shell-facturacion`** | `/` | identidad | Login, registro, selector de empresa / establecimiento / punto de emisión, menú por permisos, tema claro/oscuro con el color de la empresa, migas, "no tienes acceso", cierre de sesión al vencer el token |
 | `micro-configuracion-empresa` | `/configuracion-empresa` | firma-electronica, identidad | Datos de la empresa (RUC, razón social, obligado a contabilidad, contribuyente especial, gran contribuyente, ambiente PRUEBAS/PRODUCCION), establecimientos, puntos de emisión, certificado `.p12` (subir con clave, vigencia, revocar), logo, color, asunto de correo, usuarios de la empresa y su rol |
 | `micro-inventario` | `/inventario` | inventario | Categorías, ítems (producto/servicio, precio, IVA/ICE según catálogo), imágenes, kárdex (entradas, ajustes, movimientos, stock) |
-| `micro-clientes` | `/clientes` | nuevo | ✔ Listado, nuevo, editar, activar o desactivar. Falta: autocompletar en la emisión |
+| `micro-clientes` | `/clientes` | nuevo | ✔ Listado, nuevo, editar, activar o desactivar; *Nueva factura* busca al comprador entre los clientes guardados |
 | `micro-emision-comprobantes` | `/emision-comprobantes` | comprobantes | Factura, nota de crédito, nota de débito, retención, guía de remisión y liquidación de compra (una estrategia por tipo) |
 | `micro-consulta-comprobantes` | `/consulta-comprobantes` | comprobantes, sri-conector, orquestador, notificacion | Listado con filtros, detalle con línea de tiempo (estado, saga, envíos al SRI, correos), XML/RIDE, ticket, reenviar correo, reintentar, reabrir consulta al SRI |
-| `micro-reportes` *(si se aprueba B8)* | `/reportes` | nuevo | Ventas por período, IVA por tarifa, retenciones, exportar |
+| `micro-reportes` | `/reportes` | comprobantes, inventario | ✔ Una pantalla para los 12 reportes: elegir, filtrar (rango, agrupar, tipo, establecimiento), ver paginado y exportar |
 | `micro-plantillas-correo` | `/plantillas-correo` | notificacion | Plantillas por tipo, variables, vista previa con logo, historial, restaurar la de por defecto |
 | `micro-catalogos-sri` *(si se aprueba B5)* | `/catalogos-sri` | comprobantes | Ver y editar catálogos del SRI (tarifas IVA/ICE/IRBPNR, retenciones, formas de pago) |
 | `micro-operaciones-sri` | `/operaciones-sri` | orquestador, sri-conector | Comprobantes atascados o rechazados, reenviar notificaciones fallidas |
 | `micro-cuenta-usuario` | `/cuenta-usuario` | identidad | Perfil, cambiar contraseña, mis empresas (salir de una), api-keys para integraciones (crear, ver una sola vez, revocar) | **Hecho (2026-12-06):** listados paginados, crear api-key (valor visible una sola vez), revocar, salir de una empresa, perfil y cambio de contraseña; la escritura exige `cuenta-usuario:write`.
+| `micro-administracion-accesos` | `/administracion-accesos` | identidad, firma-electronica | ✔ *Usuarios y permisos* (agregar usuarios a la empresa, rol, alcance por establecimiento y punto, excepciones CONCEDER/DENEGAR), *Roles y permisos* (consulta) y *Menú y pantallas* (administrar el menú de la base) |
+
+Por qué hay 11 micros y no 7: la orden inicial de `init` (Fase 2) nombraba 7 (`configuracion-empresa`, `inventario`, `emision-comprobantes`, `consulta-comprobantes`, `plantillas-correo`, `operaciones-sri`, `cuenta-usuario`). Se sumaron: `administracion-accesos` (el menú, los roles y las excepciones salen de la base de datos y alguien con rol ADMIN tiene que administrarlos; no estaba en la tabla inicial), `clientes` (B6), `reportes` (B8) y `catalogos-sri` (B5), los tres últimos marcados desde el inicio como «si se aprueba». Estado al 2026-12-09: 9 construidos y 2 por construir (`catalogos-sri`, `operaciones-sri`). Cada uno es un contexto con permisos propios (`<modulo>:read/write`); si se prefiere menos, `clientes` puede ir dentro de `emision-comprobantes` y `catalogos-sri` dentro de `administracion-accesos`.
 
 ### Rol → permisos del menú (el backend vuelve a validar)
 
@@ -297,7 +300,7 @@ Probado con Angular 21 (shell `facturacion` + micro `inventario`):
 
 | # | Decisión | Sección |
 |---|---|---|
-| D1 | ✔ Resuelta: token web por empresa con alcance de un establecimiento y un punto de emisión (falta la pantalla de asociación en el frontend) | 4 (B1) |
+| D1 | ✔ Resuelta: token web por empresa con alcance de un establecimiento y un punto de emisión (la pantalla de asociación está en *Usuarios*, micro administracion-accesos) | 4 (B1) |
 | D2 | ✔ Resuelta: solo el super admin de la plataforma edita catálogos (falta la pantalla `micro-catalogos-sri`, con el token de plataforma) | 4 (B5) |
 | D3 | ✔ Aprobado y construido en el backend: clientes (B6), anulación (B7), reportes (B8), recuperar contraseña (B9) y resumen del inicio (B10); probados contra Postgres | 4 (B6–B10) |
 | D4 | ✔ Resuelta: `empresa.color1` y `empresa.color2` (ver sección 7) | 7 |
@@ -324,7 +327,7 @@ Comprobantes: `ventas`, `ventas-netas`, `ventas-por-cliente`, `ventas-por-item`,
 
 
 ## Hecho (2026-12-06, noche)
-- **`micro-administracion-accesos`** (`/administracion-accesos`): *Personas y permisos* (un ADMIN elige su empresa, agrega personas, cambia su rol, quita su acceso y gestiona sus excepciones CONCEDER/DENEGAR) y *Roles y permisos* (consulta de qué da cada rol; cambiarlo solo lo permite la API a un super administrador). Todo paginado y exportable. Menú y permisos en la migración V13 de identidad.
+- **`micro-administracion-accesos`** (`/administracion-accesos`): *Usuarios y permisos* (un ADMIN elige su empresa, agrega usuarios, cambia su rol, quita su acceso y gestiona sus excepciones CONCEDER/DENEGAR) y *Roles y permisos* (consulta de qué da cada rol; cambiarlo solo lo permite la API a un super administrador). Todo paginado y exportable. Menú y permisos en la migración V13 de identidad.
 - **Componentes comunes nuevos en `ui`:** `<ui-acciones-fila>` (acciones por fila como icono con tooltip; hasta 2 a la vista y, con más, todas agrupadas en un solo botón de tres puntos con submenú), `<ui-icono>` (catálogo de iconos; el nombre puede venir de la base), y `<ui-confirmacion>` + `ServicioConfirmacion` (diálogo nativo `<dialog>` que reemplaza a `confirm()`).
 - Pendiente: que el shell lea `GET /usuarios/me/menu` (con los iconos de la base) en lugar de `mfes.json`/`menu.json`; CRUD de módulos y opciones de menú; avisos tipo toast.
 
@@ -343,3 +346,10 @@ Comprobantes: `ventas`, `ventas-netas`, `ventas-por-cliente`, `ventas-por-item`,
 - **`micro-clientes`** (4208, `/clientes`): *Clientes* — listado con filtros (texto, tipo de identificación, estado), alta, edición (la identificación no cambia) y activar o desactivar con confirmación. Escribir pide `clientes:write`. Menú en la migración V22 de identidad.
 - `comun`: la validación de la identificación (tabla 6 del SRI) pasa de emisión a `comun` (`validarIdentificacion`, `TIPO_*`); la usan emisión y clientes.
 - Colección Postman `documentacion/postman/Accesos_Menu_Permisos.postman_collection.json`: token web con `perms`, menú, roles, CRUD de módulos y opciones, y una excepción DENEGAR que da 403 `GEN-403-007`.
+
+## Hecho (2026-12-09)
+- **`micro-administracion-accesos`, *Usuarios*:** «Cambiar rol y alcance» elige el establecimiento y el punto de emisión del usuario (listas de la empresa activa, firma-electronica-service; sin elegir = todos) y la tabla muestra el alcance. Antes «Cambiar rol» enviaba solo `rol` y la API, que reemplaza rol y alcance juntos, borraba la restricción del usuario sin avisar. El micro tiene una URL nueva en `config.json`: `apiEmpresasUrl` (variable `API_EMPRESAS_URL` en el contenedor). Falta dar el alcance al agregar al usuario (la API lo acepta).
+- **`micro-reportes`** (4209, `/reportes`): una sola pantalla para los 12 reportes. Cada reporte es una definición en `dominio/catalogo-reportes` (ruta, columnas y qué filtros usa): agregar uno no cambia la pantalla. Las filas salen de la API paginadas y la tabla común las exporta. Los reportes de ventas, impuestos y retenciones van a comprobantes (`apiUrl`) y los de inventario a `apiInventarioUrl`. Menú en la migración V24 de identidad. Falta que la valoración muestre el valor total del inventario (la API lo trae junto a la página).
+- **Vocabulario:** quien tiene una cuenta es un *usuario* (no una «persona»): pantallas (*Usuarios y permisos*, ruta `usuarios`), mensajes de la API, OpenAPI y comentarios. «Persona» queda para la persona natural o jurídica del SRI. Los textos de tablas y roles que ya vivían en la base se actualizaron con la migración V23 de identidad (las anteriores no se editan).
+- **Formularios en rejilla:** `.formulario-rejilla` (en `ui`) usa filas de dos columnas iguales (6 y 6); en pantallas angostas, una. Lo que ocupa la fila entera lleva `.acciones` o `.ancho-completo`. Los micros dejaron de redefinirla. Los 18 formularios de varios campos de todos los micros (accesos, empresa, consulta, cuenta, inventario, plantillas, clientes, reportes) ya la usan; el del logo, de un solo campo, no.
+- **Combos de tipo de comprobante (2026-12-09):** un solo origen en `comun/src/tipo-comprobante.ts` (`TIPOS_COMPROBANTE`, `obtenerNombreTipoComprobante`): consulta, plantillas y reportes muestran los mismos nombres («Factura», «Nota de crédito», «Comprobante de retención»…), con la inicial en mayúscula, y al servicio va el código. Antes cada micro tenía su lista (reportes mostraba el código `FACTURA` además de un «Facturas» de marcador; consulta decía «Retención» y plantillas «Comprobante de retención»). Reportes ya no tiene opción vacía: abre en Factura.

@@ -1,0 +1,37 @@
+@if (fachada.errorFiltros(); as error) {
+  <p class="alerta" role="alert">{{ error }}</p>
+}
+
+<form class="formulario formulario-rejilla" id="frm-reportes-filtros" aria-label="Filtros del reporte" [formGroup]="filtros" (submit)="$event.preventDefault(); consultar()">
+  <ui-selector identificador="reportes-reporte" etiqueta="Reporte" [opciones]="opcionesReporte" [formControl]="reporte" />
+  <p class="nota ancho-completo">{{ fachada.definicion().descripcion }}</p>
+
+  @if (fachada.definicion().usaRango) {
+    <ui-campo-texto identificador="reportes-desde" etiqueta="Desde" tipo="date" formControlName="desde" />
+    <ui-campo-texto identificador="reportes-hasta" etiqueta="Hasta" tipo="date" formControlName="hasta" />
+  }
+  @if (fachada.definicion().usaAgrupacion) {
+    <ui-selector identificador="reportes-agrupar" etiqueta="Agrupar" [opciones]="opcionesAgrupacion" formControlName="agrupar" />
+  }
+  @if (fachada.definicion().usaTipo) {
+    <ui-selector identificador="reportes-tipo" etiqueta="Tipo de comprobante" [opciones]="opcionesTipo" formControlName="tipo" />
+  }
+  @if (fachada.definicion().usaSede) {
+    <ui-campo-texto identificador="reportes-establecimiento" etiqueta="Establecimiento (opcional, 3 dígitos)" formControlName="establecimiento" />
+    <ui-campo-texto identificador="reportes-punto-emision" etiqueta="Punto de emisión (opcional, 3 dígitos)" formControlName="puntoEmision" />
+  }
+  <div class="acciones">
+    <ui-boton identificador="reportes-consultar" etiqueta="Consultar el reporte" tipo="submit" [deshabilitado]="fachada.listado.cargando()">Consultar</ui-boton>
+  </div>
+</form>
+
+@if (fachada.consultado()) {
+  <ui-tabla-paginada
+    identificador="reportes-tabla"
+    [titulo]="fachada.definicion().etiqueta"
+    [nombreArchivo]="fachada.definicion().id"
+    textoVacio="No hay datos en el período elegido."
+    [fachada]="fachada.listado"
+    [columnas]="columnas()"
+  />
+}

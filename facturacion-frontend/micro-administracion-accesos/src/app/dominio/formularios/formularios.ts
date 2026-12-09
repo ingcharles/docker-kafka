@@ -1,5 +1,5 @@
 // Reglas de los formularios de accesos, iguales a las del servidor para avisar antes de enviar (la API valida igual).
-import { ROLES_EMPRESA, type DatosModulo, type DatosOpcion, type NuevoMiembro } from '../accesos/accesos';
+import { ROLES_EMPRESA, type AlcanceMiembro, type DatosModulo, type DatosOpcion, type NuevoMiembro } from '../accesos/accesos';
 
 const PATRON_RUC = /^\d{13}$/;
 const PATRON_CORREO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -24,6 +24,27 @@ export function validarNuevoMiembro(datos: NuevoMiembro): string[] {
   return errores;
 }
 
+const PATRON_CODIGO_SEDE = /^\d{3}$/;
+
+export const ERROR_ALCANCE_CODIGO = 'El establecimiento y el punto de emisión son de 3 dígitos, por ejemplo 001.';
+export const ERROR_ALCANCE_PUNTO_SIN_ESTABLECIMIENTO = 'Para acotar a un punto de emisión elige primero su establecimiento.';
+
+/** Rol y alcance de un usuario (la API reemplaza los dos juntos); un código vacío significa sin restricción. */
+export function validarAcceso(rol: string, alcance: AlcanceMiembro): string[] {
+  const errores: string[] = [];
+  if (!(ROLES_EMPRESA as readonly string[]).includes(rol)) {
+    errores.push(ERROR_ROL);
+  }
+  const { establecimiento, puntoEmision } = alcance;
+  if ((establecimiento !== '' && !PATRON_CODIGO_SEDE.test(establecimiento)) || (puntoEmision !== '' && !PATRON_CODIGO_SEDE.test(puntoEmision))) {
+    errores.push(ERROR_ALCANCE_CODIGO);
+  }
+  if (puntoEmision !== '' && establecimiento === '') {
+    errores.push(ERROR_ALCANCE_PUNTO_SIN_ESTABLECIMIENTO);
+  }
+  return errores;
+}
+
 export function validarPermiso(permiso: string): string[] {
   return permiso.trim() === '' ? [ERROR_PERMISO] : [];
 }
@@ -36,7 +57,7 @@ const MAXIMO_ORDEN = 9999;
 
 export const ERROR_CODIGO_MODULO = 'El código va en minúsculas, números y guiones (2 a 40 caracteres).';
 export const ERROR_RUTA = 'La ruta va en minúsculas, números y guiones, con / entre niveles (hasta 60 caracteres).';
-export const ERROR_ETIQUETA = 'Escribe el texto que verá la persona (hasta 80 caracteres).';
+export const ERROR_ETIQUETA = 'Escribe el texto que verá el usuario (hasta 80 caracteres).';
 export const ERROR_ORDEN = 'El orden es un número entre 0 y 9999.';
 export const ERROR_PERMISO_DEL_MODULO = 'El permiso debe ser del mismo módulo (por ejemplo, inventario:read).';
 
