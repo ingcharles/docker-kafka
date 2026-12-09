@@ -18,6 +18,8 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
@@ -31,6 +33,7 @@ import com.facturacion.commons.paging.Orden;
 import com.facturacion.commons.paging.PaginaRequest;
 import com.facturacion.commons.paging.PaginadoResponse;
 import com.facturacion.commons.rest.Respuestas;
+import com.facturacion.identidad.application.dto.ApiKeyCreadaResponse;
 import com.facturacion.identidad.application.dto.ApiKeyResponse;
 import com.facturacion.identidad.application.dto.CrearApiKeyRequest;
 import com.facturacion.identidad.application.service.ApiKeyService;
@@ -58,7 +61,8 @@ public class ApiKeyResource {
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
     @Operation(summary = "Crear una api-key", description = "El valor solo se muestra en esta respuesta — no se puede volver a consultar después.")
-    @APIResponse(responseCode = "201", description = "Api-key creada, con su valor")
+    @APIResponse(responseCode = "201", description = "Api-key creada, con su valor",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = ApiKeyCreadaResponse.class)))
     @APIResponse(responseCode = "403", description = "El usuario no está asociado al ruc indicado")
     @APIResponse(responseCode = "409", description = "Ya existe una api-key con ese nombre para este usuario")
     @APIResponse(responseCode = "429", description = "Límite de creación de api-keys del usuario o de la empresa superado")

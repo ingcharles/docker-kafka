@@ -47,5 +47,12 @@
     "permission": "consulta-comprobantes:access",
     "menu": "http://localhost:4207/menu.json",
     "remoteEntry": "http://localhost:4207/remoteEntry.json"
+  },
+  "clientes": {
+    "label": "Clientes",
+    "tag": "micro-clientes",
+    "permission": "clientes:access",
+    "menu": "http://localhost:4208/menu.json",
+    "remoteEntry": "http://localhost:4208/remoteEntry.json"
   }
 }

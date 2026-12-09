@@ -1,6 +1,7 @@
 package com.facturacion.identidad.infrastructure.crypto;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -8,6 +9,7 @@ import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.time.Instant;
 import java.util.Base64;
+import java.util.Set;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
@@ -119,5 +121,27 @@ class JwtServiceTest {
 
         assertTrue(payload.contains("\"ruc\":\"1722039953001\""));
         assertTrue(payload.contains("\"rol\":\"LECTURA\""));
+    }
+
+    @Test
+    void testDeberiaPonerLosPermisosEnElTokenWebYQueLosDemasServiciosLosLean() {
+        String token = jwt.generarTokenWeb(UUID.randomUUID(), "1722039953001", Rol.OPERADOR, null, null,
+            Set.of("emision-comprobantes:write", "inventario:read"), "jti-w", Instant.now().plusSeconds(60));
+        JwtVerificador otroServicio = new JwtVerificador(
+            Base64.getEncoder().encodeToString(LLAVES.getPublic().getEncoded()), new RevocacionApiKeys());
+
+        TokenPrincipal principal = otroServicio.verificar(token);
+
+        assertEquals(Set.of("emision-comprobantes:write", "inventario:read"), principal.getPermisos());
+        assertEquals("OPERADOR", principal.getRol());
+    }
+
+    @Test
+    void testDeberiaNoPonerPermisosEnUnaApiKey() {
+        String apiKey = jwt.generarApiKey(UUID.randomUUID(), "1722039953001", Rol.ADMIN, null, null, "jti-k",
+            Instant.now().plusSeconds(60));
+        String payload = new String(Base64.getUrlDecoder().decode(apiKey.split("\\.")[1]));
+
+        assertFalse(payload.contains("perms"));
     }
 }

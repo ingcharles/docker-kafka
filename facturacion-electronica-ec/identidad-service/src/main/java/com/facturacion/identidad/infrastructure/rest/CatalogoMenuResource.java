@@ -17,6 +17,8 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
@@ -71,7 +73,8 @@ public class CatalogoMenuResource {
     @POST
     @Operation(summary = "Crear un módulo", description = "Solo un super administrador. Crea también sus permisos "
         + "`<codigo>:access`, `<codigo>:read` y `<codigo>:write`; el rol que debe darlos se asigna en `/accesos/roles`.")
-    @APIResponse(responseCode = "201", description = "Creado")
+    @APIResponse(responseCode = "201", description = "Creado",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = ModuloCatalogoResponse.class)))
     @APIResponse(responseCode = "403", description = "No es super administrador")
     @APIResponse(responseCode = "409", description = "Ya existe el módulo")
     public Uni<Response> crearModulo(@Valid CrearModuloRequest request) {
@@ -82,7 +85,8 @@ public class CatalogoMenuResource {
     @PUT
     @Path("/{codigo}")
     @Operation(summary = "Cambiar la etiqueta, el orden o el icono de un módulo", description = "Solo un super administrador.")
-    @APIResponse(responseCode = "200", description = "Actualizado")
+    @APIResponse(responseCode = "200", description = "Actualizado",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = ModuloCatalogoResponse.class)))
     @APIResponse(responseCode = "403", description = "No es super administrador")
     @APIResponse(responseCode = "404", description = "No existe el módulo")
     public Uni<Response> actualizarModulo(@Parameter(description = "Código del módulo", required = true) @PathParam("codigo") String codigo,
@@ -119,7 +123,8 @@ public class CatalogoMenuResource {
     @Path("/{codigo}/opciones")
     @Operation(summary = "Agregar una pantalla a un módulo",
         description = "Solo un super administrador. El permiso debe existir y ser del mismo módulo.")
-    @APIResponse(responseCode = "201", description = "Creada")
+    @APIResponse(responseCode = "201", description = "Creada",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = OpcionCatalogoResponse.class)))
     @APIResponse(responseCode = "400", description = "El permiso es de otro módulo")
     @APIResponse(responseCode = "403", description = "No es super administrador")
     @APIResponse(responseCode = "404", description = "No existe el módulo o el permiso")
@@ -133,7 +138,8 @@ public class CatalogoMenuResource {
     @PUT
     @Path("/{codigo}/opciones/{ruta: .+}")
     @Operation(summary = "Cambiar el texto, el orden, el permiso o el icono de una pantalla", description = "Solo un super administrador.")
-    @APIResponse(responseCode = "200", description = "Actualizada")
+    @APIResponse(responseCode = "200", description = "Actualizada",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = OpcionCatalogoResponse.class)))
     @APIResponse(responseCode = "403", description = "No es super administrador")
     @APIResponse(responseCode = "404", description = "No existe la pantalla")
     public Uni<Response> actualizarOpcion(@Parameter(description = "Código del módulo", required = true) @PathParam("codigo") String codigo,

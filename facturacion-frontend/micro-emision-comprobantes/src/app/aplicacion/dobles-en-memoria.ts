@@ -11,7 +11,7 @@ import type {
 export const EMPRESA: EmpresaEmisora = {
   id: 'e-1', ruc: '1722039953001', razonSocial: 'COMERCIAL ANDES S.A.', nombreComercial: null, direccionMatriz: 'Quito',
   obligadoContabilidad: true, contribuyenteEspecial: false, numeroContribuyenteEspecial: null, esGranContribuyente: false,
-  numeroResolucionGranContribuyente: null, ambiente: 'PRUEBAS', establecimientoDefecto: '002', puntoEmisionDefecto: '001',
+  numeroResolucionGranContribuyente: null, agenteRetencion: null, regimenRimpe: null, ambiente: 'PRUEBAS', establecimientoDefecto: '002', puntoEmisionDefecto: '001',
 };
 
 export const TARIFAS: readonly TarifaImpuesto[] = [

@@ -9,6 +9,7 @@ import java.lang.reflect.Proxy;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
@@ -47,6 +48,12 @@ class TokenSuperAdminServiceTest {
             @Override
             public String generarApiKey(UUID id, String ruc, Rol rol, String establecimiento, String puntoEmision,
                     String jti, Instant expiracion) {
+                return null;
+            }
+
+            @Override
+            public String generarTokenWeb(UUID id, String ruc, Rol rol, String establecimiento, String puntoEmision,
+                    Set<String> permisos, String jti, Instant expiracion) {
                 return null;
             }
         };

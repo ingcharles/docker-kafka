@@ -23,6 +23,8 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 
 import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
@@ -31,10 +33,13 @@ import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.paging.Orden;
 import com.facturacion.commons.paging.PaginaRequest;
+import com.facturacion.commons.paging.PaginadoResponse;
 import com.facturacion.commons.rest.Respuestas;
+import com.facturacion.commons.security.PermisoDeModulo;
 import com.facturacion.commons.security.TokenPrincipal;
 import com.facturacion.comprobantes.application.dto.ActualizarClienteRequest;
 import com.facturacion.comprobantes.application.dto.CambiarEstadoClienteRequest;
+import com.facturacion.comprobantes.application.dto.ClienteResponse;
 import com.facturacion.comprobantes.application.dto.CrearClienteRequest;
 import com.facturacion.comprobantes.application.service.ClienteService;
 import com.facturacion.comprobantes.domain.model.vo.FiltroClientes;
@@ -43,6 +48,7 @@ import com.facturacion.comprobantes.domain.model.vo.FiltroClientes;
 @Path("/clientes")
 @Produces(MediaType.APPLICATION_JSON)
 @Tag(name = "Clientes", description = "Libreta de clientes de la empresa: se usa para autocompletar el comprador al emitir")
+@PermisoDeModulo("clientes")
 public class ClienteResource {
 
     private static final Set<String> CAMPOS_ORDENABLES = Set.of("razonSocial", "identificacion", "creadoEn", "actualizadoEn");
@@ -60,7 +66,8 @@ public class ClienteResource {
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
     @Operation(summary = "Registrar un cliente", description = "Queda en la empresa (RUC) de la api-key. La identificación es única por empresa.")
-    @APIResponse(responseCode = "201", description = "Cliente registrado")
+    @APIResponse(responseCode = "201", description = "Cliente registrado",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = ClienteResponse.class)))
     @APIResponse(responseCode = "409", description = "Ya existe un cliente con esa identificación")
     public Uni<Response> crear(@NotNull @Valid CrearClienteRequest request, @Context UriInfo uriInfo) {
         tokenPrincipal.exigirEscritura();
@@ -75,13 +82,12 @@ public class ClienteResource {
         description = "Paginado y ordenable (`sort`: razonSocial, identificacion, creadoEn, actualizadoEn). Filtros opcionales: `tipoIdentificacion`, `activo` y `q` (razón social, identificación o correo).")
     @APIResponse(responseCode = "200", description = "Listado")
     @APIResponse(responseCode = "400", description = "Campo de orden no permitido")
-    public Uni<Response> listar(@Valid @BeanParam PaginaRequest paginaRequest,
+    public Uni<PaginadoResponse<ClienteResponse>> listar(@Valid @BeanParam PaginaRequest paginaRequest,
             @QueryParam("tipoIdentificacion") String tipoIdentificacion, @QueryParam("activo") Boolean activo,
             @QueryParam("q") String texto) {
         FiltroClientes filtro = new FiltroClientes(tokenPrincipal.getRuc(), tipoIdentificacion, activo, texto);
         return service.listarPaginado(paginaRequest.getPage(), paginaRequest.getLimit(), filtro,
-                paginaRequest.ordenar(CAMPOS_ORDENABLES, ORDEN_POR_DEFECTO))
-            .map(paginado -> Response.ok(paginado).build());
+                paginaRequest.ordenar(CAMPOS_ORDENABLES, ORDEN_POR_DEFECTO));
     }
 
     @GET
@@ -89,15 +95,16 @@ public class ClienteResource {
     @Operation(summary = "Obtener un cliente por id")
     @APIResponse(responseCode = "200", description = "Encontrado")
     @APIResponse(responseCode = "404", description = "Cliente no encontrado")
-    public Uni<Response> obtenerPorId(@Parameter(description = "Id del cliente", required = true) @PathParam("id") UUID id) {
-        return service.obtenerPorId(tokenPrincipal.getRuc(), id).map(response -> Response.ok(response).build());
+    public Uni<ClienteResponse> obtenerPorId(@Parameter(description = "Id del cliente", required = true) @PathParam("id") UUID id) {
+        return service.obtenerPorId(tokenPrincipal.getRuc(), id);
     }
 
     @PUT
     @Path("/{id}")
     @Consumes(MediaType.APPLICATION_JSON)
     @Operation(summary = "Actualizar un cliente", description = "La identificación no cambia: identifica al cliente.")
-    @APIResponse(responseCode = "200", description = "Actualizado")
+    @APIResponse(responseCode = "200", description = "Actualizado",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = ClienteResponse.class)))
     @APIResponse(responseCode = "404", description = "Cliente no encontrado")
     public Uni<Response> actualizar(@Parameter(description = "Id del cliente", required = true) @PathParam("id") UUID id,
             @NotNull @Valid ActualizarClienteRequest request) {
@@ -109,7 +116,8 @@ public class ClienteResource {
     @Path("/{id}/estado")
     @Consumes(MediaType.APPLICATION_JSON)
     @Operation(summary = "Dar de baja o reactivar un cliente", description = "No se borra: queda el historial. Un cliente inactivo se oculta con `activo=true` en el listado.")
-    @APIResponse(responseCode = "200", description = "Estado cambiado")
+    @APIResponse(responseCode = "200", description = "Estado cambiado",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = ClienteResponse.class)))
     @APIResponse(responseCode = "404", description = "Cliente no encontrado")
     public Uni<Response> cambiarEstado(@Parameter(description = "Id del cliente", required = true) @PathParam("id") UUID id,
             @NotNull @Valid CambiarEstadoClienteRequest request) {

@@ -11,7 +11,6 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
-import jakarta.ws.rs.core.Response;
 
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
@@ -21,8 +20,12 @@ import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.exception.ErrorNegocioException;
 import com.facturacion.commons.paging.PaginaRequest;
+import com.facturacion.commons.paging.PaginadoResponse;
 import com.facturacion.commons.security.TokenPrincipal;
 import com.facturacion.commons.time.FechasSri;
+import com.facturacion.inventario.application.dto.MovimientoResumenResponse;
+import com.facturacion.inventario.application.dto.SalidaItemResponse;
+import com.facturacion.inventario.application.dto.ValoracionInventarioResponse;
 import com.facturacion.inventario.application.service.ReporteInventarioService;
 import com.facturacion.inventario.shared.error.CodigoError;
 
@@ -52,8 +55,8 @@ public class ReporteInventarioResource {
     @Operation(summary = "Valoración del inventario",
         description = "Valor de los productos activos (existencia por el costo promedio vigente del kardex): el total de la empresa y una página de productos de mayor a menor valor (`page`, `limit`).")
     @APIResponse(responseCode = "200", description = "Valoración")
-    public Uni<Response> valorar(@Valid @BeanParam PaginaRequest pagina) {
-        return service.valorar(tokenPrincipal.getRuc(), pagina.getPage(), pagina.getLimit()).map(valoracion -> Response.ok(valoracion).build());
+    public Uni<ValoracionInventarioResponse> valorar(@Valid @BeanParam PaginaRequest pagina) {
+        return service.valorar(tokenPrincipal.getRuc(), pagina.getPage(), pagina.getLimit());
     }
 
     @GET
@@ -62,12 +65,11 @@ public class ReporteInventarioResource {
         description = "Cuántos movimientos hubo en el período por tipo (ENTRADA, SALIDA, AJUSTE_POSITIVO, AJUSTE_NEGATIVO), con unidades y valor. `desde` y `hasta` (yyyy-MM-dd) obligatorios, máximo 366 días. Paginado (`page`, `limit`).")
     @APIResponse(responseCode = "200", description = "Resumen por tipo")
     @APIResponse(responseCode = "400", description = "Rango de fechas inválido")
-    public Uni<Response> resumirMovimientos(@QueryParam("desde") LocalDate desde, @QueryParam("hasta") LocalDate hasta,
+    public Uni<PaginadoResponse<MovimientoResumenResponse>> resumirMovimientos(@QueryParam("desde") LocalDate desde, @QueryParam("hasta") LocalDate hasta,
             @Valid @BeanParam PaginaRequest pagina) {
         validarRango(desde, hasta);
         return service.resumirMovimientos(tokenPrincipal.getRuc(), FechasSri.obtenerInicioDelDia(desde),
-            FechasSri.obtenerInicioDelDia(hasta.plusDays(1)), pagina.getPage(), pagina.getLimit())
-            .map(filas -> Response.ok(filas).build());
+            FechasSri.obtenerInicioDelDia(hasta.plusDays(1)), pagina.getPage(), pagina.getLimit());
     }
 
     @GET
@@ -76,12 +78,11 @@ public class ReporteInventarioResource {
         description = "Los productos que más salieron de bodega en el período (ventas), de mayor a menor cantidad: los de más rotación. Paginado (`page`, `limit`).")
     @APIResponse(responseCode = "200", description = "Ranking")
     @APIResponse(responseCode = "400", description = "Rango de fechas inválido")
-    public Uni<Response> listarSalidas(@QueryParam("desde") LocalDate desde, @QueryParam("hasta") LocalDate hasta,
+    public Uni<PaginadoResponse<SalidaItemResponse>> listarSalidas(@QueryParam("desde") LocalDate desde, @QueryParam("hasta") LocalDate hasta,
             @Valid @BeanParam PaginaRequest pagina) {
         validarRango(desde, hasta);
         return service.listarSalidas(tokenPrincipal.getRuc(), FechasSri.obtenerInicioDelDia(desde),
-            FechasSri.obtenerInicioDelDia(hasta.plusDays(1)), pagina.getPage(), pagina.getLimit())
-            .map(filas -> Response.ok(filas).build());
+            FechasSri.obtenerInicioDelDia(hasta.plusDays(1)), pagina.getPage(), pagina.getLimit());
     }
 
     public static void validarRango(LocalDate desde, LocalDate hasta) {

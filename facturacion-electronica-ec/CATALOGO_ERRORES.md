@@ -36,6 +36,7 @@ Toda respuesta de error de los microservicios tiene el mismo cuerpo (`ApiErrorRe
 | `GEN-403-004` | 403 | La api-key usada es solo para el punto de emisión {0}, no para {1} |
 | `GEN-403-005` | 403 | La api-key tiene rol LECTURA: solo puede consultar, no crear ni modificar. |
 | `GEN-403-006` | 403 | Esta operación requiere una api-key con rol ADMIN (la actual es {0}). |
+| `GEN-403-007` | 403 | Tu acceso a esta empresa no incluye el permiso {0}. (token web con permisos; ver ARQUITECTURA.md, sección 8) |
 | `GEN-404-001` | 404 | {0} |
 | `GEN-409-001` | 409 | {0} |
 | `GEN-429-001` | 429 | Se alcanzó el límite de esta operación: reintenta en {0} segundos |
@@ -294,6 +295,7 @@ Todo log del código propio lleva un código estable: `[FIR-401] texto (comproba
 | `GEN-304` | WARN | La base de límites no respondió en la operación {0} ({1}): se deja pasar |
 | `GEN-305` | WARN | La operación {0} no tiene límite en limite_configuracion: no se limita |
 | `GEN-201` | INFO | Se purgó la mensajería ya resuelta: {0} eventos publicados del outbox y {1} mensajes del inbox |
+| `GEN-202` | INFO | Se borraron {0} contadores de límites con la ventana vencida (limite_uso) |
 | `GEN-401` | ERROR | Excepción no controlada en un endpoint; el cliente recibe el 500 genérico |
 | `GEN-402` | ERROR | Falló el procesamiento de un mensaje del canal {0} ({1}): según la estrategia del canal pasa a su DLQ (.dlq) o se descarta |
 | `GEN-403` | ERROR | Falló una operación interna ({0}): {1} — la lanzó una `ErrorInternoException`; el cliente recibe solo el texto genérico y el código |

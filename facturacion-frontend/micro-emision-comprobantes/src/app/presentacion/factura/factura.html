@@ -18,6 +18,9 @@
 
   <fieldset id="sec-factura-emisor" class="seccion-factura">
     <legend>Emisor · {{ empresa.razonSocial }} · RUC {{ empresa.ruc }} · ambiente {{ empresa.ambiente }}</legend>
+    @for (leyenda of leyendasEmisor(empresa); track leyenda) {
+      <p class="nota">{{ leyenda }}</p>
+    }
     <div class="formulario formulario-rejilla">
       <ui-selector identificador="factura-establecimiento" etiqueta="Establecimiento" [opciones]="opcionesEstablecimiento()" marcador="Elige…" [formControl]="establecimiento" />
       <ui-selector identificador="factura-punto" etiqueta="Punto de emisión" [opciones]="opcionesPunto()" marcador="Elige…" [formControl]="puntoEmision" />

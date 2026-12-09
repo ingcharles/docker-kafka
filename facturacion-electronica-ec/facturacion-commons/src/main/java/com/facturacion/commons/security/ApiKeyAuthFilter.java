@@ -1,9 +1,11 @@
 package com.facturacion.commons.security;
 
 import java.lang.annotation.Annotation;
+import java.util.Set;
 
 import jakarta.annotation.Priority;
 import jakarta.inject.Inject;
+import jakarta.ws.rs.HttpMethod;
 import jakarta.ws.rs.Priorities;
 import jakarta.ws.rs.container.ContainerRequestContext;
 import jakarta.ws.rs.container.ContainerRequestFilter;
@@ -32,6 +34,10 @@ import com.facturacion.commons.exception.TokenInvalidoException;
 public class ApiKeyAuthFilter implements ContainerRequestFilter {
 
     private static final String PREFIJO = "Bearer ";
+    private static final Set<String> METODOS_DE_ESCRITURA =
+        Set.of(HttpMethod.POST, HttpMethod.PUT, HttpMethod.PATCH, HttpMethod.DELETE);
+    private static final String SEPARADOR_PERMISO = ":";
+    private static final String ACCION_ESCRITURA = "write";
 
     private final JwtVerificador jwtVerificador;
     private final TokenPrincipal tokenPrincipal;
@@ -74,6 +80,35 @@ public class ApiKeyAuthFilter implements ContainerRequestFilter {
         tokenPrincipal.setEstablecimiento(verificado.getEstablecimiento());
         tokenPrincipal.setPuntoEmision(verificado.getPuntoEmision());
         tokenPrincipal.setSuperAdmin(verificado.isSuperAdmin());
+        tokenPrincipal.setPermisos(verificado.getPermisos());
+        exigirPermisoDeEscritura(requestContext.getMethod());
+    }
+
+    /**
+     * Las lecturas no se restringen por permiso (la emisión consulta empresa, ítems, clientes y catálogos de otros
+     * módulos); escribir en un recurso con {@link PermisoDeModulo} exige {@code <modulo>:write} si el token trae permisos.
+     */
+    private void exigirPermisoDeEscritura(String metodoHttp) {
+        if (!METODOS_DE_ESCRITURA.contains(metodoHttp)) {
+            return;
+        }
+        PermisoDeModulo modulo = obtenerModulo();
+        if (modulo != null) {
+            tokenPrincipal.exigirPermiso(modulo.value() + SEPARADOR_PERMISO + ACCION_ESCRITURA);
+        }
+    }
+
+    /** La del método si la tiene; si no, la de la clase del recurso. */
+    private PermisoDeModulo obtenerModulo() {
+        if (resourceInfo == null || resourceInfo.getResourceMethod() == null) {
+            return null;
+        }
+        PermisoDeModulo delMetodo = resourceInfo.getResourceMethod().getAnnotation(PermisoDeModulo.class);
+        if (delMetodo != null) {
+            return delMetodo;
+        }
+        Class<?> clase = resourceInfo.getResourceClass();
+        return clase == null ? null : clase.getAnnotation(PermisoDeModulo.class);
     }
 
     private boolean esMetodoAnotado(Class<? extends Annotation> anotacion) {

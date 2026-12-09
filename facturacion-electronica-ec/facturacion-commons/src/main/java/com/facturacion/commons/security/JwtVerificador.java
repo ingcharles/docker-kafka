@@ -1,6 +1,8 @@
 package com.facturacion.commons.security;
 
 import java.security.PublicKey;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Pattern;
@@ -46,6 +48,8 @@ public class JwtVerificador {
     private static final String CLAIM_ROL = "rol";
     private static final String CLAIM_ESTABLECIMIENTO = "establecimiento";
     private static final String CLAIM_PUNTO_EMISION = "puntoEmision";
+    /** Solo en el token web: lista de permisos efectivos {@code modulo:accion}. Una api-key no lo lleva. */
+    public static final String CLAIM_PERMISOS = "perms";
     private static final String TIPO_API_KEY = "api_key";
     private static final String TIPO_SESION = "sesion";
     private static final String TIPO_SUPER_ADMIN = "super_admin";
@@ -130,7 +134,27 @@ public class JwtVerificador {
         // null en tokens sin acotar — sin restricción.
         principal.setEstablecimiento(establecimiento);
         principal.setPuntoEmision(puntoEmision);
+        principal.setPermisos(leerPermisos(claims));
         return principal;
+    }
+
+    /** {@code null} si el token no trae permisos (api-key); si los trae, deben ser una lista de textos. */
+    private Set<String> leerPermisos(Claims claims) {
+        Object valor = claims.get(CLAIM_PERMISOS);
+        if (valor == null) {
+            return null;
+        }
+        if (!(valor instanceof Collection<?> lista)) {
+            throw crearRechazo("el claim " + CLAIM_PERMISOS + " debe ser una lista");
+        }
+        Set<String> permisos = new HashSet<>();
+        for (Object permiso : lista) {
+            if (!(permiso instanceof String texto)) {
+                throw crearRechazo("el claim " + CLAIM_PERMISOS + " debe tener solo textos");
+            }
+            permisos.add(texto);
+        }
+        return Set.copyOf(permisos);
     }
 
     private Claims parsear(String token) {

@@ -27,6 +27,8 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 
 import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
@@ -35,10 +37,11 @@ import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.limite.LimitadorDeUso;
 import com.facturacion.commons.limite.OperacionLimitada;
-import com.facturacion.commons.rest.Respuestas;
 import com.facturacion.commons.paging.Orden;
 import com.facturacion.commons.paging.PaginaRequest;
 import com.facturacion.commons.paging.PaginadoResponse;
+import com.facturacion.commons.rest.Respuestas;
+import com.facturacion.commons.security.PermisoDeModulo;
 import com.facturacion.commons.security.TokenPrincipal;
 import com.facturacion.commons.time.FechasSri;
 import com.facturacion.comprobantes.application.dto.AnularComprobanteRequest;
@@ -58,10 +61,10 @@ import com.facturacion.comprobantes.application.service.ReenvioNotificacionServi
 import com.facturacion.comprobantes.application.service.TicketService;
 import com.facturacion.comprobantes.domain.model.entity.Comprobante;
 import com.facturacion.comprobantes.domain.model.enums.EstadoComprobante;
-import com.facturacion.comprobantes.domain.model.enums.TipoComprobante;
-import com.facturacion.comprobantes.domain.model.vo.FiltroComprobantes;
 import com.facturacion.comprobantes.domain.model.enums.FormatoTicket;
+import com.facturacion.comprobantes.domain.model.enums.TipoComprobante;
 import com.facturacion.comprobantes.domain.model.vo.AnchoTicket;
+import com.facturacion.comprobantes.domain.model.vo.FiltroComprobantes;
 import com.facturacion.comprobantes.shared.constant.ConstantesApi;
 
 /**
@@ -75,6 +78,7 @@ import com.facturacion.comprobantes.shared.constant.ConstantesApi;
 @Path("")
 @Produces(MediaType.APPLICATION_JSON)
 @Tag(name = "Comprobantes", description = "Comprobantes electrónicos — Factura, Nota de Crédito, Nota de Débito, Guía de Remisión, Retención y Liquidación de Compra")
+@PermisoDeModulo("emision-comprobantes")
 public class ComprobanteResource {
 
     private static final Set<String> CAMPOS_ORDENABLES = Set.of("fechaEmision", "importeTotal", "estado", "tipoComprobante",
@@ -143,7 +147,8 @@ public class ComprobanteResource {
     @Path("/facturas")
     @Consumes(MediaType.APPLICATION_JSON)
     @Operation(summary = "Crear una factura", description = "Genera la clave de acceso y el XML sin firmar, y publica ComprobanteCreado — arranca la saga.")
-    @APIResponse(responseCode = "201", description = "Factura creada en estado BORRADOR")
+    @APIResponse(responseCode = "201", description = "Factura creada en estado BORRADOR",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = ComprobanteResponse.class)))
     @APIResponse(responseCode = "400", description = "Solicitud inválida")
     @APIResponse(responseCode = "403", description = "La api-key no es del ruc de la empresa")
     public Uni<Response> crearFactura(@NotNull @Valid CrearFacturaRequest request,
@@ -159,7 +164,8 @@ public class ComprobanteResource {
     @Path("/notas-credito")
     @Consumes(MediaType.APPLICATION_JSON)
     @Operation(summary = "Crear una nota de crédito", description = "Modifica (total o parcialmente) un comprobante ya emitido.")
-    @APIResponse(responseCode = "201", description = "Nota de crédito creada en estado BORRADOR")
+    @APIResponse(responseCode = "201", description = "Nota de crédito creada en estado BORRADOR",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = ComprobanteResponse.class)))
     @APIResponse(responseCode = "400", description = "Solicitud inválida")
     @APIResponse(responseCode = "403", description = "La api-key no es del ruc de la empresa")
     public Uni<Response> crearNotaCredito(@NotNull @Valid CrearNotaCreditoRequest request,
@@ -175,7 +181,8 @@ public class ComprobanteResource {
     @Path("/notas-debito")
     @Consumes(MediaType.APPLICATION_JSON)
     @Operation(summary = "Crear una nota de débito", description = "Cobra un valor adicional sobre un comprobante ya emitido (intereses, mora, etc.).")
-    @APIResponse(responseCode = "201", description = "Nota de débito creada en estado BORRADOR")
+    @APIResponse(responseCode = "201", description = "Nota de débito creada en estado BORRADOR",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = ComprobanteResponse.class)))
     @APIResponse(responseCode = "400", description = "Solicitud inválida")
     @APIResponse(responseCode = "403", description = "La api-key no es del ruc de la empresa")
     public Uni<Response> crearNotaDebito(@NotNull @Valid CrearNotaDebitoRequest request,
@@ -191,7 +198,8 @@ public class ComprobanteResource {
     @Path("/guias-remision")
     @Consumes(MediaType.APPLICATION_JSON)
     @Operation(summary = "Crear una guía de remisión", description = "Traslada bienes a uno o más destinatarios — no es una venta, no lleva comprador ni valores.")
-    @APIResponse(responseCode = "201", description = "Guía de remisión creada en estado BORRADOR")
+    @APIResponse(responseCode = "201", description = "Guía de remisión creada en estado BORRADOR",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = ComprobanteResponse.class)))
     @APIResponse(responseCode = "400", description = "Solicitud inválida")
     @APIResponse(responseCode = "403", description = "La api-key no es del ruc de la empresa")
     public Uni<Response> crearGuiaRemision(@NotNull @Valid CrearGuiaRemisionRequest request,
@@ -207,7 +215,8 @@ public class ComprobanteResource {
     @Path("/retenciones")
     @Consumes(MediaType.APPLICATION_JSON)
     @Operation(summary = "Crear un comprobante de retención", description = "Certifica la retención de IVA/renta aplicada sobre uno o más documentos sustento.")
-    @APIResponse(responseCode = "201", description = "Retención creada en estado BORRADOR")
+    @APIResponse(responseCode = "201", description = "Retención creada en estado BORRADOR",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = ComprobanteResponse.class)))
     @APIResponse(responseCode = "400", description = "Solicitud inválida")
     @APIResponse(responseCode = "403", description = "La api-key no es del ruc de la empresa")
     public Uni<Response> crearRetencion(@NotNull @Valid CrearRetencionRequest request,
@@ -223,7 +232,8 @@ public class ComprobanteResource {
     @Path("/liquidaciones-compra")
     @Consumes(MediaType.APPLICATION_JSON)
     @Operation(summary = "Crear una liquidación de compra", description = "El propio comprador emite el comprobante en nombre del proveedor, cuando este no puede emitir el suyo.")
-    @APIResponse(responseCode = "201", description = "Liquidación de compra creada en estado BORRADOR")
+    @APIResponse(responseCode = "201", description = "Liquidación de compra creada en estado BORRADOR",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = ComprobanteResponse.class)))
     @APIResponse(responseCode = "400", description = "Solicitud inválida")
     @APIResponse(responseCode = "403", description = "La api-key no es del ruc de la empresa")
     public Uni<Response> crearLiquidacionCompra(@NotNull @Valid CrearLiquidacionCompraRequest request,
@@ -240,9 +250,9 @@ public class ComprobanteResource {
     @Operation(summary = "Obtener un comprobante por id")
     @APIResponse(responseCode = "200", description = "Encontrado")
     @APIResponse(responseCode = "404", description = "Comprobante no encontrado")
-    public Uni<Response> obtenerPorId(
+    public Uni<ComprobanteResponse> obtenerPorId(
             @Parameter(description = "Id del comprobante", required = true) @PathParam("id") UUID id) {
-        return consultaService.obtenerPorId(id, tokenPrincipal.getRuc()).map(response -> Response.ok(response).build());
+        return consultaService.obtenerPorId(id, tokenPrincipal.getRuc());
     }
 
     @GET
@@ -254,7 +264,7 @@ public class ComprobanteResource {
             + "Una api-key acotada a un establecimiento o punto de emisión solo ve los suyos.")
     @APIResponse(responseCode = "200", description = "Listado")
     @APIResponse(responseCode = "400", description = "Campo de orden no permitido")
-    public Uni<Response> listar(@Valid @BeanParam PaginaRequest paginaRequest,
+    public Uni<PaginadoResponse<ComprobanteResponse>> listar(@Valid @BeanParam PaginaRequest paginaRequest,
             @QueryParam("estado") EstadoComprobante estado, @QueryParam("tipo") TipoComprobante tipo,
             @QueryParam("desde") LocalDate desde, @QueryParam("hasta") LocalDate hasta,
             @QueryParam("numero") String numero,
@@ -271,8 +281,7 @@ public class ComprobanteResource {
             tokenPrincipal.getEstablecimiento() != null ? tokenPrincipal.getEstablecimiento() : establecimiento,
             tokenPrincipal.getPuntoEmision() != null ? tokenPrincipal.getPuntoEmision() : puntoEmision);
         List<Orden> orden = paginaRequest.ordenar(CAMPOS_ORDENABLES, ORDEN_POR_DEFECTO);
-        return consultaService.listarPaginado(paginaRequest.getPage(), paginaRequest.getLimit(), filtro, orden)
-            .map((PaginadoResponse<ComprobanteResponse> paged) -> Response.ok(paged).build());
+        return consultaService.listarPaginado(paginaRequest.getPage(), paginaRequest.getLimit(), filtro, orden);
     }
 
     @GET
@@ -343,6 +352,7 @@ public class ComprobanteResource {
 
     @POST
     @Path("/comprobantes/{id}/reenviar-correo")
+    @PermisoDeModulo("consulta-comprobantes")
     @Operation(summary = "Reenviar el correo del comprobante",
         description = "Vuelve a enviar al receptor el RIDE y el XML autorizado, p. ej. cuando el primer envío falló "
             + "(NOTIFICACION_FALLIDA). Es asíncrono: el resultado queda en GET /notificaciones/comprobante/{id}.")
@@ -359,11 +369,13 @@ public class ComprobanteResource {
 
     @POST
     @Path("/comprobantes/{id}/anulacion")
+    @PermisoDeModulo("consulta-comprobantes")
     @Consumes(MediaType.APPLICATION_JSON)
     @Operation(summary = "Registrar la anulación de un comprobante",
         description = "Deja constancia (estado ANULADO, fecha y motivo) de que el comprobante autorizado se anuló en el portal del SRI; "
             + "no lo anula ante el SRI. Solo el rol ADMIN. Un comprobante anulado deja de contar en los reportes. No devuelve el stock.")
-    @APIResponse(responseCode = "200", description = "Anulación registrada")
+    @APIResponse(responseCode = "200", description = "Anulación registrada",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = ComprobanteResponse.class)))
     @APIResponse(responseCode = "404", description = "Comprobante no encontrado")
     @APIResponse(responseCode = "409", description = "El comprobante no está autorizado por el SRI")
     public Uni<Response> anular(@Parameter(description = "Id del comprobante", required = true) @PathParam("id") UUID id,

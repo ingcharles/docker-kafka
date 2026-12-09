@@ -25,6 +25,8 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 
 import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
@@ -39,13 +41,16 @@ import com.facturacion.commons.paging.PaginaRequest;
 import com.facturacion.commons.paging.PaginadoResponse;
 import com.facturacion.commons.reactive.TrabajoBloqueante;
 import com.facturacion.commons.rest.Respuestas;
+import com.facturacion.commons.security.PermisoDeModulo;
 import com.facturacion.commons.security.PermiteSesion;
 import com.facturacion.commons.security.TokenPrincipal;
 import com.facturacion.firma.application.dto.ActualizarEmpresaRequest;
 import com.facturacion.firma.application.dto.CertificadoMetadataResponse;
+import com.facturacion.firma.application.dto.ConfiguracionEmpresaResponse;
 import com.facturacion.firma.application.dto.CrearEmpresaRequest;
 import com.facturacion.firma.application.dto.EmpresaResponse;
 import com.facturacion.firma.application.dto.EstablecerConfiguracionRequest;
+import com.facturacion.firma.application.dto.LogoResponse;
 import com.facturacion.firma.application.dto.SubirCertificadoRequest;
 import com.facturacion.firma.application.dto.SubirLogoRequest;
 import com.facturacion.firma.application.service.CertificadoService;
@@ -66,6 +71,7 @@ import com.facturacion.firma.shared.error.FirmaError;
 @Path("")
 @Produces(MediaType.APPLICATION_JSON)
 @Tag(name = "Empresas", description = "Contribuyentes que emiten comprobantes electrónicos, y su certificado de firma")
+@PermisoDeModulo("configuracion-empresa")
 public class EmpresaResource {
 
     private static final Set<String> CAMPOS_CONFIGURACION = Set.of("clave", "creadoEn");
@@ -111,7 +117,8 @@ public class EmpresaResource {
     @Consumes(MediaType.APPLICATION_JSON)
     @PermiteSesion
     @Operation(summary = "Registrar una empresa", description = "Crea el contribuyente que emitirá comprobantes; el certificado se sube después con POST /{id}/certificado. Acepta un token de sesión de identidad-service o una api-key — ver PermiteSesion.")
-    @APIResponse(responseCode = "201", description = "Empresa creada — el usuario autenticado queda como ADMIN de ella")
+    @APIResponse(responseCode = "201", description = "Empresa creada — el usuario autenticado queda como ADMIN de ella",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = EmpresaResponse.class)))
     @APIResponse(responseCode = "400", description = "Solicitud inválida")
     @APIResponse(responseCode = "403", description = "La api-key no es del ruc de la empresa")
     @APIResponse(responseCode = "409", description = "Ya existe una empresa con ese RUC")
@@ -132,7 +139,8 @@ public class EmpresaResource {
     @Path("/{id}")
     @Consumes(MediaType.APPLICATION_JSON)
     @Operation(summary = "Actualizar los datos de una empresa")
-    @APIResponse(responseCode = "200", description = "Actualizado")
+    @APIResponse(responseCode = "200", description = "Actualizado",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = EmpresaResponse.class)))
     @APIResponse(responseCode = "404", description = "Empresa no encontrada")
     public Uni<Response> actualizar(
             @Parameter(description = "Id de la empresa", required = true) @PathParam("id") UUID id,
@@ -146,19 +154,17 @@ public class EmpresaResource {
     @Operation(summary = "Obtener una empresa por id")
     @APIResponse(responseCode = "200", description = "Encontrado")
     @APIResponse(responseCode = "404", description = "Empresa no encontrada")
-    public Uni<Response> obtenerPorId(
+    public Uni<EmpresaResponse> obtenerPorId(
             @Parameter(description = "Id de la empresa", required = true) @PathParam("id") UUID id) {
-        return acceso.exigirEmpresa(id).chain(() -> empresaService.obtenerPorId(id))
-            .map(response -> Response.ok(response).build());
+        return acceso.exigirEmpresa(id).chain(() -> empresaService.obtenerPorId(id));
     }
 
     @GET
     @Operation(summary = "Listar empresas", description = "Paginado.")
     @APIResponse(responseCode = "200", description = "Listado")
-    public Uni<Response> listar(@Valid @BeanParam PaginaRequest paginaRequest) {
+    public Uni<PaginadoResponse<EmpresaResponse>> listar(@Valid @BeanParam PaginaRequest paginaRequest) {
         // Solo la empresa de la api-key: este listado no cruza empresas.
-        return empresaService.listarDeLaEmpresa(tokenPrincipal.getRuc(), paginaRequest.getPage(), paginaRequest.getLimit())
-            .map((PaginadoResponse<EmpresaResponse> paged) -> Response.ok(paged).build());
+        return empresaService.listarDeLaEmpresa(tokenPrincipal.getRuc(), paginaRequest.getPage(), paginaRequest.getLimit());
     }
 
     @POST
@@ -167,7 +173,8 @@ public class EmpresaResource {
     @Operation(summary = "Subir el certificado .p12 de la empresa",
         description = "El contenido y la contraseña se cifran en reposo antes de guardarse; ningún endpoint "
             + "de lectura los devuelve. Cualquier certificado ACTIVO previo de la empresa queda REVOCADO.")
-    @APIResponse(responseCode = "201", description = "Certificado cargado")
+    @APIResponse(responseCode = "201", description = "Certificado cargado",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = CertificadoMetadataResponse.class)))
     @APIResponse(responseCode = "400", description = "El archivo no es un .p12 válido o la contraseña no lo abre")
     @APIResponse(responseCode = "404", description = "Empresa no encontrada")
     public Uni<Response> subirCertificado(
@@ -194,10 +201,9 @@ public class EmpresaResource {
         description = "Nunca incluye el contenido del .p12 ni su contraseña.")
     @APIResponse(responseCode = "200", description = "Encontrado")
     @APIResponse(responseCode = "404", description = "La empresa no tiene un certificado activo")
-    public Uni<Response> obtenerCertificadoActivo(
+    public Uni<CertificadoMetadataResponse> obtenerCertificadoActivo(
             @Parameter(description = "Id de la empresa", required = true) @PathParam("id") UUID id) {
-        return acceso.exigirEmpresa(id).chain(() -> certificadoService.obtenerActivoPorEmpresa(id))
-            .map((CertificadoMetadataResponse response) -> Response.ok(response).build());
+        return acceso.exigirEmpresa(id).chain(() -> certificadoService.obtenerActivoPorEmpresa(id));
     }
 
     @DELETE
@@ -218,7 +224,8 @@ public class EmpresaResource {
     @Operation(summary = "Subir el logo de la empresa (PNG o JPEG, hasta 200 KB)",
         description = "Se guarda en la tabla empresa y aparece en el recuadro del emisor del RIDE de los comprobantes que se "
             + "autoricen a partir de ese momento. Reemplaza el logo anterior.")
-    @APIResponse(responseCode = "201", description = "Logo guardado: devuelve el tipo detectado y el tamaño")
+    @APIResponse(responseCode = "201", description = "Logo guardado: devuelve el tipo detectado y el tamaño",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = LogoResponse.class)))
     @APIResponse(responseCode = "400", description = "No es un PNG/JPEG o pesa más de 200 KB")
     @APIResponse(responseCode = "404", description = "Empresa no encontrada")
     public Uni<Response> subirLogo(
@@ -260,7 +267,8 @@ public class EmpresaResource {
     @Consumes(MediaType.APPLICATION_JSON)
     @Operation(summary = "Crear un ajuste de configuración de la empresa",
         description = "Registra la clave por primera vez — pensado para ajustes opcionales que no ameritan una columna propia en Empresa: URLs del SRI a sobreescribir, plantilla del RIDE, política de reintentos, etc.")
-    @APIResponse(responseCode = "200", description = "Creado")
+    @APIResponse(responseCode = "200", description = "Creado",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = ConfiguracionEmpresaResponse.class)))
     @APIResponse(responseCode = "404", description = "Empresa no encontrada")
     @APIResponse(responseCode = "409", description = "Ya existe esa clave para esta empresa — usa PATCH para cambiar su valor")
     public Uni<Response> crearConfiguracion(
@@ -276,7 +284,8 @@ public class EmpresaResource {
     @Consumes(MediaType.APPLICATION_JSON)
     @Operation(summary = "Cambiar el valor de un ajuste de configuración ya existente",
         description = "PATCH porque modifica un ajuste puntual dentro de la configuración de la empresa, no reemplaza la empresa entera.")
-    @APIResponse(responseCode = "200", description = "Actualizado")
+    @APIResponse(responseCode = "200", description = "Actualizado",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = ConfiguracionEmpresaResponse.class)))
     @APIResponse(responseCode = "404", description = "Empresa no encontrada, o esa clave todavía no existe — usa POST para crearla")
     public Uni<Response> actualizarConfiguracion(
             @Parameter(description = "Id de la empresa", required = true) @PathParam("id") UUID id,
@@ -290,13 +299,12 @@ public class EmpresaResource {
     @Path("/{id}/configuracion")
     @Operation(summary = "Listar los ajustes de configuración de una empresa")
     @APIResponse(responseCode = "200", description = "Listado")
-    public Uni<Response> listarConfiguracion(
+    public Uni<PaginadoResponse<ConfiguracionEmpresaResponse>> listarConfiguracion(
             @Parameter(description = "Id de la empresa", required = true) @PathParam("id") UUID id,
             @Valid @BeanParam PaginaRequest pagina) {
         List<Orden> orden = pagina.ordenar(CAMPOS_CONFIGURACION, ORDEN_CONFIGURACION_POR_DEFECTO);
         return acceso.exigirEmpresa(id)
-            .chain(() -> configuracionService.listar(id, pagina.getPage(), pagina.getLimit(), orden))
-            .map(respuesta -> Response.ok(respuesta).build());
+            .chain(() -> configuracionService.listar(id, pagina.getPage(), pagina.getLimit(), orden));
     }
 
     @GET
@@ -304,11 +312,10 @@ public class EmpresaResource {
     @Operation(summary = "Obtener un ajuste de configuración por clave")
     @APIResponse(responseCode = "200", description = "Encontrado")
     @APIResponse(responseCode = "404", description = "No existe esa clave para la empresa")
-    public Uni<Response> obtenerConfiguracion(
+    public Uni<ConfiguracionEmpresaResponse> obtenerConfiguracion(
             @Parameter(description = "Id de la empresa", required = true) @PathParam("id") UUID id,
             @Parameter(description = "Clave del ajuste", required = true) @PathParam("clave") String clave) {
-        return acceso.exigirEmpresa(id).chain(() -> configuracionService.obtener(id, clave))
-            .map(response -> Response.ok(response).build());
+        return acceso.exigirEmpresa(id).chain(() -> configuracionService.obtener(id, clave));
     }
 
     @DELETE

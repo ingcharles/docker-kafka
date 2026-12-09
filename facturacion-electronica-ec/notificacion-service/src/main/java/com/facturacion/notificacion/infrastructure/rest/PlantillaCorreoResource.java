@@ -21,6 +21,8 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 
 import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
@@ -29,10 +31,15 @@ import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.paging.Orden;
 import com.facturacion.commons.paging.PaginaRequest;
+import com.facturacion.commons.paging.PaginadoResponse;
 import com.facturacion.commons.rest.Respuestas;
+import com.facturacion.commons.security.PermisoDeModulo;
 import com.facturacion.commons.security.TokenPrincipal;
 import com.facturacion.notificacion.application.dto.PlantillaCorreoRequest;
+import com.facturacion.notificacion.application.dto.PlantillaCorreoResponse;
+import com.facturacion.notificacion.application.dto.VersionPlantillaResponse;
 import com.facturacion.notificacion.application.dto.VistaPreviaRequest;
+import com.facturacion.notificacion.application.dto.VistaPreviaResponse;
 import com.facturacion.notificacion.application.service.PlantillaCorreoService;
 
 /**
@@ -44,6 +51,7 @@ import com.facturacion.notificacion.application.service.PlantillaCorreoService;
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 @Tag(name = "Plantillas de correo", description = "Asunto y cuerpo (HTML y texto) del correo del comprobante, por empresa y tipo")
+@PermisoDeModulo("plantillas-correo")
 public class PlantillaCorreoResource {
 
     private static final Set<String> CAMPOS_PLANTILLAS = Set.of("tipoComprobante", "version", "actualizadoEn");
@@ -66,10 +74,9 @@ public class PlantillaCorreoResource {
     @GET
     @Operation(summary = "Las plantillas propias de la empresa")
     @APIResponse(responseCode = "200", description = "Las plantillas (puede ser ninguna)")
-    public Uni<Response> listar(@Valid @BeanParam PaginaRequest pagina) {
+    public Uni<PaginadoResponse<PlantillaCorreoResponse>> listar(@Valid @BeanParam PaginaRequest pagina) {
         List<Orden> orden = pagina.ordenar(CAMPOS_PLANTILLAS, ORDEN_PLANTILLAS_POR_DEFECTO);
-        return plantillaService.listar(tokenPrincipal.getRuc(), pagina.getPage(), pagina.getLimit(), orden)
-            .map(respuesta -> Response.ok(respuesta).build());
+        return plantillaService.listar(tokenPrincipal.getRuc(), pagina.getPage(), pagina.getLimit(), orden);
     }
 
     @GET
@@ -92,7 +99,8 @@ public class PlantillaCorreoResource {
     @POST
     @Path("/vista-previa")
     @Operation(summary = "Cómo quedaría el correo con esta plantilla, con datos de ejemplo y el logo real; no guarda nada")
-    @APIResponse(responseCode = "200", description = "Asunto, HTML y texto armados")
+    @APIResponse(responseCode = "200", description = "Asunto, HTML y texto armados",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = VistaPreviaResponse.class)))
     @APIResponse(responseCode = "400", description = "La plantilla no cumple las reglas (variable desconocida, variable dentro de una etiqueta...)")
     public Uni<Response> armarVistaPrevia(@NotNull @Valid VistaPreviaRequest request) {
         return plantillaService.armarVistaPrevia(tokenPrincipal.getRuc(), request)
@@ -104,9 +112,9 @@ public class PlantillaCorreoResource {
     @Operation(summary = "La plantilla propia de la empresa para un tipo")
     @APIResponse(responseCode = "200", description = "La plantilla guardada (con el HTML ya limpiado)")
     @APIResponse(responseCode = "404", description = "La empresa no tiene plantilla propia para ese tipo")
-    public Uni<Response> obtener(
+    public Uni<PlantillaCorreoResponse> obtener(
             @Parameter(description = TIPO_DESCRIPCION, required = true) @PathParam("tipo") String tipo) {
-        return plantillaService.obtener(tokenPrincipal.getRuc(), tipo).map(plantilla -> Response.ok(plantilla).build());
+        return plantillaService.obtener(tokenPrincipal.getRuc(), tipo);
     }
 
     @PUT
@@ -114,8 +122,10 @@ public class PlantillaCorreoResource {
     @Operation(summary = "Crear o reemplazar la plantilla de la empresa para un tipo (rol ADMIN)",
         description = "El HTML se limpia al guardar: se quitan scripts, formularios, marcos, manejadores de eventos y "
             + "direcciones que no sean https, mailto o cid. Cada reemplazo sube la versión y deja la anterior en el historial.")
-    @APIResponse(responseCode = "201", description = "Plantilla creada")
-    @APIResponse(responseCode = "200", description = "Plantilla reemplazada")
+    @APIResponse(responseCode = "201", description = "Plantilla creada",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = PlantillaCorreoResponse.class)))
+    @APIResponse(responseCode = "200", description = "Plantilla reemplazada",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = PlantillaCorreoResponse.class)))
     @APIResponse(responseCode = "400", description = "La plantilla no cumple las reglas")
     @APIResponse(responseCode = "403", description = "La api-key no es de rol ADMIN")
     public Uni<Response> guardar(
@@ -143,11 +153,10 @@ public class PlantillaCorreoResource {
     @Path("/{tipo}/historial")
     @Operation(summary = "Versiones anteriores de la plantilla, la más nueva primero")
     @APIResponse(responseCode = "200", description = "El historial (vacío si nunca cambió)")
-    public Uni<Response> listarHistorial(
+    public Uni<PaginadoResponse<VersionPlantillaResponse>> listarHistorial(
             @Parameter(description = TIPO_DESCRIPCION, required = true) @PathParam("tipo") String tipo,
             @Valid @BeanParam PaginaRequest pagina) {
         List<Orden> orden = pagina.ordenar(CAMPOS_VERSIONES, ORDEN_VERSIONES_POR_DEFECTO);
-        return plantillaService.listarHistorial(tokenPrincipal.getRuc(), tipo, pagina.getPage(), pagina.getLimit(), orden)
-            .map(respuesta -> Response.ok(respuesta).build());
+        return plantillaService.listarHistorial(tokenPrincipal.getRuc(), tipo, pagina.getPage(), pagina.getLimit(), orden);
     }
 }

@@ -12,6 +12,11 @@ import com.facturacion.firma.domain.model.enums.AmbienteSri;
  */
 public class Empresa {
 
+    /** Anexo 21: número de resolución de agente de retención, sin ceros a la izquierda (máximo 8 dígitos). */
+    public static final String PATRON_AGENTE_RETENCION = "[1-9]\\d{0,7}";
+    /** Anexo 22: régimen RIMPE de la empresa. */
+    public static final String PATRON_REGIMEN_RIMPE = "RIMPE|NEGOCIO_POPULAR";
+
     private UUID id;
     private String ruc;
     private String razonSocial;
@@ -22,6 +27,10 @@ public class Empresa {
     private String numeroContribuyenteEspecial;
     private boolean esGranContribuyente;
     private String numeroResolucionGranContribuyente;
+    /** Anexo 21; null si no es agente de retención. */
+    private String agenteRetencion;
+    /** Anexo 22: RIMPE o NEGOCIO_POPULAR; null si no es RIMPE. */
+    private String regimenRimpe;
     private AmbienteSri ambiente;
     private String establecimientoDefecto;
     private String puntoEmisionDefecto;
@@ -136,6 +145,22 @@ public class Empresa {
 
     public void setNumeroResolucionGranContribuyente(String numeroResolucionGranContribuyente) {
         this.numeroResolucionGranContribuyente = numeroResolucionGranContribuyente;
+    }
+
+    public String getAgenteRetencion() {
+        return agenteRetencion;
+    }
+
+    public void setAgenteRetencion(String agenteRetencion) {
+        this.agenteRetencion = agenteRetencion;
+    }
+
+    public String getRegimenRimpe() {
+        return regimenRimpe;
+    }
+
+    public void setRegimenRimpe(String regimenRimpe) {
+        this.regimenRimpe = regimenRimpe;
     }
 
     public AmbienteSri getAmbiente() {

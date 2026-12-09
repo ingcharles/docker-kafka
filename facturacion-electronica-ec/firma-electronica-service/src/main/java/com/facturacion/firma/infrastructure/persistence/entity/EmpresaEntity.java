@@ -44,6 +44,12 @@ public class EmpresaEntity extends PanacheEntityBase {
     @Column(name = "numero_resolucion_gran_contribuyente")
     public String numeroResolucionGranContribuyente;
 
+    @Column(name = "agente_retencion")
+    public String agenteRetencion;
+
+    @Column(name = "regimen_rimpe")
+    public String regimenRimpe;
+
     @Column(nullable = false)
     public String ambiente;
 

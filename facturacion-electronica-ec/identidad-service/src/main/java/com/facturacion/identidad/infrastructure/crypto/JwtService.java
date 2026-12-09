@@ -4,6 +4,8 @@ import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.time.Instant;
 import java.util.Date;
+import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -11,6 +13,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtBuilder;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 
@@ -95,6 +98,19 @@ public class JwtService implements EmisorTokens {
     @Override
     public String generarApiKey(UUID usuarioId, String ruc, Rol rol, String establecimiento, String puntoEmision,
             String jti, Instant expiracion) {
+        return armarApiKey(usuarioId, ruc, rol, establecimiento, puntoEmision, jti, expiracion).compact();
+    }
+
+    @Override
+    public String generarTokenWeb(UUID usuarioId, String ruc, Rol rol, String establecimiento, String puntoEmision,
+            Set<String> permisos, String jti, Instant expiracion) {
+        return armarApiKey(usuarioId, ruc, rol, establecimiento, puntoEmision, jti, expiracion)
+            .claim(JwtVerificador.CLAIM_PERMISOS, List.copyOf(permisos))
+            .compact();
+    }
+
+    private JwtBuilder armarApiKey(UUID usuarioId, String ruc, Rol rol, String establecimiento, String puntoEmision,
+            String jti, Instant expiracion) {
         if (expiracion == null) {
             throw new IllegalArgumentException("Una api-key debe tener fecha de vencimiento");
         }
@@ -114,7 +130,7 @@ public class JwtService implements EmisorTokens {
         if (puntoEmision != null) {
             builder.claim(CLAIM_PUNTO_EMISION, puntoEmision);
         }
-        return builder.compact();
+        return builder;
     }
 
     @Override

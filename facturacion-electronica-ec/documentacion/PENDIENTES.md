@@ -1,7 +1,55 @@
-# Tareas pendientes (estado al 2026-12-03)
+# Tareas pendientes (estado al 2026-12-08)
 
 Para retomar el trabajo en otra computadora. Cubre los **dos repositorios**: `docker-kafka` (código, este) y `facturacion-despliegue` (Kubernetes, ArgoCD, Harbor).
 Ambos en la rama `facturacion_api_manager_01_12_2026`. Las notas de memoria de Claude Code son locales de cada máquina y **no** viajan con el repositorio: lo que importa está aquí.
+
+## 0. Para retomar (estado al 2026-12-08, noche)
+
+Rama `facturacion_integracion_frontend_07_12_2026`. El último commit es `78c4a91`; **todo lo de esta lista está sin commitear** (unos 80 archivos entre backend, frontend y documentación).
+
+### 0.1 Hecho y verificado solo con pruebas (sin servicios levantados)
+
+| Qué | Dónde | Verificado |
+|---|---|---|
+| Agente de retención y régimen RIMPE en la empresa | firma V13 (`empresa.agente_retencion`, `regimen_rimpe`), DTOs, *Datos de la empresa* y leyendas en *Nueva factura* | `mvn package`; lint, pruebas y build de los 2 micros |
+| Permisos en el token web | claim `perms` (identidad), `@PermisoDeModulo` en 11 recursos, `ApiKeyAuthFilter` exige `<modulo>:write` al escribir → 403 `GEN-403-007`. Las api-keys no llevan `perms` y siguen igual (la emisión al SRI no cambia) | pruebas unitarias (ARQUITECTURA.md §8) |
+| OpenAPI (B11) | GET tipados (`Uni<T>`) y esquema de la respuesta de cada escritura en los 7 servicios | documentos en `target/openapi` |
+| Limpieza de `limite_uso` | `PurgaLimites` (commons), cada hora (`LIMITES_PURGA_CADA`), log `GEN-202` | `PurgaLimitesTest` |
+| Colección Postman | `documentacion/postman/Accesos_Menu_Permisos.postman_collection.json` (token web con `perms`, menú, roles, CRUD de módulos y opciones, DENEGAR → 403) | JSON válido; no ejecutada |
+| `micro-clientes` (4208, `/clientes`) | listado con filtros, alta, edición, activar/desactivar; menú en identidad V22 | lint, 12 pruebas y build; el shell lo sirve |
+| Validación de identificación compartida | `comun/src/identificacion.ts` (antes en emisión) | pruebas de `comun` y de emisión |
+
+Regresión: `mvn -B install` de los 8 módulos, **638 pruebas, 0 fallos**.
+
+### 0.2 Bloqueo: Docker no arranca en este equipo
+
+Docker Desktop abre, pero el motor no sube: la virtualización está apagada en el firmware (`(Get-CimInstance Win32_Processor).VirtualizationFirmwareEnabled` → `False`) y WSL2 falla con `HCS_E_HYPERV_NOT_INSTALLED`. Antes de seguir:
+
+1. Activar Intel VT-x / AMD-V (SVM) en la BIOS y reiniciar.
+2. Si sigue fallando, en PowerShell como administrador: `wsl --install --no-distribution` y reiniciar.
+3. Comprobar con `docker version` (debe mostrar la sección *Server*).
+
+### 0.3 Orden para mañana
+
+1. **Levantar todo** (con Docker arriba):
+   - Kafka HA: `cd kafka && docker compose --env-file env/desarrollo.env -f docker-compose.ha.yml up -d` (el compose de 1 nodo no sirve con `desarrollo.env`).
+   - Servicios: `./scripts/compose.sh desarrollo up -d --build`. **Hay que reconstruir las 7 imágenes**: todas usan `facturacion-commons`, y las actuales no traen V13 (firma), V22 (identidad), `perms` ni `PurgaLimites`.
+   - Frontend: `cd facturacion-frontend && npm start` (Node 24.15.0) → http://localhost:4200.
+2. **Probar, en este orden**:
+   1. Emisión por api-key hasta `NOTIFICADO`: que nada se haya roto.
+   2. *Nueva factura* desde el navegador, con la empresa marcada como agente de retención y RIMPE (leyendas en pantalla y en el RIDE).
+   3. Una persona con DENEGAR `inventario:write` recibe 403 `GEN-403-007` al crear un ítem (colección Postman, carpeta 4). Quitar la excepción después.
+   4. `micro-clientes` con `clientes:write` y con solo lectura.
+   5. inventario y consulta de comprobantes en el navegador (sección 8).
+   - Ojo: "Reenviar correo" envía un correo real; avisar antes de usarlo.
+3. **Commit** de lo probado, cuando el usuario lo pida.
+4. **Lo siguiente por construir**:
+   - `micro-reportes`: ventas, impuestos, retenciones y resumen; la API ya existe (`/reportes/...`).
+   - `micro-catalogos-sri`: catálogos con el token de plataforma (super admin).
+   - Autocompletar el comprador desde clientes en *Nueva factura*.
+   - Pantalla de asociar usuario ↔ establecimiento ↔ punto de emisión.
+   - OpenAPI: faltan en el documento `ApiKeyResponse`, `MenuResponse`, `ModuloMenuResponse` y `OpcionMenuResponse` (identidad; sus métodos ya devuelven el tipo, hay que ver por qué SmallRye no los incluye) y `PlantillaPorDefectoResponse` y `VariablePlantillaResponse` (notificación).
+   - Contabilidad: Fase 0 (sección 9).
 
 ## 1. Cómo retomar en otra computadora
 
@@ -87,7 +135,7 @@ Detalle en `documentacion/AUDITORIA_15_FACTORES_SOLID.md`.
 
 ## 6. Frontend
 
-Rama `facturacion_integracion_frontend_07_12_2026`. Lo no probado está en la sección 8. Plan, decisiones y pendientes en [`PLAN_FRONTEND.md`](PLAN_FRONTEND.md) (secciones 11 y "Hecho (2026-12-08)"). Lo más cercano: probar en el navegador inventario, emisión y consulta contra los servicios levantados, y agregar `agenteRetencion` y `regimenRimpe` a `EmpresaResponse`.
+Rama `facturacion_integracion_frontend_07_12_2026`. Lo no probado está en la sección 8. El estado más reciente y el orden para retomar están en la sección 0. Plan, decisiones y pendientes en [`PLAN_FRONTEND.md`](PLAN_FRONTEND.md) (secciones 11 y "Hecho (2026-12-08)"). Lo más cercano: probar en el navegador inventario, emisión y consulta contra los servicios levantados. `agenteRetencion` y `regimenRimpe` ya están en la empresa (firma V13) y en las pantallas de datos de la empresa y de factura, sin probar en el navegador. El token web lleva `perms` y los servicios exigen `<modulo>:write` al escribir (ARQUITECTURA.md, sección 8); probado con pruebas unitarias, falta probarlo con los servicios levantados (una persona con DENEGAR `inventario:write` debe recibir 403 `GEN-403-007` al crear un ítem, y la emisión por api-key debe seguir igual).
 
 ## 7. Qué hay hecho y probado (para no repetirlo)
 
@@ -110,8 +158,9 @@ Probado en Chrome con datos reales: shell + `cuenta-usuario`, `administracion-ac
 - **Otros**: pantallas con el menú vacío (usuario sin permisos), expiración del token de empresa (30 min) con renovación automática en una sesión larga, `dev:solo` sin shell.
 
 - **inventario, emision-comprobantes y consulta-comprobantes** (2026-12-08): solo lint, pruebas y build; falta usarlos en el navegador contra los servicios. En consulta, "Reenviar correo" envía un correo real (la red de la oficina corta SMTP) y "Registrar anulación" exige ADMIN.
+- **clientes** (2026-12-08): solo lint, pruebas y build; falta usarlo en el navegador (con `clientes:write` y con solo lectura) y aplicar la migración V22 de identidad.
 
-Micros que faltan (uno por funcionalidad, no se agrupan): clientes, reportes, catalogos-sri.
+Micros que faltan (uno por funcionalidad, no se agrupan): reportes, catalogos-sri. Falta también autocompletar el comprador desde clientes en *Nueva factura*.
 
 ## 9. Contabilidad: cuántos microservicios
 

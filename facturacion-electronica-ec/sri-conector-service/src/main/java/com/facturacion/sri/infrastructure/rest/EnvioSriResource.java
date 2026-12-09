@@ -15,6 +15,8 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
@@ -22,7 +24,9 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.rest.Respuestas;
+import com.facturacion.commons.security.PermisoDeModulo;
 import com.facturacion.commons.security.TokenPrincipal;
+import com.facturacion.sri.application.dto.EnvioSriResponse;
 import com.facturacion.sri.application.service.SriConectorService;
 import com.facturacion.sri.domain.model.entity.EnvioSri;
 
@@ -34,6 +38,7 @@ import com.facturacion.sri.domain.model.entity.EnvioSri;
 @Path("")
 @Produces(MediaType.APPLICATION_JSON)
 @Tag(name = "Envíos SRI", description = "Estado del envío/autorización de un comprobante ante el SRI real")
+@PermisoDeModulo("consulta-comprobantes")
 public class EnvioSriResource {
 
     private final SriConectorService sriConectorService;
@@ -50,11 +55,10 @@ public class EnvioSriResource {
     @Operation(summary = "Estado del envío al SRI de un comprobante, por su id en comprobantes-service")
     @APIResponse(responseCode = "200", description = "Encontrado")
     @APIResponse(responseCode = "404", description = "Todavía no se envió (o nunca se enviará) este comprobante al SRI")
-    public Uni<Response> obtenerPorComprobanteId(
+    public Uni<EnvioSriResponse> obtenerPorComprobanteId(
             @Parameter(description = "Id del comprobante en comprobantes-service", required = true)
             @PathParam("comprobanteId") UUID comprobanteId) {
-        return sriConectorService.obtenerPorComprobanteId(comprobanteId, tokenPrincipal.getRuc())
-            .map(response -> Response.ok(response).build());
+        return sriConectorService.obtenerPorComprobanteId(comprobanteId, tokenPrincipal.getRuc());
     }
 
     @GET
@@ -62,18 +66,18 @@ public class EnvioSriResource {
     @Operation(summary = "Estado del envío al SRI, por clave de acceso")
     @APIResponse(responseCode = "200", description = "Encontrado")
     @APIResponse(responseCode = "404", description = "No existe un envío con esa clave de acceso")
-    public Uni<Response> obtenerPorClaveAcceso(
+    public Uni<EnvioSriResponse> obtenerPorClaveAcceso(
             @Parameter(description = "Clave de acceso de 49 dígitos", required = true)
             @PathParam("claveAcceso") String claveAcceso) {
-        return sriConectorService.obtenerPorClaveAcceso(claveAcceso, tokenPrincipal.getRuc())
-            .map(response -> Response.ok(response).build());
+        return sriConectorService.obtenerPorClaveAcceso(claveAcceso, tokenPrincipal.getRuc());
     }
 
     @POST
     @Path("/envios/comprobante/{comprobanteId}/reabrir-consulta")
     @Operation(summary = "Reabrir la consulta de autorización de un envío que agotó sus intentos",
         description = "Solo para envíos en ERROR_CONSULTA: vuelven a RECIBIDO con los intentos en cero y el poller los retoma. No reenvía el comprobante a Recepción.")
-    @APIResponse(responseCode = "200", description = "Consulta reabierta; devuelve el envío")
+    @APIResponse(responseCode = "200", description = "Consulta reabierta; devuelve el envío",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = EnvioSriResponse.class)))
     @APIResponse(responseCode = "404", description = "No hay un envío de este comprobante")
     @APIResponse(responseCode = "409", description = "El envío no está en ERROR_CONSULTA")
     public Uni<Response> reabrirConsulta(

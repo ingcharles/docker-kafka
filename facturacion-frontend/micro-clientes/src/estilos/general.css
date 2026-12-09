@@ -1,0 +1,8 @@
+/* Hoja de estilos general del micro: una sola para todos sus componentes (ninguno lleva .css propio).
+   Lo común (botones, avisos, formularios, tabla paginada) viene de la librería ui, que npm run sincronizar-ui copia
+   a src/app/compartido/ui; las reglas propias de este micro van debajo. */
+@import '../app/compartido/ui/estilos/general.css';
+
+/* Formulario del cliente: varios campos, en dos o tres columnas según el ancho */
+.formulario.formulario-rejilla { max-width: none; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); align-items: end; }
+.formulario.formulario-rejilla .acciones { grid-column: 1 / -1; margin-bottom: 0; }

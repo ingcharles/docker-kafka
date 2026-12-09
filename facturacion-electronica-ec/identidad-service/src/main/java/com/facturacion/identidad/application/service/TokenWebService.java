@@ -1,6 +1,8 @@
 package com.facturacion.identidad.application.service;
 
 import java.time.Instant;
+import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -14,7 +16,9 @@ import io.smallrye.mutiny.Uni;
 import com.facturacion.identidad.application.dto.EmitirTokenWebRequest;
 import com.facturacion.identidad.application.dto.TokenWebResponse;
 import com.facturacion.identidad.domain.model.entity.UsuarioEmpresaRol;
+import com.facturacion.identidad.domain.model.valueobject.PermisosEfectivos;
 import com.facturacion.identidad.domain.port.EmisorTokens;
+import com.facturacion.identidad.domain.repository.AccesoRepository;
 import com.facturacion.identidad.domain.repository.UsuarioEmpresaRolRepository;
 import com.facturacion.identidad.shared.exception.SinAsociacionException;
 
@@ -23,7 +27,9 @@ import com.facturacion.identidad.shared.exception.SinAsociacionException;
  * ({@code ruc}, {@code rol}, {@code establecimiento}, {@code puntoEmision}, {@code jti}), así que los demás servicios
  * lo verifican igual, pero dura minutos, no se guarda ni se lista y se renueva con la sesión: cada renovación vuelve a
  * leer la asociación del usuario, por lo que quien pierde el acceso o cambia de rol lo refleja al vencer el token.
- * El alcance (establecimiento y punto de emisión) nunca puede ser más amplio que el del miembro.
+ * El alcance (establecimiento y punto de emisión) nunca puede ser más amplio que el del miembro. Además lleva los
+ * permisos efectivos (los de su rol y los de su cuenta, más y menos sus excepciones, igual que el menú): cada servicio
+ * exige con ellos el permiso del módulo al escribir. Las api-keys no los llevan y siguen con las reglas de su rol.
  */
 @ApplicationScoped
 public class TokenWebService {
@@ -33,14 +39,17 @@ public class TokenWebService {
     private final UsuarioEmpresaRolRepository empresaRolRepository;
     private final ValidadorDeAlcance validadorDeAlcance;
     private final EmisorTokens emisorTokens;
+    private final AccesoRepository accesoRepository;
     private final int duracionMinutos;
 
     @Inject
     public TokenWebService(UsuarioEmpresaRolRepository empresaRolRepository, ValidadorDeAlcance validadorDeAlcance,
-            EmisorTokens emisorTokens, @ConfigProperty(name = "identidad.jwt.web.duracion-minutos") int duracionMinutos) {
+            EmisorTokens emisorTokens, AccesoRepository accesoRepository,
+            @ConfigProperty(name = "identidad.jwt.web.duracion-minutos") int duracionMinutos) {
         this.empresaRolRepository = empresaRolRepository;
         this.validadorDeAlcance = validadorDeAlcance;
         this.emisorTokens = emisorTokens;
+        this.accesoRepository = accesoRepository;
         this.duracionMinutos = duracionMinutos;
     }
 
@@ -54,15 +63,23 @@ public class TokenWebService {
                 String puntoEmision = validadorDeAlcance.resolverCodigo(asociacion.getPuntoEmision(),
                     request == null ? null : request.getPuntoEmision(), asociacion);
                 return validadorDeAlcance.validar(ruc, establecimiento, puntoEmision)
-                    .map(ignorado -> armarRespuesta(usuarioId, ruc, asociacion, establecimiento, puntoEmision));
+                    .chain(ignorado -> calcularPermisos(asociacion))
+                    .map(permisos -> armarRespuesta(usuarioId, ruc, asociacion, establecimiento, puntoEmision, permisos));
             });
     }
 
+    private Uni<Set<String>> calcularPermisos(UsuarioEmpresaRol asociacion) {
+        return Uni.combine().all()
+            .unis(accesoRepository.listarPermisosDeRoles(List.of(MenuService.ROL_BASE, asociacion.getRol().name())),
+                accesoRepository.listarExcepcionesDeMiembro(asociacion.getId()))
+            .with(PermisosEfectivos::calcular);
+    }
+
     private TokenWebResponse armarRespuesta(UUID usuarioId, String ruc, UsuarioEmpresaRol asociacion,
-            String establecimiento, String puntoEmision) {
+            String establecimiento, String puntoEmision, Set<String> permisos) {
         Instant expiracion = Instant.now().plusSeconds(duracionMinutos * SEGUNDOS_POR_MINUTO);
-        String token = emisorTokens.generarApiKey(usuarioId, ruc, asociacion.getRol(), establecimiento, puntoEmision,
-            UUID.randomUUID().toString(), expiracion);
+        String token = emisorTokens.generarTokenWeb(usuarioId, ruc, asociacion.getRol(), establecimiento, puntoEmision,
+            permisos, UUID.randomUUID().toString(), expiracion);
         TokenWebResponse respuesta = new TokenWebResponse();
         respuesta.setToken(token);
         respuesta.setExpiraEn(expiracion);

@@ -11,6 +11,7 @@ import java.time.Instant;
 import java.util.Base64;
 import java.util.Date;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 import javax.crypto.SecretKey;
@@ -201,5 +202,24 @@ class JwtVerificadorTest {
     @Test
     void testDeberiaRechazarElTokenDeSuperAdminDondeSeExigeUnaApiKey() {
         assertThrows(TokenInvalidoException.class, () -> verificador.verificar(superAdmin()));
+    }
+    @Test
+    void testDeberiaDejarSinPermisosAUnaApiKeyParaQueSigaLasReglasDeSuRol() {
+        assertNull(verificador.verificar(apiKey(Instant.now().plusSeconds(60))).getPermisos());
+    }
+
+    @Test
+    void testDeberiaLeerLosPermisosDelTokenWeb() {
+        String token = base(Instant.now().plusSeconds(60)).claim("perms", List.of("inventario:read", "inventario:write"))
+            .signWith(EMISOR.getPrivate()).compact();
+
+        assertEquals(Set.of("inventario:read", "inventario:write"), verificador.verificar(token).getPermisos());
+    }
+
+    @Test
+    void testDeberiaRechazarPermisosQueNoSonUnaListaDeTextos() {
+        Instant vence = Instant.now().plusSeconds(60);
+        rechaza(base(vence).claim("perms", "inventario:write").signWith(EMISOR.getPrivate()).compact());
+        rechaza(base(vence).claim("perms", List.of("inventario:write", 5)).signWith(EMISOR.getPrivate()).compact());
     }
 }

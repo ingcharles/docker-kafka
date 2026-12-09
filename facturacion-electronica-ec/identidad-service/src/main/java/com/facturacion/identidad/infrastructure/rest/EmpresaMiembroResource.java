@@ -19,6 +19,8 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
@@ -32,6 +34,7 @@ import com.facturacion.commons.paging.PaginadoResponse;
 import com.facturacion.commons.rest.Respuestas;
 import com.facturacion.identidad.application.dto.AgregarMiembroRequest;
 import com.facturacion.identidad.application.dto.CambiarRolMiembroRequest;
+import com.facturacion.identidad.application.dto.EmpresaRolResponse;
 import com.facturacion.identidad.application.dto.MiembroEmpresaResponse;
 import com.facturacion.identidad.application.service.UsuarioService;
 
@@ -81,7 +84,8 @@ public class EmpresaMiembroResource {
     @Operation(summary = "Dar acceso a un usuario a este ruc",
         description = "Solo un ADMIN del ruc puede hacerlo. El usuario debe estar ya registrado (se identifica por su correo). "
             + "Es la forma de sumar gente a una empresa que ya tiene dueño.")
-    @APIResponse(responseCode = "201", description = "Acceso otorgado")
+    @APIResponse(responseCode = "201", description = "Acceso otorgado",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = EmpresaRolResponse.class)))
     @APIResponse(responseCode = "403", description = "El usuario autenticado no es ADMIN de este ruc")
     @APIResponse(responseCode = "404", description = "No hay ningún usuario registrado con ese correo")
     @APIResponse(responseCode = "409", description = "Ese usuario ya tiene acceso a este ruc")
@@ -97,7 +101,8 @@ public class EmpresaMiembroResource {
     @Path("/{usuarioId}")
     @Consumes(MediaType.APPLICATION_JSON)
     @Operation(summary = "Cambiar el rol de un miembro", description = "Solo un ADMIN del ruc puede hacerlo; no se permite dejar el ruc sin ningún ADMIN. Reemplaza el rol y el alcance (establecimiento y punto de emisión; sin valor = sin restricción) y revoca las api-keys vigentes del miembro.")
-    @APIResponse(responseCode = "200", description = "Rol actualizado")
+    @APIResponse(responseCode = "200", description = "Rol actualizado",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = EmpresaRolResponse.class)))
     @APIResponse(responseCode = "403", description = "El usuario autenticado no es ADMIN de este ruc")
     @APIResponse(responseCode = "404", description = "Ese usuario no está asociado a este ruc")
     @APIResponse(responseCode = "409", description = "Dejaría al ruc sin ningún ADMIN")

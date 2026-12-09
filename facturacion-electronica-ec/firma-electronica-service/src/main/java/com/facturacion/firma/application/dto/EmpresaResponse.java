@@ -15,6 +15,8 @@ public class EmpresaResponse {
     private String numeroContribuyenteEspecial;
     private boolean esGranContribuyente;
     private String numeroResolucionGranContribuyente;
+    private String agenteRetencion;
+    private String regimenRimpe;
     private String ambiente;
     private String establecimientoDefecto;
     private String puntoEmisionDefecto;
@@ -100,6 +102,22 @@ public class EmpresaResponse {
 
     public void setNumeroResolucionGranContribuyente(String numeroResolucionGranContribuyente) {
         this.numeroResolucionGranContribuyente = numeroResolucionGranContribuyente;
+    }
+
+    public String getAgenteRetencion() {
+        return agenteRetencion;
+    }
+
+    public void setAgenteRetencion(String agenteRetencion) {
+        this.agenteRetencion = agenteRetencion;
+    }
+
+    public String getRegimenRimpe() {
+        return regimenRimpe;
+    }
+
+    public void setRegimenRimpe(String regimenRimpe) {
+        this.regimenRimpe = regimenRimpe;
     }
 
     public String getAmbiente() {

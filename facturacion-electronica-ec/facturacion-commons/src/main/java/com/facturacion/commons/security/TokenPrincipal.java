@@ -1,5 +1,6 @@
 package com.facturacion.commons.security;
 
+import java.util.Set;
 import java.util.UUID;
 
 import jakarta.enterprise.context.RequestScoped;
@@ -23,6 +24,26 @@ public class TokenPrincipal {
     private String establecimiento;
     private String puntoEmision;
     private boolean superAdmin;
+    /** Permisos efectivos ({@code modulo:accion}) del token web; {@code null} en una api-key, que se rige por su rol. */
+    private Set<String> permisos;
+
+    /**
+     * Con un token web exige que la persona tenga el permiso (su rol más sus excepciones en la empresa). Una api-key no
+     * trae permisos: no se le aplica, sigue con {@link #exigirEscritura()} y {@link #exigirAdmin()}.
+     */
+    public void exigirPermiso(String permiso) {
+        if (permisos != null && !permisos.contains(permiso)) {
+            throw new SinPermisoException(ErrorComun.TOKEN_SIN_PERMISO_DEL_MODULO, permiso);
+        }
+    }
+
+    public Set<String> getPermisos() {
+        return permisos;
+    }
+
+    public void setPermisos(Set<String> permisos) {
+        this.permisos = permisos;
+    }
 
     /** Solo ADMIN y OPERADOR pueden crear o modificar; una api-key LECTURA (o sin rol) solo consulta. */
     public void exigirEscritura() {

@@ -2,9 +2,11 @@ package com.facturacion.firma.application.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
+import com.facturacion.firma.domain.model.entity.Empresa;
 import com.facturacion.firma.domain.model.enums.AmbienteSri;
 
 public class ActualizarEmpresaRequest {
@@ -26,6 +28,12 @@ public class ActualizarEmpresaRequest {
     private boolean esGranContribuyente;
 
     private String numeroResolucionGranContribuyente;
+
+    @Pattern(regexp = Empresa.PATRON_AGENTE_RETENCION, message = "agenteRetencion debe ser el número de resolución sin ceros a la izquierda (máximo 8 dígitos)")
+    private String agenteRetencion;
+
+    @Pattern(regexp = Empresa.PATRON_REGIMEN_RIMPE, message = "regimenRimpe debe ser RIMPE o NEGOCIO_POPULAR")
+    private String regimenRimpe;
 
     @NotNull
     @Schema(implementation = AmbienteSri.class)
@@ -99,6 +107,22 @@ public class ActualizarEmpresaRequest {
 
     public void setNumeroResolucionGranContribuyente(String numeroResolucionGranContribuyente) {
         this.numeroResolucionGranContribuyente = numeroResolucionGranContribuyente;
+    }
+
+    public String getAgenteRetencion() {
+        return agenteRetencion;
+    }
+
+    public void setAgenteRetencion(String agenteRetencion) {
+        this.agenteRetencion = agenteRetencion;
+    }
+
+    public String getRegimenRimpe() {
+        return regimenRimpe;
+    }
+
+    public void setRegimenRimpe(String regimenRimpe) {
+        this.regimenRimpe = regimenRimpe;
     }
 
     public String getAmbiente() {

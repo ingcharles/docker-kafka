@@ -4,7 +4,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { formatearDinero } from '@facturacion-frontend/comun';
 import { Boton, Selector, ServicioConfirmacion, type OpcionSelector } from '@facturacion-frontend/ui';
 import { FachadaFactura } from '../../aplicacion/fachada-factura/fachada-factura';
-import { AMBIENTE_PRODUCCION, describirPuntoVenta } from '../../dominio/emisor/emisor';
+import { AMBIENTE_PRODUCCION, armarLeyendasEmisor, describirPuntoVenta } from '../../dominio/emisor/emisor';
 import { AdicionalFactura } from '../adicional-factura/adicional-factura';
 import { CompradorFactura } from '../comprador-factura/comprador-factura';
 import { LineasFactura } from '../lineas-factura/lineas-factura';
@@ -33,6 +33,7 @@ export class Factura implements OnInit {
   );
   protected readonly esProduccion = computed(() => this.fachada.empresa()?.ambiente === AMBIENTE_PRODUCCION);
   protected readonly dinero = formatearDinero;
+  protected readonly leyendasEmisor = armarLeyendasEmisor;
 
   constructor() {
     this.establecimiento.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => void this.elegirEstablecimiento());

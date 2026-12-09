@@ -8,7 +8,6 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
-import jakarta.ws.rs.core.Response;
 
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
@@ -18,6 +17,7 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.security.TokenPrincipal;
+import com.facturacion.notificacion.application.dto.NotificacionEnviadaResponse;
 import com.facturacion.notificacion.application.service.NotificacionService;
 
 /** Superficie de observabilidad — el envío real ocurre exclusivamente al consumir ComprobanteAutorizado. */
@@ -40,10 +40,9 @@ public class NotificacionResource {
     @Operation(summary = "Estado del envío por correo de un comprobante, por su id en comprobantes-service")
     @APIResponse(responseCode = "200", description = "Encontrado")
     @APIResponse(responseCode = "404", description = "Todavía no se notificó (o nunca se notificará) este comprobante")
-    public Uni<Response> obtenerPorComprobanteId(
+    public Uni<NotificacionEnviadaResponse> obtenerPorComprobanteId(
             @Parameter(description = "Id del comprobante en comprobantes-service", required = true)
             @PathParam("comprobanteId") UUID comprobanteId) {
-        return notificacionService.obtenerPorComprobanteId(comprobanteId, tokenPrincipal.getRuc())
-            .map(response -> Response.ok(response).build());
+        return notificacionService.obtenerPorComprobanteId(comprobanteId, tokenPrincipal.getRuc());
     }
 }

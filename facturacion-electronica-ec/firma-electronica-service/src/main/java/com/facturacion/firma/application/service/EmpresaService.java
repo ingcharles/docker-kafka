@@ -104,6 +104,8 @@ public class EmpresaService {
                     true,
                     ahora,
                     ahora);
+                empresa.setAgenteRetencion(request.getAgenteRetencion());
+                empresa.setRegimenRimpe(request.getRegimenRimpe());
                 return repository.persist(empresa)
                     .chain(guardado -> salientes
                         .registrar(construirEventoOutbox(guardado, ConstantesMensajeria.EVENT_TYPE_EMPRESA_REGISTRADA,
@@ -172,6 +174,8 @@ public class EmpresaService {
                 existente.setNumeroContribuyenteEspecial(request.getNumeroContribuyenteEspecial());
                 existente.setEsGranContribuyente(request.isEsGranContribuyente());
                 existente.setNumeroResolucionGranContribuyente(request.getNumeroResolucionGranContribuyente());
+                existente.setAgenteRetencion(request.getAgenteRetencion());
+                existente.setRegimenRimpe(request.getRegimenRimpe());
                 existente.setAmbiente(convertirAAmbiente(request.getAmbiente()));
                 if (request.getEstablecimientoDefecto() != null) {
                     existente.setEstablecimientoDefecto(request.getEstablecimientoDefecto());

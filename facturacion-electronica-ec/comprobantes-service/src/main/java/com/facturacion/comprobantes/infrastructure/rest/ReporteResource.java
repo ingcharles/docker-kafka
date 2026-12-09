@@ -12,7 +12,6 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
-import jakarta.ws.rs.core.Response;
 
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
@@ -22,8 +21,19 @@ import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.exception.ErrorNegocioException;
 import com.facturacion.commons.paging.PaginaRequest;
+import com.facturacion.commons.paging.PaginadoResponse;
 import com.facturacion.commons.security.TokenPrincipal;
 import com.facturacion.commons.time.FechasSri;
+import com.facturacion.comprobantes.application.dto.ComprobanteObservadoResponse;
+import com.facturacion.comprobantes.application.dto.ImpuestoReporteResponse;
+import com.facturacion.comprobantes.application.dto.ResumenResponse;
+import com.facturacion.comprobantes.application.dto.RetencionReporteResponse;
+import com.facturacion.comprobantes.application.dto.VentaClienteResponse;
+import com.facturacion.comprobantes.application.dto.VentaEstablecimientoResponse;
+import com.facturacion.comprobantes.application.dto.VentaFormaPagoResponse;
+import com.facturacion.comprobantes.application.dto.VentaItemResponse;
+import com.facturacion.comprobantes.application.dto.VentaNetaResponse;
+import com.facturacion.comprobantes.application.dto.VentaPeriodoResponse;
 import com.facturacion.comprobantes.application.service.ReporteGestionService;
 import com.facturacion.comprobantes.application.service.ReporteService;
 import com.facturacion.comprobantes.domain.model.enums.AgrupacionReporte;
@@ -63,14 +73,13 @@ public class ReporteResource {
         description = "Cantidad, subtotal, descuento e importe de lo autorizado, agrupado por `agrupar` (DIA o MES). Por defecto solo facturas; con `tipo` otro comprobante. `desde` y `hasta` (yyyy-MM-dd) son obligatorios, ambos incluidos, máximo 366 días. Paginado (`page`, `limit`).")
     @APIResponse(responseCode = "200", description = "Página del reporte")
     @APIResponse(responseCode = "400", description = "Rango de fechas inválido")
-    public Uni<Response> reportarVentas(@QueryParam("desde") LocalDate desde, @QueryParam("hasta") LocalDate hasta,
+    public Uni<PaginadoResponse<VentaPeriodoResponse>> reportarVentas(@QueryParam("desde") LocalDate desde, @QueryParam("hasta") LocalDate hasta,
             @QueryParam("agrupar") @DefaultValue("DIA") AgrupacionReporte agrupar,
             @QueryParam("tipo") TipoComprobante tipo, @QueryParam("establecimiento") String establecimiento,
             @QueryParam("puntoEmision") String puntoEmision,
             @Valid @BeanParam PaginaRequest pagina) {
         FiltroReporte filtro = armarFiltro(desde, hasta, tipo, establecimiento, puntoEmision);
-        return service.reportarVentas(filtro, agrupar, pagina.getPage(), pagina.getLimit())
-            .map(filas -> Response.ok(filas).build());
+        return service.reportarVentas(filtro, agrupar, pagina.getPage(), pagina.getLimit());
     }
 
     @GET
@@ -79,13 +88,12 @@ public class ReporteResource {
         description = "Facturas y notas de débito menos notas de crédito autorizadas, por `agrupar` (DIA o MES). `desde` y `hasta` obligatorios. Paginado.")
     @APIResponse(responseCode = "200", description = "Página del reporte")
     @APIResponse(responseCode = "400", description = "Rango de fechas inválido")
-    public Uni<Response> reportarVentasNetas(@QueryParam("desde") LocalDate desde, @QueryParam("hasta") LocalDate hasta,
+    public Uni<PaginadoResponse<VentaNetaResponse>> reportarVentasNetas(@QueryParam("desde") LocalDate desde, @QueryParam("hasta") LocalDate hasta,
             @QueryParam("agrupar") @DefaultValue("DIA") AgrupacionReporte agrupar,
             @QueryParam("establecimiento") String establecimiento, @QueryParam("puntoEmision") String puntoEmision,
             @Valid @BeanParam PaginaRequest pagina) {
         FiltroReporte filtro = armarFiltro(desde, hasta, null, establecimiento, puntoEmision);
-        return gestion.reportarVentasNetas(filtro, agrupar, pagina.getPage(), pagina.getLimit())
-            .map(filas -> Response.ok(filas).build());
+        return gestion.reportarVentasNetas(filtro, agrupar, pagina.getPage(), pagina.getLimit());
     }
 
     @GET
@@ -94,13 +102,12 @@ public class ReporteResource {
         description = "Los compradores con más ventas autorizadas (facturas por defecto; con `tipo` otro comprobante), de mayor a menor importe. Paginado.")
     @APIResponse(responseCode = "200", description = "Página del reporte")
     @APIResponse(responseCode = "400", description = "Rango de fechas inválido")
-    public Uni<Response> reportarVentasPorCliente(@QueryParam("desde") LocalDate desde, @QueryParam("hasta") LocalDate hasta,
+    public Uni<PaginadoResponse<VentaClienteResponse>> reportarVentasPorCliente(@QueryParam("desde") LocalDate desde, @QueryParam("hasta") LocalDate hasta,
             @QueryParam("tipo") TipoComprobante tipo, @QueryParam("establecimiento") String establecimiento,
             @QueryParam("puntoEmision") String puntoEmision,
             @Valid @BeanParam PaginaRequest pagina) {
         FiltroReporte filtro = armarFiltro(desde, hasta, tipo, establecimiento, puntoEmision);
-        return gestion.reportarVentasPorCliente(filtro, pagina.getPage(), pagina.getLimit())
-            .map(filas -> Response.ok(filas).build());
+        return gestion.reportarVentasPorCliente(filtro, pagina.getPage(), pagina.getLimit());
     }
 
     @GET
@@ -109,13 +116,12 @@ public class ReporteResource {
         description = "Los productos y servicios más vendidos (por código principal de la línea): unidades y valor sin impuestos. Facturas por defecto. Paginado.")
     @APIResponse(responseCode = "200", description = "Página del reporte")
     @APIResponse(responseCode = "400", description = "Rango de fechas inválido")
-    public Uni<Response> reportarVentasPorItem(@QueryParam("desde") LocalDate desde, @QueryParam("hasta") LocalDate hasta,
+    public Uni<PaginadoResponse<VentaItemResponse>> reportarVentasPorItem(@QueryParam("desde") LocalDate desde, @QueryParam("hasta") LocalDate hasta,
             @QueryParam("tipo") TipoComprobante tipo, @QueryParam("establecimiento") String establecimiento,
             @QueryParam("puntoEmision") String puntoEmision,
             @Valid @BeanParam PaginaRequest pagina) {
         FiltroReporte filtro = armarFiltro(desde, hasta, tipo, establecimiento, puntoEmision);
-        return gestion.reportarVentasPorItem(filtro, pagina.getPage(), pagina.getLimit())
-            .map(filas -> Response.ok(filas).build());
+        return gestion.reportarVentasPorItem(filtro, pagina.getPage(), pagina.getLimit());
     }
 
     @GET
@@ -124,13 +130,12 @@ public class ReporteResource {
         description = "Cuánto se cobró con cada forma de pago (Tabla 24 del SRI) en lo autorizado. Facturas por defecto. Paginado.")
     @APIResponse(responseCode = "200", description = "Página del reporte")
     @APIResponse(responseCode = "400", description = "Rango de fechas inválido")
-    public Uni<Response> reportarVentasPorFormaPago(@QueryParam("desde") LocalDate desde, @QueryParam("hasta") LocalDate hasta,
+    public Uni<PaginadoResponse<VentaFormaPagoResponse>> reportarVentasPorFormaPago(@QueryParam("desde") LocalDate desde, @QueryParam("hasta") LocalDate hasta,
             @QueryParam("tipo") TipoComprobante tipo, @QueryParam("establecimiento") String establecimiento,
             @QueryParam("puntoEmision") String puntoEmision,
             @Valid @BeanParam PaginaRequest pagina) {
         FiltroReporte filtro = armarFiltro(desde, hasta, tipo, establecimiento, puntoEmision);
-        return gestion.reportarVentasPorFormaPago(filtro, pagina.getPage(), pagina.getLimit())
-            .map(filas -> Response.ok(filas).build());
+        return gestion.reportarVentasPorFormaPago(filtro, pagina.getPage(), pagina.getLimit());
     }
 
     @GET
@@ -139,13 +144,12 @@ public class ReporteResource {
         description = "Cantidad, subtotal e importe de lo autorizado por establecimiento y punto de emisión. Facturas por defecto. Paginado.")
     @APIResponse(responseCode = "200", description = "Página del reporte")
     @APIResponse(responseCode = "400", description = "Rango de fechas inválido")
-    public Uni<Response> reportarVentasPorEstablecimiento(@QueryParam("desde") LocalDate desde,
+    public Uni<PaginadoResponse<VentaEstablecimientoResponse>> reportarVentasPorEstablecimiento(@QueryParam("desde") LocalDate desde,
             @QueryParam("hasta") LocalDate hasta, @QueryParam("tipo") TipoComprobante tipo,
             @QueryParam("establecimiento") String establecimiento, @QueryParam("puntoEmision") String puntoEmision,
             @Valid @BeanParam PaginaRequest pagina) {
         FiltroReporte filtro = armarFiltro(desde, hasta, tipo, establecimiento, puntoEmision);
-        return gestion.reportarVentasPorEstablecimiento(filtro, pagina.getPage(), pagina.getLimit())
-            .map(filas -> Response.ok(filas).build());
+        return gestion.reportarVentasPorEstablecimiento(filtro, pagina.getPage(), pagina.getLimit());
     }
 
     @GET
@@ -154,13 +158,12 @@ public class ReporteResource {
         description = "Los comprobantes del período en NO_AUTORIZADO, FIRMA_FALLIDA o STOCK_INSUFICIENTE, con su motivo, el más reciente primero, para corregirlos o reemitirlos. Paginado.")
     @APIResponse(responseCode = "200", description = "Página del reporte")
     @APIResponse(responseCode = "400", description = "Rango de fechas inválido")
-    public Uni<Response> reportarObservados(@QueryParam("desde") LocalDate desde, @QueryParam("hasta") LocalDate hasta,
+    public Uni<PaginadoResponse<ComprobanteObservadoResponse>> reportarObservados(@QueryParam("desde") LocalDate desde, @QueryParam("hasta") LocalDate hasta,
             @QueryParam("tipo") TipoComprobante tipo, @QueryParam("establecimiento") String establecimiento,
             @QueryParam("puntoEmision") String puntoEmision,
             @Valid @BeanParam PaginaRequest pagina) {
         FiltroReporte filtro = armarFiltro(desde, hasta, tipo, establecimiento, puntoEmision);
-        return gestion.reportarObservados(filtro, pagina.getPage(), pagina.getLimit())
-            .map(filas -> Response.ok(filas).build());
+        return gestion.reportarObservados(filtro, pagina.getPage(), pagina.getLimit());
     }
 
     @GET
@@ -169,12 +172,11 @@ public class ReporteResource {
         description = "Base imponible y valor por tipo de impuesto y tarifa (IVA, ICE, IRBPNR) de lo autorizado: facturas y notas de débito suman, notas de crédito restan. `desde` y `hasta` obligatorios. Paginado.")
     @APIResponse(responseCode = "200", description = "Página del reporte")
     @APIResponse(responseCode = "400", description = "Rango de fechas inválido")
-    public Uni<Response> reportarImpuestos(@QueryParam("desde") LocalDate desde, @QueryParam("hasta") LocalDate hasta,
+    public Uni<PaginadoResponse<ImpuestoReporteResponse>> reportarImpuestos(@QueryParam("desde") LocalDate desde, @QueryParam("hasta") LocalDate hasta,
             @QueryParam("establecimiento") String establecimiento, @QueryParam("puntoEmision") String puntoEmision,
             @Valid @BeanParam PaginaRequest pagina) {
         FiltroReporte filtro = armarFiltro(desde, hasta, null, establecimiento, puntoEmision);
-        return service.reportarImpuestos(filtro, pagina.getPage(), pagina.getLimit())
-            .map(filas -> Response.ok(filas).build());
+        return service.reportarImpuestos(filtro, pagina.getPage(), pagina.getLimit());
     }
 
     @GET
@@ -183,12 +185,11 @@ public class ReporteResource {
         description = "Lo retenido por tipo de impuesto y código de retención en los comprobantes de retención autorizados. `desde` y `hasta` obligatorios. Paginado.")
     @APIResponse(responseCode = "200", description = "Página del reporte")
     @APIResponse(responseCode = "400", description = "Rango de fechas inválido")
-    public Uni<Response> reportarRetenciones(@QueryParam("desde") LocalDate desde, @QueryParam("hasta") LocalDate hasta,
+    public Uni<PaginadoResponse<RetencionReporteResponse>> reportarRetenciones(@QueryParam("desde") LocalDate desde, @QueryParam("hasta") LocalDate hasta,
             @QueryParam("establecimiento") String establecimiento, @QueryParam("puntoEmision") String puntoEmision,
             @Valid @BeanParam PaginaRequest pagina) {
         FiltroReporte filtro = armarFiltro(desde, hasta, null, establecimiento, puntoEmision);
-        return service.reportarRetenciones(filtro, pagina.getPage(), pagina.getLimit())
-            .map(filas -> Response.ok(filas).build());
+        return service.reportarRetenciones(filtro, pagina.getPage(), pagina.getLimit());
     }
 
     @GET
@@ -197,13 +198,13 @@ public class ReporteResource {
         description = "Cuántos comprobantes hay por estado en el período (hoy por defecto, hora de Ecuador) y los totales: autorizados, rechazados, pendientes y anulados, más el importe autorizado. Es un solo objeto (no un listado), no se pagina.")
     @APIResponse(responseCode = "200", description = "Resumen")
     @APIResponse(responseCode = "400", description = "Rango de fechas inválido")
-    public Uni<Response> resumir(@QueryParam("desde") LocalDate desde, @QueryParam("hasta") LocalDate hasta,
+    public Uni<ResumenResponse> resumir(@QueryParam("desde") LocalDate desde, @QueryParam("hasta") LocalDate hasta,
             @QueryParam("establecimiento") String establecimiento, @QueryParam("puntoEmision") String puntoEmision) {
         LocalDate hoy = FechasSri.obtenerHoy();
         LocalDate inicio = desde == null ? (hasta == null ? hoy : hasta) : desde;
         LocalDate fin = hasta == null ? (desde == null ? hoy : desde) : hasta;
         FiltroReporte filtro = armarFiltro(inicio, fin, null, establecimiento, puntoEmision);
-        return service.resumir(filtro, inicio, fin).map(resumen -> Response.ok(resumen).build());
+        return service.resumir(filtro, inicio, fin);
     }
 
     private FiltroReporte armarFiltro(LocalDate desde, LocalDate hasta, TipoComprobante tipo, String establecimiento,

@@ -47,5 +47,12 @@
     "permission": "consulta-comprobantes:access",
     "menu": "${URL_MICRO_CONSULTA_COMPROBANTES}/menu.json",
     "remoteEntry": "${URL_MICRO_CONSULTA_COMPROBANTES}/remoteEntry.json"
+  },
+  "clientes": {
+    "label": "Clientes",
+    "tag": "micro-clientes",
+    "permission": "clientes:access",
+    "menu": "${URL_MICRO_CLIENTES}/menu.json",
+    "remoteEntry": "${URL_MICRO_CLIENTES}/remoteEntry.json"
   }
 }

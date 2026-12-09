@@ -8,7 +8,7 @@ import { AVISO_EMPRESA_GUARDADA, ERROR_SIN_EMPRESA, FachadaEmpresa } from './fac
 const DATOS: DatosEmpresa = {
   razonSocial: 'PRUEBA CLIENTES', nombreComercial: 'Prueba', direccionMatriz: 'QUITO', obligadoContabilidad: false,
   contribuyenteEspecial: false, numeroContribuyenteEspecial: null, esGranContribuyente: false,
-  numeroResolucionGranContribuyente: null, ambiente: 'PRUEBAS', establecimientoDefecto: '001', puntoEmisionDefecto: '001', activo: true,
+  numeroResolucionGranContribuyente: null, agenteRetencion: null, regimenRimpe: null, ambiente: 'PRUEBAS', establecimientoDefecto: '001', puntoEmisionDefecto: '001', activo: true,
 };
 const EMPRESA: Empresa = { id: 'emp-1', ruc: '1710034065001', ...DATOS };
 

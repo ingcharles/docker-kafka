@@ -1,0 +1,57 @@
+@if (fachada.aviso(); as aviso) {
+  <p class="exito" role="status">{{ aviso }}</p>
+}
+@if (fachada.errorAccion(); as error) {
+  <p class="alerta" role="alert">{{ error }}</p>
+}
+
+<form class="filtros" id="frm-clientes-filtros" aria-label="Filtros de clientes" [formGroup]="filtros" (submit)="$event.preventDefault(); filtrar()">
+  <ui-campo-texto identificador="clientes-buscar" etiqueta="Buscar por nombre o identificación" tipo="search" formControlName="q" />
+  <ui-selector identificador="clientes-filtro-tipo" etiqueta="Tipo de identificación" [opciones]="opcionesFiltroTipo" formControlName="tipoIdentificacion" />
+  <ui-selector identificador="clientes-filtro-activo" etiqueta="Estado" [opciones]="opcionesFiltroActivo" formControlName="activo" />
+  <ui-boton identificador="clientes-filtrar" etiqueta="Aplicar los filtros" tipo="submit">Filtrar</ui-boton>
+</form>
+
+@if (fachada.puedeEscribir()) {
+  <div class="acciones">
+    <ui-boton
+      identificador="clientes-nuevo"
+      [etiqueta]="mostrandoFormulario() && !editando() ? 'Cancelar el cliente' : 'Agregar un cliente'"
+      (pulsado)="alternarFormulario()"
+      >{{ mostrandoFormulario() && !editando() ? 'Cancelar' : 'Agregar cliente' }}</ui-boton
+    >
+  </div>
+}
+
+@if (mostrandoFormulario()) {
+  <form
+    class="formulario formulario-rejilla"
+    id="frm-clientes-datos"
+    [attr.aria-label]="editando() ? 'Editar el cliente' : 'Datos del cliente nuevo'"
+    [formGroup]="formulario"
+    (submit)="$event.preventDefault(); guardar()"
+  >
+    <ui-selector identificador="cliente-tipo" etiqueta="Tipo de identificación" [opciones]="opcionesTipo" formControlName="tipoIdentificacion" />
+    <ui-campo-texto identificador="cliente-identificacion" etiqueta="Identificación" formControlName="identificacion" />
+    <ui-campo-texto identificador="cliente-razon-social" etiqueta="Razón social o nombre" formControlName="razonSocial" />
+    <ui-campo-texto identificador="cliente-correo" etiqueta="Correo (opcional)" tipo="email" formControlName="correo" />
+    <ui-campo-texto identificador="cliente-direccion" etiqueta="Dirección (opcional)" formControlName="direccion" />
+    <ui-campo-texto identificador="cliente-telefono" etiqueta="Teléfono (opcional)" tipo="tel" formControlName="telefono" />
+    <div class="acciones">
+      <ui-boton identificador="cliente-guardar" etiqueta="Guardar el cliente" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar cliente</ui-boton>
+      @if (editando()) {
+        <ui-boton identificador="cliente-cancelar" etiqueta="Cancelar la edición" variante="secundario" (pulsado)="cancelar()">Cancelar</ui-boton>
+      }
+    </div>
+  </form>
+}
+
+<ui-tabla-paginada
+  identificador="clientes-tabla"
+  titulo="Clientes"
+  nombreArchivo="clientes"
+  textoVacio="No hay clientes con estos filtros."
+  [fachada]="fachada.clientes"
+  [columnas]="columnas"
+  [acciones]="acciones()"
+/>

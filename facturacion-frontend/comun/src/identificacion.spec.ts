@@ -1,10 +1,11 @@
+import { describe, expect, it } from 'vitest';
 import {
   ERROR_CONSUMIDOR_FINAL, ERROR_IDENTIFICACION_VACIA, ERROR_NUMERO_CONSUMIDOR_FINAL, ERROR_TIPO_IDENTIFICACION,
   IDENTIFICACION_CONSUMIDOR_FINAL, TIPO_CEDULA, TIPO_CONSUMIDOR_FINAL, TIPO_PASAPORTE, TIPO_RUC, armarErrorLongitud,
   validarIdentificacion,
 } from './identificacion';
 
-describe('identificacion del comprador', () => {
+describe('identificacion', () => {
   it('deberia aceptar RUC, cedula, pasaporte y consumidor final bien formados', () => {
     expect(validarIdentificacion(TIPO_RUC, '1790012345001')).toEqual([]);
     expect(validarIdentificacion(TIPO_CEDULA, ' 1712345678 ')).toEqual([]);

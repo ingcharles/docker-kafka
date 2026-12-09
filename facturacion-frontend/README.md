@@ -13,6 +13,7 @@ tiempo de ejecución según `shell-facturacion/public/mfes.json`. Código compar
 | inventario | 4205 | `micro-inventario/` | `<micro-inventario>`, ruta `/inventario` |
 | emision-comprobantes | 4206 | `micro-emision-comprobantes/` | `<micro-emision-comprobantes>`, ruta `/emision-comprobantes` |
 | consulta-comprobantes | 4207 | `micro-consulta-comprobantes/` | `<micro-consulta-comprobantes>`, ruta `/consulta-comprobantes` |
+| clientes | 4208 | `micro-clientes/` | `<micro-clientes>`, ruta `/clientes` |
 
 ## Comandos
 

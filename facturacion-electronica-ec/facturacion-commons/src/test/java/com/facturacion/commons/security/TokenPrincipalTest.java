@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Set;
+
 import org.junit.jupiter.api.Test;
 
 import com.facturacion.commons.exception.SinPermisoException;
@@ -50,5 +52,18 @@ class TokenPrincipalTest {
         assertThrows(SinPermisoException.class, () -> con("1790000000001", "OPERADOR").exigirAdmin());
         assertThrows(SinPermisoException.class, () -> con("1790000000001", "LECTURA").exigirAdmin());
         assertThrows(SinPermisoException.class, () -> con("1790000000001", null).exigirAdmin());
+    }
+    @Test
+    void testDeberiaNoExigirPermisosAUnaApiKeyQueNoLosTrae() {
+        assertDoesNotThrow(() -> con("1790000000001", "OPERADOR").exigirPermiso("plantillas-correo:write"));
+    }
+
+    @Test
+    void testDeberiaExigirElPermisoAUnTokenWebConSusPermisos() {
+        TokenPrincipal principal = con("1790000000001", "OPERADOR");
+        principal.setPermisos(Set.of("emision-comprobantes:write"));
+
+        assertDoesNotThrow(() -> principal.exigirPermiso("emision-comprobantes:write"));
+        assertThrows(SinPermisoException.class, () -> principal.exigirPermiso("inventario:write"));
     }
 }

@@ -21,7 +21,7 @@ backend para facturar de verdad. Los puntos marcados **[DECIDIR]** necesitan res
 | Listados (B4) | **Hecho en el backend.** `page`, `limit`, `sort` y filtros en comprobantes, ítems, categorías, kárdex, sagas, api-keys y miembros (ver ARQUITECTURA.md sección 8, "Listados REST"). Pendiente: probar las consultas contra Postgres. |
 | Colores (D4) | **Hecho en el backend.** Claves `empresa.color1` (primario, también el del RIDE) y `empresa.color2` (secundario), validadas como `#RRGGBB`, editables solo por ADMIN de la empresa. Reemplazan a `ride.color`. |
 | Catálogos (D2) | **Hecho en el backend.** Solo el super admin de la plataforma (`POST /usuarios/me/token-plataforma`, correos en `SUPER_ADMIN_EMAILS`) puede editar catálogos; se eliminó `X-Catalogos-Admin-Token`. |
-| OpenAPI (B11) | **Parcial.** Esquema `ApiErrorResponse` y respuesta `default` en los 6 servicios de dominio; el documento se guarda en `target/openapi` al empaquetar con un perfil que habilite OpenAPI. Falta revisar tipos y enums servicio por servicio. |
+| OpenAPI (B11) | **Hecho.** Los GET devuelven el tipo (`Uni<T>`, `Uni<PaginadoResponse<T>>`) y las escrituras declaran el esquema de su respuesta de éxito; el documento se guarda en `target/openapi` al empaquetar. Quedan como `Response` solo las descargas binarias (XML, RIDE, logo, imágenes). |
 
 ---
 
@@ -151,7 +151,7 @@ cambio, permisos y carga distintos (formularios complejos frente a listados y se
 | **`shell-facturacion`** | `/` | identidad | Login, registro, selector de empresa / establecimiento / punto de emisión, menú por permisos, tema claro/oscuro con el color de la empresa, migas, "no tienes acceso", cierre de sesión al vencer el token |
 | `micro-configuracion-empresa` | `/configuracion-empresa` | firma-electronica, identidad | Datos de la empresa (RUC, razón social, obligado a contabilidad, contribuyente especial, gran contribuyente, ambiente PRUEBAS/PRODUCCION), establecimientos, puntos de emisión, certificado `.p12` (subir con clave, vigencia, revocar), logo, color, asunto de correo, usuarios de la empresa y su rol |
 | `micro-inventario` | `/inventario` | inventario | Categorías, ítems (producto/servicio, precio, IVA/ICE según catálogo), imágenes, kárdex (entradas, ajustes, movimientos, stock) |
-| `micro-clientes` *(si se aprueba B6)* | `/clientes` | nuevo | Listado, nuevo, editar; autocompletar en la emisión |
+| `micro-clientes` | `/clientes` | nuevo | ✔ Listado, nuevo, editar, activar o desactivar. Falta: autocompletar en la emisión |
 | `micro-emision-comprobantes` | `/emision-comprobantes` | comprobantes | Factura, nota de crédito, nota de débito, retención, guía de remisión y liquidación de compra (una estrategia por tipo) |
 | `micro-consulta-comprobantes` | `/consulta-comprobantes` | comprobantes, sri-conector, orquestador, notificacion | Listado con filtros, detalle con línea de tiempo (estado, saga, envíos al SRI, correos), XML/RIDE, ticket, reenviar correo, reintentar, reabrir consulta al SRI |
 | `micro-reportes` *(si se aprueba B8)* | `/reportes` | nuevo | Ventas por período, IVA por tarifa, retenciones, exportar |
@@ -307,7 +307,7 @@ Probado con Angular 21 (shell `facturacion` + micro `inventario`):
 ### 11.4 Backend antes de construir
 
 - ✔ Hechos y probados contra Postgres: B1 (token web), B3 (CORS), B4 (listados), B6 (clientes), B7 (anulación), B8 (reportes), B9 (recuperar contraseña), B10 (resumen), D2 (super admin con escritura de catálogos) y D4 (colores). Falta una llamada CORS real desde el navegador.
-- B11 parcial: esquema de error en el OpenAPI; falta generar los documentos y revisar tipos y enums por servicio.
+- B11 hecho: esquema de error, GET tipados y esquema de la respuesta de cada escritura en los 7 servicios.
 - Nuevos endpoints para las pantallas: `/clientes`, `POST /comprobantes/{id}/anulacion`, `/reportes/{ventas,impuestos,retenciones,resumen}`, `POST /usuarios/recuperar-password` y `/restablecer-password` (ver GUIA_PRUEBAS_MANUALES.md, secciones 12 a 15).
 
 ### 11.5 Paginación y exportación (regla del proyecto, decidida el 2026-12-06)
@@ -336,5 +336,10 @@ Comprobantes: `ventas`, `ventas-netas`, `ventas-por-cliente`, `ventas-por-item`,
 - `comun`: `armarPaginaEnMemoria` (las líneas de un comprobante usan la misma tabla paginada); fecha y hora en 24 h (`hourCycle: 'h23'`). `ui`: `<ui-area-texto>` (`txa-`), `tipo="date"` en `<ui-campo-texto>` y `descargarArchivo` con contenido binario. Plantillas del skill y de `tools/` actualizadas.
 - Presupuesto de estilos de componente en 8 kB (aviso) / 16 kB (error) en todas las apps y en el generador: con Shadow DOM la raíz lleva la hoja general completa.
 - `comprobantes-service` expone por CORS `Idempotency-Key` (petición) y `Idempotency-Replayed` y `Content-Disposition` (respuesta).
-- **Hueco en el backend:** `EmpresaResponse` no trae `agenteRetencion` ni `regimenRimpe`, así que la pantalla de factura no puede mostrar esas leyendas antes de emitir (el XML sí las lleva).
+- La empresa guarda `agenteRetencion` y `regimenRimpe` (firma-electronica V13, `POST`/`PUT`/`GET /empresas`): *Datos de la empresa* los edita y *Nueva factura* muestra sus leyendas y los envía al emitir.
 - Sin probar en el navegador con los servicios reales: inventario, emisión y consulta (lint, pruebas y build en verde).
+
+## Hecho (2026-12-08, noche)
+- **`micro-clientes`** (4208, `/clientes`): *Clientes* — listado con filtros (texto, tipo de identificación, estado), alta, edición (la identificación no cambia) y activar o desactivar con confirmación. Escribir pide `clientes:write`. Menú en la migración V22 de identidad.
+- `comun`: la validación de la identificación (tabla 6 del SRI) pasa de emisión a `comun` (`validarIdentificacion`, `TIPO_*`); la usan emisión y clientes.
+- Colección Postman `documentacion/postman/Accesos_Menu_Permisos.postman_collection.json`: token web con `perms`, menú, roles, CRUD de módulos y opciones, y una excepción DENEGAR que da 403 `GEN-403-007`.

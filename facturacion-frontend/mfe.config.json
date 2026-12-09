@@ -53,6 +53,12 @@
       "dir": "micro-consulta-comprobantes",
       "tag": "micro-consulta-comprobantes",
       "port": 4207
+    },
+    {
+      "name": "clientes",
+      "dir": "micro-clientes",
+      "tag": "micro-clientes",
+      "port": 4208
     }
   ]
 }

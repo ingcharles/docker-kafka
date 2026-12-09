@@ -8,6 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.lang.reflect.Proxy;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletionException;
 
@@ -22,8 +24,10 @@ import com.facturacion.identidad.application.dto.TokenWebResponse;
 import com.facturacion.identidad.domain.model.entity.EstablecimientoLocal;
 import com.facturacion.identidad.domain.model.entity.PuntoEmisionLocal;
 import com.facturacion.identidad.domain.model.entity.UsuarioEmpresaRol;
+import com.facturacion.identidad.domain.model.enums.EfectoPermiso;
 import com.facturacion.identidad.domain.model.enums.Rol;
 import com.facturacion.identidad.domain.port.EmisorTokens;
+import com.facturacion.identidad.domain.repository.AccesoRepository;
 import com.facturacion.identidad.domain.repository.EstablecimientoLocalRepository;
 import com.facturacion.identidad.domain.repository.PuntoEmisionLocalRepository;
 import com.facturacion.identidad.domain.repository.UsuarioEmpresaRolRepository;
@@ -42,6 +46,9 @@ class TokenWebServiceTest {
     private final String[] emitido = new String[3];
     private Rol rolEmitido;
     private Instant vencimientoEmitido;
+    private Set<String> permisosEmitidos;
+    private Set<String> permisosDeRoles = Set.of();
+    private Map<String, EfectoPermiso> excepciones = Map.of();
     private UsuarioEmpresaRol asociacion;
 
     private TokenWebService crearServicio() {
@@ -76,15 +83,29 @@ class TokenWebServiceTest {
             @Override
             public String generarApiKey(UUID usuarioId, String ruc, Rol rol, String establecimiento,
                     String puntoEmision, String jti, Instant expiracion) {
+                return null;
+            }
+
+            @Override
+            public String generarTokenWeb(UUID usuarioId, String ruc, Rol rol, String establecimiento,
+                    String puntoEmision, Set<String> permisos, String jti, Instant expiracion) {
                 emitido[0] = ruc;
                 emitido[1] = establecimiento;
                 emitido[2] = puntoEmision;
                 rolEmitido = rol;
+                permisosEmitidos = permisos;
                 vencimientoEmitido = expiracion;
                 return "token-" + jti;
             }
         };
-        return new TokenWebService(asociaciones, new ValidadorDeAlcance(establecimientos, puntos), emisor, MINUTOS);
+        AccesoRepository accesos = (AccesoRepository) Proxy.newProxyInstance(getClass().getClassLoader(),
+            new Class<?>[] { AccesoRepository.class }, (proxy, metodo, args) -> switch (metodo.getName()) {
+                case "listarPermisosDeRoles" -> Uni.createFrom().item(permisosDeRoles);
+                case "listarExcepcionesDeMiembro" -> Uni.createFrom().item(excepciones);
+                default -> throw new UnsupportedOperationException(metodo.getName());
+            });
+        return new TokenWebService(asociaciones, new ValidadorDeAlcance(establecimientos, puntos), emisor, accesos,
+            MINUTOS);
     }
 
     private UsuarioEmpresaRol asociar(Rol rol, String establecimiento, String puntoEmision) {
@@ -167,6 +188,17 @@ class TokenWebServiceTest {
 
         assertEquals(IdentidadError.ESTABLECIMIENTO_ACTIVO_NO_ENCONTRADO,
             ((NoEncontradoException) causa(falla)).getError());
+    }
+
+    @Test
+    void testDeberiaLlevarLosPermisosDelRolConLasExcepcionesDeLaPersona() {
+        asociacion = asociar(Rol.OPERADOR, null, null);
+        permisosDeRoles = Set.of("emision-comprobantes:write", "inventario:write", "inventario:read");
+        excepciones = Map.of("inventario:write", EfectoPermiso.DENEGAR, "reportes:read", EfectoPermiso.CONCEDER);
+
+        emitir(null);
+
+        assertEquals(Set.of("emision-comprobantes:write", "inventario:read", "reportes:read"), permisosEmitidos);
     }
 
     @Test

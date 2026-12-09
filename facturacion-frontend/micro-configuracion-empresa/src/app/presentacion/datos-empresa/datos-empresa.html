@@ -25,6 +25,11 @@
     @if (esGranContribuyente) {
       <ui-campo-texto identificador="empresa-numero-gran" etiqueta="Número de resolución de gran contribuyente" formControlName="numeroResolucionGranContribuyente" />
     }
+    <ui-selector identificador="empresa-agente" etiqueta="Agente de retención" [opciones]="opcionesSiNo" formControlName="esAgenteRetencion" />
+    @if (esAgenteRetencion) {
+      <ui-campo-texto identificador="empresa-numero-agente" etiqueta="Número de resolución de agente de retención (sin ceros a la izquierda)" marcador="1" [maximoCaracteres]="8" modoEntrada="numeric" formControlName="agenteRetencion" />
+    }
+    <ui-selector identificador="empresa-rimpe" etiqueta="Régimen RIMPE" [opciones]="opcionesRegimen" formControlName="regimenRimpe" />
     <ui-campo-texto identificador="empresa-establecimiento-defecto" etiqueta="Establecimiento por defecto" marcador="001" [maximoCaracteres]="3" modoEntrada="numeric" formControlName="establecimientoDefecto" />
     <ui-campo-texto identificador="empresa-punto-defecto" etiqueta="Punto de emisión por defecto" marcador="001" [maximoCaracteres]="3" modoEntrada="numeric" formControlName="puntoEmisionDefecto" />
     <ui-campo-texto identificador="empresa-color" etiqueta="Color del RIDE (#rrggbb, vacío = el de la plataforma)" marcador="#1a73e8" [maximoCaracteres]="7" formControlName="color" />

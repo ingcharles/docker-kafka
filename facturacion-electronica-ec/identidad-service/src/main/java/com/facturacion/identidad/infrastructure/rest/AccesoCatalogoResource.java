@@ -14,6 +14,8 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
@@ -87,7 +89,8 @@ public class AccesoCatalogoResource {
     @PUT
     @Path("/roles/{rol}/permisos/{permiso}")
     @Operation(summary = "Hacer que un rol dé un permiso", description = "Solo un super administrador. Si ya lo daba no cambia nada.")
-    @APIResponse(responseCode = "200", description = "Asignado")
+    @APIResponse(responseCode = "200", description = "Asignado",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = PermisoDeRolResponse.class)))
     @APIResponse(responseCode = "403", description = "No es super administrador")
     @APIResponse(responseCode = "404", description = "No existe el rol o el permiso")
     public Uni<Response> asignarPermiso(

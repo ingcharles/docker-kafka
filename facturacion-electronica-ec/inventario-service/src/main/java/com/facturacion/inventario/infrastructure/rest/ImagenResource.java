@@ -22,6 +22,8 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 
 import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
@@ -31,8 +33,11 @@ import io.smallrye.mutiny.Uni;
 import com.facturacion.commons.exception.ErrorNegocioException;
 import com.facturacion.commons.paging.Orden;
 import com.facturacion.commons.paging.PaginaRequest;
+import com.facturacion.commons.paging.PaginadoResponse;
 import com.facturacion.commons.reactive.TrabajoBloqueante;
 import com.facturacion.commons.rest.Respuestas;
+import com.facturacion.commons.security.PermisoDeModulo;
+import com.facturacion.inventario.application.dto.ImagenItemResponse;
 import com.facturacion.inventario.application.dto.SubirImagenRequest;
 import com.facturacion.inventario.application.service.ImagenService;
 import com.facturacion.inventario.domain.model.entity.ImagenItem;
@@ -50,6 +55,7 @@ import com.facturacion.inventario.shared.error.CodigoError;
  */
 @Path("")
 @Tag(name = "Imágenes", description = "Imágenes de productos y servicios")
+@PermisoDeModulo("inventario")
 public class ImagenResource {
 
     private static final Set<String> CAMPOS_ORDENABLES = Set.of("orden", "nombreArchivo", "creadoEn");
@@ -70,7 +76,8 @@ public class ImagenResource {
     @Produces(MediaType.APPLICATION_JSON)
     @Operation(summary = "Subir una imagen para un ítem",
         description = "Máximo 5 MB, formatos JPEG/PNG/WEBP/GIF. Si esPrincipal=true, desmarca cualquier otra imagen principal del mismo ítem.")
-    @APIResponse(responseCode = "201", description = "Imagen guardada")
+    @APIResponse(responseCode = "201", description = "Imagen guardada",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = ImagenItemResponse.class)))
     @APIResponse(responseCode = "400", description = "Imagen inválida (tamaño, tipo, o vacía)")
     @APIResponse(responseCode = "404", description = "Ítem no encontrado")
     public Uni<Response> subir(
@@ -95,13 +102,12 @@ public class ImagenResource {
     @Produces(MediaType.APPLICATION_JSON)
     @Operation(summary = "Listar las imágenes de un ítem", description = "Metadata solamente — ver .../contenido para los bytes.")
     @APIResponse(responseCode = "200", description = "Listado")
-    public Uni<Response> listarPorItem(
+    public Uni<PaginadoResponse<ImagenItemResponse>> listarPorItem(
             @Parameter(description = "Id del ítem", required = true) @PathParam("id") UUID id,
             @Valid @BeanParam PaginaRequest pagina) {
         List<Orden> orden = pagina.ordenar(CAMPOS_ORDENABLES, ORDEN_POR_DEFECTO);
         return acceso.exigirItem(id)
-            .chain(() -> imagenService.listarPorItem(id, pagina.getPage(), pagina.getLimit(), orden))
-            .map(respuesta -> Response.ok(respuesta).build());
+            .chain(() -> imagenService.listarPorItem(id, pagina.getPage(), pagina.getLimit(), orden));
     }
 
     @GET

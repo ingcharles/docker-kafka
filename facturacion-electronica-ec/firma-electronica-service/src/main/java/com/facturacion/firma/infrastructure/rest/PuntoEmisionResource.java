@@ -22,6 +22,8 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.UriInfo;
 
 import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
@@ -30,9 +32,12 @@ import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.paging.Orden;
 import com.facturacion.commons.paging.PaginaRequest;
+import com.facturacion.commons.paging.PaginadoResponse;
 import com.facturacion.commons.rest.Respuestas;
+import com.facturacion.commons.security.PermisoDeModulo;
 import com.facturacion.firma.application.dto.ActualizarPuntoEmisionRequest;
 import com.facturacion.firma.application.dto.CrearPuntoEmisionRequest;
+import com.facturacion.firma.application.dto.PuntoEmisionResponse;
 import com.facturacion.firma.application.service.PuntoEmisionService;
 import com.facturacion.firma.infrastructure.security.AccesoEmpresa;
 
@@ -40,6 +45,7 @@ import com.facturacion.firma.infrastructure.security.AccesoEmpresa;
 @Path("")
 @Produces(MediaType.APPLICATION_JSON)
 @Tag(name = "Puntos de emisión", description = "Puntos de emisión (ptoEmi) de un establecimiento")
+@PermisoDeModulo("configuracion-empresa")
 public class PuntoEmisionResource {
 
     private static final Set<String> CAMPOS_ORDENABLES = Set.of("codigo", "descripcion", "creadoEn");
@@ -58,7 +64,8 @@ public class PuntoEmisionResource {
     @Path("/{empresaId}/establecimientos/{establecimientoId}/puntos-emision")
     @Consumes(MediaType.APPLICATION_JSON)
     @Operation(summary = "Registrar un punto de emisión", description = "Código de 3 dígitos (ptoEmi de la ficha técnica del SRI), único por establecimiento.")
-    @APIResponse(responseCode = "201", description = "Punto de emisión creado")
+    @APIResponse(responseCode = "201", description = "Punto de emisión creado",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = PuntoEmisionResponse.class)))
     @APIResponse(responseCode = "404", description = "Empresa o establecimiento no encontrado")
     @APIResponse(responseCode = "409", description = "Ya existe un punto de emisión con ese código para este establecimiento")
     public Uni<Response> crear(
@@ -79,7 +86,8 @@ public class PuntoEmisionResource {
     @Path("/{empresaId}/establecimientos/{establecimientoId}/puntos-emision/{id}")
     @Consumes(MediaType.APPLICATION_JSON)
     @Operation(summary = "Actualizar un punto de emisión")
-    @APIResponse(responseCode = "200", description = "Actualizado")
+    @APIResponse(responseCode = "200", description = "Actualizado",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = PuntoEmisionResponse.class)))
     @APIResponse(responseCode = "404", description = "Empresa, establecimiento o punto de emisión no encontrado")
     public Uni<Response> actualizar(
             @Parameter(description = "Id de la empresa", required = true) @PathParam("empresaId") UUID empresaId,
@@ -96,15 +104,14 @@ public class PuntoEmisionResource {
     @Path("/{empresaId}/establecimientos/{establecimientoId}/puntos-emision")
     @Operation(summary = "Listar los puntos de emisión de un establecimiento")
     @APIResponse(responseCode = "200", description = "Listado")
-    public Uni<Response> listar(
+    public Uni<PaginadoResponse<PuntoEmisionResponse>> listar(
             @Parameter(description = "Id de la empresa", required = true) @PathParam("empresaId") UUID empresaId,
             @Parameter(description = "Id del establecimiento", required = true)
             @PathParam("establecimientoId") UUID establecimientoId, @Valid @BeanParam PaginaRequest pagina) {
         List<Orden> orden = pagina.ordenar(CAMPOS_ORDENABLES, ORDEN_POR_DEFECTO);
         return acceso.exigirEstablecimiento(empresaId, establecimientoId)
             .chain(() -> puntoEmisionService.listarPorEstablecimiento(establecimientoId, pagina.getPage(),
-                pagina.getLimit(), orden))
-            .map(respuesta -> Response.ok(respuesta).build());
+                pagina.getLimit(), orden));
     }
 
     @GET
@@ -112,13 +119,12 @@ public class PuntoEmisionResource {
     @Operation(summary = "Obtener un punto de emisión por id")
     @APIResponse(responseCode = "200", description = "Encontrado")
     @APIResponse(responseCode = "404", description = "Empresa, establecimiento o punto de emisión no encontrado")
-    public Uni<Response> obtener(
+    public Uni<PuntoEmisionResponse> obtener(
             @Parameter(description = "Id de la empresa", required = true) @PathParam("empresaId") UUID empresaId,
             @Parameter(description = "Id del establecimiento", required = true)
             @PathParam("establecimientoId") UUID establecimientoId,
             @Parameter(description = "Id del punto de emisión", required = true) @PathParam("id") UUID id) {
         return acceso.exigirEstablecimiento(empresaId, establecimientoId)
-            .chain(() -> puntoEmisionService.obtener(establecimientoId, id))
-            .map(response -> Response.ok(response).build());
+            .chain(() -> puntoEmisionService.obtener(establecimientoId, id));
     }
 }

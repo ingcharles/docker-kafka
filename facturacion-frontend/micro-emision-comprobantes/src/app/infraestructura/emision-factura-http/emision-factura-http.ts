@@ -40,6 +40,8 @@ function armarCuerpo({ emisor, puntoVenta, borrador }: SolicitudFactura) {
       numeroContribuyenteEspecial: emisor.numeroContribuyenteEspecial,
       esGranContribuyente: emisor.esGranContribuyente,
       numeroResolucionGranContribuyente: emisor.numeroResolucionGranContribuyente,
+      agenteRetencion: emisor.agenteRetencion,
+      regimenRimpe: emisor.regimenRimpe,
       ambiente: emisor.ambiente,
       establecimiento: puntoVenta.establecimiento.codigo,
       puntoEmision: puntoVenta.puntoEmision.codigo,

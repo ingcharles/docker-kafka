@@ -28,6 +28,7 @@ public enum ErrorComun implements ErrorCatalogo {
     API_KEY_OTRO_PUNTO_EMISION("GEN-403-004", 403, "comun.api_key_otro_punto_emision"),
     API_KEY_SOLO_LECTURA("GEN-403-005", 403, "comun.api_key_solo_lectura"),
     API_KEY_REQUIERE_ADMIN("GEN-403-006", 403, "comun.api_key_requiere_admin"),
+    TOKEN_SIN_PERMISO_DEL_MODULO("GEN-403-007", 403, "comun.token_sin_permiso_del_modulo"),
     RECURSO_NO_ENCONTRADO("GEN-404-001", 404, "comun.recurso_no_encontrado"),
     CONFLICTO("GEN-409-001", 409, "comun.conflicto"),
     LIMITE_EXCEDIDO("GEN-429-001", 429, "comun.limite_excedido"),

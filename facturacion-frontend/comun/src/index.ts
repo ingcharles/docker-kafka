@@ -35,3 +35,19 @@ export {
   LONGITUD_RECOMENDADA_CONTRASENA,
 } from './fortaleza-contrasena';
 export type { FortalezaContrasena, NivelFortaleza, RequisitoContrasena } from './fortaleza-contrasena';
+export {
+  armarErrorLongitud,
+  ERROR_CONSUMIDOR_FINAL,
+  ERROR_IDENTIFICACION_VACIA,
+  ERROR_NUMERO_CONSUMIDOR_FINAL,
+  ERROR_TIPO_IDENTIFICACION,
+  esConsumidorFinal,
+  IDENTIFICACION_CONSUMIDOR_FINAL,
+  RAZON_SOCIAL_CONSUMIDOR_FINAL,
+  TIPO_CEDULA,
+  TIPO_CONSUMIDOR_FINAL,
+  TIPO_IDENTIFICACION_EXTERIOR,
+  TIPO_PASAPORTE,
+  TIPO_RUC,
+  validarIdentificacion,
+} from './identificacion';

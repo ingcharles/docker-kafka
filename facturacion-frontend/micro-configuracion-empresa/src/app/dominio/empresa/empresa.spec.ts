@@ -1,12 +1,12 @@
 import {
-  type DatosEmpresa, ERROR_AMBIENTE, ERROR_CODIGO_DEFECTO, ERROR_COLOR, ERROR_CONTRIBUYENTE_ESPECIAL, ERROR_DIRECCION_MATRIZ,
-  ERROR_GRAN_CONTRIBUYENTE, ERROR_RAZON_SOCIAL, validarColor, validarEmpresa,
+  type DatosEmpresa, ERROR_AGENTE_RETENCION, ERROR_AMBIENTE, ERROR_CODIGO_DEFECTO, ERROR_COLOR, ERROR_CONTRIBUYENTE_ESPECIAL, ERROR_DIRECCION_MATRIZ,
+  ERROR_GRAN_CONTRIBUYENTE, ERROR_RAZON_SOCIAL, ERROR_REGIMEN_RIMPE, validarColor, validarEmpresa,
 } from './empresa';
 
 const VALIDA: DatosEmpresa = {
   razonSocial: 'PRUEBA CLIENTES', nombreComercial: null, direccionMatriz: 'QUITO', obligadoContabilidad: false,
   contribuyenteEspecial: false, numeroContribuyenteEspecial: null, esGranContribuyente: false,
-  numeroResolucionGranContribuyente: null, ambiente: 'PRUEBAS', establecimientoDefecto: '001', puntoEmisionDefecto: '001', activo: true,
+  numeroResolucionGranContribuyente: null, agenteRetencion: null, regimenRimpe: null, ambiente: 'PRUEBAS', establecimientoDefecto: '001', puntoEmisionDefecto: '001', activo: true,
 };
 
 describe('validarEmpresa', () => {
@@ -26,6 +26,21 @@ describe('validarEmpresa', () => {
     expect(validarEmpresa({ ...VALIDA, contribuyenteEspecial: true })).toEqual([ERROR_CONTRIBUYENTE_ESPECIAL]);
     expect(validarEmpresa({ ...VALIDA, esGranContribuyente: true, numeroResolucionGranContribuyente: '' })).toEqual([ERROR_GRAN_CONTRIBUYENTE]);
     expect(validarEmpresa({ ...VALIDA, contribuyenteEspecial: true, numeroContribuyenteEspecial: '5368' })).toEqual([]);
+  });
+
+  it('deberia aceptar agente de retencion sin ceros a la izquierda y los dos regimenes RIMPE', () => {
+    expect(validarEmpresa({ ...VALIDA, agenteRetencion: '1', regimenRimpe: 'RIMPE' })).toEqual([]);
+    expect(validarEmpresa({ ...VALIDA, agenteRetencion: '12345678', regimenRimpe: 'NEGOCIO_POPULAR' })).toEqual([]);
+  });
+
+  it('deberia rechazar una resolucion de agente con cero inicial, letras o mas de ocho digitos', () => {
+    expect(validarEmpresa({ ...VALIDA, agenteRetencion: '0123' })).toEqual([ERROR_AGENTE_RETENCION]);
+    expect(validarEmpresa({ ...VALIDA, agenteRetencion: 'NAC-1' })).toEqual([ERROR_AGENTE_RETENCION]);
+    expect(validarEmpresa({ ...VALIDA, agenteRetencion: '123456789' })).toEqual([ERROR_AGENTE_RETENCION]);
+  });
+
+  it('deberia rechazar un regimen RIMPE desconocido', () => {
+    expect(validarEmpresa({ ...VALIDA, regimenRimpe: 'GENERAL' as never })).toEqual([ERROR_REGIMEN_RIMPE]);
   });
 
   it('deberia exigir codigos por defecto de tres digitos', () => {
