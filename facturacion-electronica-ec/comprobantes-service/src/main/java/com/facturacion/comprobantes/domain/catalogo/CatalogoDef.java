@@ -117,6 +117,11 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
         new CatalogoDef(Catalogo.SUSTENTO_TRIBUTARIO, List.of(
             Columna.texto("codigo", 2, true),
             Columna.texto("descripcion", 300, false),
+            Columna.activo())),
+        new CatalogoDef(Catalogo.TIPO_COMPROBANTE, List.of(
+            Columna.texto("codigo", 2, true),
+            Columna.texto("clave", 30, false),
+            Columna.texto("descripcion", 100, false),
             Columna.activo())));
 
     public static Optional<CatalogoDef> buscar(String nombre) {

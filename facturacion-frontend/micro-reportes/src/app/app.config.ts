@@ -1,6 +1,7 @@
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { type ApplicationConfig, ErrorHandler, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { LECTURA_REPORTES, SHELL } from './aplicacion/puertos';
+import { CATALOGO_TIPOS_COMPROBANTE, LECTURA_REPORTES, SHELL } from './aplicacion/puertos';
+import { CatalogoTiposComprobanteHttp } from './infraestructura/catalogo-tipos-comprobante-http/catalogo-tipos-comprobante-http';
 import { interceptorAutenticacion, interceptorErrores, interceptorTrazas } from './infraestructura/interceptores/interceptores';
 import { LecturaReportesHttp } from './infraestructura/lectura-reportes-http/lectura-reportes-http';
 import { ManejadorErrores } from './infraestructura/manejador-errores/manejador-errores';
@@ -14,6 +15,7 @@ export const configuracionMicro: ApplicationConfig = {
     { provide: ErrorHandler, useClass: ManejadorErrores },
     { provide: LOCALE_ID, useValue: 'es-EC' },
     { provide: LECTURA_REPORTES, useClass: LecturaReportesHttp },
+    { provide: CATALOGO_TIPOS_COMPROBANTE, useClass: CatalogoTiposComprobanteHttp },
     { provide: SHELL, useClass: ShellNavegador },
   ],
 };

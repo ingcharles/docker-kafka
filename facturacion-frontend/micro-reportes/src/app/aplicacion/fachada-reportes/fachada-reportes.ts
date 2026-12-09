@@ -1,9 +1,9 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { obtenerHoyEcuador } from '@facturacion-frontend/comun';
-import { FachadaListadoPaginado } from '@facturacion-frontend/ui';
+import { FachadaListadoPaginado, ListaCatalogo } from '@facturacion-frontend/ui';
 import { REPORTES, buscarReporte } from '../../dominio/catalogo-reportes/catalogo-reportes';
 import { armarFiltrosIniciales, validarFiltros, type DefinicionReporte, type FiltrosReporte } from '../../dominio/reporte/reporte';
-import { type FilaReporte, LECTURA_REPORTES, SHELL } from '../puertos';
+import { CATALOGO_TIPOS_COMPROBANTE, type FilaReporte, LECTURA_REPORTES, SHELL } from '../puertos';
 
 // Caso de uso "consultar un reporte": se elige cuál, se indican sus filtros y la API devuelve una página a la vez
 // (la tabla común pagina y exporta). Todos los reportes los sirve este mismo caso de uso.
@@ -11,8 +11,11 @@ import { type FilaReporte, LECTURA_REPORTES, SHELL } from '../puertos';
 export class FachadaReportes {
   private readonly lectura = inject(LECTURA_REPORTES);
   private readonly shell = inject(SHELL);
+  private readonly catalogoTipos = inject(CATALOGO_TIPOS_COMPROBANTE);
 
   readonly reportes = REPORTES;
+  /** Los tipos de comprobante salen del catálogo de la base de datos, no de una lista en el código. */
+  readonly tiposComprobante = new ListaCatalogo(() => this.catalogoTipos.listar());
   readonly definicion = signal<DefinicionReporte>(REPORTES[0]);
   /** Hasta que se consulta no hay tabla que mostrar: elegir un reporte no llama a la API. */
   readonly consultado = signal(false);

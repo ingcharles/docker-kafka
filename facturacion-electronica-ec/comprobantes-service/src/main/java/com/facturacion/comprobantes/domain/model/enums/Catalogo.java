@@ -16,7 +16,8 @@ public enum Catalogo {
     TIPO_IDENTIFICACION("tipo_identificacion"),
     IMPUESTO_RETENCION("impuesto_retencion"),
     RETENCION("retencion"),
-    SUSTENTO_TRIBUTARIO("sustento_tributario");
+    SUSTENTO_TRIBUTARIO("sustento_tributario"),
+    TIPO_COMPROBANTE("tipo_comprobante");
 
     private final String nombre;
 

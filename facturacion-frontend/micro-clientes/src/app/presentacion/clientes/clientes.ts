@@ -1,19 +1,19 @@
 import { Component, type OnInit, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { formatearFecha } from '@facturacion-frontend/comun';
+import { TIPO_CEDULA, formatearFecha } from '@facturacion-frontend/comun';
 import {
   Boton, CampoTexto, Selector, ServicioConfirmacion, TablaPaginada, type AccionTabla, type ColumnaTabla, type OpcionSelector,
 } from '@facturacion-frontend/ui';
 import { FachadaClientes } from '../../aplicacion/fachada-clientes/fachada-clientes';
 import {
-  TIPOS_IDENTIFICACION_CLIENTE, convertirADatos, obtenerNombreTipoIdentificacion, type Cliente, type DatosCliente,
+  convertirADatos, type Cliente, type DatosCliente,
   type FiltrosClientes,
 } from '../../dominio/cliente/cliente';
 
 const TODOS = '';
 const SI = 'si';
 const NO = 'no';
-const TIPO_INICIAL = TIPOS_IDENTIFICACION_CLIENTE[1];
+const TIPO_INICIAL = TIPO_CEDULA;
 const MIGA_EDITAR = 'Editar cliente';
 const CONFIRMAR_DESACTIVAR = 'El cliente dejará de aparecer al emitir comprobantes. Sus comprobantes emitidos no cambian.';
 
@@ -27,11 +27,8 @@ export class Clientes implements OnInit {
   protected readonly fachada = inject(FachadaClientes);
   private readonly confirmacion = inject(ServicioConfirmacion);
 
-  protected readonly opcionesTipo: readonly OpcionSelector[] = TIPOS_IDENTIFICACION_CLIENTE.map((tipo) => ({
-    valor: tipo,
-    texto: obtenerNombreTipoIdentificacion(tipo),
-  }));
-  protected readonly opcionesFiltroTipo: readonly OpcionSelector[] = [{ valor: TODOS, texto: 'Todos' }, ...this.opcionesTipo];
+  protected readonly opcionesTipo = this.fachada.tiposIdentificacion.opciones;
+  protected readonly opcionesFiltroTipo = computed<readonly OpcionSelector[]>(() => [{ valor: TODOS, texto: 'Todos' }, ...this.opcionesTipo()]);
   protected readonly opcionesFiltroActivo: readonly OpcionSelector[] = [
     { valor: TODOS, texto: 'Todos' },
     { valor: SI, texto: 'Activos' },
@@ -57,7 +54,7 @@ export class Clientes implements OnInit {
 
   protected readonly columnas: readonly ColumnaTabla<Cliente>[] = [
     { titulo: 'Razón social', valor: (c) => c.razonSocial, campoOrden: 'razonSocial' },
-    { titulo: 'Tipo', valor: (c) => obtenerNombreTipoIdentificacion(c.tipoIdentificacion) },
+    { titulo: 'Tipo', valor: (c) => this.fachada.tiposIdentificacion.obtenerTexto(c.tipoIdentificacion) },
     { titulo: 'Identificación', valor: (c) => c.identificacion, campoOrden: 'identificacion' },
     { titulo: 'Correo', valor: (c) => c.correo ?? '' },
     { titulo: 'Teléfono', valor: (c) => c.telefono ?? '' },
@@ -75,6 +72,7 @@ export class Clientes implements OnInit {
   );
 
   ngOnInit(): void {
+    void this.fachada.tiposIdentificacion.cargar();
     this.fachada.limpiarMensajes();
     this.fachada.mostrarMigas(null);
     void this.fachada.cargarPermisos();

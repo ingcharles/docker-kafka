@@ -1,17 +1,18 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { ERROR_FECHAS } from '../../dominio/reporte/reporte';
-import { ReportesEnMemoria, ShellEnMemoria } from '../dobles-en-memoria';
-import { LECTURA_REPORTES, SHELL } from '../puertos';
+import { CatalogoTiposComprobanteEnMemoria, ReportesEnMemoria, ShellEnMemoria } from '../dobles-en-memoria';
+import { CATALOGO_TIPOS_COMPROBANTE, LECTURA_REPORTES, SHELL } from '../puertos';
 import { FachadaReportes } from './fachada-reportes';
 
 const FILAS = [{ periodo: '2026-12-01', cantidad: 3 }, { periodo: '2026-12-02', cantidad: 1 }];
+const TIPOS = [{ valor: 'FACTURA', texto: 'Factura' }, { valor: 'NOTA_CREDITO', texto: 'Nota de crédito' }];
 
 function crear() {
   const lectura = new ReportesEnMemoria(FILAS);
   const shell = new ShellEnMemoria();
   TestBed.configureTestingModule({
-    providers: [FachadaReportes, { provide: LECTURA_REPORTES, useValue: lectura }, { provide: SHELL, useValue: shell }],
+    providers: [FachadaReportes, { provide: LECTURA_REPORTES, useValue: lectura }, { provide: SHELL, useValue: shell }, { provide: CATALOGO_TIPOS_COMPROBANTE, useValue: new CatalogoTiposComprobanteEnMemoria(TIPOS) }],
   });
   return { fachada: TestBed.inject(FachadaReportes), lectura, shell };
 }
@@ -55,6 +56,13 @@ describe('FachadaReportes', () => {
     const { fachada } = crear();
     fachada.elegir('inexistente');
     expect(fachada.definicion().id).toBe('ventas');
+  });
+
+  it('deberia ofrecer los tipos de comprobante que trae el catalogo de la base', async () => {
+    const { fachada } = crear();
+    await fachada.tiposComprobante.cargar();
+    expect(fachada.tiposComprobante.opciones()).toEqual(TIPOS);
+    expect(fachada.tiposComprobante.obtenerTexto('NOTA_CREDITO')).toBe('Nota de crédito');
   });
 
   it('deberia poner las migas del shell', () => {

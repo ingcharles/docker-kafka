@@ -1,4 +1,4 @@
-import { Component, type OnInit, inject } from '@angular/core';
+import { Component, type OnInit, computed, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { formatearDinero, formatearFechaHora } from '@facturacion-frontend/comun';
 import {
@@ -7,8 +7,8 @@ import {
 import { FachadaComprobantes } from '../../aplicacion/fachada-comprobantes/fachada-comprobantes';
 import type { Archivo } from '../../aplicacion/puertos';
 import {
-  ESTADOS_COMPROBANTE, TIPOS_COMPROBANTE, armarNumero, obtenerNombreEstado, obtenerNombreTipo, tieneRide, type EstadoComprobante,
-  type FiltrosComprobantes, type ResumenComprobante, type TipoComprobante,
+  ESTADOS_COMPROBANTE, armarNumero, obtenerNombreEstado, tieneRide, type EstadoComprobante,
+  type FiltrosComprobantes, type ResumenComprobante,
 } from '../../dominio/comprobante/comprobante';
 
 const TODOS = '';
@@ -22,10 +22,7 @@ const TODOS = '';
 export class Comprobantes implements OnInit {
   protected readonly fachada = inject(FachadaComprobantes);
 
-  protected readonly opcionesTipo: readonly OpcionSelector[] = [
-    { valor: TODOS, texto: 'Todos' },
-    ...TIPOS_COMPROBANTE.map((tipo) => ({ valor: tipo, texto: obtenerNombreTipo(tipo) })),
-  ];
+  protected readonly opcionesTipo = computed<readonly OpcionSelector[]>(() => [{ valor: TODOS, texto: 'Todos' }, ...this.fachada.tiposComprobante.opciones()]);
   protected readonly opcionesEstado: readonly OpcionSelector[] = [
     { valor: TODOS, texto: 'Todos' },
     ...ESTADOS_COMPROBANTE.map((estado) => ({ valor: estado, texto: obtenerNombreEstado(estado) })),
@@ -40,7 +37,7 @@ export class Comprobantes implements OnInit {
 
   protected readonly columnas: readonly ColumnaTabla<ResumenComprobante>[] = [
     { titulo: 'Número', valor: (c) => armarNumero(c), campoOrden: 'secuencial' },
-    { titulo: 'Tipo', valor: (c) => obtenerNombreTipo(c.tipoComprobante), campoOrden: 'tipoComprobante' },
+    { titulo: 'Tipo', valor: (c) => this.fachada.tiposComprobante.obtenerTexto(c.tipoComprobante), campoOrden: 'tipoComprobante' },
     { titulo: 'Emisión', valor: (c) => formatearFechaHora(c.fechaEmision), campoOrden: 'fechaEmision' },
     { titulo: 'Comprador', valor: (c) => `${c.compradorIdentificacion} · ${c.compradorRazonSocial}`, campoOrden: 'compradorRazonSocial' },
     { titulo: 'Total', valor: (c) => formatearDinero(c.importeTotal), campoOrden: 'importeTotal' },
@@ -56,6 +53,7 @@ export class Comprobantes implements OnInit {
   ngOnInit(): void {
     this.fachada.limpiarMensajes();
     this.fachada.mostrarMigas(null);
+    void this.fachada.tiposComprobante.cargar();
     void this.fachada.cargar();
   }
 
@@ -63,7 +61,7 @@ export class Comprobantes implements OnInit {
     const { q, tipo, estado, desde, hasta } = this.filtros.getRawValue();
     const filtros: FiltrosComprobantes = {
       ...(q.trim() ? { q: q.trim() } : {}),
-      ...(tipo ? { tipo: tipo as TipoComprobante } : {}),
+      ...(tipo ? { tipo } : {}),
       ...(estado ? { estado: estado as EstadoComprobante } : {}),
       ...(desde ? { desde } : {}),
       ...(hasta ? { hasta } : {}),

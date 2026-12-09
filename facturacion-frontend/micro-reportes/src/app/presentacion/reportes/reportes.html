@@ -14,7 +14,7 @@
     <ui-selector identificador="reportes-agrupar" etiqueta="Agrupar" [opciones]="opcionesAgrupacion" formControlName="agrupar" />
   }
   @if (fachada.definicion().usaTipo) {
-    <ui-selector identificador="reportes-tipo" etiqueta="Tipo de comprobante" [opciones]="opcionesTipo" formControlName="tipo" />
+    <ui-selector identificador="reportes-tipo" etiqueta="Tipo de comprobante" [opciones]="opcionesTipo()" formControlName="tipo" />
   }
   @if (fachada.definicion().usaSede) {
     <ui-campo-texto identificador="reportes-establecimiento" etiqueta="Establecimiento (opcional, 3 dígitos)" formControlName="establecimiento" />

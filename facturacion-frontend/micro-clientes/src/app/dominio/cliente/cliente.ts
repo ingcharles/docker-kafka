@@ -1,17 +1,5 @@
 // Cliente (comprador frecuente) de la empresa activa y sus reglas. Dominio puro.
-import {
-  TIPO_CEDULA, TIPO_IDENTIFICACION_EXTERIOR, TIPO_PASAPORTE, TIPO_RUC, validarIdentificacion,
-} from '@facturacion-frontend/comun';
-
-/** Consumidor final no se guarda como cliente: su identificación es fija y se elige al emitir. */
-export const TIPOS_IDENTIFICACION_CLIENTE = [TIPO_RUC, TIPO_CEDULA, TIPO_PASAPORTE, TIPO_IDENTIFICACION_EXTERIOR] as const;
-
-const NOMBRES_TIPO: Readonly<Record<string, string>> = {
-  [TIPO_RUC]: 'RUC',
-  [TIPO_CEDULA]: 'Cédula',
-  [TIPO_PASAPORTE]: 'Pasaporte',
-  [TIPO_IDENTIFICACION_EXTERIOR]: 'Identificación del exterior',
-};
+import { validarIdentificacion } from '@facturacion-frontend/comun';
 
 /** Longitudes máximas de la API (CrearClienteRequest). */
 export const LONGITUD_MAXIMA_RAZON_SOCIAL = 300;
@@ -54,10 +42,6 @@ export interface FiltrosClientes {
   readonly q?: string;
   readonly tipoIdentificacion?: string;
   readonly activo?: boolean;
-}
-
-export function obtenerNombreTipoIdentificacion(tipo: string): string {
-  return NOMBRES_TIPO[tipo] ?? tipo;
 }
 
 function excede(valor: string, maximo: number): boolean {

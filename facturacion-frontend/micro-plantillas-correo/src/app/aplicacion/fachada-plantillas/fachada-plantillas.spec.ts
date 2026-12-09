@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { ErrorApi } from '@facturacion-frontend/comun';
 import { ERROR_ASUNTO_OBLIGATORIO, type VersionPlantilla } from '../../dominio/plantilla/plantilla';
-import { PlantillasEnMemoria, ShellEnMemoria, crearPlantilla } from '../dobles-en-memoria';
-import { ESCRITURA_PLANTILLAS, LECTURA_PLANTILLAS, SHELL } from '../puertos';
+import { CatalogoTiposComprobanteEnMemoria, PlantillasEnMemoria, ShellEnMemoria, crearPlantilla } from '../dobles-en-memoria';
+import { CATALOGO_TIPOS_COMPROBANTE, ESCRITURA_PLANTILLAS, LECTURA_PLANTILLAS, SHELL } from '../puertos';
 import { AVISO_ELIMINADA, AVISO_GUARDADA, AVISO_POR_DEFECTO_CARGADA, AVISO_VERSION_CARGADA, FachadaPlantillas } from './fachada-plantillas';
 
 const VARIABLE = { nombre: 'numero', marcador: '{{numero}}', descripcion: 'Número del comprobante' };
@@ -16,12 +16,20 @@ function crear(permisos: readonly string[] = ['plantillas-correo:*']) {
       { provide: LECTURA_PLANTILLAS, useValue: plantillas },
       { provide: ESCRITURA_PLANTILLAS, useValue: plantillas },
       { provide: SHELL, useValue: new ShellEnMemoria(permisos) },
+      { provide: CATALOGO_TIPOS_COMPROBANTE, useValue: new CatalogoTiposComprobanteEnMemoria([{ valor: 'FACTURA', texto: 'Factura' }]) },
     ],
   });
   return { fachada: TestBed.inject(FachadaPlantillas), plantillas };
 }
 
 describe('FachadaPlantillas', () => {
+  it('deberia ofrecer los tipos del catalogo de la base y la plantilla generica', async () => {
+    const { fachada } = crear();
+    await fachada.tiposPlantilla.cargar();
+    expect(fachada.tiposPlantilla.opciones().map((opcion) => opcion.valor)).toEqual(['FACTURA', 'GENERICO']);
+    expect(fachada.tiposPlantilla.obtenerTexto('FACTURA')).toBe('Factura');
+  });
+
   it('deberia listar las plantillas propias y las variables', async () => {
     const { fachada } = crear();
     await fachada.cargar();

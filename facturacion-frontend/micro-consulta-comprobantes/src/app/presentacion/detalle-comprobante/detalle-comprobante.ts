@@ -5,7 +5,7 @@ import { AreaTexto, Boton, CampoTexto, ServicioConfirmacion, TablaPaginada, desc
 import { FachadaDetalle } from '../../aplicacion/fachada-detalle/fachada-detalle';
 import type { Archivo } from '../../aplicacion/puertos';
 import {
-  MOTIVO_ANULACION_MAXIMO, armarNumero, obtenerNombreEstado, obtenerNombreTipo, puedeAnular, puedeReenviarCorreo, puedeReintentar,
+  MOTIVO_ANULACION_MAXIMO, armarNumero, obtenerNombreEstado, puedeAnular, puedeReenviarCorreo, puedeReintentar,
   tieneRide, type DetalleComprobante as Comprobante, type LineaComprobante,
 } from '../../dominio/comprobante/comprobante';
 import { obtenerNombreOrigen, puedeReabrirConsulta } from '../../dominio/historial/historial';
@@ -26,7 +26,6 @@ export class DetalleComprobante {
   protected readonly dinero = formatearDinero;
   protected readonly fecha = formatearFechaHora;
   protected readonly nombreEstado = obtenerNombreEstado;
-  protected readonly nombreTipo = obtenerNombreTipo;
   protected readonly nombreOrigen = obtenerNombreOrigen;
   protected readonly filasMotivo = FILAS_MOTIVO;
   protected readonly motivoMaximo = MOTIVO_ANULACION_MAXIMO;
@@ -116,6 +115,7 @@ export class DetalleComprobante {
   }
 
   private async cargar(id: string): Promise<void> {
+    void this.fachada.tiposComprobante.cargar();
     await this.fachada.cargarPermisos();
     await this.fachada.cargar(id);
     this.fachada.mostrarMigas(this.numero() || null);

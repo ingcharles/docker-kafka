@@ -1,16 +1,13 @@
 // Qué es un reporte y qué filtros admite. Dominio puro: sin Angular ni acceso a la API. Cada reporte es una definición
 // (ver catalogo-reportes): una sola pantalla sirve a todos, que se distinguen por sus datos y no por un `if`.
-import { TIPOS_COMPROBANTE, type TipoComprobante } from '@facturacion-frontend/comun';
 
 export type ServicioReporte = 'comprobantes' | 'inventario';
 
 export const AGRUPACIONES = ['DIA', 'MES'] as const;
 export type Agrupacion = (typeof AGRUPACIONES)[number];
 
-export { TIPOS_COMPROBANTE, type TipoComprobante };
-
 /** Con qué tipo abre el reporte: el que la API toma por defecto cuando no se indica ninguno. */
-export const TIPO_COMPROBANTE_POR_DEFECTO: TipoComprobante = 'FACTURA';
+export const TIPO_COMPROBANTE_POR_DEFECTO = 'FACTURA';
 
 /** Cómo se muestra el valor de una columna. */
 export type FormatoColumna = 'texto' | 'entero' | 'cantidad' | 'dinero' | 'porcentaje' | 'fechaHora';

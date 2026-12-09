@@ -15,7 +15,7 @@
 
 @if (fachada.puedeEscribir()) {
   <div class="filtros">
-    <ui-selector identificador="plantillas-tipo" etiqueta="Tipo de comprobante" [opciones]="opcionesTipo" [formControl]="tipoElegido" />
+    <ui-selector identificador="plantillas-tipo" etiqueta="Tipo de comprobante" [opciones]="opcionesTipo()" [formControl]="tipoElegido" />
     <ui-boton identificador="plantillas-abrir" etiqueta="Abrir la plantilla del tipo en el editor" [deshabilitado]="fachada.ocupado()" (pulsado)="abrirTipoElegido()">Crear o editar</ui-boton>
   </div>
 }

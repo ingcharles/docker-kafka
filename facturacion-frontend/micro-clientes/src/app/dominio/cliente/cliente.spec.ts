@@ -2,7 +2,7 @@ import { ERROR_TIPO_IDENTIFICACION, TIPO_CEDULA, TIPO_PASAPORTE, TIPO_RUC, armar
 import {
   ERROR_CORREO, ERROR_LONGITUD_CORREO, ERROR_LONGITUD_DIRECCION, ERROR_LONGITUD_RAZON_SOCIAL, ERROR_LONGITUD_TELEFONO,
   ERROR_RAZON_SOCIAL, LONGITUD_MAXIMA_CORREO, LONGITUD_MAXIMA_DIRECCION, LONGITUD_MAXIMA_RAZON_SOCIAL,
-  LONGITUD_MAXIMA_TELEFONO, TIPOS_IDENTIFICACION_CLIENTE, convertirADatos, obtenerNombreTipoIdentificacion,
+  LONGITUD_MAXIMA_TELEFONO, convertirADatos,
   validarCliente, type Cliente, type DatosCliente,
 } from './cliente';
 
@@ -43,13 +43,6 @@ describe('cliente', () => {
         telefono: largo(LONGITUD_MAXIMA_TELEFONO),
       }),
     ).toEqual([ERROR_LONGITUD_RAZON_SOCIAL, ERROR_LONGITUD_CORREO, ERROR_LONGITUD_DIRECCION, ERROR_LONGITUD_TELEFONO]);
-  });
-
-  it('deberia nombrar los tipos y dejar fuera al consumidor final', () => {
-    expect(TIPOS_IDENTIFICACION_CLIENTE.map(obtenerNombreTipoIdentificacion)).toEqual([
-      'RUC', 'Cédula', 'Pasaporte', 'Identificación del exterior',
-    ]);
-    expect(obtenerNombreTipoIdentificacion('07')).toBe('07');
   });
 
   it('deberia convertir un cliente guardado en datos del formulario', () => {

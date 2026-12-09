@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ErrorApi } from '@facturacion-frontend/comun';
-import { ComprobantesEnMemoria, ShellEnMemoria, crearComprobante } from '../dobles-en-memoria';
-import { DESCARGA_COMPROBANTES, LECTURA_COMPROBANTES, SHELL } from '../puertos';
+import { CatalogoTiposComprobanteEnMemoria, ComprobantesEnMemoria, ShellEnMemoria, crearComprobante } from '../dobles-en-memoria';
+import { CATALOGO_TIPOS_COMPROBANTE, DESCARGA_COMPROBANTES, LECTURA_COMPROBANTES, SHELL } from '../puertos';
 import { FachadaComprobantes } from './fachada-comprobantes';
 
 function crear() {
@@ -13,12 +13,19 @@ function crear() {
       { provide: LECTURA_COMPROBANTES, useValue: comprobantes },
       { provide: DESCARGA_COMPROBANTES, useValue: comprobantes },
       { provide: SHELL, useValue: shell },
+      { provide: CATALOGO_TIPOS_COMPROBANTE, useValue: new CatalogoTiposComprobanteEnMemoria([{ valor: 'FACTURA', texto: 'Factura' }]) },
     ],
   });
   return { fachada: TestBed.inject(FachadaComprobantes), comprobantes, shell };
 }
 
 describe('FachadaComprobantes', () => {
+  it('deberia ofrecer los tipos de comprobante que trae el catalogo de la base', async () => {
+    const { fachada } = crear();
+    await fachada.tiposComprobante.cargar();
+    expect(fachada.tiposComprobante.opciones()).toEqual([{ valor: 'FACTURA', texto: 'Factura' }]);
+  });
+
   it('deberia listar y filtrar en la API', async () => {
     const { fachada, comprobantes } = crear();
     await fachada.cargar();

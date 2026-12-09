@@ -1,8 +1,8 @@
 // Dobles en memoria de los puertos, SOLO para pruebas (no los importa la app). Cumplen el mismo contrato:
 // cortan por página y límite como lo hace el servidor.
-import type { ConsultaPagina, Pagina } from '@facturacion-frontend/comun';
+import type { ConsultaPagina, ElementoCatalogo, Pagina } from '@facturacion-frontend/comun';
 import type { DefinicionReporte, FiltrosReporte } from '../dominio/reporte/reporte';
-import type { FilaReporte, LecturaReportes, Shell } from './puertos';
+import type { CatalogoTiposComprobante, FilaReporte, LecturaReportes, Shell } from './puertos';
 
 function cortar<T>(todas: readonly T[], consulta: ConsultaPagina): Pagina<T> {
   const inicio = consulta.page * consulta.limit;
@@ -21,6 +21,13 @@ export class ReportesEnMemoria implements LecturaReportes {
   async listar(definicion: DefinicionReporte, filtros: FiltrosReporte, consulta: ConsultaPagina): Promise<Pagina<FilaReporte>> {
     this.consultas.push({ reporte: definicion.id, filtros, consulta });
     return cortar(this.filas, consulta);
+  }
+}
+
+export class CatalogoTiposComprobanteEnMemoria implements CatalogoTiposComprobante {
+  constructor(private readonly tipos: readonly ElementoCatalogo[] = []) {}
+  async listar(): Promise<readonly ElementoCatalogo[]> {
+    return this.tipos;
   }
 }
 

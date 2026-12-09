@@ -20,6 +20,8 @@ export { CampoTexto } from './campo-texto/campo-texto';
 export { AreaTexto } from './area-texto/area-texto';
 export type { TipoCampoTexto } from './campo-texto/campo-texto';
 export { Selector } from './selector/selector';
+export { ListaCatalogo } from './lista-catalogo/lista-catalogo';
+export type { CargarCatalogo } from './lista-catalogo/lista-catalogo';
 export type { OpcionSelector } from './selector/selector';
 export { armarIdentificador, generarSufijo } from './identificador/identificador';
 export { descargarArchivo } from './descarga/descarga';

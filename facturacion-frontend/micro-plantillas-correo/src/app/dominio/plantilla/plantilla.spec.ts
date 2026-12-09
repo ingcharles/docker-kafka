@@ -1,6 +1,6 @@
 import {
   ASUNTO_MAXIMO, ERROR_ASUNTO_LARGO, ERROR_ASUNTO_OBLIGATORIO, ERROR_HTML_LARGO, ERROR_HTML_OBLIGATORIO, ERROR_TEXTO_LARGO, HTML_MAXIMO,
-  TEXTO_MAXIMO, TIPOS_PLANTILLA, normalizarPlantilla, obtenerNombreTipo, obtenerTextoAccion, validarPlantilla,
+  TEXTO_MAXIMO, normalizarPlantilla, obtenerTextoAccion, validarPlantilla,
   type DatosPlantilla,
 } from './plantilla';
 
@@ -31,9 +31,7 @@ describe('plantilla', () => {
     });
   });
 
-  it('deberia nombrar cada tipo y cada accion del historial', () => {
-    expect(TIPOS_PLANTILLA.map(obtenerNombreTipo).every((nombre) => nombre.length > 0)).toBe(true);
-    expect(obtenerNombreTipo('NOTA_CREDITO')).toBe('Nota de crédito');
+  it('deberia nombrar cada accion del historial', () => {
     expect(obtenerTextoAccion('ELIMINADA')).toBe('Eliminada');
     expect(obtenerTextoAccion('REEMPLAZADA')).toBe('Reemplazada');
   });

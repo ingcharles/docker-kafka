@@ -1,7 +1,7 @@
 // Puertos del micro: lo que la aplicación necesita del exterior. Las implementaciones están en infraestructura
 // y se conectan en app.config.ts. Puertos pequeños, uno por necesidad.
 import { InjectionToken } from '@angular/core';
-import type { ConsultaPagina, Pagina } from '@facturacion-frontend/comun';
+import type { ConsultaPagina, ElementoCatalogo, Pagina } from '@facturacion-frontend/comun';
 import type {
   DatosAnulacion, DetalleComprobante, EtapaXml, FiltrosComprobantes, ResumenComprobante,
 } from '../dominio/comprobante/comprobante';
@@ -42,6 +42,12 @@ export interface AccionesComprobante {
   reabrirConsulta(id: string): Promise<void>;
 }
 
+/** Los tipos de comprobante del catálogo de la base de datos (valor = clave que entiende el servicio, texto = su nombre). */
+export interface CatalogoTiposComprobante {
+  listar(): Promise<readonly ElementoCatalogo[]>;
+}
+
+export const CATALOGO_TIPOS_COMPROBANTE = new InjectionToken<CatalogoTiposComprobante>('CatalogoTiposComprobante');
 export const LECTURA_COMPROBANTES = new InjectionToken<LecturaComprobantes>('LecturaComprobantes');
 export const LECTURA_HISTORIAL = new InjectionToken<LecturaHistorial>('LecturaHistorial');
 export const DESCARGA_COMPROBANTES = new InjectionToken<DescargaComprobantes>('DescargaComprobantes');

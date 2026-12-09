@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { ErrorApi, TIPO_CEDULA } from '@facturacion-frontend/comun';
+import { ErrorApi, TIPO_CEDULA, TIPO_CONSUMIDOR_FINAL, TIPO_RUC } from '@facturacion-frontend/comun';
 import { ERROR_RAZON_SOCIAL, type DatosCliente } from '../../dominio/cliente/cliente';
-import { CODIGO_CLIENTE_DUPLICADO, ClientesEnMemoria, ShellEnMemoria, crearCliente } from '../dobles-en-memoria';
-import { ESCRITURA_CLIENTES, LECTURA_CLIENTES, SHELL } from '../puertos';
+import { CODIGO_CLIENTE_DUPLICADO, CatalogoTiposIdentificacionEnMemoria, ClientesEnMemoria, ShellEnMemoria, crearCliente } from '../dobles-en-memoria';
+import { CATALOGO_TIPOS_IDENTIFICACION, ESCRITURA_CLIENTES, LECTURA_CLIENTES, SHELL } from '../puertos';
 import {
   AVISO_CLIENTE_ACTIVADO, AVISO_CLIENTE_CAMBIADO, AVISO_CLIENTE_CREADO, AVISO_CLIENTE_DESACTIVADO, FachadaClientes,
 } from './fachada-clientes';
@@ -19,12 +19,27 @@ function crear(permisos: readonly string[] | null = ['clientes:*'], clientes = n
       { provide: LECTURA_CLIENTES, useValue: clientes },
       { provide: ESCRITURA_CLIENTES, useValue: clientes },
       { provide: SHELL, useValue: shell },
+      {
+        provide: CATALOGO_TIPOS_IDENTIFICACION,
+        useValue: new CatalogoTiposIdentificacionEnMemoria([
+          { valor: TIPO_RUC, texto: 'RUC' },
+          { valor: TIPO_CEDULA, texto: 'Cédula' },
+          { valor: TIPO_CONSUMIDOR_FINAL, texto: 'Venta a consumidor final' },
+        ]),
+      },
     ],
   });
   return { fachada: TestBed.inject(FachadaClientes), clientes, shell };
 }
 
 describe('FachadaClientes', () => {
+  it('deberia ofrecer los tipos de identificacion de la base sin consumidor final', async () => {
+    const { fachada } = crear();
+    await fachada.tiposIdentificacion.cargar();
+    expect(fachada.tiposIdentificacion.opciones().map((opcion) => opcion.valor)).toEqual([TIPO_RUC, TIPO_CEDULA]);
+    expect(fachada.tiposIdentificacion.obtenerTexto(TIPO_CEDULA)).toBe('Cédula');
+  });
+
   it('deberia crear, editar, desactivar y activar un cliente', async () => {
     const { fachada, clientes } = crear();
     await fachada.cargar();

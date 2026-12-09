@@ -21,6 +21,7 @@ Rama `facturacion_integracion_frontend_07_12_2026`. Lo de esta lista quedó en l
 | Vocabulario «usuario» | la persona con cuenta es un *usuario* en pantallas, textos de la API y comentarios; la ruta de *Usuarios y permisos* y los textos de roles/tablas pasaron a V23 de identidad. «Persona» queda solo para persona natural o jurídica del SRI | pruebas del frontend; V23 aplicada |
 | Formularios en rejilla | `.formulario-rejilla` de `ui`: filas de dos columnas 6 y 6 (una en pantallas angostas); los micros ya no la redefinen | build; sin ver en navegador |
 | Validación de identificación compartida | `comun/src/identificacion.ts` (antes en emisión) | pruebas de `comun` y de emisión |
+| Catálogos desde la base en los combos | `tipo_comprobante` nuevo (`V28`, comprobantes-service, `GET /catalogos/tipo_comprobante`) y `tipo_identificacion` en clientes; `ListaCatalogo` en `ui`; descripciones legibles (`V29`) | pruebas del backend y de los 4 micros; sin probar contra la API en marcha |
 
 Regresión: `mvn -B install` de los 8 módulos, **638 pruebas, 0 fallos**.
 

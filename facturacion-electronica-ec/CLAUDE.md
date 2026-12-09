@@ -38,7 +38,7 @@ errores.
 repetido, evento fuera de estado), devuelve un resultado (`ResultadoComando`, `ResultadoEvento`) y regístralo.
 
 **Kafka.** Escritura de negocio + fila de outbox en la misma transacción (puerto `EventosSalientes`); consumidores
-idempotentes por inbox (`MensajesProcesados`). No compartas records de mensaje ni entidades JPA entre servicios.
+idempotentes por inbox (`MensajesProcesados`). No compartas records de mensaje ni entidades JPA entre servicios. Un canal con `failure-strategy=dead-letter-queue` necesita, junto a su `…Deserializer`, un `…Serializer` con el mismo prefijo (SmallRye lo deduce por el nombre): sin él `mvn package` pasa pero el servicio no arranca (`SRMSG18010`); se comprueba levantando el servicio.
 
 **Seguridad.** Todo endpoint exige api-key (JWT Ed25519 emitido por identidad, verificado localmente con la llave pública).
 Una api-key vale para una sola empresa y un solo rol. No loguees cédulas, correos, razón social, tokens, api-keys ni

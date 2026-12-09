@@ -1,9 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 import { obtenerMensajeDeError } from '@facturacion-frontend/comun';
-import { FachadaListadoPaginado } from '@facturacion-frontend/ui';
+import { FachadaListadoPaginado, ListaCatalogo } from '@facturacion-frontend/ui';
 import { elegirEtapaXml, type FiltrosComprobantes, type ResumenComprobante } from '../../dominio/comprobante/comprobante';
 import { EstadoAcciones } from '../estado-acciones/estado-acciones';
-import { type Archivo, DESCARGA_COMPROBANTES, LECTURA_COMPROBANTES } from '../puertos';
+import { type Archivo, CATALOGO_TIPOS_COMPROBANTE, DESCARGA_COMPROBANTES, LECTURA_COMPROBANTES } from '../puertos';
 
 const ORDEN = 'fechaEmision,desc';
 export const RUTA_LISTADO = 'comprobantes';
@@ -13,6 +13,10 @@ export const RUTA_LISTADO = 'comprobantes';
 export class FachadaComprobantes extends EstadoAcciones {
   private readonly lectura = inject(LECTURA_COMPROBANTES);
   private readonly descarga = inject(DESCARGA_COMPROBANTES);
+  private readonly catalogoTipos = inject(CATALOGO_TIPOS_COMPROBANTE);
+
+  /** Los tipos de comprobante salen del catálogo de la base de datos, no de una lista en el código. */
+  readonly tiposComprobante = new ListaCatalogo(() => this.catalogoTipos.listar());
 
   readonly comprobantes = new FachadaListadoPaginado<ResumenComprobante, FiltrosComprobantes>(
     (consulta, filtros) => this.lectura.listar(consulta, filtros),

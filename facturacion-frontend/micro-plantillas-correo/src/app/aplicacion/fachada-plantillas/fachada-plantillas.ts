@@ -1,12 +1,12 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { obtenerMensajeDeError } from '@facturacion-frontend/comun';
-import { FachadaListadoPaginado } from '@facturacion-frontend/ui';
+import { FachadaListadoPaginado, ListaCatalogo } from '@facturacion-frontend/ui';
 import {
   type DatosPlantilla, type Plantilla, type TipoPlantilla, type VariablePlantilla, type VersionPlantilla, type VistaPrevia,
-  normalizarPlantilla, validarPlantilla,
+  NOMBRE_TIPO_GENERICO, TIPO_PLANTILLA_GENERICO, normalizarPlantilla, validarPlantilla,
 } from '../../dominio/plantilla/plantilla';
 import { EstadoAcciones } from '../estado-acciones/estado-acciones';
-import { ESCRITURA_PLANTILLAS, LECTURA_PLANTILLAS } from '../puertos';
+import { CATALOGO_TIPOS_COMPROBANTE, ESCRITURA_PLANTILLAS, LECTURA_PLANTILLAS } from '../puertos';
 
 const ORDEN_PLANTILLAS = 'tipoComprobante,asc';
 const ORDEN_HISTORIAL = 'version,desc';
@@ -34,6 +34,13 @@ function extraerDatos(origen: DatosPlantilla): DatosPlantilla {
 export class FachadaPlantillas extends EstadoAcciones {
   private readonly lectura = inject(LECTURA_PLANTILLAS);
   private readonly escritura = inject(ESCRITURA_PLANTILLAS);
+  private readonly catalogoTipos = inject(CATALOGO_TIPOS_COMPROBANTE);
+
+  /** Los tipos con plantilla: los del catálogo de la base de datos más la genérica, que cubre a los demás. */
+  readonly tiposPlantilla = new ListaCatalogo(async () => [
+    ...(await this.catalogoTipos.listar()),
+    { valor: TIPO_PLANTILLA_GENERICO, texto: NOMBRE_TIPO_GENERICO },
+  ]);
 
   readonly errorCarga = signal<string | undefined>(undefined);
   readonly variables = signal<readonly VariablePlantilla[]>([]);

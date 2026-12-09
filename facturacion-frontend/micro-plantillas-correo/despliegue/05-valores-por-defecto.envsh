@@ -2,4 +2,5 @@
 # Valores por defecto de las variables de entorno (se carga antes de generar nginx y los JSON).
 # Cada ambiente los reemplaza con sus variables (ConfigMap en Kubernetes, env_file en compose).
 export API_URL="${API_URL:-}"
+export API_CATALOGOS_URL="${API_CATALOGOS_URL:-}"
 export ORIGEN_SHELL="${ORIGEN_SHELL:-*}"

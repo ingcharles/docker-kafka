@@ -24,3 +24,5 @@ export {
   LONGITUD_RECOMENDADA_CONTRASENA,
 } from './fortaleza-contrasena';
 export type { FortalezaContrasena, NivelFortaleza, RequisitoContrasena } from './fortaleza-contrasena';
+export { convertirAElementosCatalogo, obtenerTextoCatalogo } from './catalogo';
+export type { ElementoCatalogo, FilaCatalogo } from './catalogo';

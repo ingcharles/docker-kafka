@@ -2,8 +2,8 @@
 export { crearErrorApi, ErrorApi, ESTADO_SIN_CONEXION, ESTADO_NO_AUTORIZADO, obtenerMensajeDeError } from './error-api';
 export { crearTraceparent } from './trazas';
 export { puede, PERMISO_TOTAL } from './permisos';
-export { obtenerNombreTipoComprobante, TIPOS_COMPROBANTE } from './tipo-comprobante';
-export type { TipoComprobante } from './tipo-comprobante';
+export { convertirAElementosCatalogo, obtenerTextoCatalogo } from './catalogo';
+export type { ElementoCatalogo, FilaCatalogo } from './catalogo';
 export {
   DECIMALES_DINERO,
   formatearDinero,

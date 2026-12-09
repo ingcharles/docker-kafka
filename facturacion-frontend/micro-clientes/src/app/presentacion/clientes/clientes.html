@@ -7,7 +7,7 @@
 
 <form class="filtros" id="frm-clientes-filtros" aria-label="Filtros de clientes" [formGroup]="filtros" (submit)="$event.preventDefault(); filtrar()">
   <ui-campo-texto identificador="clientes-buscar" etiqueta="Buscar por nombre o identificación" tipo="search" formControlName="q" />
-  <ui-selector identificador="clientes-filtro-tipo" etiqueta="Tipo de identificación" [opciones]="opcionesFiltroTipo" formControlName="tipoIdentificacion" />
+  <ui-selector identificador="clientes-filtro-tipo" etiqueta="Tipo de identificación" [opciones]="opcionesFiltroTipo()" formControlName="tipoIdentificacion" />
   <ui-selector identificador="clientes-filtro-activo" etiqueta="Estado" [opciones]="opcionesFiltroActivo" formControlName="activo" />
   <ui-boton identificador="clientes-filtrar" etiqueta="Aplicar los filtros" tipo="submit">Filtrar</ui-boton>
 </form>
@@ -31,7 +31,7 @@
     [formGroup]="formulario"
     (submit)="$event.preventDefault(); guardar()"
   >
-    <ui-selector identificador="cliente-tipo" etiqueta="Tipo de identificación" [opciones]="opcionesTipo" formControlName="tipoIdentificacion" />
+    <ui-selector identificador="cliente-tipo" etiqueta="Tipo de identificación" [opciones]="opcionesTipo()" formControlName="tipoIdentificacion" />
     <ui-campo-texto identificador="cliente-identificacion" etiqueta="Identificación" formControlName="identificacion" />
     <ui-campo-texto identificador="cliente-razon-social" etiqueta="Razón social o nombre" formControlName="razonSocial" />
     <ui-campo-texto identificador="cliente-correo" etiqueta="Correo (opcional)" tipo="email" formControlName="correo" />

@@ -1,13 +1,13 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { armarPaginaEnMemoria, obtenerHoyEcuador, obtenerMensajeDeError } from '@facturacion-frontend/comun';
-import { FachadaListadoPaginado } from '@facturacion-frontend/ui';
+import { FachadaListadoPaginado, ListaCatalogo } from '@facturacion-frontend/ui';
 import {
   elegirEtapaXml, validarAnulacion, type DatosAnulacion, type DetalleComprobante, type EtapaXml, type LineaComprobante,
 } from '../../dominio/comprobante/comprobante';
 import { armarLineaDeTiempo, type Historial } from '../../dominio/historial/historial';
 import { RUTA_LISTADO } from '../fachada-comprobantes/fachada-comprobantes';
 import { EstadoAcciones } from '../estado-acciones/estado-acciones';
-import { ACCIONES_COMPROBANTE, type Archivo, DESCARGA_COMPROBANTES, LECTURA_COMPROBANTES, LECTURA_HISTORIAL } from '../puertos';
+import { ACCIONES_COMPROBANTE, type Archivo, CATALOGO_TIPOS_COMPROBANTE, DESCARGA_COMPROBANTES, LECTURA_COMPROBANTES, LECTURA_HISTORIAL } from '../puertos';
 
 export const ERROR_NO_EXISTE = 'El comprobante no existe o no es de la empresa activa.';
 export const AVISO_CORREO_REENVIADO = 'Se pidió reenviar el correo. Revisa el historial en unos segundos.';
@@ -23,6 +23,10 @@ export class FachadaDetalle extends EstadoAcciones {
   private readonly lectura = inject(LECTURA_COMPROBANTES);
   private readonly lecturaHistorial = inject(LECTURA_HISTORIAL);
   private readonly descarga = inject(DESCARGA_COMPROBANTES);
+  private readonly catalogoTipos = inject(CATALOGO_TIPOS_COMPROBANTE);
+
+  /** Los tipos de comprobante salen del catálogo de la base de datos, no de una lista en el código. */
+  readonly tiposComprobante = new ListaCatalogo(() => this.catalogoTipos.listar());
   private readonly acciones = inject(ACCIONES_COMPROBANTE);
 
   readonly cargando = signal(false);

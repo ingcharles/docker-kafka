@@ -1,3 +1,4 @@
 {
-  "apiUrl": "http://localhost:8095/notificaciones/api/v1"
+  "apiUrl": "http://localhost:8095/notificaciones/api/v1",
+  "apiCatalogosUrl": "http://localhost:8093/comprobantes/api/v1"
 }

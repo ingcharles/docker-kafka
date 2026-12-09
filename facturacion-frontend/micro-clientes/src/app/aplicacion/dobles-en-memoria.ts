@@ -1,8 +1,15 @@
 // Dobles en memoria de los puertos, SOLO para pruebas (no los importa la app). Cumplen el mismo contrato:
 // filtran y cortan por página como lo hace el servidor, y rechazan una identificación repetida (409).
-import { ErrorApi, type ConsultaPagina, type Pagina } from '@facturacion-frontend/comun';
+import { ErrorApi, type ConsultaPagina, type ElementoCatalogo, type Pagina } from '@facturacion-frontend/comun';
 import type { Cliente, DatosCliente, FiltrosClientes } from '../dominio/cliente/cliente';
-import type { EscrituraClientes, LecturaClientes, Shell } from './puertos';
+import type { CatalogoTiposIdentificacion, EscrituraClientes, LecturaClientes, Shell } from './puertos';
+
+export class CatalogoTiposIdentificacionEnMemoria implements CatalogoTiposIdentificacion {
+  constructor(private readonly tipos: readonly ElementoCatalogo[] = []) {}
+  async listar(): Promise<readonly ElementoCatalogo[]> {
+    return this.tipos;
+  }
+}
 
 const FECHA = '2026-12-08T10:00:00Z';
 const ESTADO_CONFLICTO = 409;

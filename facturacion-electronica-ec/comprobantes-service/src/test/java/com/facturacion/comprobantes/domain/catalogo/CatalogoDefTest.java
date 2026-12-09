@@ -61,6 +61,14 @@ class CatalogoDefTest {
     }
 
     @Test
+    void testDeberiaValidarElTipoDeComprobanteConSuClaveYActivarloPorDefecto() {
+        Map<String, Object> valoresValidados = obtenerDefinicion(Catalogo.TIPO_COMPROBANTE).validar(mapa("codigo", "08", "clave", "BOLETO", "descripcion", "Boleto"));
+        assertEquals("BOLETO", valoresValidados.get("clave"));
+        assertEquals(true, valoresValidados.get(CatalogoDef.COL_ACTIVO));
+        rechazaCampo(() -> obtenerDefinicion(Catalogo.TIPO_COMPROBANTE).validar(mapa("codigo", "08", "descripcion", "Boleto")), "'clave' es obligatorio");
+    }
+
+    @Test
     void testDeberiaAplicarValoresPorDefectoDeVigenciaYActivoALaFormaDePago() {
         Map<String, Object> valoresValidados = obtenerDefinicion(Catalogo.FORMA_PAGO).validar(mapa("codigo", "22", "descripcion", "NUEVA"));
         assertEquals("22", valoresValidados.get("codigo"));

@@ -1,7 +1,8 @@
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { type ApplicationConfig, ErrorHandler, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { ACCIONES_COMPROBANTE, DESCARGA_COMPROBANTES, LECTURA_COMPROBANTES, LECTURA_HISTORIAL, SHELL } from './aplicacion/puertos';
+import { ACCIONES_COMPROBANTE, CATALOGO_TIPOS_COMPROBANTE, DESCARGA_COMPROBANTES, LECTURA_COMPROBANTES, LECTURA_HISTORIAL, SHELL } from './aplicacion/puertos';
 import { AccionesComprobanteHttp } from './infraestructura/acciones-comprobante-http/acciones-comprobante-http';
+import { CatalogoTiposComprobanteHttp } from './infraestructura/catalogo-tipos-comprobante-http/catalogo-tipos-comprobante-http';
 import { HistorialHttp } from './infraestructura/historial-http/historial-http';
 import { interceptorAutenticacion, interceptorErrores, interceptorTrazas } from './infraestructura/interceptores/interceptores';
 import { ManejadorErrores } from './infraestructura/manejador-errores/manejador-errores';
@@ -20,6 +21,7 @@ export const configuracionMicro: ApplicationConfig = {
     { provide: DESCARGA_COMPROBANTES, useExisting: RepositorioComprobantesHttp },
     { provide: LECTURA_HISTORIAL, useClass: HistorialHttp },
     { provide: ACCIONES_COMPROBANTE, useClass: AccionesComprobanteHttp },
+    { provide: CATALOGO_TIPOS_COMPROBANTE, useClass: CatalogoTiposComprobanteHttp },
     { provide: SHELL, useClass: ShellNavegador },
   ],
 };

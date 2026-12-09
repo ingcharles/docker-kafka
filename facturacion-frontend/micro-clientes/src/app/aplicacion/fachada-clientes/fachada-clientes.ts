@@ -1,8 +1,8 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { obtenerMensajeDeError, puede } from '@facturacion-frontend/comun';
-import { FachadaListadoPaginado } from '@facturacion-frontend/ui';
+import { TIPO_CONSUMIDOR_FINAL, obtenerMensajeDeError, puede } from '@facturacion-frontend/comun';
+import { FachadaListadoPaginado, ListaCatalogo } from '@facturacion-frontend/ui';
 import { type Cliente, type DatosCliente, type FiltrosClientes, validarCliente } from '../../dominio/cliente/cliente';
-import { ESCRITURA_CLIENTES, LECTURA_CLIENTES, SHELL } from '../puertos';
+import { CATALOGO_TIPOS_IDENTIFICACION, ESCRITURA_CLIENTES, LECTURA_CLIENTES, SHELL } from '../puertos';
 
 const ORDEN = 'razonSocial,asc';
 const PERMISO_ESCRITURA = 'clientes:write';
@@ -18,6 +18,10 @@ export class FachadaClientes {
   private readonly lectura = inject(LECTURA_CLIENTES);
   private readonly escritura = inject(ESCRITURA_CLIENTES);
   private readonly shell = inject(SHELL);
+  private readonly catalogoTipos = inject(CATALOGO_TIPOS_IDENTIFICACION);
+
+  /** Los tipos de identificación salen del catálogo de la base de datos; consumidor final no se guarda como cliente, se elige al emitir. */
+  readonly tiposIdentificacion = new ListaCatalogo(async () => (await this.catalogoTipos.listar()).filter((tipo) => tipo.valor !== TIPO_CONSUMIDOR_FINAL));
 
   readonly puedeEscribir = signal(false);
   readonly ocupado = signal(false);

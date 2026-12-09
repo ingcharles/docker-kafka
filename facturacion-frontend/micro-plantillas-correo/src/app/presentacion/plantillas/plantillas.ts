@@ -7,7 +7,7 @@ import {
 } from '@facturacion-frontend/ui';
 import { FachadaPlantillas } from '../../aplicacion/fachada-plantillas/fachada-plantillas';
 import {
-  ASUNTO_MAXIMO, HTML_MAXIMO, TEXTO_MAXIMO, TIPOS_PLANTILLA, obtenerNombreTipo, obtenerTextoAccion,
+  ASUNTO_MAXIMO, HTML_MAXIMO, TEXTO_MAXIMO, obtenerTextoAccion,
   type DatosPlantilla, type Plantilla, type TipoPlantilla, type VersionPlantilla,
 } from '../../dominio/plantilla/plantilla';
 
@@ -33,15 +33,15 @@ export class Plantillas implements OnInit {
   protected readonly textoMaximo = TEXTO_MAXIMO;
   protected readonly filasHtml = FILAS_HTML;
   protected readonly filasTexto = FILAS_TEXTO;
-  protected readonly nombreTipo = obtenerNombreTipo;
+  protected readonly nombreTipo = (tipo: TipoPlantilla): string => this.fachada.tiposPlantilla.obtenerTexto(tipo);
 
-  protected readonly opcionesTipo: readonly OpcionSelector[] = TIPOS_PLANTILLA.map((tipo) => ({ valor: tipo, texto: obtenerNombreTipo(tipo) }));
+  protected readonly opcionesTipo = this.fachada.tiposPlantilla.opciones;
   protected readonly opcionesEstado: readonly OpcionSelector[] = [
     { valor: ACTIVA, texto: 'Activa (los correos salen con ella)' },
     { valor: INACTIVA, texto: 'Inactiva (se usa la plantilla por defecto)' },
   ];
 
-  protected readonly tipoElegido = new FormControl<string>(TIPOS_PLANTILLA[0], { nonNullable: true });
+  protected readonly tipoElegido = new FormControl<string>('', { nonNullable: true });
   protected readonly formulario = new FormGroup({
     asunto: new FormControl('', { nonNullable: true }),
     cuerpoHtml: new FormControl('', { nonNullable: true }),
@@ -50,7 +50,7 @@ export class Plantillas implements OnInit {
   });
 
   protected readonly columnas: readonly ColumnaTabla<Plantilla>[] = [
-    { titulo: 'Tipo de comprobante', valor: (p) => obtenerNombreTipo(p.tipoComprobante), campoOrden: 'tipoComprobante' },
+    { titulo: 'Tipo de comprobante', valor: (p) => this.nombreTipo(p.tipoComprobante), campoOrden: 'tipoComprobante' },
     { titulo: 'Versión', valor: (p) => p.version, campoOrden: 'version' },
     { titulo: 'Estado', valor: (p) => (p.activa ? 'Activa' : 'Inactiva') },
     { titulo: 'Actualizada', valor: (p) => formatearFechaHora(p.actualizadoEn), campoOrden: 'actualizadoEn' },
@@ -102,10 +102,13 @@ export class Plantillas implements OnInit {
     this.fachada.mostrarMigas(null);
     void this.fachada.cargarPermisos();
     void this.fachada.cargar();
+    void this.cargarTipos();
   }
 
   protected abrirTipoElegido(): void {
-    void this.fachada.abrirEditor(this.tipoElegido.value as TipoPlantilla);
+    if (this.tipoElegido.value !== '') {
+      void this.fachada.abrirEditor(this.tipoElegido.value);
+    }
   }
 
   protected armarVistaPrevia(): void {
@@ -114,6 +117,14 @@ export class Plantillas implements OnInit {
 
   protected guardar(): void {
     void this.fachada.guardar(this.leerFormulario());
+  }
+
+  /** Carga los tipos de la base de datos y deja elegido el primero. */
+  private async cargarTipos(): Promise<void> {
+    await this.fachada.tiposPlantilla.cargar();
+    if (this.tipoElegido.value === '') {
+      this.tipoElegido.setValue(this.opcionesTipo()[0]?.valor ?? '');
+    }
   }
 
   private eliminar(tipo: TipoPlantilla): void {

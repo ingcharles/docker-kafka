@@ -1,12 +1,9 @@
 // Comprobante emitido tal como lo devuelve comprobantes-service, y qué se puede hacer con él según su estado.
-import { obtenerNombreTipoComprobante, TIPOS_COMPROBANTE, type TipoComprobante } from '@facturacion-frontend/comun';
 
 export const ESTADOS_COMPROBANTE = [
   'BORRADOR', 'FIRMADO', 'FIRMA_FALLIDA', 'AUTORIZADO', 'NO_AUTORIZADO', 'NOTIFICADO', 'ANULADO', 'STOCK_INSUFICIENTE',
 ] as const;
 export type EstadoComprobante = (typeof ESTADOS_COMPROBANTE)[number];
-
-export { TIPOS_COMPROBANTE, type TipoComprobante };
 
 const NOMBRES_ESTADO: Readonly<Record<EstadoComprobante, string>> = {
   BORRADOR: 'En proceso',
@@ -28,7 +25,7 @@ const ESTADOS_REINTENTABLES: readonly EstadoComprobante[] = ['BORRADOR', 'FIRMAD
 
 export interface ResumenComprobante {
   readonly id: string;
-  readonly tipoComprobante: TipoComprobante;
+  readonly tipoComprobante: string;
   readonly ambiente: string;
   readonly establecimiento: string;
   readonly puntoEmision: string;
@@ -91,7 +88,7 @@ export interface DetalleComprobante extends ResumenComprobante {
 /** Filtros del listado; vacíos = sin filtro. Fechas aaaa-mm-dd (de emisión). */
 export interface FiltrosComprobantes {
   readonly q?: string;
-  readonly tipo?: TipoComprobante;
+  readonly tipo?: string;
   readonly estado?: EstadoComprobante;
   readonly desde?: string;
   readonly hasta?: string;
@@ -102,10 +99,6 @@ export type EtapaXml = 'generado' | 'firmado' | 'autorizado';
 
 export function obtenerNombreEstado(estado: EstadoComprobante): string {
   return NOMBRES_ESTADO[estado] ?? estado;
-}
-
-export function obtenerNombreTipo(tipo: TipoComprobante): string {
-  return obtenerNombreTipoComprobante(tipo);
 }
 
 /** estab-ptoEmi-secuencial, p. ej. 001-001-000000123. */

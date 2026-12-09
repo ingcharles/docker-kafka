@@ -1,7 +1,7 @@
 // Puertos del micro: lo que la aplicación necesita del exterior. Las implementaciones están en infraestructura
 // y se conectan en app.config.ts. Puertos pequeños, uno por necesidad (segregación de interfaces).
 import { InjectionToken } from '@angular/core';
-import type { ConsultaPagina, Pagina } from '@facturacion-frontend/comun';
+import type { ConsultaPagina, ElementoCatalogo, Pagina } from '@facturacion-frontend/comun';
 import type {
   DatosPlantilla, Plantilla, TipoPlantilla, VariablePlantilla, VersionPlantilla, VistaPrevia,
 } from '../dominio/plantilla/plantilla';
@@ -24,6 +24,12 @@ export interface EscrituraPlantillas {
   eliminar(tipo: TipoPlantilla): Promise<void>;
 }
 
+/** Los tipos de comprobante del catálogo de la base de datos (valor = clave que entiende el servicio, texto = su nombre). */
+export interface CatalogoTiposComprobante {
+  listar(): Promise<readonly ElementoCatalogo[]>;
+}
+
+export const CATALOGO_TIPOS_COMPROBANTE = new InjectionToken<CatalogoTiposComprobante>('CatalogoTiposComprobante');
 export const LECTURA_PLANTILLAS = new InjectionToken<LecturaPlantillas>('LecturaPlantillas');
 export const ESCRITURA_PLANTILLAS = new InjectionToken<EscrituraPlantillas>('EscrituraPlantillas');
 

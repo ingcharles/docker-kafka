@@ -1,6 +1,7 @@
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { type ApplicationConfig, ErrorHandler, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { ESCRITURA_CLIENTES, LECTURA_CLIENTES, SHELL } from './aplicacion/puertos';
+import { CATALOGO_TIPOS_IDENTIFICACION, ESCRITURA_CLIENTES, LECTURA_CLIENTES, SHELL } from './aplicacion/puertos';
+import { CatalogoTiposIdentificacionHttp } from './infraestructura/catalogo-tipos-identificacion-http/catalogo-tipos-identificacion-http';
 import { interceptorAutenticacion, interceptorErrores, interceptorTrazas } from './infraestructura/interceptores/interceptores';
 import { ManejadorErrores } from './infraestructura/manejador-errores/manejador-errores';
 import { ShellNavegador } from './infraestructura/puente-shell/puente-shell';
@@ -16,6 +17,7 @@ export const configuracionMicro: ApplicationConfig = {
     RepositorioClientesHttp,
     { provide: LECTURA_CLIENTES, useExisting: RepositorioClientesHttp },
     { provide: ESCRITURA_CLIENTES, useExisting: RepositorioClientesHttp },
+    { provide: CATALOGO_TIPOS_IDENTIFICACION, useClass: CatalogoTiposIdentificacionHttp },
     { provide: SHELL, useClass: ShellNavegador },
   ],
 };

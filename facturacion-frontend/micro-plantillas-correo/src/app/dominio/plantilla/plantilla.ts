@@ -1,20 +1,12 @@
 // Plantilla del correo que recibe el comprador, propia de la empresa y por tipo de comprobante. Reglas puras, sin Angular.
-import { obtenerNombreTipoComprobante } from '@facturacion-frontend/comun';
 
-/** Tipos con plantilla propia; GENERICO cubre a cualquier tipo que no tenga la suya. */
-export const TIPOS_PLANTILLA = [
-  'FACTURA',
-  'NOTA_CREDITO',
-  'NOTA_DEBITO',
-  'GUIA_REMISION',
-  'RETENCION',
-  'LIQUIDACION_COMPRA',
-  'GENERICO',
-] as const;
+/** El tipo de comprobante de una plantilla es la clave del catálogo `tipo_comprobante` de la base de datos. */
+export type TipoPlantilla = string;
 
-export type TipoPlantilla = (typeof TIPOS_PLANTILLA)[number];
+/** Plantilla que cubre a cualquier tipo que no tenga la suya; no es un tipo del catálogo de comprobantes. */
+export const TIPO_PLANTILLA_GENERICO = 'GENERICO';
 
-const NOMBRE_TIPO_GENERICO = 'Genérica (tipos sin plantilla propia)';
+export const NOMBRE_TIPO_GENERICO = 'Genérica (tipos sin plantilla propia)';
 
 /** Límites de la API (PlantillaCorreoEmpresa en notificacion-service). */
 export const ASUNTO_MAXIMO = 200;
@@ -66,10 +58,6 @@ export interface VistaPrevia {
   readonly html: string;
   readonly texto: string;
   readonly tieneLogo: boolean;
-}
-
-export function obtenerNombreTipo(tipo: TipoPlantilla): string {
-  return tipo === 'GENERICO' ? NOMBRE_TIPO_GENERICO : obtenerNombreTipoComprobante(tipo);
 }
 
 export function obtenerTextoAccion(accion: AccionVersion): string {

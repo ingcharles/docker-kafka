@@ -1,13 +1,12 @@
 import {
   ERROR_FECHA_ANULACION_FUTURA, ERROR_MOTIVO_ANULACION, ERROR_MOTIVO_ANULACION_LARGO, MOTIVO_ANULACION_MAXIMO, armarNumero, elegirEtapaXml,
-  estaAutorizado, obtenerNombreEstado, obtenerNombreTipo, puedeAnular, puedeReenviarCorreo, puedeReintentar, tieneRide, validarAnulacion,
+  estaAutorizado, obtenerNombreEstado, puedeAnular, puedeReenviarCorreo, puedeReintentar, tieneRide, validarAnulacion,
 } from './comprobante';
 
 describe('comprobante', () => {
   it('deberia armar el numero y los nombres visibles', () => {
     expect(armarNumero({ establecimiento: '001', puntoEmision: '002', secuencial: '000000123' })).toBe('001-002-000000123');
     expect(obtenerNombreEstado('NOTIFICADO')).toBe('Autorizado y enviado por correo');
-    expect(obtenerNombreTipo('NOTA_CREDITO')).toBe('Nota de crédito');
   });
 
   it('deberia permitir anular, reenviar y bajar el XML autorizado solo si esta autorizado', () => {

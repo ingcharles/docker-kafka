@@ -17,7 +17,7 @@
 
 @if (fachada.comprobante(); as comprobante) {
   <section id="sec-detalle-datos" aria-label="Datos del comprobante">
-    <h2>{{ nombreTipo(comprobante.tipoComprobante) }} {{ numero() }} · {{ nombreEstado(comprobante.estado) }}</h2>
+    <h2>{{ fachada.tiposComprobante.obtenerTexto(comprobante.tipoComprobante) }} {{ numero() }} · {{ nombreEstado(comprobante.estado) }}</h2>
     <dl class="datos-comprobante">
       <dt>Emisión</dt><dd>{{ fecha(comprobante.fechaEmision) }} · ambiente {{ comprobante.ambiente }}</dd>
       <dt>Clave de acceso</dt><dd class="clave">{{ comprobante.claveAcceso }}</dd>
