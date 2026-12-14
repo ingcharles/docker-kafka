@@ -33,8 +33,7 @@
       "configuracion-empresa:*",
       "plantillas-correo:*",
       "administracion-accesos:*",
-      "catalogos-sri:*",
-      "operaciones-sri:*"
+      "catalogos-sri:*"
     ]
   },
   "colorMarca": "",

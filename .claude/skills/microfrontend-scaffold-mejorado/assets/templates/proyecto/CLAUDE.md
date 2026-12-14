@@ -3,7 +3,7 @@
 `shell-<nombre>` (sesión, menú, tema) y un micro por módulo (`micro-<modulo>`, Web Component). `comun/` (TypeScript sin
 framework) y `ui/` (componentes comunes de Angular) los comparten. Generado y ampliado con el skill
 `.claude/skills/microfrontend-scaffold-mejorado`; el plan y las pantallas están en
-`documentacion/PLAN_FRONTEND.md` (si existe). El código va en español, con verbo en infinitivo.
+`documentacion/FRONTEND.md` (si existe). El código va en español, con verbo en infinitivo.
 
 ## Comandos
 - Node `^24.15.0` (`nvm use 24.15.0`). `npm start` levanta shell y micros (http://localhost:4200); `npm run lint`, `npm test`

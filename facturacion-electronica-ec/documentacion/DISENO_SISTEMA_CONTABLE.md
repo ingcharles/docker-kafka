@@ -1,6 +1,6 @@
 # Diseño del sistema contable como microservicios (integrado con facturación electrónica)
 
-Fecha del análisis: 2026-12-06. Autor: análisis de solo lectura; no se modificó ningún archivo de código ni de datos.
+Análisis de diseño de solo lectura del sistema contable.
 
 **Convención de este documento.** Cada afirmación sobre el sistema existente lleva una de tres marcas:
 - **[Verificado]** lo leí en el archivo indicado.
@@ -261,7 +261,7 @@ Los reportes agregados (estados financieros) no se paginan porque su tamaño lo 
 
 **Eventos que publica** (tópico `facturacion.contabilidad.eventos.v1`, clave = `comprobanteId` o `periodoId`, mismo outbox): `ComprobanteContabilizado` (con `asientoId`, `numero`), `ComprobanteContabilizacionPendiente` (con motivo), `PeriodoCerrado`, `DiscrepanciaDetectada`. Los consumen, opcionalmente, `comprobantes-service` (para mostrar "contabilizado") y los demás servicios contables.
 
-**Frontend** (micros `micro-*` por contexto de negocio, como en `PLAN_FRONTEND.md`): `micro-plan-cuentas`, `micro-asientos-contables`, `micro-periodos-contables`, `micro-reportes-contables`, `micro-conciliacion-contable` (pendientes de contabilizar y discrepancias), `micro-reglas-contabilizacion`.
+**Frontend** (micros `micro-*` por contexto de negocio, como en `FRONTEND.md`): `micro-plan-cuentas`, `micro-asientos-contables`, `micro-periodos-contables`, `micro-reportes-contables`, `micro-conciliacion-contable` (pendientes de contabilizar y discrepancias), `micro-reglas-contabilizacion`.
 
 ### 3.4 Servicios de las fases 2 a 4 (nivel de diseño, no de detalle)
 
@@ -448,7 +448,7 @@ Se corre automáticamente (job `@Scheduled` con las convenciones de `ReenvioNoti
 
 Todos son aditivos y compatibles hacia atrás: ningún consumidor actual se ve afectado.
 
-**Estado (2026-12-09):** los puntos 1 a 7 están hechos en `comprobantes-service` (ver `ARQUITECTURA.md`, 6.7) con pruebas unitarias; falta correrlos contra Kafka y Postgres reales. El punto 8 ya existía: la alerta `MensajesEnDlq` de `observabilidad/prometheus/reglas/alertas.yml` cubre todo `*.dlq`, también los nuevos. Los tópicos nuevos están en `docker-compose.yml`; en Kubernetes hay que agregarlos en el repo `facturacion-despliegue`. Decisiones al implementar: el evento de control usa como clave del outbox un UUID estable derivado del RUC; `REPUBLICAR_CONTABLE` atiende hasta 5000 comprobantes por comando y rechaza el resto; una anulación republicada sale solo como `ComprobanteAnulado` (ya lleva la foto completa).
+**Estado:** los puntos 1 a 7 están implementados en `comprobantes-service` (ver `ARQUITECTURA.md`, 6.7) con pruebas unitarias; falta correrlos contra Kafka y Postgres reales. El punto 8 lo cubre la alerta `MensajesEnDlq` de `observabilidad/prometheus/reglas/alertas.yml` cubre todo `*.dlq`, también los nuevos. Los tópicos nuevos están en `docker-compose.yml`; en Kubernetes hay que agregarlos en el repo `facturacion-despliegue`. Decisiones de implementación: el evento de control usa como clave del outbox un UUID estable derivado del RUC; `REPUBLICAR_CONTABLE` atiende hasta 5000 comprobantes por comando y rechaza el resto; una anulación republicada sale solo como `ComprobanteAnulado` (ya lleva la foto completa).
 
 ---
 

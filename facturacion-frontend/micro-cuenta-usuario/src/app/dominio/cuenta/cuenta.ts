@@ -6,6 +6,7 @@ export interface EmpresaRol {
   rol: string;
   establecimiento?: string | null;
   puntoEmision?: string | null;
+  razonSocial?: string | null;
 }
 
 export interface ApiKey {

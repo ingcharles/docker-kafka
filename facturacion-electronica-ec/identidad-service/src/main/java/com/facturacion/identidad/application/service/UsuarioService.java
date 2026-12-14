@@ -16,6 +16,7 @@ import jakarta.validation.Valid;
 
 import io.quarkus.hibernate.reactive.panache.common.WithSession;
 import io.quarkus.hibernate.reactive.panache.common.WithTransaction;
+import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.exception.ConflictoException;
@@ -39,6 +40,7 @@ import com.facturacion.identidad.domain.model.entity.UsuarioEmpresaRol;
 import com.facturacion.identidad.domain.model.enums.Rol;
 import com.facturacion.identidad.domain.port.EmisorTokens;
 import com.facturacion.identidad.domain.port.HashDeContrasena;
+import com.facturacion.identidad.domain.repository.EmpresaLocalRepository;
 import com.facturacion.identidad.domain.repository.UsuarioEmpresaRolRepository;
 import com.facturacion.identidad.domain.repository.UsuarioRepository;
 import com.facturacion.identidad.shared.error.IdentidadError;
@@ -65,12 +67,14 @@ public class UsuarioService {
     private final ApiKeyService apiKeyService;
     private final HashDeContrasena hashDeContrasena;
     private final ValidadorDeAlcance validadorDeAlcance;
+    private final EmpresaLocalRepository empresaLocalRepository;
 
     @Inject
     public UsuarioService(UsuarioRepository usuarioRepository, UsuarioEmpresaRolRepository empresaRolRepository,
             UsuarioResponseMapper mapper,
             UsuarioEmpresaRolResponseMapper empresaRolMapper, EmisorTokens jwtService, ApiKeyService apiKeyService,
-            HashDeContrasena hashDeContrasena, ValidadorDeAlcance validadorDeAlcance) {
+            HashDeContrasena hashDeContrasena, ValidadorDeAlcance validadorDeAlcance,
+            EmpresaLocalRepository empresaLocalRepository) {
         this.usuarioRepository = usuarioRepository;
         this.empresaRolRepository = empresaRolRepository;
         this.mapper = mapper;
@@ -79,6 +83,7 @@ public class UsuarioService {
         this.apiKeyService = apiKeyService;
         this.hashDeContrasena = hashDeContrasena;
         this.validadorDeAlcance = validadorDeAlcance;
+        this.empresaLocalRepository = empresaLocalRepository;
     }
 
     /** El correo se guarda y se busca sin espacios y en minúsculas: "Ana@X.com" y "ana@x.com" son la misma cuenta. */
@@ -208,15 +213,21 @@ public class UsuarioService {
     public Uni<PaginadoResponse<EmpresaRolResponse>> listarEmpresas(UUID usuarioId, int page, int limit,
             List<Orden> orden) {
         return empresaRolRepository.findPagedByUsuarioId(page, limit, usuarioId, orden)
-            .map(pagina -> PaginadoResponse.of(
-                pagina.items().stream().map(empresaRolMapper::toResponse).collect(Collectors.toList()), page, limit,
-                pagina.total()));
+            .chain(pagina -> convertirConRazonSocial(pagina.items())
+                .map(items -> PaginadoResponse.of(items, page, limit, pagina.total())));
     }
 
     @WithSession
     public Uni<List<EmpresaRolResponse>> listarTodasLasEmpresas(UUID usuarioId) {
-        return empresaRolRepository.findByUsuarioId(usuarioId)
-            .map(lista -> lista.stream().map(empresaRolMapper::toResponse).collect(Collectors.toList()));
+        return empresaRolRepository.findByUsuarioId(usuarioId).chain(this::convertirConRazonSocial);
+    }
+
+    /** Cada asociación con la razón social de su empresa, tomada de la copia local de identidad. */
+    private Uni<List<EmpresaRolResponse>> convertirConRazonSocial(List<UsuarioEmpresaRol> asociaciones) {
+        return Multi.createFrom().iterable(asociaciones)
+            .onItem().transformToUniAndConcatenate(asociacion -> empresaLocalRepository.findByRuc(asociacion.getRuc())
+                .map(empresa -> empresaRolMapper.toResponse(asociacion, empresa)))
+            .collect().asList();
     }
 
     /**

@@ -136,7 +136,7 @@ public class OrquestadorSagaService {
         InstanciaSaga saga = InstanciaSaga.iniciarConReservaDeStock(event.comprobanteId(), event.empresaRuc(),
             event.claveAcceso(), event.ambiente(), notificacionEsperada);
         StockCommandMessage reservar = new StockCommandMessage(UUID.randomUUID(),
-            ConstantesMensajeria.COMANDO_STOCK_RESERVAR, event.comprobanteId(), event.items(), Instant.now());
+            ConstantesMensajeria.COMANDO_STOCK_RESERVAR, event.comprobanteId(), event.empresaRuc(), event.items(), Instant.now());
         return instanciaSagaRepository.persist(saga)
             .chain(() -> registrarRecibido(event.comprobanteId(), ConstantesMensajeria.EVENT_TYPE_COMPROBANTE_CREADO))
             .chain(() -> pasoSagaRepository.persist(PasoSaga.crearNota(event.comprobanteId(), NOTA_FIRMA_PENDIENTE,
@@ -203,8 +203,8 @@ public class OrquestadorSagaService {
         if (!saga.isUsaStock()) {
             return Uni.createFrom().voidItem();
         }
-        StockCommandMessage command = new StockCommandMessage(UUID.randomUUID(), tipoComando, saga.getId(), List.of(),
-            Instant.now());
+        StockCommandMessage command = new StockCommandMessage(UUID.randomUUID(), tipoComando, saga.getId(),
+            saga.getEmpresaRuc(), List.of(), Instant.now());
         return emitir(saga.getId(), "Stock" + tipoComando, ConstantesMensajeria.INVENTARIO_COMMANDS_TOPIC, command);
     }
 

@@ -11,7 +11,8 @@ export class EstadoShell {
   private readonly fuenteMenu = inject(FUENTE_MENU);
   private readonly fuenteTokenEmpresa = inject(FUENTE_TOKEN_EMPRESA);
   private tokenEmpresa: TokenEmpresa | null = null;
-  private pendiente: Promise<TokenEmpresa> | null = null;
+  /** Petición del token en curso, con la empresa para la que se pidió: otra empresa no la reutiliza. */
+  private pendiente: { readonly ruc: string; readonly token: Promise<TokenEmpresa> } | null = null;
 
   /** undefined = comprobando la sesión · null = sin sesión (login) · Sesion = dentro */
   readonly sesion = signal<Sesion | null | undefined>(undefined);
@@ -56,11 +57,25 @@ export class EstadoShell {
     if (this.tokenEmpresa && estaVigente(this.tokenEmpresa, ruc)) {
       return { ruc, token: this.tokenEmpresa.token };
     }
-    this.pendiente ??= this.fuenteTokenEmpresa.obtener(ruc, sesion.token).finally(() => {
-      this.pendiente = null;
-    });
-    this.tokenEmpresa = await this.pendiente;
-    return { ruc, token: this.tokenEmpresa.token };
+    if (this.pendiente?.ruc !== ruc) {
+      this.pendiente = { ruc, token: this.fuenteTokenEmpresa.obtener(ruc, sesion.token) };
+    }
+    const pedido = this.pendiente;
+    let token: TokenEmpresa;
+    try {
+      token = await pedido.token;
+    } finally {
+      // Salga bien o mal, el pedido ya no está en curso (solo se quita si nadie lo reemplazó por el de otra empresa).
+      if (this.pendiente === pedido) {
+        this.pendiente = null;
+      }
+    }
+    // Si mientras tanto se cambió de empresa o se cerró la sesión, este token ya no es el de la activa: se pide el de la actual.
+    if (this.rucActivo() !== ruc || !this.sesion()) {
+      return this.obtenerCredencialEmpresa();
+    }
+    this.tokenEmpresa = token;
+    return { ruc, token: token.token };
   }
 
   /** Cambia la empresa activa y vuelve a calcular el menú y los permisos con su rol allí. */

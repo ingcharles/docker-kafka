@@ -2,8 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import {
   AlmacenTokenEnMemoria, ClienteAutenticacionEnMemoria, CONFIGURACION_DE_PRUEBA, crearToken, FuenteMenuEnMemoria, FuenteTokenEmpresaEnMemoria,
 } from '../dobles-en-memoria';
+import type { TokenEmpresa } from '../../dominio/sesion/sesion';
 import { EstadoShell } from './estado-shell';
-import { ALMACEN_TOKEN, CLIENTE_AUTENTICACION, CONFIGURACION_SHELL, FUENTE_MENU, FUENTE_TOKEN_EMPRESA } from '../puertos';
+import { ALMACEN_TOKEN, CLIENTE_AUTENTICACION, CONFIGURACION_SHELL, FUENTE_MENU, FUENTE_TOKEN_EMPRESA, type FuenteTokenEmpresa } from '../puertos';
 
 const TOKEN = crearToken({ sub: 'ana' });
 const GRUPOS = [{ nombre: 'ventas', etiqueta: 'Ventas', items: [] }];
@@ -11,7 +12,7 @@ const GRUPOS = [{ nombre: 'ventas', etiqueta: 'Ventas', items: [] }];
 function crearEstado(
   fuente = new FuenteMenuEnMemoria(GRUPOS),
   almacen = new AlmacenTokenEnMemoria(),
-  tokens = new FuenteTokenEmpresaEnMemoria(),
+  tokens: FuenteTokenEmpresa = new FuenteTokenEmpresaEnMemoria(),
 ): EstadoShell {
   TestBed.configureTestingModule({
     providers: [
@@ -121,6 +122,25 @@ describe('EstadoShell', () => {
 
     expect(otra?.ruc).toBe('1722039953001');
     expect(tokens.pedidos).toEqual(['1710034065001', '1722039953001']);
+  });
+
+  it('deberia entregar el token de la empresa actual si se cambia de empresa mientras se pide el de la anterior', async () => {
+    const pendientes = new Map<string, (token: TokenEmpresa) => void>();
+    const tokens: FuenteTokenEmpresa = {
+      obtener: (ruc) => new Promise<TokenEmpresa>((resolver) => pendientes.set(ruc, resolver)),
+    };
+    const estado = crearEstado(new FuenteMenuEnMemoria(GRUPOS), new AlmacenTokenEnMemoria(), tokens);
+    await estado.iniciarSesion('ana', 'clave');
+    estado.rucActivo.set('1710034065001');
+    const credencialDeLaAnterior = estado.obtenerCredencialEmpresa();
+
+    estado.rucActivo.set('1722039953001');
+    const credencialDeLaActual = estado.obtenerCredencialEmpresa();
+    pendientes.get('1710034065001')!({ ruc: '1710034065001', token: 'token-anterior', venceEn: Date.now() + 1_800_000 });
+    pendientes.get('1722039953001')!({ ruc: '1722039953001', token: 'token-actual', venceEn: Date.now() + 1_800_000 });
+
+    expect(await credencialDeLaActual).toEqual({ ruc: '1722039953001', token: 'token-actual' });
+    expect(await credencialDeLaAnterior).toEqual({ ruc: '1722039953001', token: 'token-actual' });
   });
 
   it('deberia pedir uno nuevo si el token ya esta dentro del margen de renovacion', async () => {

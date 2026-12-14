@@ -8,6 +8,8 @@ export interface Usuario {
 export interface EmpresaSesion {
   ruc: string;
   rol: string;
+  /** Razón social para mostrarla junto al RUC; falta si la API aún no la conoce. */
+  razonSocial?: string;
 }
 
 export interface Sesion {

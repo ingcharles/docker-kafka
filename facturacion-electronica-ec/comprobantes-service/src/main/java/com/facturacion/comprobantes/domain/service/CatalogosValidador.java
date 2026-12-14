@@ -19,7 +19,7 @@ import com.facturacion.comprobantes.shared.error.CodigoError;
  * <p>
  * Regla común: si el catálogo (o la parte del catálogo que corresponde) no tiene filas, el valor solo se acepta
  * por formato y no se valida contra el catálogo — así un catálogo que la documentación del proyecto no trae
- * (códigos de retención de Renta, codSustento) no bloquea la emisión, y se vuelve estricto solo cuando alguien
+ * (códigos de retención de Renta) no bloquea la emisión, y se vuelve estricto solo cuando alguien
  * lo carga con PUT /catalogos/{catalogo}.
  */
 public final class CatalogosValidador {

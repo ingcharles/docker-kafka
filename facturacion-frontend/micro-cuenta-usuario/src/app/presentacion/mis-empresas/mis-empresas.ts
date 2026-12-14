@@ -17,6 +17,7 @@ export class MisEmpresas implements OnInit {
 
   protected readonly columnas: readonly ColumnaTabla<EmpresaRol>[] = [
     { titulo: 'RUC', valor: (empresa) => empresa.ruc, campoOrden: 'ruc' },
+    { titulo: 'Razón social', valor: (empresa) => empresa.razonSocial ?? '' },
     { titulo: 'Rol', valor: (empresa) => empresa.rol, campoOrden: 'rol' },
     { titulo: 'Alcance', valor: (empresa) => describirAlcance(empresa.establecimiento, empresa.puntoEmision) },
   ];

@@ -12,6 +12,7 @@ public record StockCommandMessage(
     UUID eventId,
     String tipoComando,
     UUID comprobanteId,
+    String empresaRuc,
     List<ItemCantidad> items,
     Instant occurredAt) {
 }

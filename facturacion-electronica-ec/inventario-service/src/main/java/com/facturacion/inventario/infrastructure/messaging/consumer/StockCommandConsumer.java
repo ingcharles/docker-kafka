@@ -74,7 +74,7 @@ public class StockCommandConsumer {
     private Uni<Void> aplicar(StockCommandMessage command) {
         return switch (command.tipoComando()) {
             case ConstantesMensajeria.COMANDO_RESERVAR -> reservaStockService
-                .reservarTodos(command.comprobanteId(), command.items())
+                .reservarTodos(command.comprobanteId(), command.empresaRuc(), command.items())
                 .onItem().invoke(resultado -> {
                     if (!resultado.exitoso()) {
                         LogCodificado.warn(LOG, CodigoLog.STOCK_NO_DISPONIBLE, "comprobanteId=" + command.comprobanteId(),

@@ -12,6 +12,8 @@ public class EmpresaRolResponse {
     private String rol;
     private String establecimiento;
     private String puntoEmision;
+    /** Razón social de la empresa, para mostrarla junto al RUC; null si su registro todavía no llegó a identidad. */
+    private String razonSocial;
 
     public EmpresaRolResponse() {
     }
@@ -51,5 +53,13 @@ public class EmpresaRolResponse {
 
     public void setPuntoEmision(String puntoEmision) {
         this.puntoEmision = puntoEmision;
+    }
+
+    public String getRazonSocial() {
+        return razonSocial;
+    }
+
+    public void setRazonSocial(String razonSocial) {
+        this.razonSocial = razonSocial;
     }
 }

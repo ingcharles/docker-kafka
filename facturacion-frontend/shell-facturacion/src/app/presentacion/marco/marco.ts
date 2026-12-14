@@ -31,7 +31,7 @@ export class Marco {
   protected readonly inicial = computed(() => obtenerInicial(this.usuario()));
   /** Empresas del usuario; con ellas elige la activa, que define el menú y los permisos. */
   protected readonly opcionesEmpresa = computed<readonly OpcionSelector[]>(() =>
-    ((this.estado.sesion() as Sesion | null)?.empresas ?? []).map((empresa) => ({ valor: empresa.ruc, texto: `${empresa.ruc} · ${empresa.rol}` })),
+    ((this.estado.sesion() as Sesion | null)?.empresas ?? []).map((empresa) => ({ valor: empresa.ruc, texto: empresa.razonSocial ? `${empresa.razonSocial} (${empresa.ruc})` : empresa.ruc })),
   );
   protected readonly empresaActiva = new FormControl('', { nonNullable: true });
   protected readonly menuAbierto = signal(false);

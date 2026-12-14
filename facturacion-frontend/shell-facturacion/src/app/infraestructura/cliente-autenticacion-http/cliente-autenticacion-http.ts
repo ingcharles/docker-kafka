@@ -62,7 +62,7 @@ export class ClienteAutenticacionHttp implements ClienteAutenticacion {
     }
     const datos = await leerJson(respuesta);
     const items = Array.isArray(datos['items']) ? (datos['items'] as Record<string, unknown>[]) : [];
-    return items.flatMap((item) => (typeof item['ruc'] === 'string' && typeof item['rol'] === 'string' ? [{ ruc: item['ruc'], rol: item['rol'] }] : []));
+    return items.flatMap((item) => (typeof item['ruc'] === 'string' && typeof item['rol'] === 'string' ? [{ ruc: item['ruc'], rol: item['rol'], ...(typeof item['razonSocial'] === 'string' ? { razonSocial: item['razonSocial'] } : {}) }] : []));
   }
 
   private async enviar(url: string, opciones: RequestInit): Promise<Response> {

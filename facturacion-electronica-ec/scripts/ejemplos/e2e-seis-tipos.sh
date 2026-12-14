@@ -3,17 +3,24 @@
 # Uso: CLAVE_USUARIO='...' (DEST=correo | SIN_CORREO=1) [GATEWAY=https://localhost:8243] [USUARIO=...] ./e2e-seis-tipos.sh
 #   USUARIO (por omisión dev-prueba@example.com) debe ser ADMIN de la empresa. Crea una api-key temporal y la revoca al terminar.
 #   La ApiKey de WSO2 sale de WSO2_API_KEY o, si no está, de wso2/.local/api-key-desarrollo-local.txt (la deja configurar-wso2.pl).
+#   DIRECTO=1 omite el gateway y llama a cada servicio por su puerto (8093 comprobantes, 8094 sri, 8095 notificacion, 8096 sagas, 8097 identidad), sin ApiKey de WSO2.
 #   DEST: a dónde van los correos de los 6 comprobantes. SIN_CORREO=1 no envía ninguno. SOLO_TRES=1 omite factura y notas.
 set -uo pipefail
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 G="${GATEWAY:-https://localhost:8243}"
-K="${WSO2_API_KEY:-$(cat "$RAIZ/wso2/.local/api-key-desarrollo-local.txt")}"
+K=""; [ -n "${DIRECTO:-}" ] || K="${WSO2_API_KEY:-$(cat "$RAIZ/wso2/.local/api-key-desarrollo-local.txt")}"
 DEST="${DEST:-}"
 [ -n "${SIN_CORREO:-}" ] || [ -n "$DEST" ] || { echo "Define DEST=correo (recibe los 6 correos) o SIN_CORREO=1" >&2; exit 2; }
 USUARIO="${USUARIO:-dev-prueba@example.com}"
 RUC=1722039953001
-ID_API=$G/identidad/api/v1; COM=$G/comprobantes/api/v1; SAG=$G/sagas/api/v1; SRI=$G/sri/api/v1; NOT=$G/notificaciones/api/v1
-gw() { command curl -sk -H "ApiKey: $K" "$@"; }
+if [ -n "${DIRECTO:-}" ]; then
+  H="${HOST_SERVICIOS:-http://localhost}"
+  ID_API=$H:8097/identidad/api/v1; COM=$H:8093/comprobantes/api/v1; SAG=$H:8096/sagas/api/v1; SRI=$H:8094/sri/api/v1; NOT=$H:8095/notificaciones/api/v1
+  gw() { command curl -sk "$@"; }
+else
+  ID_API=$G/identidad/api/v1; COM=$G/comprobantes/api/v1; SAG=$G/sagas/api/v1; SRI=$G/sri/api/v1; NOT=$G/notificaciones/api/v1
+  gw() { command curl -sk -H "ApiKey: $K" "$@"; }
+fi
 campo() { perl -ne "print \$1 and exit if /\"$1\":\"([^\"]*)\"/"; }
 MARCA="$(date +%s)"
 # SIN_CORREO=1: no se manda ningún correo en ningún tipo (las sagas terminan en AUTORIZADO_SIN_NOTIFICACION).

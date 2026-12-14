@@ -2,8 +2,8 @@
 
 `shell-facturacion` (sesión, menú, tema) y un micro por módulo (`micro-<modulo>`, Web Component). `comun/` (TypeScript sin
 framework) y `ui/` (componentes comunes de Angular) los comparten. Generado y ampliado con el skill
-`.claude/skills/microfrontend-scaffold-mejorado`; el plan y las pantallas están en
-`facturacion-electronica-ec/documentacion/PLAN_FRONTEND.md`. El código va en español, con verbo en infinitivo.
+`.claude/skills/microfrontend-scaffold-mejorado`; las pantallas y el estado están en
+`facturacion-electronica-ec/documentacion/FRONTEND.md`. El código va en español, con verbo en infinitivo.
 
 ## Comandos
 - Node `^24.15.0` (`nvm use 24.15.0`). `npm start` levanta shell y micros (http://localhost:4200); `npm run lint`, `npm test`
