@@ -31,7 +31,7 @@ framework) y `ui/` (componentes comunes de Angular) los comparten. Generado y am
 
 ## Acciones, iconos y confirmaciones (regla del proyecto)
 - Las acciones por fila se declaran como `AccionTabla` (`etiqueta`, `icono`, `ejecutar`) y las pinta `<ui-acciones-fila>`: solo icono con la etiqueta como tooltip; hasta 2 a la vista y, con más, todas agrupadas en un solo botón de tres puntos con submenú. Nada de botones con texto dentro de una tabla.
-- Iconos solo de `<ui-icono>` (catálogo en `ui/src/icono/iconos.ts`). Los del menú salen de `modulo.icono` y `opcion_menu.icono` en la base: el shell lee `GET /usuarios/me/menu?ruc=` (`rutaMenu` en `config.json`), muestra la empresa activa en la barra superior y entrega a los micros su token con `mfe:company-request`. El menú se administra en la pantalla "Menú y pantallas" del micro `administracion-accesos`.
+- Iconos solo de `<ui-icono>` (catálogo en `ui/src/icono/iconos.ts`). Los del menú salen de `modulo.icono` y `opcion_menu.icono` en la base: el shell lee `GET /usuarios/me/menu?ruc=` (`rutaMenu` en `config.json`), muestra la empresa activa en la barra superior y entrega a los micros su token con `mfe:company-request`. El menú se administra en la pantalla "Menú y pantallas" del micro `super-administracion`.
 - Nunca `confirm()` ni `alert()`: se usa `ServicioConfirmacion.confirmar({ mensaje, etiquetaConfirmar, peligro })` y se pone `<ui-confirmacion />` una vez en el `raiz.html` del micro. Los avisos de resultado van en los bloques `.exito` y `.alerta` de la pantalla.
 
 ## Controles y accesibilidad (regla del proyecto)

@@ -1,0 +1,7 @@
+{
+  "items": [
+    { "label": "Catálogos del SRI", "path": "catalogos", "permission": "super-administracion:read" },
+    { "label": "Roles y permisos", "path": "roles", "permission": "super-administracion:read" },
+    { "label": "Menú y pantallas", "path": "menu", "permission": "super-administracion:read" }
+  ]
+}

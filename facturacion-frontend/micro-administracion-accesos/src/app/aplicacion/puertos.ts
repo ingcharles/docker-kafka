@@ -3,8 +3,7 @@
 import { InjectionToken } from '@angular/core';
 import type { ConsultaPagina, Pagina } from '@facturacion-frontend/comun';
 import type {
-  AlcanceMiembro, DatosModulo, DatosOpcion, EfectoPermiso, EstablecimientoEmpresa, Excepcion, FiltroMiembros, FiltroModulos, FiltroPermisosDeRol, Miembro, ModuloMenu,
-  NuevoMiembro, OpcionMenu, Permiso, PermisoDeRol, PuntoEmisionEmpresa, Rol,
+  AlcanceMiembro, EfectoPermiso, EstablecimientoEmpresa, Excepcion, FiltroMiembros, Miembro, NuevoMiembro, Permiso, PuntoEmisionEmpresa,
 } from '../dominio/accesos/accesos';
 
 /** Cada listado pide una página a la API: el servidor ordena, filtra y corta en la base de datos. */
@@ -28,31 +27,15 @@ export interface RepositorioExcepciones {
   quitar(ruc: string, usuarioId: string, permiso: string): Promise<void>;
 }
 
+/** Permisos del catálogo, para elegir uno al registrar una excepción. */
 export interface RepositorioCatalogo {
-  listarRoles(consulta: ConsultaPagina): Promise<Pagina<Rol>>;
   listarPermisos(consulta: ConsultaPagina): Promise<Pagina<Permiso>>;
-  listarPermisosDeRol(rol: string, consulta: ConsultaPagina, filtros: FiltroPermisosDeRol): Promise<Pagina<PermisoDeRol>>;
-  asignarPermiso(rol: string, permiso: string): Promise<void>;
-  quitarPermiso(rol: string, permiso: string): Promise<void>;
-}
-
-/** Módulos del menú y sus pantallas (con icono). Cambiarlos lo permite la API solo a un super administrador. */
-export interface RepositorioMenu {
-  listarModulos(consulta: ConsultaPagina, filtros: FiltroModulos): Promise<Pagina<ModuloMenu>>;
-  crearModulo(datos: DatosModulo): Promise<void>;
-  actualizarModulo(codigo: string, datos: Omit<DatosModulo, 'codigo'>): Promise<void>;
-  eliminarModulo(codigo: string): Promise<void>;
-  listarOpciones(modulo: string, consulta: ConsultaPagina): Promise<Pagina<OpcionMenu>>;
-  crearOpcion(modulo: string, datos: DatosOpcion): Promise<void>;
-  actualizarOpcion(modulo: string, ruta: string, datos: Omit<DatosOpcion, 'ruta'>): Promise<void>;
-  eliminarOpcion(modulo: string, ruta: string): Promise<void>;
 }
 
 export const REPOSITORIO_MIEMBROS = new InjectionToken<RepositorioMiembros>('RepositorioMiembros');
 export const REPOSITORIO_SEDES = new InjectionToken<RepositorioSedes>('RepositorioSedes');
 export const REPOSITORIO_EXCEPCIONES = new InjectionToken<RepositorioExcepciones>('RepositorioExcepciones');
 export const REPOSITORIO_CATALOGO = new InjectionToken<RepositorioCatalogo>('RepositorioCatalogo');
-export const REPOSITORIO_MENU = new InjectionToken<RepositorioMenu>('RepositorioMenu');
 
 /** Lo que el micro pide al shell. Fuera del shell (npm run dev:solo) responde vacío. */
 export interface Shell {

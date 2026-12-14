@@ -10,6 +10,7 @@ import java.time.Duration;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
@@ -44,14 +45,21 @@ class MenuServiceTest {
     private static final Map<String, Set<String>> PERMISOS_POR_ROL = Map.of(
         "USUARIO", Set.of("cuenta-usuario:access", "cuenta-usuario:read", "cuenta-usuario:write"),
         "LECTURA", Set.of("inventario:access", "inventario:read"),
-        "ADMIN", Set.of("inventario:access", "inventario:read", "inventario:write"));
+        "ADMIN", Set.of("inventario:access", "inventario:read", "inventario:write"),
+        "SUPER_ADMIN", Set.of("super-administracion:access", "super-administracion:read"));
 
     private static final List<OpcionMenu> OPCIONES = List.of(
         new OpcionMenu("cuenta-usuario", "Mi cuenta", 10, "usuario", "perfil", "Mi perfil", 10, "cuenta-usuario:read", null),
         new OpcionMenu("inventario", "Inventario", 30, "inventario", "items", "Ítems", 10, "inventario:read", "ver"),
-        new OpcionMenu("inventario", "Inventario", 30, "inventario", "ajustes", "Ajustes", 20, "inventario:write", null));
+        new OpcionMenu("inventario", "Inventario", 30, "inventario", "ajustes", "Ajustes", 20, "inventario:write", null),
+        new OpcionMenu("super-administracion", "Administración de la plataforma", 120, "catalogo", "catalogos",
+            "Catálogos del SRI", 10, "super-administracion:read", null));
 
     private MenuService crear(Rol rol, Map<String, EfectoPermiso> excepciones) {
+        return crear(rol, excepciones, false);
+    }
+
+    private MenuService crear(Rol rol, Map<String, EfectoPermiso> excepciones, boolean esSuperAdmin) {
         UsuarioEmpresaRolRepository miembros = (UsuarioEmpresaRolRepository) Proxy.newProxyInstance(
             getClass().getClassLoader(), new Class<?>[] { UsuarioEmpresaRolRepository.class }, (proxy, metodo, args) -> {
                 if (rol == null) {
@@ -135,7 +143,13 @@ class MenuServiceTest {
                 throw new UnsupportedOperationException();
             }
         };
-        return new MenuService(miembros, acceso, new MenuResponseMapper());
+        TokenSuperAdminService superAdmin = new TokenSuperAdminService(null, null, Optional.empty(), 1) {
+            @Override
+            public Uni<Boolean> esSuperAdmin(UUID id) {
+                return Uni.createFrom().item(esSuperAdmin);
+            }
+        };
+        return new MenuService(miembros, acceso, new MenuResponseMapper(), superAdmin);
     }
 
     @Test

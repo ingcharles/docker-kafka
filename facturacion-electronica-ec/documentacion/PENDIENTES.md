@@ -7,7 +7,7 @@ Cubre los dos repositorios: `docker-kafka` (código, este) y `facturacion-despli
 | Área | Contenido |
 |---|---|
 | Backend | 7 servicios Quarkus (`identidad`, `firma-electronica`, `inventario`, `comprobantes`, `sri-conector`, `notificacion`, `facturacion-orchestrator`) y `facturacion-commons`; 6 tipos de comprobante, saga por Kafka con outbox/inbox, descuento de inventario por reserva, notificación por correo, catálogos del SRI en base de datos, límites de uso por usuario y empresa |
-| Frontend | Shell y 9 micros Angular 22 (`FRONTEND.md`) |
+| Frontend | Shell y 10 micros Angular 22 (el de super administración incluido) (`FRONTEND.md`) |
 | Contabilidad | Fase 0 en `comprobantes-service`: eventos `ComprobanteContabilizable` y `ComprobanteAnulado`, totales de control diarios, comando `REPUBLICAR_CONTABLE`, tópicos nuevos (ARQUITECTURA 6.7). Diseño de los 7 servicios en `DISENO_SISTEMA_CONTABLE.md` |
 | Despliegue | Compose por ambiente (`env/`), manifiestos y ArgoCD en `facturacion-despliegue`, Harbor con escaneo y bloqueo, monitoreo (Prometheus, Grafana, Loki, Alloy), gateway WSO2 como código (`wso2/`) |
 
@@ -15,7 +15,7 @@ Cubre los dos repositorios: `docker-kafka` (código, este) y `facturacion-despli
 
 - **Backend:** `mvn -B package` sin fallos (commons 130 pruebas, identidad 75, inventario 18, orquestador 47, comprobantes 251 y los demás servicios); Flyway aplica las migraciones al arrancar.
 - **Emisión punta a punta:** los 6 tipos de comprobante llegan a `AUTORIZADO` en el SRI de pruebas por el gateway WSO2 hacia pods en k3s con imágenes de un Harbor real, sin correo (`scripts/ejemplos/e2e-seis-tipos.sh`).
-- **Frontend:** lint, pruebas y build en verde en `comun`, `ui`, el shell y los 9 micros; los servidores de desarrollo 4200–4209 responden; el shell con `cuenta-usuario`, `administracion-accesos` y `configuracion-empresa` probado en un navegador con datos reales.
+- **Frontend:** lint, pruebas y build en verde en `comun`, `ui`, el shell y los 10 micros; los servidores de desarrollo 4200–4210 responden; el shell con `cuenta-usuario`, `administracion-accesos` y `configuracion-empresa` probado en un navegador con datos reales.
 - **Harbor:** dos cuentas robot (`ci` publica, `nodos` solo baja), escaneo al subir, bloqueo de imágenes vulnerables en `alta`, retención por prefijo de ambiente (`desarrollo` 5, `pruebas` 10, `produccion` 20) y recolección de basura (con simulación), descripciones por imagen. Las 8 imágenes tienen 0 críticas y 0 altas; `topic-init` usa `apache/kafka:4.4.0` con `snappy-java` 1.1.10.12 y `lz4-java` 1.15.0 (los jar se bajan de Maven Central con `ADD --checksum` SHA-256: al actualizarlos se cambia el hash en `topic-init/Dockerfile`).
 - **Monitoreo y flujo local:** ArgoCD con proyecto aparte `monitoreo`; `flujo-local.sh` conserva la caché de Trivy y aplica `HARBOR_RETENCION`, `HARBOR_GC` y `HARBOR_BLOQUEAR_VULNERABLES` dentro de `subir`.
 
@@ -26,13 +26,14 @@ Cubre los dos repositorios: `docker-kafka` (código, este) y `facturacion-despli
 - **Permisos en el token web:** un usuario con DENEGAR `inventario:write` debe recibir 403 `GEN-403-007` al crear un ítem y la emisión por api-key debe seguir igual (colección `documentacion/postman/Accesos_Menu_Permisos.postman_collection.json`, sin ejecutar).
 - **Contabilidad Fase 0** contra Kafka y Postgres reales: los 4 tópicos contables no se han creado en el broker de Compose (hay que volver a correr `topic-init`) ni existen en los manifiestos de `facturacion-despliegue`; `REPUBLICAR_CONTABLE` no se ha probado de punta a punta.
 - **Correo real:** la red de la oficina corta el TLS hacia el SMTP (`ClosedChannelException`, errno 10054). Con otra red hay que emitir una guía con `destinatarios[].correo` (columna `destinatario_guia_remision.correo`), comprobar que llega el correo con RIDE y XML y reenviar las sagas en `NOTIFICACION_FALLIDA` (`POST /sagas/reenviar-notificaciones`). Avisar antes de enviar un correo real.
+- **Super administración en el navegador:** el micro `super-administracion` (catálogos del SRI, roles y permisos, menú y pantallas) tiene lint, pruebas y build en verde y la API de columnas, el menú y los datos del sustento responden, pero no se abrió en un navegador con un super administrador real (hace falta un correo en `SUPER_ADMIN_EMAILS`; con un usuario normal el módulo no aparece y el token de plataforma responde 403). Las migraciones `V26` de identidad y `V31` de comprobantes están aplicadas en el entorno local.
 - **CORS** real desde el navegador en pruebas y producción.
 - **Frontend:** lista completa en `FRONTEND.md`, sección 10.
 - **`flujo-local.sh`:** `MONITOREO=1 ./flujo-local.sh subir` (k3s se cae por memoria al importar las imágenes del chart; con poca memoria libre se corre `./flujo-local.sh monitoreo` al final), las descripciones de imágenes dentro de `ci` y que `bajar` vuelva a levantar los servicios de compose que ya estaban detenidos. La retención de Harbor informa `total=1 conserva=1` por repositorio con 4 imágenes `desarrollo-*`: no está probado que borre sola (publicar más de 5 versiones en `desarrollo`).
 
 ## 4. Qué no existe
 
-- **Frontend:** `micro-catalogos-sri`, acciones de soporte masivas en `consulta-comprobantes`, valor total en el reporte de valoración, alcance al agregar un usuario, emisión de los otros 5 tipos de comprobante y pruebas de punta a punta (`FRONTEND.md`, secciones 10 y 11).
+- **Frontend:** acciones de soporte masivas en `consulta-comprobantes`, valor total en el reporte de valoración, alcance al agregar un usuario, emisión de los otros 5 tipos de comprobante y pruebas de punta a punta (`FRONTEND.md`, secciones 10 y 11).
 - **Listas que siguen escritas en el código** por no tener tabla: rol (`identidad.rol` no tiene nombre para mostrar), ambiente, estados del comprobante, tipo de establecimiento, tipo de ítem y de categoría, tipo de movimiento del kárdex y régimen RIMPE.
 - **Contabilidad Fase 1 en adelante:** `contabilidad-service` (plan de cuentas, periodos, asientos y reversos, reglas, libros y estados, conciliación), `compras-service`, `impuestos-service`, `cartera-service`, `tesoreria-service`, `activos-fijos-service`, `nomina-service`. Contabilidad no entra a la saga: consume eventos con inbox. Antes de la Fase 1 hay preguntas abiertas para el dueño del producto (sección 7 del diseño) y una validación de las reglas de cuentas con un contador.
 - **OpenTelemetry** (necesita un colector).
@@ -45,7 +46,7 @@ Cubre los dos repositorios: `docker-kafka` (código, este) y `facturacion-despli
 | Harbor en un servidor propio | `./install.sh --with-trivy` con certificado válido y luego `harbor/configurar-harbor.sh` (`LEVANTAR_TODO.md`, 4.1); probado solo en local, sin TLS |
 | RKE2 real (3 servidores de control + agentes), StorageClass (Longhorn), IP del balanceador, ArgoCD | README del repositorio de despliegue |
 | Ingress nginx y dominios/TLS (`facturacion-tls`, `grafana-tls`) | solo existe en el clúster real; en k3s las aplicaciones quedan `Progressing` |
-| Variable `API_CATALOGOS_URL` del micro de plantillas | falta en el ConfigMap del despliegue del frontend |
+| Variable `API_CATALOGOS_URL` de los micros de plantillas, inventario y super administración | falta en el ConfigMap del despliegue del frontend |
 | CI real | GitHub Actions (o GitLab) con variables, secretos y *environments* con aprobación; protección de ramas; no se ha corrido contra GitHub ni GitLab reales |
 | WSO2 real | completar los `CAMBIAR-` de `wso2/env/pruebas.env` y `produccion.env` y la IP del gateway en `whitelist-source-range` |
 | Retención y GC de Harbor en producción | revisar con `--simular-retencion` y `--simular-gc` antes de confiar en ellas |
@@ -62,7 +63,7 @@ Detalle en `AUDITORIA_15_FACTORES_SOLID.md`.
 ## 7. Decisiones abiertas
 
 - **Correo de la guía:** el correo de cada destinatario se guarda en su fila y el conjunto (máx. 3, sin repetir) va a `comprador_correo`, que es lo único que lee la notificación. Un correo distinto a cada destinatario exige cambiar el evento `ComprobanteAutorizado` y `notificacion-service`.
-- **`catalogos-sri` y pantallas globales de accesos:** ver `FRONTEND.md`, sección 11.
+- **Super administración:** ver `FRONTEND.md`, sección 11. El código de sustento 11 a 14 del ATS (migración `V30`) y la descripción del 15 (`V31`) deben contrastarse con la tabla 5 oficial. Los correos de `SUPER_ADMIN_EMAILS` en desarrollo están vacíos: hay que definir quién es super administrador para ver el módulo.
 - **Registro de empresa:** sin verificación de propiedad del RUC (solo formato de 13 dígitos).
 - **Descartados:** webhooks de Harbor, tags inmutables, Argo Rollouts y réplicas o balanceador en Compose (la alta disponibilidad ya está en Kafka y Postgres). El proyecto `library` de Harbor viene por defecto y está vacío; se borra solo con confirmación.
 

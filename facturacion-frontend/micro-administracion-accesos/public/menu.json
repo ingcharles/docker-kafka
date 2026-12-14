@@ -1,7 +1,5 @@
 {
   "items": [
-    { "label": "Usuarios y permisos", "path": "usuarios", "permission": "administracion-accesos:read" },
-    { "label": "Roles y permisos", "path": "roles", "permission": "administracion-accesos:read" },
-    { "label": "Menú y pantallas", "path": "menu", "permission": "administracion-accesos:read" }
+    { "label": "Usuarios y permisos", "path": "usuarios", "permission": "administracion-accesos:read" }
   ]
 }

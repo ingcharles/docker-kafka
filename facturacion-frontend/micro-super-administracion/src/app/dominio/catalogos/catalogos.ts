@@ -1,0 +1,93 @@
+// Catálogos del SRI (globales a la plataforma): descripción de sus columnas y armado de las filas (sin Angular ni HTTP).
+
+export type TipoColumna = 'TEXTO' | 'DECIMAL' | 'FECHA' | 'BOOLEANO';
+
+/** Columna de un catálogo tal como la describe la API (`GET /catalogos/{catalogo}/columnas`). */
+export interface ColumnaCatalogo {
+  nombre: string;
+  tipo: TipoColumna;
+  clave: boolean;
+  requerido: boolean;
+  maxLong: number;
+  valorPorDefecto?: string | null;
+}
+
+export type FilaCatalogo = Record<string, unknown>;
+
+export interface FiltroFilasCatalogo {
+  activo?: boolean;
+}
+
+/** Columna que da de baja o reactiva una fila (la API no borra: el histórico la necesita). */
+export const COLUMNA_ACTIVO = 'activo';
+
+const SEPARADOR_PALABRAS = '_';
+const TEXTO_SI = 'Sí';
+const TEXTO_NO = 'No';
+const VALOR_SI = 'true';
+const VALOR_NO = 'false';
+
+// Los nombres de columna y de catálogo vienen de la API sin tildes; solo estas palabras las llevan al mostrarse.
+const PALABRAS_CON_TILDE: Readonly<Record<string, string>> = {
+  codigo: 'código',
+  descripcion: 'descripción',
+  identificacion: 'identificación',
+  retencion: 'retención',
+};
+
+/** `vigente_desde` → «Vigente desde»; `descripcion` → «Descripción». */
+export function describirNombre(nombre: string): string {
+  const texto = nombre.split(SEPARADOR_PALABRAS).map((palabra) => PALABRAS_CON_TILDE[palabra] ?? palabra).join(' ');
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
+export function describirValor(columna: ColumnaCatalogo, valor: unknown): string {
+  if (valor === null || valor === undefined) {
+    return '';
+  }
+  if (columna.tipo === 'BOOLEANO') {
+    return valor === true ? TEXTO_SI : TEXTO_NO;
+  }
+  return String(valor);
+}
+
+/** Valores iniciales del formulario: los de la fila al editar, o los por defecto de la API al crear. Todo como texto. */
+export function armarValoresIniciales(columnas: readonly ColumnaCatalogo[], fila: FilaCatalogo | null): Record<string, string> {
+  return Object.fromEntries(
+    columnas.map((columna) => {
+      const valor = fila === null ? columna.valorPorDefecto : fila[columna.nombre];
+      return [columna.nombre, valor === null || valor === undefined ? '' : String(valor)];
+    }),
+  );
+}
+
+/** Cuerpo para la API: los vacíos se omiten (la API aplica el valor por defecto) y los booleanos viajan como booleanos. */
+export function armarCuerpo(columnas: readonly ColumnaCatalogo[], valores: Readonly<Record<string, string>>): Record<string, unknown> {
+  const cuerpo: Record<string, unknown> = {};
+  for (const columna of columnas) {
+    const texto = (valores[columna.nombre] ?? '').trim();
+    if (texto === '') {
+      continue;
+    }
+    cuerpo[columna.nombre] = columna.tipo === 'BOOLEANO' ? texto === VALOR_SI : texto;
+  }
+  return cuerpo;
+}
+
+/** Nombres de las columnas obligatorias que quedaron vacías (las que tienen valor por defecto no cuentan). */
+export function buscarFaltantes(columnas: readonly ColumnaCatalogo[], valores: Readonly<Record<string, string>>): string[] {
+  return columnas
+    .filter((columna) => (columna.requerido || columna.clave) && (columna.valorPorDefecto ?? null) === null)
+    .filter((columna) => (valores[columna.nombre] ?? '').trim() === '')
+    .map((columna) => columna.nombre);
+}
+
+/** Valores de las columnas clave de una fila: con ellos la API la identifica. */
+export function extraerClaves(columnas: readonly ColumnaCatalogo[], fila: FilaCatalogo): Record<string, unknown> {
+  return Object.fromEntries(columnas.filter((columna) => columna.clave).map((columna) => [columna.nombre, fila[columna.nombre]]));
+}
+
+export const OPCIONES_BOOLEANO = [
+  { valor: VALOR_SI, texto: TEXTO_SI },
+  { valor: VALOR_NO, texto: TEXTO_NO },
+] as const;

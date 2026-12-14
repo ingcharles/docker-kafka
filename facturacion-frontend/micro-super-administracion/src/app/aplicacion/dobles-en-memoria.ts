@@ -1,0 +1,188 @@
+// Dobles en memoria de los puertos, SOLO para pruebas (no los importa la app). Cumplen el mismo contrato:
+// cortan por página y límite como lo hace el servidor.
+import { crearErrorApi, type ConsultaPagina, type Pagina } from '@facturacion-frontend/comun';
+import type { ColumnaCatalogo, FilaCatalogo, FiltroFilasCatalogo } from '../dominio/catalogos/catalogos';
+import type {
+  DatosModulo, DatosOpcion, FiltroModulos, FiltroPermisosDeRol, ModuloMenu, OpcionMenu, Permiso, PermisoDeRol, Rol,
+} from '../dominio/plataforma/plataforma';
+import type { RepositorioCatalogosSri, RepositorioMenu, RepositorioRoles, Shell } from './puertos';
+
+const ESTADO_CONFLICTO = 409;
+const ESTADO_NO_ENCONTRADO = 404;
+const ESTADO_PROHIBIDO = 403;
+
+function cortar<T>(todas: readonly T[], consulta: ConsultaPagina): Pagina<T> {
+  const inicio = consulta.page * consulta.limit;
+  return {
+    items: todas.slice(inicio, inicio + consulta.limit),
+    page: consulta.page,
+    limit: consulta.limit,
+    total: todas.length,
+    totalPages: Math.ceil(todas.length / consulta.limit),
+  };
+}
+
+export class RepositorioRolesEnMemoria implements RepositorioRoles {
+  readonly asignaciones: string[] = [];
+  readonly retiros: string[] = [];
+  private asignados: Set<string>;
+  constructor(
+    private readonly roles: readonly Rol[] = [],
+    private readonly permisos: readonly Permiso[] = [],
+    asignados: readonly string[] = [],
+    private readonly esSuperAdmin = true,
+  ) {
+    this.asignados = new Set(asignados);
+  }
+  async listarRoles(consulta: ConsultaPagina): Promise<Pagina<Rol>> {
+    return cortar(this.roles, consulta);
+  }
+  async listarPermisosDeRol(_rol: string, consulta: ConsultaPagina, filtros: FiltroPermisosDeRol): Promise<Pagina<PermisoDeRol>> {
+    const vistos = this.permisos
+      .map((permiso) => ({ permiso: permiso.codigo, modulo: permiso.modulo, accion: permiso.accion, descripcion: permiso.descripcion, asignado: this.asignados.has(permiso.codigo) }))
+      .filter((permiso) => filtros.asignado === undefined || permiso.asignado === filtros.asignado);
+    return cortar(vistos, consulta);
+  }
+  async asignarPermiso(_rol: string, permiso: string): Promise<void> {
+    this.exigirSuperAdmin();
+    this.asignaciones.push(permiso);
+    this.asignados.add(permiso);
+  }
+  async quitarPermiso(_rol: string, permiso: string): Promise<void> {
+    this.exigirSuperAdmin();
+    this.retiros.push(permiso);
+    this.asignados.delete(permiso);
+  }
+  private exigirSuperAdmin(): void {
+    if (!this.esSuperAdmin) {
+      throw crearErrorApi(ESTADO_PROHIBIDO, { codigo: 'IDE-403-005', mensaje: 'Solo un super administrador puede hacerlo' });
+    }
+  }
+}
+
+export class ShellEnMemoria implements Shell {
+  migas: readonly { label: string; href?: string }[] = [];
+  constructor(private readonly permisos: readonly string[] | null = null) {}
+  async obtenerPermisos(): Promise<readonly string[] | null> {
+    return this.permisos;
+  }
+  navegar(): void {
+    // sin efecto en las pruebas
+  }
+  ponerMigas(migas: readonly { label: string; href?: string }[]): void {
+    this.migas = migas;
+  }
+}
+
+export class RepositorioMenuEnMemoria implements RepositorioMenu {
+  readonly modulosCreados: DatosModulo[] = [];
+  readonly opcionesCreadas: { modulo: string; datos: DatosOpcion }[] = [];
+  readonly eliminados: string[] = [];
+  private modulos: ModuloMenu[];
+  private opciones: OpcionMenu[];
+  constructor(modulos: readonly ModuloMenu[] = [], opciones: readonly OpcionMenu[] = []) {
+    this.modulos = [...modulos];
+    this.opciones = [...opciones];
+  }
+  async listarModulos(consulta: ConsultaPagina, filtros: FiltroModulos): Promise<Pagina<ModuloMenu>> {
+    const texto = filtros.q?.toLowerCase();
+    return cortar(this.modulos.filter((modulo) => !texto || modulo.codigo.includes(texto)), consulta);
+  }
+  async crearModulo(datos: DatosModulo): Promise<void> {
+    this.modulosCreados.push(datos);
+    this.modulos.push({ ...datos, icono: datos.icono || null, opciones: 0 });
+  }
+  async actualizarModulo(codigo: string, datos: Omit<DatosModulo, 'codigo'>): Promise<void> {
+    this.modulos = this.modulos.map((modulo) => (modulo.codigo === codigo ? { ...modulo, ...datos, icono: datos.icono || null } : modulo));
+  }
+  async eliminarModulo(codigo: string): Promise<void> {
+    if (this.opciones.some((opcion) => opcion.modulo === codigo)) {
+      throw crearErrorApi(409, { codigo: 'IDE-409-007', mensaje: `El módulo ${codigo} todavía tiene pantallas` });
+    }
+    this.eliminados.push(codigo);
+    this.modulos = this.modulos.filter((modulo) => modulo.codigo !== codigo);
+  }
+  async listarOpciones(modulo: string, consulta: ConsultaPagina): Promise<Pagina<OpcionMenu>> {
+    return cortar(this.opciones.filter((opcion) => opcion.modulo === modulo), consulta);
+  }
+  async crearOpcion(modulo: string, datos: DatosOpcion): Promise<void> {
+    this.opcionesCreadas.push({ modulo, datos });
+    this.opciones.push({ modulo, ...datos, icono: datos.icono || null });
+  }
+  async actualizarOpcion(modulo: string, ruta: string, datos: Omit<DatosOpcion, 'ruta'>): Promise<void> {
+    this.opciones = this.opciones.map((opcion) => (opcion.modulo === modulo && opcion.ruta === ruta ? { ...opcion, ...datos, icono: datos.icono || null } : opcion));
+  }
+  async eliminarOpcion(modulo: string, ruta: string): Promise<void> {
+    this.eliminados.push(`${modulo}/${ruta}`);
+    this.opciones = this.opciones.filter((opcion) => !(opcion.modulo === modulo && opcion.ruta === ruta));
+  }
+}
+
+/** Doble en memoria de RepositorioCatalogosSri: dos catálogos pequeños; escribir exige ser super administrador, como en la API. */
+export class RepositorioCatalogosSriEnMemoria implements RepositorioCatalogosSri {
+  readonly filas = new Map<string, FilaCatalogo[]>();
+  readonly columnas = new Map<string, readonly ColumnaCatalogo[]>();
+
+  constructor(private readonly esSuperAdmin = true) {}
+
+  agregarCatalogo(nombre: string, columnas: readonly ColumnaCatalogo[], filas: readonly FilaCatalogo[]): void {
+    this.columnas.set(nombre, columnas);
+    this.filas.set(nombre, filas.map((fila) => ({ ...fila })));
+  }
+
+  listarCatalogos(): Promise<readonly string[]> {
+    return Promise.resolve([...this.columnas.keys()]);
+  }
+
+  listarColumnas(catalogo: string): Promise<readonly ColumnaCatalogo[]> {
+    return Promise.resolve(this.columnas.get(catalogo) ?? []);
+  }
+
+  listarFilas(catalogo: string, consulta: ConsultaPagina, filtros: FiltroFilasCatalogo): Promise<Pagina<FilaCatalogo>> {
+    const todas = (this.filas.get(catalogo) ?? []).filter((fila) => filtros.activo === undefined || fila['activo'] === filtros.activo);
+    return Promise.resolve(cortar(todas, consulta));
+  }
+
+  registrar(catalogo: string, cuerpo: Readonly<Record<string, unknown>>): Promise<void> {
+    return this.escribir(() => {
+      const filas = this.filas.get(catalogo) ?? [];
+      if (filas.some((fila) => this.mismaClave(catalogo, fila, cuerpo))) {
+        throw crearErrorApi(ESTADO_CONFLICTO, { codigo: 'COMP-409-701', mensaje: 'Ya existe una fila con esa clave.' });
+      }
+      this.filas.set(catalogo, [...filas, { activo: true, ...cuerpo }]);
+    });
+  }
+
+  actualizar(catalogo: string, cuerpo: Readonly<Record<string, unknown>>): Promise<void> {
+    return this.escribir(() => {
+      const filas = this.filas.get(catalogo) ?? [];
+      if (!filas.some((fila) => this.mismaClave(catalogo, fila, cuerpo))) {
+        throw crearErrorApi(ESTADO_NO_ENCONTRADO, { codigo: 'COMP-404-702', mensaje: 'No existe una fila con esa clave.' });
+      }
+      this.filas.set(catalogo, filas.map((fila) => (this.mismaClave(catalogo, fila, cuerpo) ? { ...fila, ...cuerpo } : fila)));
+    });
+  }
+
+  cambiarEstado(catalogo: string, claves: Readonly<Record<string, unknown>>, activo: boolean): Promise<void> {
+    return this.escribir(() => {
+      const filas = this.filas.get(catalogo) ?? [];
+      this.filas.set(catalogo, filas.map((fila) => (this.mismaClave(catalogo, fila, claves) ? { ...fila, activo } : fila)));
+    });
+  }
+
+  private mismaClave(catalogo: string, fila: FilaCatalogo, otra: Readonly<Record<string, unknown>>): boolean {
+    return (this.columnas.get(catalogo) ?? []).filter((columna) => columna.clave).every((columna) => fila[columna.nombre] === otra[columna.nombre]);
+  }
+
+  private escribir(cambio: () => void): Promise<void> {
+    if (!this.esSuperAdmin) {
+      return Promise.reject(crearErrorApi(ESTADO_PROHIBIDO, { codigo: 'IDE-403-005', mensaje: 'Solo un super administrador puede hacerlo' }));
+    }
+    try {
+      cambio();
+      return Promise.resolve();
+    } catch (error) {
+      return Promise.reject(error);
+    }
+  }
+}

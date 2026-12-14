@@ -14,7 +14,7 @@ const SIN_ALCANCE = { establecimiento: '', puntoEmision: '' };
 function crear(permisos: readonly string[] | null = ['administracion-accesos:*'], rucActivo: string | null = RUC) {
   const miembros = new RepositorioMiembrosEnMemoria([ANA]);
   const excepciones = new RepositorioExcepcionesEnMemoria([{ permiso: 'inventario:write', descripcion: 'x', efecto: 'DENEGAR' }]);
-  const catalogo = new RepositorioCatalogoEnMemoria([], [{ codigo: 'inventario:write', modulo: 'inventario', accion: 'write', descripcion: 'x' }]);
+  const catalogo = new RepositorioCatalogoEnMemoria([{ codigo: 'inventario:write', modulo: 'inventario', accion: 'write', descripcion: 'x' }]);
   const sedes = new RepositorioSedesEnMemoria(
     [{ id: 'e1', codigo: '001', direccion: 'Matriz' }, { id: 'e2', codigo: '002', direccion: 'Sucursal' }],
     { e1: [{ id: 'p1', codigo: '001', descripcion: null }, { id: 'p2', codigo: '002', descripcion: 'Caja 2' }] },

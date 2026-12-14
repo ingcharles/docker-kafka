@@ -65,6 +65,12 @@
       "dir": "micro-reportes",
       "tag": "micro-reportes",
       "port": 4209
+    },
+    {
+      "name": "super-administracion",
+      "dir": "micro-super-administracion",
+      "tag": "micro-super-administracion",
+      "port": 4210
     }
   ]
 }

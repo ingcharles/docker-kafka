@@ -61,5 +61,12 @@
     "permission": "reportes:access",
     "menu": "${URL_MICRO_REPORTES}/menu.json",
     "remoteEntry": "${URL_MICRO_REPORTES}/remoteEntry.json"
+  },
+  "super-administracion": {
+    "label": "Super Administracion",
+    "tag": "micro-super-administracion",
+    "permission": "super-administracion:access",
+    "menu": "${URL_MICRO_SUPER_ADMINISTRACION}/menu.json",
+    "remoteEntry": "${URL_MICRO_SUPER_ADMINISTRACION}/remoteEntry.json"
   }
 }

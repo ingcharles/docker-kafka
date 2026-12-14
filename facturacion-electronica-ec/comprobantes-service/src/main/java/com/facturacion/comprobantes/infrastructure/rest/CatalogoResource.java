@@ -21,6 +21,9 @@ import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
 import org.eclipse.microprofile.openapi.annotations.Operation;
+import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
+import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
 import org.eclipse.microprofile.openapi.annotations.security.SecurityRequirement;
 import org.eclipse.microprofile.openapi.annotations.tags.Tag;
@@ -33,6 +36,8 @@ import com.facturacion.commons.security.SoloSuperAdmin;
 import com.facturacion.commons.exception.ErrorNegocioException;
 import com.facturacion.commons.paging.PaginaRequest;
 import com.facturacion.commons.paging.PaginadoResponse;
+import com.facturacion.comprobantes.application.dto.ColumnaCatalogoResponse;
+import com.facturacion.comprobantes.application.mapper.ColumnaCatalogoResponseMapper;
 import com.facturacion.comprobantes.application.service.CatalogoAdminService;
 import com.facturacion.comprobantes.domain.catalogo.CatalogoDef;
 import com.facturacion.comprobantes.domain.model.enums.Catalogo;
@@ -49,16 +54,31 @@ import com.facturacion.comprobantes.shared.error.CodigoError;
 public class CatalogoResource {
 
     private final CatalogoAdminService service;
+    private final ColumnaCatalogoResponseMapper columnaMapper;
 
     @Inject
-    public CatalogoResource(CatalogoAdminService service) {
+    public CatalogoResource(CatalogoAdminService service, ColumnaCatalogoResponseMapper columnaMapper) {
         this.service = service;
+        this.columnaMapper = columnaMapper;
     }
 
     @GET
     @Operation(summary = "Listar los nombres de los catálogos")
     public List<String> listarCatalogos() {
         return Catalogo.nombres();
+    }
+
+    /** Describe las columnas de un catálogo para construir su formulario sin listas escritas en el cliente. */
+    @GET
+    @Path("/{catalogo}/columnas")
+    @Operation(summary = "Describir las columnas de un catálogo",
+        description = "Nombre, tipo (`TEXTO`, `DECIMAL`, `FECHA`, `BOOLEANO`), si es clave, si es obligatoria, longitud máxima y valor por defecto de cada columna.")
+    @APIResponse(responseCode = "200", description = "Columnas del catálogo",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON,
+            schema = @Schema(implementation = ColumnaCatalogoResponse.class, type = SchemaType.ARRAY)))
+    @APIResponse(responseCode = "404", description = "Catálogo inexistente")
+    public List<ColumnaCatalogoResponse> listarColumnas(@PathParam("catalogo") String catalogo) {
+        return columnaMapper.toResponses(obtenerDefinicion(catalogo).columnas());
     }
 
     /** {@code vigentes=true}: solo activos y vigentes en {@code fecha} (yyyy-MM-dd, hoy por defecto). */

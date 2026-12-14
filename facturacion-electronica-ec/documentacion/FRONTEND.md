@@ -9,7 +9,7 @@ Este documento describe lo que existe, cómo se conecta con el backend y lo que 
 | Carpeta | Qué es |
 |---|---|
 | `shell-facturacion/` (4200) | Sesión, menú, empresa activa, tema, migas, carga de los micros y entrega de credenciales |
-| `micro-<modulo>/` (4201–4209) | Un micro por contexto de negocio, desplegable por separado |
+| `micro-<modulo>/` (4201–4210) | Un micro por contexto de negocio, desplegable por separado |
 | `comun/` | TypeScript sin framework: errores de API, `traceparent`, permisos, paginación, formato Ecuador (USD, fechas), validación de identificación, catálogos |
 | `ui/` | Componentes Angular comunes; cada app recibe una copia en `src/app/compartido/ui` (`npm run sincronizar-ui`, que no se versiona) |
 | `tools/` | `mfe.mjs` (agregar micro, ejecutar scripts en todas las apps) y `dev.mjs` (levanta todo) |
@@ -23,7 +23,7 @@ Comandos: `npm run install:all`, `npm start`, `npm run lint`, `npm test` (cobert
 | Micro (puerto, ruta) | Pantallas | Servicios que usa (clave de `config.json`) | Permisos |
 |---|---|---|---|
 | `cuenta-usuario` (4201, `/cuenta-usuario`) | Mis empresas (con razón social; salir de una), API-keys (crear, valor visible una vez, revocar), Mi perfil (datos y contraseña) | identidad (`apiUrl`) | `cuenta-usuario:read/write` |
-| `administracion-accesos` (4202, `/administracion-accesos`) | Usuarios y permisos (agregar, rol, alcance por establecimiento y punto, excepciones CONCEDER/DENEGAR), Roles y permisos (consulta), Menú y pantallas (CRUD de módulos y opciones) | identidad (`apiUrl`), firma-electronica (`apiEmpresasUrl`) | `administracion-accesos:read/write` |
+| `administracion-accesos` (4202, `/administracion-accesos`) | Usuarios y permisos (agregar, rol, alcance por establecimiento y punto, excepciones CONCEDER/DENEGAR) | identidad (`apiUrl`), firma-electronica (`apiEmpresasUrl`) | `administracion-accesos:read/write` |
 | `configuracion-empresa` (4203, `/configuracion-empresa`) | Datos de la empresa (incluye agente de retención y régimen RIMPE), Establecimientos y puntos de emisión, Certificado `.p12` y logo, color de la empresa | firma-electronica (`apiUrl`) | `configuracion-empresa:read/write` |
 | `plantillas-correo` (4204, `/plantillas-correo`) | Plantillas por tipo de comprobante (más la genérica), variables, vista previa, historial, restaurar la de por defecto | notificacion (`apiUrl`), comprobantes (`apiCatalogosUrl`) | `plantillas-correo:*` |
 | `inventario` (4205, `/inventario`) | Ítems y kárdex (alta, edición, entradas, ajustes, filtro por fechas), Categorías | inventario (`apiUrl`), comprobantes (`apiCatalogosUrl`) | `inventario:read/write` |
@@ -31,6 +31,7 @@ Comandos: `npm run install:all`, `npm start`, `npm run lint`, `npm test` (cobert
 | `consulta-comprobantes` (4207, `/consulta-comprobantes`) | Listado con filtros en la API, detalle con línea de tiempo (saga, envío al SRI, correo), descarga de RIDE y XML, reenviar correo, reintentar la saga, reabrir la consulta al SRI, registrar la anulación (ADMIN) | comprobantes (`apiUrl`), orquestador (`apiSagasUrl`), sri-conector (`apiSriUrl`), notificacion (`apiNotificacionesUrl`) | `consulta-comprobantes:read/write` |
 | `clientes` (4208, `/clientes`) | Listado con filtros, alta, edición (la identificación no cambia), activar o desactivar | comprobantes (`apiUrl`) | `clientes:read/write` |
 | `reportes` (4209, `/reportes`) | Una pantalla para los 12 reportes; cada reporte es una definición en `dominio/catalogo-reportes` (ruta, columnas, filtros) | comprobantes (`apiUrl`), inventario (`apiInventarioUrl`) | `reportes:read` |
+| `super-administracion` (4210, `/super-administracion`) | Solo para el super administrador de la plataforma: Catálogos del SRI (elegir un catálogo, ver sus filas, registrar, cambiar y dar de baja o reactivar; el formulario sale de `GET /catalogos/{catalogo}/columnas`), Roles y permisos (qué permisos da cada rol) y Menú y pantallas (CRUD de módulos y opciones, con icono) | identidad (`apiUrl`), comprobantes (`apiCatalogosUrl`) | `super-administracion:read/write` |
 
 Reportes: comprobantes (`ventas`, `ventas-netas`, `ventas-por-cliente`, `ventas-por-item`, `ventas-por-forma-pago`, `ventas-por-establecimiento`, `impuestos`, `retenciones`, `observados`) e inventario (`valoracion`, `movimientos`, `salidas`). Rango máximo de 366 días.
 
@@ -59,6 +60,8 @@ Reportes: comprobantes (`ventas`, `ventas-netas`, `ventas-por-cliente`, `ventas-
 | `configuracion-empresa:read` / `:write` | ✔ / | ✔ / | ✔ / ✔ |
 | `plantillas-correo:*`, `administracion-accesos:*` | | | ✔ |
 | `cuenta-usuario:*` | ✔ | ✔ | ✔ |
+
+`super-administracion:*` no es de ningún rol de empresa: lo da el rol de sistema `SUPER_ADMIN`, que identidad suma al menú de las cuentas cuyo correo está en `SUPER_ADMIN_EMAILS`. Las llamadas que cambian catálogos del SRI llevan además el token de plataforma (`POST /usuarios/me/token-plataforma`, sin ruc ni rol; el micro lo pide con su token de sesión y lo renueva antes de vencer). Leer los catálogos usa el token de la empresa activa, así que la pantalla pide tener una empresa elegida.
 
 El backend vuelve a validar siempre: los servicios exigen `<modulo>:write` al escribir con un token web (403 `GEN-403-007`) y el rol para las operaciones de gestión. Una api-key no lleva `perms` y se rige por su rol.
 
@@ -105,12 +108,13 @@ Siguen escritos en el código porque no tienen tabla: rol (`ADMIN`, `OPERADOR`, 
 - Imagen: nginx sin root en 8080, `/salud`, CSP y cabeceras de seguridad, logs JSON por stdout con `traceparent`.
 - Telemetría: Grafana Faro (errores y Web Vitals, sin datos personales) hacia Alloy.
 - `npm start` no recompila `comun`: tras cambiar `comun/src` se corre `npm run build` en `comun`.
+- Tras `npm run build` en una app con su servidor de desarrollo levantado, se borra `node_modules/.cache/native-federation` de esa app y se reinicia: el build deja ahí las librerías compartidas compiladas para producción y el navegador falla con `ngDevMode is not defined` («No se pudo iniciar la aplicación»).
 
 ## 10. Estado
 
-**Implementado, con lint, pruebas y build en verde:** shell y los 9 micros de la sección 2, `comun`, `ui`.
+**Implementado, con lint, pruebas y build en verde:** shell y los 10 micros de la sección 2, `comun`, `ui`.
 
-**Probado en un navegador con datos reales:** shell con `cuenta-usuario`, `administracion-accesos` y `configuracion-empresa` (carga por Native Federation, Angular compartido una sola vez, token de la empresa activa). Los demás micros solo con lint, pruebas y build; los servidores de desarrollo (4200–4209) responden.
+**Probado en un navegador con datos reales:** shell con `cuenta-usuario`, `administracion-accesos` y `configuracion-empresa` (carga por Native Federation, Angular compartido una sola vez, token de la empresa activa). Los demás micros, incluido `super-administracion`, solo con lint, pruebas y build; los servidores de desarrollo (4200–4210) responden.
 
 **Sin probar en el navegador:**
 - Guardar datos de la empresa, subir `.p12` y logo, revocar el certificado, crear o editar un punto de emisión, el color del RIDE y las pantallas con rol LECTURA u OPERADOR.
@@ -121,7 +125,6 @@ Siguen escritos en el código porque no tienen tabla: rol (`ADMIN`, `OPERADOR`, 
 - Con servicios levantados: un usuario con DENEGAR `inventario:write` debe recibir 403 `GEN-403-007` al crear un ítem y la emisión por api-key no debe cambiar.
 
 **No existe:**
-- `micro-catalogos-sri` (ver 11).
 - En `consulta-comprobantes`: filtro de comprobantes atascados o rechazados y acción masiva de reenvío de notificaciones fallidas (la API existe: `GET /sagas`, `POST /sagas/reenviar-notificaciones`). No hay micro aparte de operaciones.
 - Valor total del inventario en el reporte de valoración (la API lo devuelve junto a la página).
 - Alcance (establecimiento y punto) al agregar un usuario; hoy solo se fija al cambiar su rol (la API del alta ya lo acepta).
@@ -131,6 +134,8 @@ Siguen escritos en el código porque no tienen tabla: rol (`ADMIN`, `OPERADOR`, 
 
 ## 11. Decisiones abiertas
 
-- **`catalogos-sri`.** El backend está completo: `GET /catalogos` (nombres), `GET /catalogos/{catalogo}` (paginado, `vigentes`, `fecha`, `activo`), `POST`, `PUT` y `PATCH /catalogos/{catalogo}/estado` (solo super administrador, con el token de `POST /usuarios/me/token-plataforma`; los correos salen de `SUPER_ADMIN_EMAILS`). La pantalla va en una administración de plataforma (super administración, solo para el super administrador), no en `administracion-accesos`. Faltan: un endpoint que describa las columnas de cada catálogo (nombre, tipo, clave, requerido, longitud) para construir el formulario sin listas escritas a mano, y la pantalla. `sustento_tributario` ya trae los códigos `00` a `14` del ATS (migración `V30` de comprobantes).
-- **Pantallas globales.** *Roles y permisos* y *Menú y pantallas* afectan a toda la plataforma y solo las edita el super administrador, pero cualquier ADMIN con `administracion-accesos:read` las ve y recibe 403 al guardar. Opciones: ocultarlas o dejarlas en solo lectura para quien no sea super administrador.
+- **Quién es super administrador.** `SUPER_ADMIN_EMAILS` (variable de identidad, en `env/<ambiente>.secretos.env`) lista los correos; vacía, nadie ve el módulo `super-administracion` ni obtiene el token de plataforma.
+- **Leer catálogos sin empresa.** Los `GET /catalogos/...` piden api-key o token web, así que la pantalla de catálogos exige una empresa activa aunque el cambio use el token de plataforma. Alternativa: aceptar también el token de plataforma en las lecturas.
+- **Sustento tributario.** Las descripciones de los códigos 11 a 15 se contrastan con la tabla 5 del ATS oficial.
+- **Nombre de los roles.** `identidad.rol` no tiene columna con el nombre para mostrar; la pantalla de roles muestra el código.
 - **Registro de empresa.** `POST /empresas` solo valida el formato del RUC (13 dígitos); el primer usuario en registrarlo queda como su ADMIN. No hay verificación contra el SRI ni dígito verificador en el backend.

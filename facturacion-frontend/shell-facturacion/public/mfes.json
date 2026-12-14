@@ -61,5 +61,12 @@
     "permission": "reportes:access",
     "menu": "http://localhost:4209/menu.json",
     "remoteEntry": "http://localhost:4209/remoteEntry.json"
+  },
+  "super-administracion": {
+    "label": "Super administración",
+    "tag": "micro-super-administracion",
+    "permission": "super-administracion:access",
+    "menu": "http://localhost:4210/menu.json",
+    "remoteEntry": "http://localhost:4210/remoteEntry.json"
   }
 }

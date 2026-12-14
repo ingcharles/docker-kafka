@@ -15,12 +15,13 @@ tiempo de ejecución según `shell-facturacion/public/mfes.json`. Código compar
 | consulta-comprobantes | 4207 | `micro-consulta-comprobantes/` | `<micro-consulta-comprobantes>`, ruta `/consulta-comprobantes` |
 | clientes | 4208 | `micro-clientes/` | `<micro-clientes>`, ruta `/clientes` |
 | reportes | 4209 | `micro-reportes/` | `<micro-reportes>`, ruta `/reportes` |
+| super-administracion | 4210 | `micro-super-administracion/` | `<micro-super-administracion>`, ruta `/super-administracion` |
 
 ## Comandos
 
 ```bash
 npm run install:all          # (al clonar) comun + todas las apps con npm ci
-npm start                    # shell + micros → http://localhost:4200
+npm start                    # shell + micros + API de ejemplo → http://localhost:4200
 npm run lint                 # ESLint (incluye las reglas de capas) en todas las apps
 npm test                     # pruebas con cobertura mínima 80 % en dominio y aplicación
 npm run build                # compilación de producción
@@ -48,4 +49,5 @@ ESLint falla si una capa importa otra que no debe. Detalle en el skill: `referen
 - Desarrollo: `public/config.json` (y `mfes.json` en el shell).
 - Contenedor: `docker build -f <app>/Dockerfile -t <app>:<version> .` desde esta carpeta. Al arrancar, los JSON se
   generan desde variables de entorno (lista y valores por defecto en `<app>/despliegue/05-valores-por-defecto.envsh`).
-- Las pantallas, los permisos y el estado de cada micro están en `../facturacion-electronica-ec/documentacion/FRONTEND.md`.
+- Usuarios de la API de ejemplo: **admin / admin**, **demo / demo** (solo lectura) o **<modulo> / <modulo>**.
+  Con tu API real: `"api": { "mock": false }` en `mfe.config.json` y `apiUrl` en la configuración.
