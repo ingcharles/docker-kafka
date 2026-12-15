@@ -1,7 +1,14 @@
 // Dobles en memoria de los puertos, SOLO para pruebas (no los importa la app). Cumplen el mismo contrato que las implementaciones reales.
-import type { GrupoMenu, ResultadoMenu } from '../dominio/menu/menu';
-import type { PerfilRemoto, TokenEmpresa } from '../dominio/sesion/sesion';
-import { ErrorAutenticacion, type AlmacenToken, type ClienteAutenticacion, type ConfiguracionShell, type FuenteMenu, type FuenteTokenEmpresa } from './puertos';
+import type { GrupoMenu } from '../dominio/menu/interfaces/grupo-menu';
+import type { ResultadoMenu } from '../dominio/menu/interfaces/resultado-menu';
+import type { PerfilRemoto } from '../dominio/sesion/interfaces/perfil-remoto';
+import type { TokenEmpresa } from '../dominio/sesion/interfaces/token-empresa';
+import { ErrorAutenticacion } from './puertos';
+import type { AlmacenToken } from './interfaces/almacen-token';
+import type { ClienteAutenticacion } from './interfaces/cliente-autenticacion';
+import type { ConfiguracionShell } from './interfaces/configuracion-shell';
+import type { FuenteMenu } from './interfaces/fuente-menu';
+import type { FuenteTokenEmpresa } from './interfaces/fuente-token-empresa';
 
 export function crearToken(payload: object): string {
   return `cabecera.${btoa(JSON.stringify(payload)).replace(/=+$/, '')}.firma`;

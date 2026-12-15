@@ -1,7 +1,9 @@
+import type { TipoItem } from './tipos/tipo-item';
+import type { Item } from './interfaces/item';
+import type { CambiosItem } from './interfaces/cambios-item';
+import type { DatosItem } from './interfaces/datos-item';
 // Ítem del inventario (producto o servicio) y sus reglas. Dominio puro: sin Angular ni acceso a la API.
 export const TIPOS_ITEM = ['PRODUCTO', 'SERVICIO'] as const;
-export type TipoItem = (typeof TIPOS_ITEM)[number];
-
 /** Formatos que exige la API (Tablas 17 y 18 del SRI). */
 const CODIGO_IVA = /^\d{1,2}$/;
 const CODIGO_CUATRO_DIGITOS = /^\d{4}$/;
@@ -15,57 +17,6 @@ export const ERROR_IRBPNR = 'El código de IRBPNR es de 4 dígitos.';
 export const ERROR_STOCK_MINIMO = 'El stock mínimo no puede ser negativo.';
 export const ERROR_CANTIDAD_INICIAL = 'La cantidad inicial no puede ser negativa.';
 export const ERROR_COSTO_INICIAL = 'Con cantidad inicial, indica su costo unitario (cero o más).';
-
-export interface Item {
-  readonly id: string;
-  readonly ruc: string;
-  readonly tipo: TipoItem;
-  readonly categoriaId: string | null;
-  readonly codigoPrincipal: string;
-  readonly codigoAuxiliar: string | null;
-  readonly descripcion: string;
-  readonly precioUnitario: number;
-  readonly unidadMedida: string | null;
-  readonly cantidadDisponible: number;
-  readonly cantidadReservada: number;
-  readonly stockMinimo: number;
-  readonly activo: boolean;
-  readonly codigoPorcentajeIva: string;
-  readonly codigoIce: string | null;
-  readonly codigoIrbpnr: string | null;
-}
-
-/** Lo que se puede cambiar de un ítem: el tipo y los códigos no cambian una vez creado. */
-export interface CambiosItem {
-  readonly categoriaId: string | null;
-  readonly descripcion: string;
-  readonly precioUnitario: number | null;
-  readonly unidadMedida: string;
-  readonly stockMinimo: number | null;
-  readonly activo: boolean;
-  readonly codigoPorcentajeIva: string;
-  readonly codigoIce: string;
-  readonly codigoIrbpnr: string;
-}
-
-/** Ítem nuevo: además de lo editable, el tipo, los códigos y el stock con el que empieza. Todo ítem nuevo empieza activo:
- * la API no recibe el estado al crear, solo al actualizar. */
-export interface DatosItem extends CambiosItem {
-  readonly tipo: TipoItem;
-  readonly codigoPrincipal: string;
-  readonly codigoAuxiliar: string;
-  readonly cantidadInicial: number | null;
-  readonly costoInicial: number | null;
-}
-
-/** Filtros del listado; vacíos = sin filtro. */
-export interface FiltrosItems {
-  readonly q?: string;
-  readonly tipo?: TipoItem;
-  readonly categoriaId?: string;
-  readonly activo?: boolean;
-  readonly stockBajo?: boolean;
-}
 
 export function esProducto(item: Pick<Item, 'tipo'>): boolean {
   return item.tipo === 'PRODUCTO';

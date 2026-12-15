@@ -32,8 +32,7 @@
       "reportes:read",
       "configuracion-empresa:*",
       "plantillas-correo:*",
-      "administracion-accesos:*",
-      "catalogos-sri:*"
+      "administracion-accesos:*"
     ]
   },
   "colorMarca": "",

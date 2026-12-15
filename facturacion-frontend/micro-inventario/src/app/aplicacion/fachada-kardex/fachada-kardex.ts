@@ -1,9 +1,12 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { FachadaListadoPaginado } from '@facturacion-frontend/ui';
-import { esProducto, type Item } from '../../dominio/item/item';
-import {
-  type DatosAjuste, type DatosEntrada, type FiltrosKardex, type MovimientoKardex, validarAjuste, validarEntrada,
-} from '../../dominio/kardex/kardex';
+import { esProducto } from '../../dominio/item/item';
+import type { Item } from '../../dominio/item/interfaces/item';
+import { validarAjuste, validarEntrada } from '../../dominio/kardex/kardex';
+import type { DatosAjuste } from '../../dominio/kardex/interfaces/datos-ajuste';
+import type { DatosEntrada } from '../../dominio/kardex/interfaces/datos-entrada';
+import type { FiltrosKardex } from '../../dominio/kardex/interfaces/filtros-kardex';
+import type { MovimientoKardex } from '../../dominio/kardex/interfaces/movimiento-kardex';
 import { EstadoAcciones } from '../estado-acciones/estado-acciones';
 import { ESCRITURA_KARDEX, LECTURA_KARDEX } from '../puertos';
 

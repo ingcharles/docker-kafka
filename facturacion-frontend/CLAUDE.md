@@ -1,6 +1,6 @@
 # Frontend de facturación electrónica (Angular 22, shell + micros)
 
-`shell-facturacion` (sesión, menú, tema) y un micro por módulo (`micro-<modulo>`, Web Component). `comun/` (TypeScript sin
+`shell-facturacion` (sesión, menú, tema) y cuatro micros por área (`micro-administracion`, `micro-inventario`, `micro-ventas`, `micro-super-administracion`; Web Components) que agrupan los módulos del menú. `comun/` (TypeScript sin
 framework) y `ui/` (componentes comunes de Angular) los comparten. Generado y ampliado con el skill
 `.claude/skills/microfrontend-scaffold-mejorado`; las pantallas y el estado están en
 `facturacion-electronica-ec/documentacion/FRONTEND.md`. El código va en español, con verbo en infinitivo.
@@ -8,17 +8,19 @@ framework) y `ui/` (componentes comunes de Angular) los comparten. Generado y am
 ## Comandos
 - Node `^24.15.0` (`nvm use 24.15.0`). `npm start` levanta shell y micros (http://localhost:4200); `npm run lint`, `npm test`
   y `npm run build` corren en `comun`, `ui` y cada app; deben quedar en verde antes de dar algo por terminado.
-- Módulo nuevo: `node tools/mfe.mjs add <modulo>` (sin prefijo `micro-`). No se edita el shell.
+- Micro nuevo: `node tools/mfe.mjs add <nombre>` (sin prefijo `micro-`). Un módulo nuevo del menú dentro de un micro existente es un corte `src/app/<modulo>/` más su nombre en `modulos` de `mfe.config.json` y de `mfes.json`; la base no guarda qué micro lo dibuja.
 
 ## Estructura (obligatoria)
+- **Micros y módulos.** El menú, los módulos y los permisos están en la base (`modulo`, `opcion_menu`, `/usuarios/me/menu`) y no conocen a los micros: `mfes.json` del shell dice qué micro atiende cada módulo (`modulos`). La URL `/<modulo>/<pantalla>` abre ese micro con los atributos `modulo` y `path`. En un micro con varios módulos cada uno es un corte `src/app/<modulo>/{dominio,aplicacion,infraestructura,presentacion}` con su propia hoja `src/estilos/<modulo>.css`, y `src/app/raiz` elige la raíz del módulo; los eventos `mfe:navigate` y `mfe:breadcrumb` usan el código del módulo, no el nombre del micro. Interceptores, manejador de errores y puente `mfe:*` salen de `ui` (`ui/src/nucleo`), no se copian.
 - **Una carpeta por funcionalidad en cada capa**, nada suelto en la raíz de la capa: `presentacion/<componente>/`,
   `dominio/<concepto>/` (con su `.spec.ts` al lado), `aplicacion/<caso-de-uso>/`, `infraestructura/<adaptador>/`. Solo
-  `aplicacion/puertos.ts` y `aplicacion/dobles-en-memoria.ts` quedan en la raíz de `aplicacion/`.
+  `aplicacion/puertos.ts`, `aplicacion/dobles-en-memoria.ts` y `aplicacion/interfaces/` quedan en la raíz de `aplicacion/`.
+- **Types e interfaces en su propia carpeta.** Ningún archivo declara `interface` ni `type` de nivel superior (ni exportado ni local): cada una va en su propio archivo, `kebab-case` del nombre, dentro de `interfaces/` (las `interface`) o `tipos/` (los `type`) de la funcionalidad a la que pertenece: `dominio/cliente/interfaces/cliente.ts`, `dominio/cliente/tipos/estado-cliente.ts`, `presentacion/<componente>/interfaces/…`. Los puertos (`interface`) de la capa de aplicación van en `aplicacion/interfaces/` (junto a `puertos.ts` y `dobles-en-memoria.ts`, que quedan en la raíz de la capa); `puertos.ts` solo guarda los `InjectionToken`. El archivo con la lógica (`cliente.ts`) importa los tipos con `import type` y no los reexporta; quien necesita un tipo lo importa de su archivo. Las `interface` y `type` dentro de una función o los de un `.spec.ts` se pueden dejar donde están. ESLint (`no-restricted-syntax`) lo hace cumplir en shell y micros; `comun` y `ui` siguen la misma regla.
 - Capas: `dominio` (puro) ← `aplicacion` (fachadas con signals y puertos) ← `presentacion`; `infraestructura` implementa los
   puertos. Solo `app.config.ts` une puertos con adaptadores. ESLint lo hace cumplir.
 - Un componente = `.ts` + `.html` (con `templateUrl`). **Ningún componente lleva `.css`**: los estilos son generales. El shell
-  usa `src/styles.css`; cada micro usa `src/estilos/general.css`, que importa el de `ui` y solo lo referencia el componente
-  raíz (Shadow DOM). Las reglas propias de un micro se agregan a su `general.css`.
+  usa `src/styles.css`; cada micro de un módulo usa `src/estilos/general.css` y uno con varios, `src/estilos/<modulo>.css`; esa hoja importa la de `ui` y solo la
+  referencia el componente raíz del módulo (Shadow DOM). Las reglas propias del módulo se agregan a su hoja.
 - Los `dobles-en-memoria` son solo para pruebas; en la app cada puerto lo implementa un adaptador HTTP.
 
 ## Listados y exportación (regla del proyecto)
@@ -33,6 +35,11 @@ framework) y `ui/` (componentes comunes de Angular) los comparten. Generado y am
 - Las acciones por fila se declaran como `AccionTabla` (`etiqueta`, `icono`, `ejecutar`) y las pinta `<ui-acciones-fila>`: solo icono con la etiqueta como tooltip; hasta 2 a la vista y, con más, todas agrupadas en un solo botón de tres puntos con submenú. Nada de botones con texto dentro de una tabla.
 - Iconos solo de `<ui-icono>` (catálogo en `ui/src/icono/iconos.ts`). Los del menú salen de `modulo.icono` y `opcion_menu.icono` en la base: el shell lee `GET /usuarios/me/menu?ruc=` (`rutaMenu` en `config.json`), muestra la empresa activa en la barra superior y entrega a los micros su token con `mfe:company-request`. El menú se administra en la pantalla "Menú y pantallas" del micro `super-administracion`.
 - Nunca `confirm()` ni `alert()`: se usa `ServicioConfirmacion.confirmar({ mensaje, etiquetaConfirmar, peligro })` y se pone `<ui-confirmacion />` una vez en el `raiz.html` del micro. Los avisos de resultado van en los bloques `.exito` y `.alerta` de la pantalla.
+
+## Validación de formularios (regla del proyecto)
+- Los formularios son reactivos (`FormGroup`/`FormControl`) con los validadores de `ui`: `obligatorio(mensaje)`, `obligatorioSi(condicion, mensaje)` y `conFormato(patron, mensaje)` (más los de `@angular/forms` y los del dominio). El mensaje sale del validador, no de la pantalla.
+- Un `<form [formGroup]>` lleva `uiValidar` y `(uiEnviar)` en vez de `(ngSubmit)`: al enviar con campos inválidos la directiva los marca como tocados, los componentes de `ui` pintan borde rojo y mensaje, y `uiEnviar` no se emite. No se valida a mano ni se pinta de rojo en la pantalla. Los filtros de un listado no usan `uiValidar`.
+- El backend vuelve a validar siempre; la validación del frontend es ayuda para el usuario.
 
 ## Controles y accesibilidad (regla del proyecto)
 - En las pantallas se usan los componentes de `ui/` y no HTML plano: `<ui-boton>`, `<ui-campo-texto>`, `<ui-selector>`, `<ui-area-texto>`, `<ui-campo-archivo>`, `<ui-campo-contrasena>`, `<ui-tabla-paginada>`. Los campos son `ControlValueAccessor`: se usan con `formControlName` o `[formControl]`.

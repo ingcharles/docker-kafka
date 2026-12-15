@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import type { ModuloMenu, OpcionMenu } from '../../dominio/plataforma/plataforma';
+import type { ModuloMenu } from '../../dominio/plataforma/interfaces/modulo-menu';
+import type { OpcionMenu } from '../../dominio/plataforma/interfaces/opcion-menu';
 import { ERROR_PERMISO_DEL_MODULO } from '../../dominio/formularios/formularios';
 import { RepositorioMenuEnMemoria, ShellEnMemoria } from '../dobles-en-memoria';
 import { REPOSITORIO_MENU, SHELL } from '../puertos';

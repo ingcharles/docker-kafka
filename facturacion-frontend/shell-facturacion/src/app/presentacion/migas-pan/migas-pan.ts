@@ -3,14 +3,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
 import { EstadoShell } from '../../aplicacion/estado-shell/estado-shell';
-import { escucharMigas, pedirVolverALaRaiz, type Miga } from '../../infraestructura/migas/migas';
-
-interface Nivel {
-  etiqueta: string;
-  ruta?: string;
-  enlace?: string;
-  esRaiz?: boolean;
-}
+import { escucharMigas, pedirVolverALaRaiz } from '../../infraestructura/migas/migas';
+import type { Miga } from '../../infraestructura/migas/interfaces/miga';
+import type { Nivel } from './interfaces/nivel';
 
 const SIN_MIGAS_DEL_MICRO = { micro: '', migas: [] as Miga[] };
 

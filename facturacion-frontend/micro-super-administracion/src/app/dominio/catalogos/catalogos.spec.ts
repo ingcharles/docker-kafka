@@ -1,14 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  armarCuerpo,
-  armarValoresIniciales,
-  buscarFaltantes,
-  describirNombre,
-  describirValor,
-  esColumnaObligatoria,
-  extraerClaves,
-  type ColumnaCatalogo,
-} from './catalogos';
+import { armarCuerpo, armarValoresIniciales, buscarFaltantes, describirNombre, describirValor, esColumnaObligatoria, extraerClaves } from './catalogos';
+import type { ColumnaCatalogo } from './interfaces/columna-catalogo';
 
 const CODIGO: ColumnaCatalogo = { nombre: 'codigo', tipo: 'TEXTO', clave: true, requerido: true, maxLong: 2, valorPorDefecto: null };
 const DESCRIPCION: ColumnaCatalogo = { nombre: 'descripcion', tipo: 'TEXTO', clave: false, requerido: true, maxLong: 300, valorPorDefecto: null };

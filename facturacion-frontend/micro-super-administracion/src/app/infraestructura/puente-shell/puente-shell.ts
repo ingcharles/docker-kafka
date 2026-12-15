@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import type { Shell } from '../../aplicacion/puertos';
+import type { Shell } from '../../aplicacion/interfaces/shell';
 
 // Puente con el shell por eventos del navegador (contrato en references/contrato.md). Sin shell
 // (npm run dev:solo) nadie responde y todo devuelve null: el micro sigue funcionando.

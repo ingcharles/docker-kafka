@@ -1,5 +1,0 @@
-{
-  "items": [
-    { "label": "Plantillas de correo", "path": "plantillas", "permission": "plantillas-correo:read" }
-  ]
-}

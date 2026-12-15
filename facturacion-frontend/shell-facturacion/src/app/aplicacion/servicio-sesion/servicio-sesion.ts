@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { estaVencido, obtenerVencimiento } from '../../dominio/jwt/jwt';
-import { resolverPermisos, type Sesion } from '../../dominio/sesion/sesion';
+import { resolverPermisos } from '../../dominio/sesion/sesion';
+import type { Sesion } from '../../dominio/sesion/interfaces/sesion';
 import { ALMACEN_TOKEN, CLIENTE_AUTENTICACION, CONFIGURACION_SHELL, ErrorAutenticacion } from '../puertos';
 
 /** setTimeout admite como máximo ~24,8 días. */

@@ -2,8 +2,12 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { armarParametros, type ConsultaPagina, type Pagina } from '@facturacion-frontend/comun';
 import { firstValueFrom } from 'rxjs';
-import type { EscrituraKardex, LecturaKardex } from '../../aplicacion/puertos';
-import type { DatosAjuste, DatosEntrada, FiltrosKardex, MovimientoKardex } from '../../dominio/kardex/kardex';
+import type { EscrituraKardex } from '../../aplicacion/interfaces/escritura-kardex';
+import type { LecturaKardex } from '../../aplicacion/interfaces/lectura-kardex';
+import type { DatosAjuste } from '../../dominio/kardex/interfaces/datos-ajuste';
+import type { DatosEntrada } from '../../dominio/kardex/interfaces/datos-entrada';
+import type { FiltrosKardex } from '../../dominio/kardex/interfaces/filtros-kardex';
+import type { MovimientoKardex } from '../../dominio/kardex/interfaces/movimiento-kardex';
 import { obtenerConfiguracion } from '../configuracion/configuracion';
 
 function vacioANulo(texto: string): string | null {

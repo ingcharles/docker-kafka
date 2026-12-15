@@ -1,6 +1,10 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { FachadaListadoPaginado } from '@facturacion-frontend/ui';
-import type { DatosModulo, DatosOpcion, FiltroModulos, ModuloMenu, OpcionMenu } from '../../dominio/plataforma/plataforma';
+import type { DatosModulo } from '../../dominio/plataforma/interfaces/datos-modulo';
+import type { DatosOpcion } from '../../dominio/plataforma/interfaces/datos-opcion';
+import type { FiltroModulos } from '../../dominio/plataforma/interfaces/filtro-modulos';
+import type { ModuloMenu } from '../../dominio/plataforma/interfaces/modulo-menu';
+import type { OpcionMenu } from '../../dominio/plataforma/interfaces/opcion-menu';
 import { validarModulo, validarOpcion } from '../../dominio/formularios/formularios';
 import { EstadoAcciones } from '../estado-acciones/estado-acciones';
 import { REPOSITORIO_MENU } from '../puertos';

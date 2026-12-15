@@ -44,6 +44,18 @@ export default tseslint.config(
     },
   },
   {
+    // Los types e interfaces van en su propia carpeta (interfaces/ y tipos/ dentro de cada funcionalidad), un archivo por declaración.
+    files: ['**/*.ts'],
+    ignores: ['**/interfaces/**', '**/tipos/**', '**/*.spec.ts'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        { selector: 'Program > TSInterfaceDeclaration, Program > ExportNamedDeclaration > TSInterfaceDeclaration', message: 'Una interface va en la carpeta interfaces/ de su funcionalidad (un archivo por interface).' },
+        { selector: 'Program > TSTypeAliasDeclaration, Program > ExportNamedDeclaration > TSTypeAliasDeclaration', message: 'Un type va en la carpeta tipos/ de su funcionalidad (un archivo por type).' },
+      ],
+    },
+  },
+  {
     files: ['**/*.spec.ts', '**/dobles-en-memoria.ts'],
     rules: { '@typescript-eslint/no-non-null-assertion': 'off', '@typescript-eslint/require-await': 'off' },
   },

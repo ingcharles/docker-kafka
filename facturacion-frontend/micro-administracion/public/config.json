@@ -1,0 +1,6 @@
+{
+  "apiEmpresasUrl": "http://localhost:8091/empresas/api/v1",
+  "apiNotificacionesUrl": "http://localhost:8095/notificaciones/api/v1",
+  "apiCatalogosUrl": "http://localhost:8093/comprobantes/api/v1",
+  "apiIdentidadUrl": "http://localhost:8097/identidad/api/v1"
+}

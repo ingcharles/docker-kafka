@@ -1,0 +1,68 @@
+import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
+import { type ApplicationConfig, ErrorHandler, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
+import {
+  crearInterceptorAutenticacion,
+  interceptorErrores,
+  interceptorTrazas,
+  ManejadorErrores,
+  NOMBRE_MICRO,
+} from '@facturacion-frontend/ui';
+import { CATALOGO_TIPOS_IDENTIFICACION, ESCRITURA_CLIENTES, LECTURA_CLIENTES, SHELL as SHELL_CLIENTES } from './clientes/aplicacion/puertos';
+import { CatalogoTiposIdentificacionHttp } from './clientes/infraestructura/catalogo-tipos-identificacion-http/catalogo-tipos-identificacion-http';
+import { ShellNavegador as ShellNavegadorClientes } from './clientes/infraestructura/puente-shell/puente-shell';
+import { RepositorioClientesHttp } from './clientes/infraestructura/repositorio-clientes-http/repositorio-clientes-http';
+import { BUSQUEDA_CLIENTES, BUSQUEDA_ITEMS, CATALOGOS_SRI, EMISION_FACTURA, LECTURA_EMISOR, SHELL as SHELL_EMISION_COMPROBANTES } from './emision-comprobantes/aplicacion/puertos';
+import { BusquedaClientesHttp, BusquedaItemsHttp } from './emision-comprobantes/infraestructura/busqueda-http/busqueda-http';
+import { CatalogosSriHttp } from './emision-comprobantes/infraestructura/catalogos-sri-http/catalogos-sri-http';
+import { EmisionFacturaHttp } from './emision-comprobantes/infraestructura/emision-factura-http/emision-factura-http';
+import { ShellNavegador as ShellNavegadorEmisionComprobantes } from './emision-comprobantes/infraestructura/puente-shell/puente-shell';
+import { RepositorioEmisorHttp } from './emision-comprobantes/infraestructura/repositorio-emisor-http/repositorio-emisor-http';
+import { ACCIONES_COMPROBANTE, CATALOGO_TIPOS_COMPROBANTE as CATALOGO_TIPOS_COMPROBANTE_CONSULTA_COMPROBANTES, DESCARGA_COMPROBANTES, LECTURA_COMPROBANTES, LECTURA_HISTORIAL, SHELL as SHELL_CONSULTA_COMPROBANTES } from './consulta-comprobantes/aplicacion/puertos';
+import { AccionesComprobanteHttp } from './consulta-comprobantes/infraestructura/acciones-comprobante-http/acciones-comprobante-http';
+import { CatalogoTiposComprobanteHttp as CatalogoTiposComprobanteHttpConsultaComprobantes } from './consulta-comprobantes/infraestructura/catalogo-tipos-comprobante-http/catalogo-tipos-comprobante-http';
+import { HistorialHttp } from './consulta-comprobantes/infraestructura/historial-http/historial-http';
+import { ShellNavegador as ShellNavegadorConsultaComprobantes } from './consulta-comprobantes/infraestructura/puente-shell/puente-shell';
+import { RepositorioComprobantesHttp } from './consulta-comprobantes/infraestructura/repositorio-comprobantes-http/repositorio-comprobantes-http';
+import { CATALOGO_TIPOS_COMPROBANTE as CATALOGO_TIPOS_COMPROBANTE_REPORTES, LECTURA_REPORTES, SHELL as SHELL_REPORTES } from './reportes/aplicacion/puertos';
+import { CatalogoTiposComprobanteHttp as CatalogoTiposComprobanteHttpReportes } from './reportes/infraestructura/catalogo-tipos-comprobante-http/catalogo-tipos-comprobante-http';
+import { LecturaReportesHttp } from './reportes/infraestructura/lectura-reportes-http/lectura-reportes-http';
+import { ShellNavegador as ShellNavegadorReportes } from './reportes/infraestructura/puente-shell/puente-shell';
+
+const MICRO = 'ventas';
+
+// Raíz de composición del micro: el único lugar que une cada puerto con su implementación. Cada módulo del menú que atiende
+// el micro es un corte (src/app/<modulo>) con sus cuatro capas.
+export const configuracionMicro: ApplicationConfig = {
+  providers: [
+    provideBrowserGlobalErrorListeners(),
+    provideHttpClient(withFetch(), withInterceptors([interceptorTrazas, crearInterceptorAutenticacion('empresa'), interceptorErrores])),
+    { provide: NOMBRE_MICRO, useValue: MICRO },
+    { provide: ErrorHandler, useClass: ManejadorErrores },
+    { provide: LOCALE_ID, useValue: 'es-EC' },
+    // clientes
+    RepositorioClientesHttp,
+    { provide: LECTURA_CLIENTES, useExisting: RepositorioClientesHttp },
+    { provide: ESCRITURA_CLIENTES, useExisting: RepositorioClientesHttp },
+    { provide: CATALOGO_TIPOS_IDENTIFICACION, useClass: CatalogoTiposIdentificacionHttp },
+    { provide: SHELL_CLIENTES, useClass: ShellNavegadorClientes },
+    // emision-comprobantes
+    { provide: LECTURA_EMISOR, useClass: RepositorioEmisorHttp },
+    { provide: CATALOGOS_SRI, useClass: CatalogosSriHttp },
+    { provide: BUSQUEDA_ITEMS, useClass: BusquedaItemsHttp },
+    { provide: BUSQUEDA_CLIENTES, useClass: BusquedaClientesHttp },
+    { provide: EMISION_FACTURA, useClass: EmisionFacturaHttp },
+    { provide: SHELL_EMISION_COMPROBANTES, useClass: ShellNavegadorEmisionComprobantes },
+    // consulta-comprobantes
+    RepositorioComprobantesHttp,
+    { provide: LECTURA_COMPROBANTES, useExisting: RepositorioComprobantesHttp },
+    { provide: DESCARGA_COMPROBANTES, useExisting: RepositorioComprobantesHttp },
+    { provide: LECTURA_HISTORIAL, useClass: HistorialHttp },
+    { provide: ACCIONES_COMPROBANTE, useClass: AccionesComprobanteHttp },
+    { provide: CATALOGO_TIPOS_COMPROBANTE_CONSULTA_COMPROBANTES, useClass: CatalogoTiposComprobanteHttpConsultaComprobantes },
+    { provide: SHELL_CONSULTA_COMPROBANTES, useClass: ShellNavegadorConsultaComprobantes },
+    // reportes
+    { provide: LECTURA_REPORTES, useClass: LecturaReportesHttp },
+    { provide: CATALOGO_TIPOS_COMPROBANTE_REPORTES, useClass: CatalogoTiposComprobanteHttpReportes },
+    { provide: SHELL_REPORTES, useClass: ShellNavegadorReportes },
+  ],
+};

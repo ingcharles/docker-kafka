@@ -1,6 +1,8 @@
 import { Injectable, inject, signal } from '@angular/core';
-import type { GrupoMenu } from '../../dominio/menu/menu';
-import { estaVigente, type Sesion, type TokenEmpresa } from '../../dominio/sesion/sesion';
+import type { GrupoMenu } from '../../dominio/menu/interfaces/grupo-menu';
+import { estaVigente } from '../../dominio/sesion/sesion';
+import type { Sesion } from '../../dominio/sesion/interfaces/sesion';
+import type { TokenEmpresa } from '../../dominio/sesion/interfaces/token-empresa';
 import { FUENTE_MENU, FUENTE_TOKEN_EMPRESA } from '../puertos';
 import { ServicioSesion } from '../servicio-sesion/servicio-sesion';
 

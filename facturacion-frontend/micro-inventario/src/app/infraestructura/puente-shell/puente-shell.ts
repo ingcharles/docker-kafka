@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
-import type { Shell } from '../../aplicacion/puertos';
+import type { Shell } from '../../aplicacion/interfaces/shell';
+import type { CredencialEmpresa } from './interfaces/credencial-empresa';
 
 // Puente con el shell por eventos del navegador (contrato en references/contrato.md). Sin shell
 // (npm run dev:solo) nadie responde y todo devuelve null: el micro sigue funcionando.
@@ -14,12 +15,6 @@ function pedir<T>(tipo: string): T | null {
   let respuesta: T | null = null;
   emitir(tipo, { respond: (valor: T) => (respuesta = valor) });
   return respuesta;
-}
-
-/** Credencial de la empresa activa: este micro opera una empresa, así que su API pide el token de la empresa. */
-export interface CredencialEmpresa {
-  readonly ruc: string;
-  readonly token: string;
 }
 
 /** Sin shell nadie responde: pasado este tiempo se entiende que no hay empresa (modo `dev:solo`). */

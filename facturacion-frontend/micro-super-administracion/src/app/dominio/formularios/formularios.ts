@@ -1,5 +1,6 @@
 // Reglas de los formularios del menú, iguales a las del servidor para avisar antes de enviar (la API valida igual).
-import type { DatosModulo, DatosOpcion } from '../plataforma/plataforma';
+import type { DatosModulo } from '../plataforma/interfaces/datos-modulo';
+import type { DatosOpcion } from '../plataforma/interfaces/datos-opcion';
 
 const PATRON_CODIGO_MODULO = /^[a-z][a-z0-9-]{1,39}$/;
 const PATRON_RUTA = /^[a-z0-9]+(-[a-z0-9]+)*(\/[a-z0-9]+(-[a-z0-9]+)*)*$/;

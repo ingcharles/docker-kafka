@@ -1,0 +1,14 @@
+@switch (modulo()) {
+  @case ('clientes') {
+    <micro-clientes-raiz [path]="path()" />
+  }
+  @case ('emision-comprobantes') {
+    <micro-emision-comprobantes-raiz [path]="path()" />
+  }
+  @case ('consulta-comprobantes') {
+    <micro-consulta-comprobantes-raiz [path]="path()" />
+  }
+  @case ('reportes') {
+    <micro-reportes-raiz [path]="path()" />
+  }
+}

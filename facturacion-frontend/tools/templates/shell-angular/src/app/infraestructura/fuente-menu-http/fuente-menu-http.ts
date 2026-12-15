@@ -1,7 +1,9 @@
 import { Injectable } from '@angular/core';
 import { puede } from '@__PROJECT__/comun';
-import type { FuenteMenu } from '../../aplicacion/puertos';
-import { filtrarPorPermisos, leerItemsMenu, type GrupoMenu, type ItemMenu } from '../../dominio/menu/menu';
+import type { FuenteMenu } from '../../aplicacion/interfaces/fuente-menu';
+import { filtrarPorPermisos, leerItemsMenu } from '../../dominio/menu/menu';
+import type { GrupoMenu } from '../../dominio/menu/interfaces/grupo-menu';
+import type { ItemMenu } from '../../dominio/menu/interfaces/item-menu';
 import { obtenerManifiesto } from '../cargador-micros/cargador-micros';
 
 // Adaptador HTTP del puerto FuenteMenu: mfes.json + el menu.json de cada micro permitido.

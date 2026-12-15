@@ -1,5 +1,5 @@
 @if (permitido() === false) {
-  <p class="alert" role="alert">No tienes acceso al módulo «{{ micro() }}» o no existe.</p>
+  <p class="alert" role="alert">No tienes acceso al módulo «{{ modulo() }}» o no existe.</p>
 } @else {
   @if (cargando() || permitido() === undefined) {
     <p class="loading" role="status">Cargando…</p>

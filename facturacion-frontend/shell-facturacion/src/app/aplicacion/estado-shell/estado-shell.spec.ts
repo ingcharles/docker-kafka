@@ -2,9 +2,10 @@ import { TestBed } from '@angular/core/testing';
 import {
   AlmacenTokenEnMemoria, ClienteAutenticacionEnMemoria, CONFIGURACION_DE_PRUEBA, crearToken, FuenteMenuEnMemoria, FuenteTokenEmpresaEnMemoria,
 } from '../dobles-en-memoria';
-import type { TokenEmpresa } from '../../dominio/sesion/sesion';
+import type { TokenEmpresa } from '../../dominio/sesion/interfaces/token-empresa';
 import { EstadoShell } from './estado-shell';
-import { ALMACEN_TOKEN, CLIENTE_AUTENTICACION, CONFIGURACION_SHELL, FUENTE_MENU, FUENTE_TOKEN_EMPRESA, type FuenteTokenEmpresa } from '../puertos';
+import { ALMACEN_TOKEN, CLIENTE_AUTENTICACION, CONFIGURACION_SHELL, FUENTE_MENU, FUENTE_TOKEN_EMPRESA } from '../puertos';
+import type { FuenteTokenEmpresa } from '../interfaces/fuente-token-empresa';
 
 const TOKEN = crearToken({ sub: 'ana' });
 const GRUPOS = [{ nombre: 'ventas', etiqueta: 'Ventas', items: [] }];

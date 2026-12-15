@@ -1,14 +1,10 @@
 import type { ValidationErrors } from '@angular/forms';
+import type { ErrorConMensaje } from './interfaces/error-con-mensaje';
 
 export const MENSAJE_OBLIGATORIO = 'Este campo es obligatorio.';
 export const MENSAJE_CORREO = 'Escribe un correo válido.';
 export const MENSAJE_FORMATO = 'El formato no es válido.';
 export const MENSAJE_INVALIDO = 'El valor no es válido.';
-
-/** Un validador propio puede informar su texto con `{ clave: { mensaje: '...' } }`; es el que se muestra tal cual. */
-interface ErrorConMensaje {
-  mensaje: string;
-}
 
 function tieneMensaje(error: unknown): error is ErrorConMensaje {
   return typeof error === 'object' && error !== null && typeof (error as ErrorConMensaje).mensaje === 'string';

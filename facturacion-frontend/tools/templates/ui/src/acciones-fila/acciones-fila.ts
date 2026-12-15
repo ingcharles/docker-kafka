@@ -1,7 +1,7 @@
 import { Component, ElementRef, HostListener, computed, inject, input, signal } from '@angular/core';
 import { generarSufijo } from '../identificador/identificador';
 import { Icono } from '../icono/icono';
-import type { AccionTabla } from './accion';
+import type { AccionTabla } from './interfaces/accion-tabla';
 import { repartirAcciones } from './reparto';
 
 const SEPARACION_MENU_PX = 4;

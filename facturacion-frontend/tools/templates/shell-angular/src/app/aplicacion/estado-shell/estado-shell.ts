@@ -1,6 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
-import type { GrupoMenu } from '../../dominio/menu/menu';
-import type { Sesion } from '../../dominio/sesion/sesion';
+import type { GrupoMenu } from '../../dominio/menu/interfaces/grupo-menu';
+import type { Sesion } from '../../dominio/sesion/interfaces/sesion';
 import { FUENTE_MENU } from '../puertos';
 import { ServicioSesion } from '../servicio-sesion/servicio-sesion';
 

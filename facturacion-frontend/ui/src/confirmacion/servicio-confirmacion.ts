@@ -1,17 +1,6 @@
 import { Injectable, signal } from '@angular/core';
-
-export interface OpcionesConfirmacion {
-  mensaje: string;
-  titulo?: string;
-  etiquetaConfirmar?: string;
-  etiquetaCancelar?: string;
-  /** Acción destructiva (revocar, borrar, salir): el botón de confirmar se pinta de alerta y el foco queda en cancelar. */
-  peligro?: boolean;
-}
-
-export interface SolicitudConfirmacion extends Required<OpcionesConfirmacion> {
-  resolver: (aceptado: boolean) => void;
-}
+import type { OpcionesConfirmacion } from './interfaces/opciones-confirmacion';
+import type { SolicitudConfirmacion } from './interfaces/solicitud-confirmacion';
 
 const TITULO_POR_DEFECTO = 'Confirmar';
 const ETIQUETA_CONFIRMAR_POR_DEFECTO = 'Aceptar';

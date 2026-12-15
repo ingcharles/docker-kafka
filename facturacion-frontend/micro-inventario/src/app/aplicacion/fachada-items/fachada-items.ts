@@ -1,9 +1,13 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { obtenerMensajeDeError, recorrerPaginas } from '@facturacion-frontend/comun';
 import { FachadaListadoPaginado } from '@facturacion-frontend/ui';
-import type { Categoria } from '../../dominio/categoria/categoria';
-import { type CambiosItem, type DatosItem, type FiltrosItems, type Item, validarCambiosItem, validarItem } from '../../dominio/item/item';
-import type { TarifaImpuesto } from '../../dominio/tarifa/tarifa';
+import type { Categoria } from '../../dominio/categoria/interfaces/categoria';
+import { validarCambiosItem, validarItem } from '../../dominio/item/item';
+import type { CambiosItem } from '../../dominio/item/interfaces/cambios-item';
+import type { DatosItem } from '../../dominio/item/interfaces/datos-item';
+import type { FiltrosItems } from '../../dominio/item/interfaces/filtros-items';
+import type { Item } from '../../dominio/item/interfaces/item';
+import type { TarifaImpuesto } from '../../dominio/tarifa/interfaces/tarifa-impuesto';
 import { EstadoAcciones } from '../estado-acciones/estado-acciones';
 import { CATALOGO_TARIFAS, EMPRESA_ACTIVA, ESCRITURA_ITEMS, LECTURA_CATEGORIAS, LECTURA_ITEMS } from '../puertos';
 

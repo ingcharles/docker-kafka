@@ -2,8 +2,12 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { armarParametros, type ConsultaPagina, type Pagina } from '@facturacion-frontend/comun';
 import { firstValueFrom } from 'rxjs';
-import type { EscrituraItems, LecturaItems } from '../../aplicacion/puertos';
-import type { CambiosItem, DatosItem, FiltrosItems, Item } from '../../dominio/item/item';
+import type { EscrituraItems } from '../../aplicacion/interfaces/escritura-items';
+import type { LecturaItems } from '../../aplicacion/interfaces/lectura-items';
+import type { CambiosItem } from '../../dominio/item/interfaces/cambios-item';
+import type { DatosItem } from '../../dominio/item/interfaces/datos-item';
+import type { FiltrosItems } from '../../dominio/item/interfaces/filtros-items';
+import type { Item } from '../../dominio/item/interfaces/item';
 import { obtenerConfiguracion } from '../configuracion/configuracion';
 
 const RECURSO = 'items';

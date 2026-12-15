@@ -1,4 +1,4 @@
-import type { ConfiguracionShell } from '../../aplicacion/puertos';
+import type { ConfiguracionShell } from '../../aplicacion/interfaces/configuracion-shell';
 
 // Configuración en tiempo de ejecución (factor III): la misma compilación sirve para todos los ambientes.
 // En el contenedor, /config.json se genera desde variables de entorno al arrancar (despliegue/40-configuracion.sh).

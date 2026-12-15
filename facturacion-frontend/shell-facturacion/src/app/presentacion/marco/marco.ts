@@ -8,9 +8,11 @@ import { EstadoShell } from '../../aplicacion/estado-shell/estado-shell';
 import { CONFIGURACION_SHELL } from '../../aplicacion/puertos';
 import { ServicioSesion } from '../../aplicacion/servicio-sesion/servicio-sesion';
 import { obtenerRutaInicial } from '../../dominio/menu/menu';
-import { normalizarNombreUsuario, obtenerInicial, type Sesion } from '../../dominio/sesion/sesion';
+import { normalizarNombreUsuario, obtenerInicial } from '../../dominio/sesion/sesion';
+import type { Sesion } from '../../dominio/sesion/interfaces/sesion';
 import { iniciarPuente } from '../../infraestructura/puente-micros/puente-micros';
-import { alternarTema, obtenerTemaActual, type Tema } from '../../infraestructura/tema/tema';
+import { alternarTema, obtenerTemaActual } from '../../infraestructura/tema/tema';
+import type { Tema } from '../../infraestructura/tema/tipos/tema';
 import { MigasPan } from '../migas-pan/migas-pan';
 
 // Marco de la aplicación: barra superior, menú lateral (deslizable en móvil) y el contenido del micro.

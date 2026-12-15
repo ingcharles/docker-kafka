@@ -3,7 +3,8 @@ export { crearErrorApi, ErrorApi, ESTADO_SIN_CONEXION, ESTADO_NO_AUTORIZADO, obt
 export { crearTraceparent } from './trazas';
 export { puede, PERMISO_TOTAL } from './permisos';
 export { convertirAElementosCatalogo, obtenerTextoCatalogo } from './catalogo';
-export type { ElementoCatalogo, FilaCatalogo } from './catalogo';
+export type { ElementoCatalogo } from './interfaces/elemento-catalogo';
+export type { FilaCatalogo } from './tipos/fila-catalogo';
 export {
   DECIMALES_DINERO,
   formatearDinero,
@@ -27,7 +28,11 @@ export {
   recorrerPaginas,
   resumirPagina,
 } from './paginacion';
-export type { ColumnaCsv, ConsultaPagina, ObtenerPagina, OpcionesRecorrido, Pagina } from './paginacion';
+export type { ColumnaCsv } from './interfaces/columna-csv';
+export type { ConsultaPagina } from './interfaces/consulta-pagina';
+export type { ObtenerPagina } from './tipos/obtener-pagina';
+export type { OpcionesRecorrido } from './interfaces/opciones-recorrido';
+export type { Pagina } from './interfaces/pagina';
 export {
   CARACTERES_ESPECIALES,
   esPrevisible,
@@ -36,7 +41,9 @@ export {
   LONGITUD_MINIMA_CONTRASENA,
   LONGITUD_RECOMENDADA_CONTRASENA,
 } from './fortaleza-contrasena';
-export type { FortalezaContrasena, NivelFortaleza, RequisitoContrasena } from './fortaleza-contrasena';
+export type { FortalezaContrasena } from './interfaces/fortaleza-contrasena';
+export type { NivelFortaleza } from './tipos/nivel-fortaleza';
+export type { RequisitoContrasena } from './interfaces/requisito-contrasena';
 export {
   armarErrorLongitud,
   ERROR_CONSUMIDOR_FINAL,

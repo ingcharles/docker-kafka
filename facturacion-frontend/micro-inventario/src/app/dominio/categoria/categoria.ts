@@ -1,33 +1,11 @@
 // Categoría de ítems y sus reglas. Dominio puro.
-import type { TipoItem } from '../item/item';
+import type { TipoItem } from '../item/tipos/tipo-item';
+import type { TipoCategoria } from './tipos/tipo-categoria';
+import type { Categoria } from './interfaces/categoria';
+import type { DatosCategoria } from './interfaces/datos-categoria';
 
 export const TIPOS_CATEGORIA = ['PRODUCTO', 'SERVICIO', 'AMBOS'] as const;
-export type TipoCategoria = (typeof TIPOS_CATEGORIA)[number];
-
 export const ERROR_NOMBRE_CATEGORIA = 'Escribe el nombre de la categoría.';
-
-export interface Categoria {
-  readonly id: string;
-  readonly nombre: string;
-  readonly tipo: TipoCategoria;
-  readonly descripcion: string | null;
-  readonly activa: boolean;
-  readonly creadoEn: string;
-}
-
-/** Toda categoría nueva empieza activa: la API recibe el estado solo al actualizar. */
-export interface DatosCategoria {
-  readonly nombre: string;
-  readonly tipo: TipoCategoria;
-  readonly descripcion: string;
-  readonly activa: boolean;
-}
-
-export interface FiltrosCategorias {
-  readonly q?: string;
-  readonly tipo?: TipoCategoria;
-  readonly activa?: boolean;
-}
 
 const NOMBRES_TIPO: Record<TipoCategoria, string> = { PRODUCTO: 'Productos', SERVICIO: 'Servicios', AMBOS: 'Productos y servicios' };
 

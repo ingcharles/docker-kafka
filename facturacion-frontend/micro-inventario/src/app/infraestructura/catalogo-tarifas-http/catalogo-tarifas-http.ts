@@ -2,19 +2,12 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { armarParametros, recorrerPaginas, type Pagina } from '@facturacion-frontend/comun';
 import { firstValueFrom } from 'rxjs';
-import type { CatalogoTarifas } from '../../aplicacion/puertos';
-import type { TarifaImpuesto } from '../../dominio/tarifa/tarifa';
+import type { CatalogoTarifas } from '../../aplicacion/interfaces/catalogo-tarifas';
+import type { TarifaImpuesto } from '../../dominio/tarifa/interfaces/tarifa-impuesto';
 import { obtenerConfiguracion } from '../configuracion/configuracion';
+import type { FilaTarifa } from './interfaces/fila-tarifa';
 
 const CATALOGO = 'tarifa_impuesto';
-
-/** Fila del catálogo tal como la devuelve la API: columnas con el nombre de la tabla. */
-interface FilaTarifa {
-  readonly impuesto_codigo: string;
-  readonly codigo_porcentaje: string;
-  readonly descripcion: string;
-  readonly tarifa: number;
-}
 
 // Adaptador HTTP del catálogo de tarifas (comprobantes-service). Solo las vigentes hoy; la API pagina de 200 en 200.
 @Injectable()

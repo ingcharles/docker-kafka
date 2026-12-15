@@ -2,8 +2,12 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { armarParametros, type ConsultaPagina, type Pagina } from '@facturacion-frontend/comun';
 import { firstValueFrom } from 'rxjs';
-import type { RepositorioMenu } from '../../aplicacion/puertos';
-import type { DatosModulo, DatosOpcion, FiltroModulos, ModuloMenu, OpcionMenu } from '../../dominio/plataforma/plataforma';
+import type { RepositorioMenu } from '../../aplicacion/interfaces/repositorio-menu';
+import type { DatosModulo } from '../../dominio/plataforma/interfaces/datos-modulo';
+import type { DatosOpcion } from '../../dominio/plataforma/interfaces/datos-opcion';
+import type { FiltroModulos } from '../../dominio/plataforma/interfaces/filtro-modulos';
+import type { ModuloMenu } from '../../dominio/plataforma/interfaces/modulo-menu';
+import type { OpcionMenu } from '../../dominio/plataforma/interfaces/opcion-menu';
 import { obtenerConfiguracion } from '../configuracion/configuracion';
 
 // Adaptador HTTP del puerto RepositorioMenu. Token, trazas y errores los ponen los interceptores.

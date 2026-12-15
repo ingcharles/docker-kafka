@@ -1,7 +1,8 @@
 // Dobles en memoria de los puertos, SOLO para pruebas (no los importa la app). Cumplen el mismo contrato.
 import { crearErrorApi } from '@__PROJECT__/comun';
-import type { Registro } from '../dominio/registro/registro';
-import type { RepositorioRegistros, Shell } from './puertos';
+import type { Registro } from '../dominio/registro/interfaces/registro';
+import type { RepositorioRegistros } from './interfaces/repositorio-registros';
+import type { Shell } from './interfaces/shell';
 
 export class RepositorioRegistrosEnMemoria implements RepositorioRegistros {
   private siguienteId = 1;

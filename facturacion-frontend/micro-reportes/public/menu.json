@@ -1,5 +1,0 @@
-{
-  "items": [
-    { "label": "Reportes", "path": "consulta", "permission": "reportes:read" }
-  ]
-}

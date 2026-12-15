@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { ErrorApi } from '@facturacion-frontend/comun';
-import type { Categoria } from '../../dominio/categoria/categoria';
-import { ERROR_PRECIO, type DatosItem } from '../../dominio/item/item';
+import type { Categoria } from '../../dominio/categoria/interfaces/categoria';
+import { ERROR_PRECIO } from '../../dominio/item/item';
+import type { DatosItem } from '../../dominio/item/interfaces/datos-item';
 import {
   CategoriasEnMemoria, EmpresaActivaEnMemoria, ItemsEnMemoria, ShellEnMemoria, TarifasEnMemoria, crearItem,
 } from '../dobles-en-memoria';

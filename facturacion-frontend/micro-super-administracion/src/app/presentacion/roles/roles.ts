@@ -2,7 +2,8 @@ import { Component, type OnInit, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Boton, Selector, ServicioConfirmacion, TablaPaginada, type AccionTabla, type ColumnaTabla, type OpcionSelector } from '@facturacion-frontend/ui';
 import { FachadaRoles } from '../../aplicacion/fachada-roles/fachada-roles';
-import type { PermisoDeRol, Rol } from '../../dominio/plataforma/plataforma';
+import type { PermisoDeRol } from '../../dominio/plataforma/interfaces/permiso-de-rol';
+import type { Rol } from '../../dominio/plataforma/interfaces/rol';
 
 const TODOS = '';
 const SI = 'si';

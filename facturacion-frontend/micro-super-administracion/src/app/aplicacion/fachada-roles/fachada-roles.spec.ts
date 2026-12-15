@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { Rol } from '../../dominio/plataforma/plataforma';
+import type { Rol } from '../../dominio/plataforma/interfaces/rol';
 import { RepositorioRolesEnMemoria, ShellEnMemoria } from '../dobles-en-memoria';
 import { REPOSITORIO_ROLES, SHELL } from '../puertos';
 import { AVISO_PERMISO_ASIGNADO, AVISO_PERMISO_QUITADO, FachadaRoles } from './fachada-roles';

@@ -5,14 +5,15 @@ import {
   Boton, CampoTexto, obligatorio, Selector, TablaPaginada, ValidarEnvio, type ColumnaTabla, type OpcionSelector,
 } from '@facturacion-frontend/ui';
 import { FachadaKardex } from '../../aplicacion/fachada-kardex/fachada-kardex';
-import type { Item } from '../../dominio/item/item';
-import { TIPOS_MOVIMIENTO, obtenerNombreMovimiento, type MovimientoKardex, type TipoMovimiento } from '../../dominio/kardex/kardex';
+import type { Item } from '../../dominio/item/interfaces/item';
+import { TIPOS_MOVIMIENTO, obtenerNombreMovimiento } from '../../dominio/kardex/kardex';
+import type { MovimientoKardex } from '../../dominio/kardex/interfaces/movimiento-kardex';
+import type { TipoMovimiento } from '../../dominio/kardex/tipos/tipo-movimiento';
+import type { Formulario } from './tipos/formulario';
 
 const TODOS = '';
 const SUMA = 'suma';
 const RESTA = 'resta';
-
-type Formulario = 'entrada' | 'ajuste' | null;
 
 // Kárdex de un producto: movimientos (costo promedio ponderado) y registro de entradas y ajustes.
 @Component({

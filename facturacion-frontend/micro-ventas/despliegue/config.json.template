@@ -1,0 +1,8 @@
+{
+  "apiUrl": "${API_URL}",
+  "apiEmpresasUrl": "${API_EMPRESAS_URL}",
+  "apiInventarioUrl": "${API_INVENTARIO_URL}",
+  "apiSagasUrl": "${API_SAGAS_URL}",
+  "apiSriUrl": "${API_SRI_URL}",
+  "apiNotificacionesUrl": "${API_NOTIFICACIONES_URL}"
+}

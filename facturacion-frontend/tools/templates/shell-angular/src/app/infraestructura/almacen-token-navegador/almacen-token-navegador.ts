@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import type { AlmacenToken } from '../../aplicacion/puertos';
+import type { AlmacenToken } from '../../aplicacion/interfaces/almacen-token';
 
 const CLAVE = 'mfe-token';
 

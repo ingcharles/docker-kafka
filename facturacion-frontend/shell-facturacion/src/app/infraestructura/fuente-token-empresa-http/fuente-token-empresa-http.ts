@@ -1,7 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { crearErrorApi, crearTraceparent, ESTADO_SIN_CONEXION } from '@facturacion-frontend/comun';
-import { CONFIGURACION_SHELL, ErrorAutenticacion, type FuenteTokenEmpresa } from '../../aplicacion/puertos';
-import type { TokenEmpresa } from '../../dominio/sesion/sesion';
+import { CONFIGURACION_SHELL, ErrorAutenticacion } from '../../aplicacion/puertos';
+import type { FuenteTokenEmpresa } from '../../aplicacion/interfaces/fuente-token-empresa';
+import type { TokenEmpresa } from '../../dominio/sesion/interfaces/token-empresa';
 
 const RUTA_POR_DEFECTO = '/identidad/api/v1/usuarios/me/empresas/{ruc}/token';
 const ESTADOS_SESION_INVALIDA = [401];

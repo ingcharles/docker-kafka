@@ -1,0 +1,14 @@
+@switch (modulo()) {
+  @case ('configuracion-empresa') {
+    <micro-configuracion-empresa-raiz [path]="path()" />
+  }
+  @case ('plantillas-correo') {
+    <micro-plantillas-correo-raiz [path]="path()" />
+  }
+  @case ('administracion-accesos') {
+    <micro-administracion-accesos-raiz [path]="path()" />
+  }
+  @case ('cuenta-usuario') {
+    <micro-cuenta-usuario-raiz [path]="path()" />
+  }
+}

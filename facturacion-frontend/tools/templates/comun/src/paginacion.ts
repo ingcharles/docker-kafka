@@ -1,3 +1,8 @@
+import type { Pagina } from './interfaces/pagina';
+import type { ConsultaPagina } from './interfaces/consulta-pagina';
+import type { ObtenerPagina } from './tipos/obtener-pagina';
+import type { OpcionesRecorrido } from './interfaces/opciones-recorrido';
+import type { ColumnaCsv } from './interfaces/columna-csv';
 // Paginación común de todos los listados y exportaciones: la API responde siempre { items, page, limit, total, totalPages }
 // (el total va en el cuerpo, nunca en cabeceras) y el servidor corta la página en la base de datos.
 
@@ -9,35 +14,6 @@ const SEPARADOR_CSV = ',';
 const COMILLAS_CSV = '"';
 const SALTO_CSV = '\r\n';
 const MARCA_UTF8 = '﻿';
-
-export interface Pagina<T> {
-  items: T[];
-  page: number;
-  limit: number;
-  total: number;
-  totalPages: number;
-}
-
-export interface ConsultaPagina {
-  page: number;
-  limit: number;
-  /** Criterios como los entiende la API: `campo,asc` o `campo,desc`, separados por `;`. */
-  sort?: string;
-}
-
-export type ObtenerPagina<T> = (consulta: ConsultaPagina) => Promise<Pagina<T>>;
-
-export interface OpcionesRecorrido {
-  sort?: string;
-  /** Se llama después de bajar cada página con lo acumulado y el total. */
-  alProgresar?: (descargados: number, total: number) => void;
-  senal?: AbortSignal;
-}
-
-export interface ColumnaCsv<T> {
-  titulo: string;
-  valor: (fila: T) => unknown;
-}
 
 /** Deja la consulta dentro de lo que la API acepta (página ≥ 0, límite entre 1 y 200). */
 export function normalizarConsulta(consulta: Partial<ConsultaPagina>): ConsultaPagina {

@@ -1,6 +1,8 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { FachadaListadoPaginado } from '@facturacion-frontend/ui';
-import type { FiltroPermisosDeRol, PermisoDeRol, Rol } from '../../dominio/plataforma/plataforma';
+import type { FiltroPermisosDeRol } from '../../dominio/plataforma/interfaces/filtro-permisos-de-rol';
+import type { PermisoDeRol } from '../../dominio/plataforma/interfaces/permiso-de-rol';
+import type { Rol } from '../../dominio/plataforma/interfaces/rol';
 import { EstadoAcciones } from '../estado-acciones/estado-acciones';
 import { REPOSITORIO_ROLES } from '../puertos';
 

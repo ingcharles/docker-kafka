@@ -1,7 +1,10 @@
 import { crearErrorApi, crearTraceparent, ESTADO_SIN_CONEXION } from '@facturacion-frontend/comun';
-import { ErrorAutenticacion, type ClienteAutenticacion, type ConfiguracionShell } from '../../aplicacion/puertos';
+import { ErrorAutenticacion } from '../../aplicacion/puertos';
+import type { ClienteAutenticacion } from '../../aplicacion/interfaces/cliente-autenticacion';
+import type { ConfiguracionShell } from '../../aplicacion/interfaces/configuracion-shell';
 import { decodificarJwt } from '../../dominio/jwt/jwt';
-import type { EmpresaSesion, PerfilRemoto } from '../../dominio/sesion/sesion';
+import type { EmpresaSesion } from '../../dominio/sesion/interfaces/empresa-sesion';
+import type { PerfilRemoto } from '../../dominio/sesion/interfaces/perfil-remoto';
 
 const ESTADOS_CREDENCIALES_RECHAZADAS = [400, 401, 403];
 const ESTADOS_SESION_INVALIDA = [401, 403];

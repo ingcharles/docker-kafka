@@ -1,18 +1,5 @@
-// Paleta derivada de un solo color de marca (por ejemplo, el de la empresa guardado en la base).
-// Del color se calculan el fondo suave, el texto que va encima (contraste AA) y la versión del tema oscuro.
-export interface TonosMarca {
-  marca: string;
-  contraste: string;
-  suave: string;
-}
-
-export interface PaletaMarca {
-  claro: TonosMarca;
-  oscuro: TonosMarca;
-}
-
-type Rgb = readonly [number, number, number];
-
+import type { PaletaMarca } from './interfaces/paleta-marca';
+import type { Rgb } from './tipos/rgb';
 const COLOR_HEXADECIMAL = /^#?([0-9a-f]{6})$/i;
 const BLANCO: Rgb = [255, 255, 255];
 const NEGRO: Rgb = [0, 0, 0];

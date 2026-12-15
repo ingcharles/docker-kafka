@@ -1,5 +1,6 @@
 import { Component, computed, input } from '@angular/core';
-import { ICONOS, ICONO_POR_DEFECTO, type NombreIcono } from './iconos';
+import { ICONOS, ICONO_POR_DEFECTO } from './iconos';
+import type { NombreIcono } from './tipos/nombre-icono';
 
 /** Icono decorativo (el texto accesible lo pone el botón que lo contiene). Hereda el color del texto. */
 @Component({

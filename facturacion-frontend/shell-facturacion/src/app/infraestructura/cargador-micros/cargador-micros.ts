@@ -1,22 +1,15 @@
 import { loadRemoteModule } from '@angular-architects/native-federation';
+import type { EntradaMicro } from './interfaces/entrada-micro';
+import type { Manifiesto } from './tipos/manifiesto';
 
-// Carga de micros en tiempo de ejecución a partir de /mfes.json.
-// Los nombres de campo del manifiesto (label, tag, script…) son el contrato público con los micros.
-export interface EntradaMicro {
-  label: string;
-  tag: string;
-  /** Script del micro (Web Component suelto, sin compartir Angular). Se usa si no hay `remoteEntry`. */
-  script?: string;
-  /** remoteEntry.json de Native Federation: el micro comparte Angular con el shell y expone `./bootstrap`. */
-  remoteEntry?: string;
-  style?: string;
-  /** URL del menu.json que publica el micro. */
-  menu?: string;
-  /** Permiso para ver el módulo (p. ej. "ventas:access"). */
-  permission?: string;
+/** Nombre (clave de mfes.json) del micro que atiende a un módulo del menú; `undefined` si ningún micro lo declara. */
+export function buscarMicroDelModulo(manifiesto: Manifiesto, modulo: string): string | undefined {
+  const declarado = Object.entries(manifiesto).find(([, entrada]) => entrada.modulos?.includes(modulo));
+  if (declarado) {
+    return declarado[0];
+  }
+  return modulo in manifiesto && manifiesto[modulo]?.modulos === undefined ? modulo : undefined;
 }
-
-export type Manifiesto = Record<string, EntradaMicro>;
 
 const RUTA_MANIFIESTO = '/mfes.json';
 let promesaManifiesto: Promise<Manifiesto> | undefined;

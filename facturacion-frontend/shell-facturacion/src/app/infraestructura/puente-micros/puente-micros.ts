@@ -1,24 +1,7 @@
-// Puente shell ↔ micros por eventos del navegador: los micros no dependen del framework del shell.
-// Los nombres de los eventos son el contrato público (references/contrato.md):
-//   mfe:token-request        { respond(token) }        el micro pide el token (solo el shell lo guarda)
-//   mfe:company-request      { respond({ ruc, token } | null) }  el micro pide la empresa activa y su token para operarla
-//   mfe:permissions-request  { respond(permisos) }     el micro pide los permisos para ocultar acciones
-//   mfe:navigate             { mfe, path }             el micro pide ir a /<mfe>/<path>
-//   mfe:unauthorized                                   la API respondió 401 al micro: cerrar sesión
-//   mfe:profile-updated       { nombre }                 el micro de la cuenta cambió el nombre del usuario: el shell lo muestra
-export interface ManejadoresPuente {
-  obtenerToken(): string | null;
-  obtenerPermisos(): readonly string[];
-  obtenerEmpresa(): Promise<{ ruc: string; token: string } | null>;
-  navegar(micro: string, ruta: string): void;
-  cerrarSesion(): void;
-  actualizarNombreUsuario(nombre: unknown): void;
-}
-
+import type { ManejadoresPuente } from './interfaces/manejadores-puente';
+import type { Respuesta } from './tipos/respuesta';
 const NOMBRE_VALIDO = /^[\w-]+$/;
 const RUTA_VALIDA = /^([\w-]+(\/[\w-]+)*)?$/;
-
-type Respuesta<T> = CustomEvent<{ respond?: (valor: T) => void }>;
 
 export function iniciarPuente(manejadores: ManejadoresPuente): () => void {
   const alPedirToken = (e: Event): void => {

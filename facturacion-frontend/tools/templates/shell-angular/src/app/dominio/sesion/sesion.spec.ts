@@ -1,4 +1,5 @@
-import { obtenerInicial, resolverPermisos, type PerfilRemoto } from './sesion';
+import { obtenerInicial, resolverPermisos } from './sesion';
+import type { PerfilRemoto } from './interfaces/perfil-remoto';
 
 const usuario = { nombre: 'ana' };
 

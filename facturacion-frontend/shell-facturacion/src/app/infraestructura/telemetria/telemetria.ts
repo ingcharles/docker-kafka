@@ -1,4 +1,4 @@
-import type { ConfiguracionTelemetria } from '../../aplicacion/puertos';
+import type { ConfiguracionTelemetria } from '../../aplicacion/interfaces/configuracion-telemetria';
 
 // Telemetría del navegador (factor XIV) con Grafana Faro → Alloy → Loki/Tempo.
 // - Solo se activa si config.json trae telemetria.url; el SDK se descarga aparte (import dinámico).

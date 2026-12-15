@@ -1,11 +1,22 @@
 // Dobles en memoria de los puertos, SOLO para pruebas (no los importa la app). Cumplen el mismo contrato:
 // cortan por página y límite como lo hace el servidor.
 import { crearErrorApi, type ConsultaPagina, type Pagina } from '@facturacion-frontend/comun';
-import type { ColumnaCatalogo, FilaCatalogo, FiltroFilasCatalogo } from '../dominio/catalogos/catalogos';
-import type {
-  DatosModulo, DatosOpcion, FiltroModulos, FiltroPermisosDeRol, ModuloMenu, OpcionMenu, Permiso, PermisoDeRol, Rol,
-} from '../dominio/plataforma/plataforma';
-import type { RepositorioCatalogosSri, RepositorioMenu, RepositorioRoles, Shell } from './puertos';
+import type { ColumnaCatalogo } from '../dominio/catalogos/interfaces/columna-catalogo';
+import type { FilaCatalogo } from '../dominio/catalogos/tipos/fila-catalogo';
+import type { FiltroFilasCatalogo } from '../dominio/catalogos/interfaces/filtro-filas-catalogo';
+import type { DatosModulo } from '../dominio/plataforma/interfaces/datos-modulo';
+import type { DatosOpcion } from '../dominio/plataforma/interfaces/datos-opcion';
+import type { FiltroModulos } from '../dominio/plataforma/interfaces/filtro-modulos';
+import type { FiltroPermisosDeRol } from '../dominio/plataforma/interfaces/filtro-permisos-de-rol';
+import type { ModuloMenu } from '../dominio/plataforma/interfaces/modulo-menu';
+import type { OpcionMenu } from '../dominio/plataforma/interfaces/opcion-menu';
+import type { Permiso } from '../dominio/plataforma/interfaces/permiso';
+import type { PermisoDeRol } from '../dominio/plataforma/interfaces/permiso-de-rol';
+import type { Rol } from '../dominio/plataforma/interfaces/rol';
+import type { RepositorioCatalogosSri } from './interfaces/repositorio-catalogos-sri';
+import type { RepositorioMenu } from './interfaces/repositorio-menu';
+import type { RepositorioRoles } from './interfaces/repositorio-roles';
+import type { Shell } from './interfaces/shell';
 
 const ESTADO_CONFLICTO = 409;
 const ESTADO_NO_ENCONTRADO = 404;

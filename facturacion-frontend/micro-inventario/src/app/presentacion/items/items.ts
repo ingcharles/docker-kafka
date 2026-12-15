@@ -8,9 +8,11 @@ import {
 import { FachadaItems } from '../../aplicacion/fachada-items/fachada-items';
 import { FachadaKardex } from '../../aplicacion/fachada-kardex/fachada-kardex';
 import { admiteTipo } from '../../dominio/categoria/categoria';
-import {
-  TIPOS_ITEM, esProducto, obtenerNombreTipoItem, tieneStockBajo, type CambiosItem, type FiltrosItems, type Item, type TipoItem,
-} from '../../dominio/item/item';
+import { TIPOS_ITEM, esProducto, obtenerNombreTipoItem, tieneStockBajo } from '../../dominio/item/item';
+import type { CambiosItem } from '../../dominio/item/interfaces/cambios-item';
+import type { FiltrosItems } from '../../dominio/item/interfaces/filtros-items';
+import type { Item } from '../../dominio/item/interfaces/item';
+import type { TipoItem } from '../../dominio/item/tipos/tipo-item';
 import { IMPUESTO_ICE, IMPUESTO_IRBPNR, IMPUESTO_IVA, describirCodigoIva, describirTarifa, filtrarPorImpuesto } from '../../dominio/tarifa/tarifa';
 import { Kardex } from '../kardex/kardex';
 

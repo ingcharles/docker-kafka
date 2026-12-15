@@ -1,7 +1,5 @@
-import {
-  ERROR_CANTIDAD_INICIAL, ERROR_CODIGO_PRINCIPAL, ERROR_COSTO_INICIAL, ERROR_DESCRIPCION, ERROR_ICE, ERROR_IRBPNR, ERROR_IVA, ERROR_PRECIO,
-  ERROR_STOCK_MINIMO, esProducto, obtenerNombreTipoItem, tieneStockBajo, validarCambiosItem, validarItem, type DatosItem,
-} from './item';
+import { ERROR_CANTIDAD_INICIAL, ERROR_CODIGO_PRINCIPAL, ERROR_COSTO_INICIAL, ERROR_DESCRIPCION, ERROR_ICE, ERROR_IRBPNR, ERROR_IVA, ERROR_PRECIO, ERROR_STOCK_MINIMO, esProducto, obtenerNombreTipoItem, tieneStockBajo, validarCambiosItem, validarItem } from './item';
+import type { DatosItem } from './interfaces/datos-item';
 
 const VALIDO: DatosItem = {
   tipo: 'PRODUCTO', codigoPrincipal: 'P-001', codigoAuxiliar: '', descripcion: 'Teclado', precioUnitario: 25.5, unidadMedida: 'UNIDAD',

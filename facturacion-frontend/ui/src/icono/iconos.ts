@@ -1,3 +1,4 @@
+import type { NombreIcono } from './tipos/nombre-icono';
 // Trazos SVG (caja 24x24, línea de 2 px) de los iconos de las acciones. Un icono nuevo se agrega aquí.
 export const ICONOS = {
   ver: ['M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z', 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'],
@@ -23,8 +24,6 @@ export const ICONOS = {
   punto: ['M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z'],
   mas: ['M12 4a1 1 0 1 0 0 2 1 1 0 0 0 0-2z', 'M12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2z', 'M12 18a1 1 0 1 0 0 2 1 1 0 0 0 0-2z'],
 } as const;
-
-export type NombreIcono = keyof typeof ICONOS;
 
 /** Icono de respaldo cuando el nombre no está en el catálogo. */
 export const ICONO_POR_DEFECTO: NombreIcono = 'punto';

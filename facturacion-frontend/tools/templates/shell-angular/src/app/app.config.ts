@@ -1,6 +1,7 @@
 import { type ApplicationConfig, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
-import { ALMACEN_TOKEN, CLIENTE_AUTENTICACION, CONFIGURACION_SHELL, FUENTE_MENU, type ConfiguracionShell } from './aplicacion/puertos';
+import { ALMACEN_TOKEN, CLIENTE_AUTENTICACION, CONFIGURACION_SHELL, FUENTE_MENU } from './aplicacion/puertos';
+import type { ConfiguracionShell } from './aplicacion/interfaces/configuracion-shell';
 import { AlmacenTokenNavegador } from './infraestructura/almacen-token-navegador/almacen-token-navegador';
 import { ClienteAutenticacionHttp } from './infraestructura/cliente-autenticacion-http/cliente-autenticacion-http';
 import { FuenteMenuHttp } from './infraestructura/fuente-menu-http/fuente-menu-http';

@@ -1,24 +1,8 @@
 // Menú del shell: módulos permitidos + submenú que publica cada micro (menu.json).
 import { puede } from '@__PROJECT__/comun';
-
-export interface ItemMenu {
-  etiqueta: string;
-  ruta: string;
-  permiso?: string;
-}
-
-export interface GrupoMenu {
-  nombre: string;
-  etiqueta: string;
-  items: ItemMenu[];
-}
-
-/** Forma de cada ítem en el menu.json del micro (contrato público, en inglés). */
-interface ItemCrudo {
-  label: string;
-  path: string;
-  permission?: unknown;
-}
+import type { ItemMenu } from './interfaces/item-menu';
+import type { GrupoMenu } from './interfaces/grupo-menu';
+import type { ItemCrudo } from './interfaces/item-crudo';
 
 const RUTA_VALIDA = /^[\w-]+(\/[\w-]+)*$/;
 const MAXIMO_ITEMS = 30;

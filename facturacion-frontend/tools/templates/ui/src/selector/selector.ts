@@ -1,11 +1,7 @@
 import { Component, computed, forwardRef, input, signal } from '@angular/core';
 import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
 import { PREFIJO_SELECTOR, armarIdentificador, generarSufijo } from '../identificador/identificador';
-
-export interface OpcionSelector {
-  valor: string;
-  texto: string;
-}
+import type { OpcionSelector } from './interfaces/opcion-selector';
 
 /**
  * Lista desplegable común con su etiqueta. Se usa con formularios reactivos como cualquier control

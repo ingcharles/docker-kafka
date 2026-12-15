@@ -2,8 +2,10 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { armarParametros, type ConsultaPagina, type Pagina } from '@facturacion-frontend/comun';
 import { firstValueFrom } from 'rxjs';
-import type { RepositorioRoles } from '../../aplicacion/puertos';
-import type { FiltroPermisosDeRol, PermisoDeRol, Rol } from '../../dominio/plataforma/plataforma';
+import type { RepositorioRoles } from '../../aplicacion/interfaces/repositorio-roles';
+import type { FiltroPermisosDeRol } from '../../dominio/plataforma/interfaces/filtro-permisos-de-rol';
+import type { PermisoDeRol } from '../../dominio/plataforma/interfaces/permiso-de-rol';
+import type { Rol } from '../../dominio/plataforma/interfaces/rol';
 import { obtenerConfiguracion } from '../configuracion/configuracion';
 
 // Adaptador HTTP del puerto RepositorioRoles. Token, trazas y errores los ponen los interceptores.

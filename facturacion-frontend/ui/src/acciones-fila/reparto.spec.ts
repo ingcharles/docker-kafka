@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { AccionTabla } from './accion';
+import type { AccionTabla } from './interfaces/accion-tabla';
 import { repartirAcciones } from './reparto';
 
 const accion = (etiqueta: string): AccionTabla<string> => ({ etiqueta, icono: 'ver', ejecutar: () => undefined });

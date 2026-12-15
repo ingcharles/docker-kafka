@@ -1,4 +1,5 @@
-import { IMPUESTO_ICE, IMPUESTO_IVA, describirCodigoIva, describirTarifa, filtrarPorImpuesto, type TarifaImpuesto } from './tarifa';
+import { IMPUESTO_ICE, IMPUESTO_IVA, describirCodigoIva, describirTarifa, filtrarPorImpuesto } from './tarifa';
+import type { TarifaImpuesto } from './interfaces/tarifa-impuesto';
 
 const TARIFAS: TarifaImpuesto[] = [
   { impuestoCodigo: '2', codigoPorcentaje: '0', descripcion: '0%', tarifa: 0 },

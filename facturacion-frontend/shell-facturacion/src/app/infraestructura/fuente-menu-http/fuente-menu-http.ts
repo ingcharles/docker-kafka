@@ -1,12 +1,19 @@
 import { Injectable, inject } from '@angular/core';
 import { crearTraceparent, puede } from '@facturacion-frontend/comun';
-import { ALMACEN_TOKEN, CONFIGURACION_SHELL, type AlmacenToken, type ConfiguracionShell, type FuenteMenu } from '../../aplicacion/puertos';
-import { filtrarPorPermisos, leerItemsMenu, leerModulosDeApi, type GrupoMenu, type ItemMenu, type ResultadoMenu } from '../../dominio/menu/menu';
-import { obtenerManifiesto, type Manifiesto } from '../cargador-micros/cargador-micros';
+import { ALMACEN_TOKEN, CONFIGURACION_SHELL } from '../../aplicacion/puertos';
+import type { AlmacenToken } from '../../aplicacion/interfaces/almacen-token';
+import type { ConfiguracionShell } from '../../aplicacion/interfaces/configuracion-shell';
+import type { FuenteMenu } from '../../aplicacion/interfaces/fuente-menu';
+import { filtrarPorPermisos, leerItemsMenu, leerModulosDeApi } from '../../dominio/menu/menu';
+import type { GrupoMenu } from '../../dominio/menu/interfaces/grupo-menu';
+import type { ItemMenu } from '../../dominio/menu/interfaces/item-menu';
+import type { ResultadoMenu } from '../../dominio/menu/interfaces/resultado-menu';
+import { buscarMicroDelModulo, obtenerManifiesto } from '../cargador-micros/cargador-micros';
+import type { Manifiesto } from '../cargador-micros/tipos/manifiesto';
 
 // Adaptador HTTP del puerto FuenteMenu. Con `rutaMenu` en la configuración, la estructura del menú (módulos, opciones,
 // etiquetas, iconos, orden) y los permisos efectivos salen de la API (tablas modulo, opcion_menu y permisos); mfes.json
-// solo dice dónde está el código de cada micro. Sin `rutaMenu`, el menú sale de mfes.json y del menu.json de cada micro.
+// solo dice dónde está el código de cada micro y qué módulos atiende. Sin `rutaMenu`, el menú sale de mfes.json y del menu.json de cada micro.
 // Solo se descarga el menú; el código del micro se descarga al abrirlo.
 @Injectable()
 export class FuenteMenuHttp implements FuenteMenu {
@@ -32,8 +39,8 @@ export class FuenteMenuHttp implements FuenteMenu {
     }
     const datos = (await respuesta.json()) as { permisos?: unknown };
     const permisos = Array.isArray(datos.permisos) ? datos.permisos.map(String) : [];
-    // Un módulo de la base sin micro desplegado no se muestra: no habría código que cargar.
-    const grupos = leerModulosDeApi(datos).filter((grupo) => grupo.nombre in manifiesto);
+    // Un módulo de la base que ningún micro atiende no se muestra: no habría código que cargar.
+    const grupos = leerModulosDeApi(datos).filter((grupo) => buscarMicroDelModulo(manifiesto, grupo.nombre) !== undefined);
     return { grupos, permisos };
   }
 

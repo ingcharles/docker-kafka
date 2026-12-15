@@ -2,20 +2,19 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { armarParametros, type ConsultaPagina, type Pagina } from '@facturacion-frontend/comun';
 import { firstValueFrom } from 'rxjs';
-import type { RepositorioCatalogosSri } from '../../aplicacion/puertos';
-import { COLUMNA_ACTIVO, type ColumnaCatalogo, type FilaCatalogo, type FiltroFilasCatalogo } from '../../dominio/catalogos/catalogos';
+import type { RepositorioCatalogosSri } from '../../aplicacion/interfaces/repositorio-catalogos-sri';
+import { COLUMNA_ACTIVO } from '../../dominio/catalogos/catalogos';
+import type { ColumnaCatalogo } from '../../dominio/catalogos/interfaces/columna-catalogo';
+import type { FilaCatalogo } from '../../dominio/catalogos/tipos/fila-catalogo';
+import type { FiltroFilasCatalogo } from '../../dominio/catalogos/interfaces/filtro-filas-catalogo';
 import { obtenerConfiguracion } from '../configuracion/configuracion';
 import { obtenerCredencialEmpresa } from '../puente-shell/puente-shell';
+import type { TokenPlataforma } from './interfaces/token-plataforma';
 
 export const MENSAJE_SIN_EMPRESA = 'Elige una empresa en la barra superior para consultar los catálogos.';
 const RUTA_TOKEN_PLATAFORMA = '/usuarios/me/token-plataforma';
 /** El token de plataforma se renueva un minuto antes de vencer. */
 const MARGEN_RENOVACION_MS = 60_000;
-
-interface TokenPlataforma {
-  token: string;
-  expiraEn: string;
-}
 
 // Adaptador HTTP del puerto RepositorioCatalogosSri. Leer usa el token de la empresa activa; escribir, el de plataforma.
 @Injectable()

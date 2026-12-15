@@ -1,16 +1,10 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { obtenerMensajeDeError } from '@facturacion-frontend/comun';
 import { FachadaListadoPaginado } from '@facturacion-frontend/ui';
-import {
-  COLUMNA_ACTIVO,
-  armarCuerpo,
-  buscarFaltantes,
-  describirNombre,
-  extraerClaves,
-  type ColumnaCatalogo,
-  type FilaCatalogo,
-  type FiltroFilasCatalogo,
-} from '../../dominio/catalogos/catalogos';
+import { COLUMNA_ACTIVO, armarCuerpo, buscarFaltantes, describirNombre, extraerClaves } from '../../dominio/catalogos/catalogos';
+import type { ColumnaCatalogo } from '../../dominio/catalogos/interfaces/columna-catalogo';
+import type { FilaCatalogo } from '../../dominio/catalogos/tipos/fila-catalogo';
+import type { FiltroFilasCatalogo } from '../../dominio/catalogos/interfaces/filtro-filas-catalogo';
 import { EstadoAcciones } from '../estado-acciones/estado-acciones';
 import { REPOSITORIO_CATALOGOS_SRI } from '../puertos';
 

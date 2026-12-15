@@ -1,6 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 import { FachadaListadoPaginado } from '@facturacion-frontend/ui';
-import { type Categoria, type DatosCategoria, type FiltrosCategorias, validarCategoria } from '../../dominio/categoria/categoria';
+import { validarCategoria } from '../../dominio/categoria/categoria';
+import type { Categoria } from '../../dominio/categoria/interfaces/categoria';
+import type { DatosCategoria } from '../../dominio/categoria/interfaces/datos-categoria';
+import type { FiltrosCategorias } from '../../dominio/categoria/interfaces/filtros-categorias';
 import { EstadoAcciones } from '../estado-acciones/estado-acciones';
 import { ESCRITURA_CATEGORIAS, LECTURA_CATEGORIAS } from '../puertos';
 

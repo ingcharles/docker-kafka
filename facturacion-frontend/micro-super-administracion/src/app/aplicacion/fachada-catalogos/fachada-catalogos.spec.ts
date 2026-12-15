@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import type { ColumnaCatalogo } from '../../dominio/catalogos/catalogos';
+import type { ColumnaCatalogo } from '../../dominio/catalogos/interfaces/columna-catalogo';
 import { RepositorioCatalogosSriEnMemoria, ShellEnMemoria } from '../dobles-en-memoria';
 import { REPOSITORIO_CATALOGOS_SRI, SHELL } from '../puertos';
 import {

@@ -9,9 +9,9 @@ Este documento describe lo que existe, cómo se conecta con el backend y lo que 
 | Carpeta | Qué es |
 |---|---|
 | `shell-facturacion/` (4200) | Sesión, menú, empresa activa, tema, migas, carga de los micros y entrega de credenciales |
-| `micro-<modulo>/` (4201–4210) | Un micro por contexto de negocio, desplegable por separado |
+| `micro-administracion/` (4201), `micro-inventario/` (4205), `micro-ventas/` (4206), `micro-super-administracion/` (4210) | Un micro por área de negocio, desplegable por separado; cada uno atiende los módulos del menú que declara `mfes.json` |
 | `comun/` | TypeScript sin framework: errores de API, `traceparent`, permisos, paginación, formato Ecuador (USD, fechas), validación de identificación, catálogos |
-| `ui/` | Componentes Angular comunes; cada app recibe una copia en `src/app/compartido/ui` (`npm run sincronizar-ui`, que no se versiona) |
+| `ui/` | Componentes Angular comunes, validación de formularios y núcleo de los micros (interceptores, manejador de errores, puente `mfe:*`); cada app recibe una copia en `src/app/compartido/ui` (`npm run sincronizar-ui`, que no se versiona) |
 | `tools/` | `mfe.mjs` (agregar micro, ejecutar scripts en todas las apps) y `dev.mjs` (levanta todo) |
 
 Versiones exactas (`.npmrc` con `save-exact=true`), `package-lock.json` versionado, Node `^24.15.0`.
@@ -20,18 +20,29 @@ Comandos: `npm run install:all`, `npm start`, `npm run lint`, `npm test` (cobert
 
 ## 2. Micros
 
-| Micro (puerto, ruta) | Pantallas | Servicios que usa (clave de `config.json`) | Permisos |
+Hay cuatro micros que agrupan once módulos del menú (`modulo.codigo` en la base). **Qué micro dibuja cada módulo está solo en `mfes.json` del shell** (`modulos`); la base de datos (`modulo`, `opcion_menu`, permisos) no guarda ningún micro, así que mover una pantalla de un micro a otro no toca la base ni los permisos de nadie. El menú y los permisos salen siempre de `GET /usuarios/me/menu`: un módulo que ningún micro declara no se muestra.
+
+| Micro (puerto) | Módulos del menú que atiende |
+|---|---|
+| `administracion` (4201) | `configuracion-empresa`, `plantillas-correo`, `administracion-accesos`, `cuenta-usuario` |
+| `inventario` (4205) | `inventario` |
+| `ventas` (4206) | `clientes`, `emision-comprobantes`, `consulta-comprobantes`, `reportes` |
+| `super-administracion` (4210) | `super-administracion` |
+
+En un micro con varios módulos cada módulo es un corte `src/app/<modulo>/` con sus cuatro capas, y `src/app/raiz` elige la raíz del módulo según el atributo `modulo` que le pasa el shell. Lo que sigue se organiza por módulo (la ruta es `/<modulo>/<pantalla>`).
+
+| Módulo (ruta) | Pantallas | Servicios que usa (clave de `config.json`) | Permisos |
 |---|---|---|---|
-| `cuenta-usuario` (4201, `/cuenta-usuario`) | Mis empresas (con razón social; salir de una), API-keys (crear, valor visible una vez, revocar), Mi perfil (datos y contraseña) | identidad (`apiUrl`) | `cuenta-usuario:read/write` |
-| `administracion-accesos` (4202, `/administracion-accesos`) | Usuarios y permisos (agregar, rol, alcance por establecimiento y punto, excepciones CONCEDER/DENEGAR) | identidad (`apiUrl`), firma-electronica (`apiEmpresasUrl`) | `administracion-accesos:read/write` |
-| `configuracion-empresa` (4203, `/configuracion-empresa`) | Datos de la empresa (incluye agente de retención y régimen RIMPE), Establecimientos y puntos de emisión, Certificado `.p12` y logo, color de la empresa | firma-electronica (`apiUrl`) | `configuracion-empresa:read/write` |
-| `plantillas-correo` (4204, `/plantillas-correo`) | Plantillas por tipo de comprobante (más la genérica), variables, vista previa, historial, restaurar la de por defecto | notificacion (`apiUrl`), comprobantes (`apiCatalogosUrl`) | `plantillas-correo:*` |
-| `inventario` (4205, `/inventario`) | Ítems y kárdex (alta, edición, entradas, ajustes, filtro por fechas), Categorías | inventario (`apiUrl`), comprobantes (`apiCatalogosUrl`) | `inventario:read/write` |
-| `emision-comprobantes` (4206, `/emision-comprobantes`) | Nueva factura: comprador buscado entre los clientes, líneas con cálculo idéntico al backend, pagos que cuadran al centavo, campos adicionales, leyendas de agente de retención y RIMPE, `Idempotency-Key` | comprobantes (`apiUrl`), firma-electronica (`apiEmpresasUrl`), inventario (`apiInventarioUrl`) | `emision-comprobantes:write` |
-| `consulta-comprobantes` (4207, `/consulta-comprobantes`) | Listado con filtros en la API, detalle con línea de tiempo (saga, envío al SRI, correo), descarga de RIDE y XML, reenviar correo, reintentar la saga, reabrir la consulta al SRI, registrar la anulación (ADMIN) | comprobantes (`apiUrl`), orquestador (`apiSagasUrl`), sri-conector (`apiSriUrl`), notificacion (`apiNotificacionesUrl`) | `consulta-comprobantes:read/write` |
-| `clientes` (4208, `/clientes`) | Listado con filtros, alta, edición (la identificación no cambia), activar o desactivar | comprobantes (`apiUrl`) | `clientes:read/write` |
-| `reportes` (4209, `/reportes`) | Una pantalla para los 12 reportes; cada reporte es una definición en `dominio/catalogo-reportes` (ruta, columnas, filtros) | comprobantes (`apiUrl`), inventario (`apiInventarioUrl`) | `reportes:read` |
-| `super-administracion` (4210, `/super-administracion`) | Solo para el super administrador de la plataforma: Catálogos del SRI (elegir un catálogo, ver sus filas, registrar, cambiar y dar de baja o reactivar; el formulario sale de `GET /catalogos/{catalogo}/columnas`), Roles y permisos (qué permisos da cada rol) y Menú y pantallas (CRUD de módulos y opciones, con icono) | identidad (`apiUrl`), comprobantes (`apiCatalogosUrl`) | `super-administracion:read/write` |
+| `cuenta-usuario` (`/cuenta-usuario`) | Mis empresas (con razón social; salir de una), API-keys (crear, valor visible una vez, revocar), Mi perfil (datos y contraseña) | identidad (`apiIdentidadUrl`) | `cuenta-usuario:read/write` |
+| `administracion-accesos` (`/administracion-accesos`) | Usuarios y permisos (agregar, rol, alcance por establecimiento y punto, excepciones CONCEDER/DENEGAR) | identidad (`apiIdentidadUrl`), firma-electronica (`apiEmpresasUrl`) | `administracion-accesos:read/write` |
+| `configuracion-empresa` (`/configuracion-empresa`) | Datos de la empresa (incluye agente de retención y régimen RIMPE), Establecimientos y puntos de emisión, Certificado `.p12` y logo, color de la empresa | firma-electronica (`apiEmpresasUrl`) | `configuracion-empresa:read/write` |
+| `plantillas-correo` (`/plantillas-correo`) | Plantillas por tipo de comprobante (más la genérica), variables, vista previa, historial, restaurar la de por defecto | notificacion (`apiNotificacionesUrl`), comprobantes (`apiCatalogosUrl`) | `plantillas-correo:*` |
+| `inventario` (`/inventario`) | Ítems y kárdex (alta, edición, entradas, ajustes, filtro por fechas), Categorías | inventario (`apiUrl`), comprobantes (`apiCatalogosUrl`) | `inventario:read/write` |
+| `emision-comprobantes` (`/emision-comprobantes`) | Nueva factura: comprador buscado entre los clientes, líneas con cálculo idéntico al backend, pagos que cuadran al centavo, campos adicionales, leyendas de agente de retención y RIMPE, `Idempotency-Key` | comprobantes (`apiUrl`), firma-electronica (`apiEmpresasUrl`), inventario (`apiInventarioUrl`) | `emision-comprobantes:write` |
+| `consulta-comprobantes` (`/consulta-comprobantes`) | Listado con filtros en la API, detalle con línea de tiempo (saga, envío al SRI, correo), descarga de RIDE y XML, reenviar correo, reintentar la saga, reabrir la consulta al SRI, registrar la anulación (ADMIN) | comprobantes (`apiUrl`), orquestador (`apiSagasUrl`), sri-conector (`apiSriUrl`), notificacion (`apiNotificacionesUrl`) | `consulta-comprobantes:read/write` |
+| `clientes` (`/clientes`) | Listado con filtros, alta, edición (la identificación no cambia), activar o desactivar | comprobantes (`apiUrl`) | `clientes:read/write` |
+| `reportes` (`/reportes`) | Una pantalla para los 12 reportes; cada reporte es una definición en `dominio/catalogo-reportes` (ruta, columnas, filtros) | comprobantes (`apiUrl`), inventario (`apiInventarioUrl`) | `reportes:read` |
+| `super-administracion` (`/super-administracion`) | Solo para el super administrador de la plataforma: Catálogos del SRI (elegir un catálogo, ver sus filas, registrar, cambiar y dar de baja o reactivar; el formulario sale de `GET /catalogos/{catalogo}/columnas`), Roles y permisos (qué permisos da cada rol) y Menú y pantallas (CRUD de módulos y opciones, con icono) | identidad (`apiUrl`), comprobantes (`apiCatalogosUrl`) | `super-administracion:read/write` |
 
 Reportes: comprobantes (`ventas`, `ventas-netas`, `ventas-por-cliente`, `ventas-por-item`, `ventas-por-forma-pago`, `ventas-por-establecimiento`, `impuestos`, `retenciones`, `observados`) e inventario (`valoracion`, `movimientos`, `salidas`). Rango máximo de 366 días.
 
@@ -40,9 +51,9 @@ Reportes: comprobantes (`ventas`, `ventas-netas`, `ventas-por-cliente`, `ventas-
 - **Sesión.** `POST /usuarios/login` devuelve el token de sesión, que vive solo en el shell. El perfil sale de `GET /usuarios/me` y las empresas (con rol y razón social) de `GET /usuarios/me/empresas`.
 - **Empresa activa.** Selector `<ui-selector>` en la barra superior («razón social (RUC)»), con los mismos estilos de los selectores de los micros. Al cambiarla el shell recalcula el menú y los permisos con el rol del usuario en esa empresa y vuelve a montar el micro abierto.
 - **Token de empresa.** `POST /usuarios/me/empresas/{ruc}/token` devuelve un JWT de 30 minutos con `ruc`, `rol`, `establecimiento`, `puntoEmision` y `perms`. El shell lo guarda en memoria, lo renueva antes de vencer y comparte una sola petición entre llamadas simultáneas de la misma empresa; la petición en curso de otra empresa nunca se reutiliza, y si la empresa activa cambia mientras se pide, se entrega el token de la actual.
-- **Menú.** `GET /usuarios/me/menu?ruc=` entrega módulos y opciones (con icono) según los permisos efectivos; `menu.json` solo se usa si no hay `rutaMenu`.
+- **Menú.** `GET /usuarios/me/menu?ruc=` entrega módulos y opciones (con icono) según los permisos efectivos; `menu.json` solo se usa si no hay `rutaMenu` (y solo en los micros de un módulo, `inventario` y `super-administracion`).
 - **Contrato con los micros** (eventos del navegador `mfe:*`): `mfe:company-request` (credencial de la empresa activa), `mfe:permissions-request`, `mfe:navigate`, `mfe:breadcrumb`, `mfe:unauthorized` (cierra la sesión) y `mfe:error` (telemetría). Detalle en `.claude/skills/microfrontend-scaffold-mejorado/references/contrato.md`.
-- **Configuración del shell** (`public/config.json`): `apiUrl` (identidad), `rutaLogin`, `rutaPerfil`, `rutaMenu`, `rutaTokenEmpresa`, `pantallaInicial`, `camposLogin`, `permisosPorRol`, `colorMarca`, `telemetria`. Los micros disponibles están en `public/mfes.json` (etiqueta, permiso, URL del menú y del `remoteEntry.json`).
+- **Configuración del shell** (`public/config.json`): `apiUrl` (identidad), `rutaLogin`, `rutaPerfil`, `rutaMenu`, `rutaTokenEmpresa`, `pantallaInicial`, `camposLogin`, `permisosPorRol`, `colorMarca`, `telemetria`. Los micros disponibles están en `public/mfes.json` (etiqueta, `modulos` que atiende y URL del `remoteEntry.json`); el shell abre `/<modulo>/<pantalla>` con el micro que declara ese módulo y le pasa los atributos `modulo` y `path`.
 - **Color de la empresa.** `empresa.color1` (primario, también el del número del RIDE) y `empresa.color2` (acento), `#RRGGBB`, editables solo por ADMIN. El shell deriva `--brand-soft`, `--brand-contrast` y el tono del tema oscuro; sin empresa se usa una paleta neutra.
 
 ## 4. Permisos por rol
@@ -68,20 +79,20 @@ El backend vuelve a validar siempre: los servicios exigen `<modulo>:write` al es
 ## 5. Arquitectura de cada app
 
 ```
-src/app/
-  dominio/<concepto>/        modelos y reglas puras, sin Angular (con su .spec.ts)
-  aplicacion/<caso-de-uso>/  fachadas con signals; puertos como InjectionToken (puertos.ts) y dobles en memoria (dobles-en-memoria.ts)
-  infraestructura/<adaptador>/  adaptadores HTTP, puente con el shell, interceptores (token, 401, error del catálogo, traceparent)
-  presentacion/<componente>/ un componente = .ts + .html; sin .css (estilos generales en src/estilos/general.css)
+src/app/                     (en un micro con varios módulos, esto mismo dentro de src/app/<modulo>/)
+  dominio/<concepto>/        modelos y reglas puras, sin Angular (con su .spec.ts); sus interface y type en interfaces/ y tipos/ de la misma carpeta
+  aplicacion/<caso-de-uso>/  fachadas con signals; puertos como InjectionToken (puertos.ts, con las interface de los puertos en aplicacion/interfaces/) y dobles en memoria (dobles-en-memoria.ts)
+  infraestructura/<adaptador>/  adaptadores HTTP y el puente con el shell; los interceptores (token, 401, error del catálogo, traceparent) y el manejador de errores son comunes y salen de `ui`
+  presentacion/<componente>/ un componente = .ts + .html; sin .css (estilos generales en src/estilos/general.css, o src/estilos/<modulo>.css por módulo)
   app.config.ts              único lugar donde un puerto se une a su adaptador
 ```
 
-ESLint hace cumplir las capas. Cada puerto tiene un adaptador HTTP y un doble en memoria con el mismo contrato. Todo error visible pasa por `obtenerMensajeDeError` (texto del catálogo y código).
+ESLint hace cumplir las capas y que ninguna `interface` ni `type` de nivel superior quede fuera de una carpeta `interfaces/` o `tipos/` (un archivo por declaración). Cada puerto tiene un adaptador HTTP y un doble en memoria con el mismo contrato. Todo error visible pasa por `obtenerMensajeDeError` (texto del catálogo y código).
 
 ## 6. Librerías compartidas
 
 - **`comun`:** `ErrorApi`/`obtenerMensajeDeError`, `traceparent`, permisos, `Pagina<T>` y `recorrerPaginas`/`armarPaginaEnMemoria`, dinero USD y fechas en `America/Guayaquil`, `validarIdentificacion` (RUC, cédula con dígito verificador, pasaporte, consumidor final), fortaleza de contraseña, `convertirAElementosCatalogo`/`obtenerTextoCatalogo`.
-- **`ui`:** `ui-boton`, `ui-campo-texto`, `ui-area-texto`, `ui-campo-archivo`, `ui-campo-contrasena`, `ui-selector`, `ui-tabla-paginada` con `FachadaListadoPaginado`, `ui-acciones-fila`, `ui-icono`, `ui-confirmacion` + `ServicioConfirmacion`, `descargarArchivo`, `ListaCatalogo`. Todo control lleva `id` y `aria-label` (prefijos `btn-`, `txt-`, `sel-`, …). Los formularios de varios campos usan `.formulario-rejilla` (dos columnas iguales; una en pantallas angostas).
+- **`ui`:** `ui-boton`, `ui-campo-texto`, `ui-area-texto`, `ui-campo-archivo`, `ui-campo-contrasena`, `ui-selector`, `ui-tabla-paginada` con `FachadaListadoPaginado`, `ui-acciones-fila`, `ui-icono`, `ui-confirmacion` + `ServicioConfirmacion`, `descargarArchivo`, `ListaCatalogo`. Todo control lleva `id` y `aria-label` (prefijos `btn-`, `txt-`, `sel-`, …). Los formularios de varios campos usan `.formulario-rejilla` (dos columnas iguales; una en pantallas angostas). **Validación de formularios** (`ui/src/validacion`): `obligatorio`, `obligatorioSi` y `conFormato` son validadores de `@angular/forms` con el mensaje en la propia señal de error; los componentes de campo muestran el borde rojo y el mensaje cuando el control es inválido y fue tocado o se intentó enviar; la directiva `uiValidar` de un `<form [formGroup]>` marca todos los campos y no emite `uiEnviar` hasta que el formulario sea válido. **Núcleo de los micros** (`ui/src/nucleo`): `crearInterceptorAutenticacion` (token de la sesión o de la empresa, fijo o elegido por URL), `interceptorTrazas`, `interceptorErrores`, `ManejadorErrores` y el puente de eventos `mfe:*`.
 
 ## 7. Listados y exportación
 
@@ -102,7 +113,7 @@ Siguen escritos en el código porque no tienen tabla: rol (`ADMIN`, `OPERADOR`, 
 ## 9. Configuración y despliegue
 
 - `public/config.json` en desarrollo; en el contenedor se genera al arrancar desde variables de entorno (`despliegue/config.json.template`, valores por defecto en `despliegue/05-valores-por-defecto.envsh`). Una imagen sirve para todos los ambientes.
-- Variables por micro: `API_URL`, `API_EMPRESAS_URL`, `API_INVENTARIO_URL`, `API_CATALOGOS_URL`, `API_SAGAS_URL`, `API_SRI_URL`, `API_NOTIFICACIONES_URL` (según la tabla de la sección 2).
+- Variables por micro (claves de su `config.json`): `administracion` usa `API_IDENTIDAD_URL`, `API_EMPRESAS_URL`, `API_NOTIFICACIONES_URL` y `API_CATALOGOS_URL`; `ventas` usa `API_URL` (comprobantes), `API_EMPRESAS_URL`, `API_INVENTARIO_URL`, `API_SAGAS_URL`, `API_SRI_URL` y `API_NOTIFICACIONES_URL`; `inventario` y `super-administracion` conservan las suyas.
 - Puertos de los servicios en desarrollo: firma-electronica 8091, inventario 8092, comprobantes 8093, sri-conector 8094, notificacion 8095, orquestador 8096, identidad 8097.
 - Desarrollo: el navegador llama directo a cada servicio (CORS con `http://localhost:4200`; `CORS_ORIGINS` solo admite 4200, 3000 y 5173, así que un micro abierto solo en su puerto da 403). Pruebas y producción: gateway del mismo origen, donde WSO2 valida el JWT.
 - Imagen: nginx sin root en 8080, `/salud`, CSP y cabeceras de seguridad, logs JSON por stdout con `traceparent`.
@@ -112,9 +123,9 @@ Siguen escritos en el código porque no tienen tabla: rol (`ADMIN`, `OPERADOR`, 
 
 ## 10. Estado
 
-**Implementado, con lint, pruebas y build en verde:** shell y los 10 micros de la sección 2, `comun`, `ui`.
+**Implementado, con lint, pruebas y build en verde:** shell, los 4 micros de la sección 2 (11 módulos), `comun`, `ui`.
 
-**Probado en un navegador con datos reales:** shell con `cuenta-usuario`, `administracion-accesos` y `configuracion-empresa` (carga por Native Federation, Angular compartido una sola vez, token de la empresa activa). Los demás micros, incluido `super-administracion`, solo con lint, pruebas y build; los servidores de desarrollo (4200–4210) responden.
+**Probado en un navegador con datos reales:** el shell cargando micros por Native Federation (Angular compartido una sola vez, token de la empresa activa) con los módulos `cuenta-usuario`, `administracion-accesos` y `configuracion-empresa`. Con los micros ya agrupados (`administracion`, `ventas`) y con `inventario` y `super-administracion` solo hay lint, pruebas, build y respuesta de los servidores de desarrollo; falta recorrerlos en el navegador, en especial el cambio de módulo dentro de un mismo micro y qué token lleva cada petición en `administracion` (sesión para identidad, empresa para las demás).
 
 **Sin probar en el navegador:**
 - Guardar datos de la empresa, subir `.p12` y logo, revocar el certificado, crear o editar un punto de emisión, el color del RIDE y las pantallas con rol LECTURA u OPERADOR.

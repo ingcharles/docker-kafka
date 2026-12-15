@@ -2,8 +2,7 @@ import { Component, computed, input, signal } from '@angular/core';
 import type { ControlValueAccessor } from '@angular/forms';
 import { PREFIJO_CAMPO_TEXTO, armarIdentificador, generarSufijo } from '../identificador/identificador';
 import { crearEstadoValidacion } from '../validacion/estado-validacion';
-
-export type TipoCampoTexto = 'text' | 'search' | 'email' | 'number' | 'tel' | 'date';
+import type { TipoCampoTexto } from './tipos/tipo-campo-texto';
 
 /**
  * Campo de texto común con su etiqueta. Se usa con formularios reactivos como cualquier control

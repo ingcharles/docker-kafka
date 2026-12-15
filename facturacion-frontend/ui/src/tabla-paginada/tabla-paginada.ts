@@ -2,24 +2,19 @@ import { Component, computed, effect, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { LIMITE_MAXIMO } from '@facturacion-frontend/comun';
-import type { AccionTabla } from '../acciones-fila/accion';
+import type { AccionTabla } from '../acciones-fila/interfaces/accion-tabla';
 import { AccionesFila } from '../acciones-fila/acciones-fila';
 import { Boton } from '../boton/boton';
 import { descargarArchivo } from '../descarga/descarga';
-import type { ListadoPaginado } from '../fachada-listado-paginado/fachada-listado-paginado';
+import type { ListadoPaginado } from '../fachada-listado-paginado/tipos/listado-paginado';
 import { generarSufijo } from '../identificador/identificador';
-import { Selector, type OpcionSelector } from '../selector/selector';
+import { Selector } from '../selector/selector';
+import type { OpcionSelector } from '../selector/interfaces/opcion-selector';
+import type { ColumnaTabla } from './interfaces/columna-tabla';
 
 const TIPO_CSV = 'text/csv;charset=utf-8';
 const EXTENSION_CSV = '.csv';
 const TAMANOS_PAGINA = [10, 20, 50, 100, LIMITE_MAXIMO];
-
-export interface ColumnaTabla<T> {
-  titulo: string;
-  valor: (fila: T) => unknown;
-  /** Campo de la API por el que se ordena al pulsar el título; sin él la columna no ordena. */
-  campoOrden?: string;
-}
 
 /**
  * Tabla común de todos los listados: paginador, tamaño de página, orden, estados de carga, error y vacío, y la

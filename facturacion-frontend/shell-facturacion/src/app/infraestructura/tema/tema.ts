@@ -1,8 +1,6 @@
-import { derivarPaleta, type TonosMarca } from '../../dominio/color-marca/color-marca';
-
-// Tema claro/oscuro: respeta el sistema, recuerda la elección del usuario y avisa a los micros (mfe:theme).
-// El valor del atributo data-theme ('light' | 'dark') es parte del contrato con los estilos y los micros.
-export type Tema = 'light' | 'dark';
+import { derivarPaleta } from '../../dominio/color-marca/color-marca';
+import type { TonosMarca } from '../../dominio/color-marca/interfaces/tonos-marca';
+import type { Tema } from './tipos/tema';
 
 const CLAVE = 'mfe-theme';
 const ID_ESTILO_MARCA = 'color-marca';

@@ -1,6 +1,6 @@
-import {
-  MARGEN_RENOVACION_MS, estaVigente, normalizarNombreUsuario, obtenerInicial, resolverPermisos, type PerfilRemoto, type TokenEmpresa,
-} from './sesion';
+import { MARGEN_RENOVACION_MS, estaVigente, normalizarNombreUsuario, obtenerInicial, resolverPermisos } from './sesion';
+import type { PerfilRemoto } from './interfaces/perfil-remoto';
+import type { TokenEmpresa } from './interfaces/token-empresa';
 
 const usuario = { nombre: 'ana' };
 

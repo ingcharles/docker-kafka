@@ -1,0 +1,17 @@
+import type { PermisosPorRol } from '../../dominio/sesion/tipos/permisos-por-rol';
+import type { ConfiguracionTelemetria } from './configuracion-telemetria';
+
+/** public/config.json: se lee al arrancar (en el contenedor se genera desde variables de entorno). */
+export interface ConfiguracionShell {
+  apiUrl: string;
+  rutaLogin: string;
+  rutaPerfil: string;
+  /** 'portada' muestra las tarjetas de módulos; 'primera' abre la primera pantalla permitida. */
+  pantallaInicial: 'portada' | 'primera';
+  /** Nombres de los campos del login en la API. */
+  camposLogin: { usuario: string; clave: string };
+  ayudaLogin?: string;
+  permisosPorRol?: PermisosPorRol;
+  colorMarca?: string;
+  telemetria?: ConfiguracionTelemetria;
+}

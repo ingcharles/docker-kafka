@@ -1,3 +1,6 @@
+import type { NivelFortaleza } from './tipos/nivel-fortaleza';
+import type { RequisitoContrasena } from './interfaces/requisito-contrasena';
+import type { FortalezaContrasena } from './interfaces/fortaleza-contrasena';
 // Fortaleza de una contraseña, para orientar al usuario mientras escribe. La API solo exige la longitud
 // (LONGITUD_MINIMA a LONGITUD_MAXIMA); el resto son recomendaciones que suben el nivel.
 
@@ -7,25 +10,6 @@ export const LONGITUD_RECOMENDADA_CONTRASENA = 12;
 
 /** Caracteres especiales que se sugieren (cualquier símbolo imprimible cuenta, estos son los más fáciles de teclear). */
 export const CARACTERES_ESPECIALES = '! @ # $ % & * ( ) _ - + = . , ? ¿ ¡ /';
-
-export type NivelFortaleza = 'vacia' | 'baja' | 'media' | 'alta';
-
-export interface RequisitoContrasena {
-  texto: string;
-  cumplido: boolean;
-  /** Obligatorio: sin él la API rechaza la contraseña. Los demás son recomendaciones. */
-  obligatorio: boolean;
-}
-
-export interface FortalezaContrasena {
-  nivel: NivelFortaleza;
-  etiqueta: string;
-  /** De 0 a 4, para dibujar la barra. */
-  segmentos: number;
-  requisitos: readonly RequisitoContrasena[];
-  /** Una frase con lo más útil que falta, o vacía si ya es alta. */
-  sugerencia: string;
-}
 
 const ETIQUETAS: Record<NivelFortaleza, string> = { vacia: '', baja: 'Baja', media: 'Media', alta: 'Alta' };
 const SEGMENTOS: Record<NivelFortaleza, number> = { vacia: 0, baja: 1, media: 2, alta: 4 };

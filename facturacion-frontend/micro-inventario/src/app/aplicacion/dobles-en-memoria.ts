@@ -1,14 +1,27 @@
 // Dobles en memoria de los puertos, SOLO para pruebas (no los importa la app). Cumplen el mismo contrato:
 // filtran y cortan por página como lo hace el servidor.
 import type { ConsultaPagina, Pagina } from '@facturacion-frontend/comun';
-import type { Categoria, DatosCategoria, FiltrosCategorias } from '../dominio/categoria/categoria';
-import type { CambiosItem, DatosItem, FiltrosItems, Item } from '../dominio/item/item';
-import type { DatosAjuste, DatosEntrada, FiltrosKardex, MovimientoKardex } from '../dominio/kardex/kardex';
-import type { TarifaImpuesto } from '../dominio/tarifa/tarifa';
-import type {
-  CatalogoTarifas, EmpresaActiva, EscrituraCategorias, EscrituraItems, EscrituraKardex, LecturaCategorias, LecturaItems, LecturaKardex,
-  Shell,
-} from './puertos';
+import type { Categoria } from '../dominio/categoria/interfaces/categoria';
+import type { DatosCategoria } from '../dominio/categoria/interfaces/datos-categoria';
+import type { FiltrosCategorias } from '../dominio/categoria/interfaces/filtros-categorias';
+import type { CambiosItem } from '../dominio/item/interfaces/cambios-item';
+import type { DatosItem } from '../dominio/item/interfaces/datos-item';
+import type { FiltrosItems } from '../dominio/item/interfaces/filtros-items';
+import type { Item } from '../dominio/item/interfaces/item';
+import type { DatosAjuste } from '../dominio/kardex/interfaces/datos-ajuste';
+import type { DatosEntrada } from '../dominio/kardex/interfaces/datos-entrada';
+import type { FiltrosKardex } from '../dominio/kardex/interfaces/filtros-kardex';
+import type { MovimientoKardex } from '../dominio/kardex/interfaces/movimiento-kardex';
+import type { TarifaImpuesto } from '../dominio/tarifa/interfaces/tarifa-impuesto';
+import type { CatalogoTarifas } from './interfaces/catalogo-tarifas';
+import type { EmpresaActiva } from './interfaces/empresa-activa';
+import type { EscrituraCategorias } from './interfaces/escritura-categorias';
+import type { EscrituraItems } from './interfaces/escritura-items';
+import type { EscrituraKardex } from './interfaces/escritura-kardex';
+import type { LecturaCategorias } from './interfaces/lectura-categorias';
+import type { LecturaItems } from './interfaces/lectura-items';
+import type { LecturaKardex } from './interfaces/lectura-kardex';
+import type { Shell } from './interfaces/shell';
 
 function cortar<T>(todas: readonly T[], consulta: ConsultaPagina): Pagina<T> {
   const inicio = consulta.page * consulta.limit;

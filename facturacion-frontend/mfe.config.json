@@ -13,58 +13,36 @@
   },
   "micros": [
     {
-      "name": "cuenta-usuario",
-      "dir": "micro-cuenta-usuario",
-      "tag": "micro-cuenta-usuario",
-      "port": 4201
+      "name": "administracion",
+      "dir": "micro-administracion",
+      "tag": "micro-administracion",
+      "port": 4201,
+      "etiqueta": "Administración",
+      "modulos": [
+        "configuracion-empresa",
+        "plantillas-correo",
+        "administracion-accesos",
+        "cuenta-usuario"
+      ]
     },
     {
-      "name": "administracion-accesos",
-      "dir": "micro-administracion-accesos",
-      "tag": "micro-administracion-accesos",
-      "port": 4202
-    },
-    {
-      "name": "configuracion-empresa",
-      "dir": "micro-configuracion-empresa",
-      "tag": "micro-configuracion-empresa",
-      "port": 4203
-    },
-    {
-      "name": "plantillas-correo",
-      "dir": "micro-plantillas-correo",
-      "tag": "micro-plantillas-correo",
-      "port": 4204
+      "name": "ventas",
+      "dir": "micro-ventas",
+      "tag": "micro-ventas",
+      "port": 4206,
+      "etiqueta": "Ventas",
+      "modulos": [
+        "clientes",
+        "emision-comprobantes",
+        "consulta-comprobantes",
+        "reportes"
+      ]
     },
     {
       "name": "inventario",
       "dir": "micro-inventario",
       "tag": "micro-inventario",
       "port": 4205
-    },
-    {
-      "name": "emision-comprobantes",
-      "dir": "micro-emision-comprobantes",
-      "tag": "micro-emision-comprobantes",
-      "port": 4206
-    },
-    {
-      "name": "consulta-comprobantes",
-      "dir": "micro-consulta-comprobantes",
-      "tag": "micro-consulta-comprobantes",
-      "port": 4207
-    },
-    {
-      "name": "clientes",
-      "dir": "micro-clientes",
-      "tag": "micro-clientes",
-      "port": 4208
-    },
-    {
-      "name": "reportes",
-      "dir": "micro-reportes",
-      "tag": "micro-reportes",
-      "port": 4209
     },
     {
       "name": "super-administracion",

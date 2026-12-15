@@ -228,10 +228,21 @@ function plantillaConfigShell() {
   return JSON.stringify(plantilla, null, 2).replace('"__PERMISOS__"', '${PERMISOS_POR_ROL}') + '\n';
 }
 
+/**
+ * Entrada de mfes.json. Un micro con `modulos` (en mfe.config.json) atiende varios módulos del menú: el menú y los permisos salen
+ * de la base de datos, así que solo se declara qué módulos dibuja. Sin `modulos` atiende al módulo que se llama como él.
+ */
+function entradaDeMicro(m, base) {
+  if (m.modulos?.length) {
+    return { label: m.etiqueta ?? capitalizar(m.name), tag: m.tag, modulos: m.modulos, remoteEntry: `${base}/remoteEntry.json` };
+  }
+  return { label: capitalizar(m.name), tag: m.tag, permission: `${m.name}:access`, menu: `${base}/menu.json`, remoteEntry: `${base}/remoteEntry.json` };
+}
+
 function plantillaManifiesto(cfg) {
   return Object.fromEntries(cfg.micros.map((m) => {
     const base = `\${${variableUrlMicro(m.name)}}`;
-    return [m.name, { label: capitalizar(m.name), tag: m.tag, permission: `${m.name}:access`, menu: `${base}/menu.json`, remoteEntry: `${base}/remoteEntry.json` }];
+    return [m.name, entradaDeMicro(m, base)];
   }));
 }
 
@@ -347,7 +358,7 @@ async function enlazarComun(raiz, app) {
 
 function entradaManifiesto(m) {
   const base = `http://localhost:${m.port}`;
-  return { label: capitalizar(m.name), tag: m.tag, permission: `${m.name}:access`, menu: `${base}/menu.json`, remoteEntry: `${base}/remoteEntry.json` };
+  return entradaDeMicro(m, base);
 }
 
 function agregarAlManifiesto(raiz, cfg, m) {

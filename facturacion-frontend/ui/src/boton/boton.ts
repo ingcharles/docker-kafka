@@ -1,7 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
 import { PREFIJO_BOTON, armarIdentificador, generarSufijo } from '../identificador/identificador';
-
-export type VarianteBoton = 'primario' | 'secundario' | 'peligro';
+import type { VarianteBoton } from './tipos/variante-boton';
 
 /**
  * Botón común: siempre lleva `id` (el que se indique o uno generado) y `aria-label` (su `etiqueta`, que es también el

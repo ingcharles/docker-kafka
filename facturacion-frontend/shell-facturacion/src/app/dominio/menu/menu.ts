@@ -1,33 +1,8 @@
 // Menú del shell: módulos permitidos + submenú que publica cada micro (menu.json).
 import { puede } from '@facturacion-frontend/comun';
-
-export interface ItemMenu {
-  etiqueta: string;
-  ruta: string;
-  permiso?: string;
-  /** Nombre del icono (catálogo de la librería ui); lo define la base de datos. */
-  icono?: string;
-}
-
-/** Lo que entrega la fuente del menú: los grupos y, si la API los calcula, los permisos efectivos del usuario. */
-export interface ResultadoMenu {
-  grupos: GrupoMenu[];
-  permisos?: string[];
-}
-
-export interface GrupoMenu {
-  nombre: string;
-  etiqueta: string;
-  icono?: string;
-  items: ItemMenu[];
-}
-
-/** Forma de cada ítem en el menu.json del micro (contrato público, en inglés). */
-interface ItemCrudo {
-  label: string;
-  path: string;
-  permission?: unknown;
-}
+import type { ItemMenu } from './interfaces/item-menu';
+import type { GrupoMenu } from './interfaces/grupo-menu';
+import type { ItemCrudo } from './interfaces/item-crudo';
 
 const RUTA_VALIDA = /^[\w-]+(\/[\w-]+)*$/;
 const MAXIMO_ITEMS = 30;

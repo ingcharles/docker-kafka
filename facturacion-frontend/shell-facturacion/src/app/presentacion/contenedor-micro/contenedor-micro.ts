@@ -1,14 +1,15 @@
 import { Component, type ElementRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { EstadoShell } from '../../aplicacion/estado-shell/estado-shell';
-import { cargarMicro, obtenerManifiesto } from '../../infraestructura/cargador-micros/cargador-micros';
+import { buscarMicroDelModulo, cargarMicro, obtenerManifiesto } from '../../infraestructura/cargador-micros/cargador-micros';
 
-// Abre el micro de la URL (/:micro/<pantalla>) si el usuario tiene permiso. La pantalla llega al micro en el atributo "path".
+// Abre la pantalla de la URL (/:modulo/<pantalla>) si el usuario tiene permiso: busca en mfes.json el micro que atiende al módulo
+// y le pasa el módulo y la pantalla en los atributos "modulo" y "path".
 @Component({
   selector: 'app-contenedor-micro',
   templateUrl: './contenedor-micro.html',
 })
 export class ContenedorMicro {
-  readonly micro = input.required<string>();
+  readonly modulo = input.required<string>();
   readonly pantalla = input<string>('');
   private readonly estado = inject(EstadoShell);
   private readonly caja = viewChild.required<ElementRef<HTMLElement>>('caja');
@@ -17,12 +18,12 @@ export class ContenedorMicro {
   /** undefined mientras carga el menú. */
   protected readonly permitido = computed(() => {
     const grupos = this.estado.grupos();
-    return grupos === null ? undefined : grupos.some((g) => g.nombre === this.micro());
+    return grupos === null ? undefined : grupos.some((g) => g.nombre === this.modulo());
   });
 
   constructor() {
     effect((alLimpiar) => {
-      const nombre = this.micro();
+      const modulo = this.modulo();
       // Al cambiar la empresa activa se vuelve a montar el micro: lo que muestra y el token que usa son de esa empresa.
       this.estado.rucActivo();
       const anfitrion = this.caja().nativeElement;
@@ -38,15 +39,17 @@ export class ContenedorMicro {
       this.cargando.set(true);
       obtenerManifiesto()
         .then(async (manifiesto) => {
-          const entrada = manifiesto[nombre];
-          if (!entrada) {
-            throw new Error(`El micro «${nombre}» no existe en mfes.json`);
+          const nombre = buscarMicroDelModulo(manifiesto, modulo);
+          const entrada = nombre === undefined ? undefined : manifiesto[nombre];
+          if (nombre === undefined || !entrada) {
+            throw new Error(`Ningún micro de mfes.json atiende al módulo «${modulo}»`);
           }
           await cargarMicro(nombre, entrada);
           if (cancelado) {
             return;
           }
           const elemento = document.createElement(entrada.tag);
+          elemento.setAttribute('modulo', modulo);
           elemento.setAttribute('path', untracked(() => this.pantalla()));
           anfitrion.replaceChildren(elemento);
           this.cargando.set(false);

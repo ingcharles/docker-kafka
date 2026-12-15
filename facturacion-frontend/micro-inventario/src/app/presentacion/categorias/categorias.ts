@@ -5,9 +5,10 @@ import {
   Boton, CampoTexto, obligatorio, Selector, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector,
 } from '@facturacion-frontend/ui';
 import { FachadaCategorias } from '../../aplicacion/fachada-categorias/fachada-categorias';
-import {
-  TIPOS_CATEGORIA, obtenerNombreTipoCategoria, type Categoria, type FiltrosCategorias, type TipoCategoria,
-} from '../../dominio/categoria/categoria';
+import { TIPOS_CATEGORIA, obtenerNombreTipoCategoria } from '../../dominio/categoria/categoria';
+import type { Categoria } from '../../dominio/categoria/interfaces/categoria';
+import type { FiltrosCategorias } from '../../dominio/categoria/interfaces/filtros-categorias';
+import type { TipoCategoria } from '../../dominio/categoria/tipos/tipo-categoria';
 
 const TODOS = '';
 const SI = 'si';

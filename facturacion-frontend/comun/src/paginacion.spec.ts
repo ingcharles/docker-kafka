@@ -1,15 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  armarPaginaEnMemoria,
-  armarParametros,
-  convertirACsv,
-  escaparValorCsv,
-  LIMITE_MAXIMO,
-  normalizarConsulta,
-  recorrerPaginas,
-  resumirPagina,
-  type Pagina,
-} from './paginacion';
+import { armarPaginaEnMemoria, armarParametros, convertirACsv, escaparValorCsv, LIMITE_MAXIMO, normalizarConsulta, recorrerPaginas, resumirPagina } from './paginacion';
+import type { Pagina } from './interfaces/pagina';
 
 function crearPagina(page: number, limit: number, total: number, items: number[]): Pagina<number> {
   return { items, page, limit, total, totalPages: Math.ceil(total / limit) };

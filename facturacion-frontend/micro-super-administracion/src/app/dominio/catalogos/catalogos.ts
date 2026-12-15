@@ -1,22 +1,6 @@
+import type { ColumnaCatalogo } from './interfaces/columna-catalogo';
+import type { FilaCatalogo } from './tipos/fila-catalogo';
 // Catálogos del SRI (globales a la plataforma): descripción de sus columnas y armado de las filas (sin Angular ni HTTP).
-
-export type TipoColumna = 'TEXTO' | 'DECIMAL' | 'FECHA' | 'BOOLEANO';
-
-/** Columna de un catálogo tal como la describe la API (`GET /catalogos/{catalogo}/columnas`). */
-export interface ColumnaCatalogo {
-  nombre: string;
-  tipo: TipoColumna;
-  clave: boolean;
-  requerido: boolean;
-  maxLong: number;
-  valorPorDefecto?: string | null;
-}
-
-export type FilaCatalogo = Record<string, unknown>;
-
-export interface FiltroFilasCatalogo {
-  activo?: boolean;
-}
 
 /** Columna que da de baja o reactiva una fila (la API no borra: el histórico la necesita). */
 export const COLUMNA_ACTIVO = 'activo';

@@ -1,8 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import type { RepositorioRegistros } from '../../aplicacion/puertos';
-import type { Registro } from '../../dominio/registro/registro';
+import type { RepositorioRegistros } from '../../aplicacion/interfaces/repositorio-registros';
+import type { Registro } from '../../dominio/registro/interfaces/registro';
 import { obtenerConfiguracion } from '../configuracion/configuracion';
 
 const RUTA = '/registros';

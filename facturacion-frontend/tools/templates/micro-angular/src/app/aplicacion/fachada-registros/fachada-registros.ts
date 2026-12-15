@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { obtenerMensajeDeError, puede } from '@__PROJECT__/comun';
-import { ordenarPorNombre, validarNombre, type Registro } from '../../dominio/registro/registro';
+import { ordenarPorNombre, validarNombre } from '../../dominio/registro/registro';
+import type { Registro } from '../../dominio/registro/interfaces/registro';
 import { REPOSITORIO_REGISTROS, SHELL } from '../puertos';
 
 const PERMISO_ESCRITURA = '__NAME__:write';

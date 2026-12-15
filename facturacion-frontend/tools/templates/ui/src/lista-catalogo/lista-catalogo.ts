@@ -1,9 +1,7 @@
 import { computed, signal } from '@angular/core';
 import { obtenerMensajeDeError, obtenerTextoCatalogo, type ElementoCatalogo } from '@facturacion-frontend/comun';
-import type { OpcionSelector } from '../selector/selector';
-
-/** Pide a la API los elementos de un catálogo de la base de datos. */
-export type CargarCatalogo = () => Promise<readonly ElementoCatalogo[]>;
+import type { OpcionSelector } from '../selector/interfaces/opcion-selector';
+import type { CargarCatalogo } from './tipos/cargar-catalogo';
 
 /**
  * Estado común de un catálogo que viene de la base (tipos de comprobante, de identificación, roles...): se carga una vez y

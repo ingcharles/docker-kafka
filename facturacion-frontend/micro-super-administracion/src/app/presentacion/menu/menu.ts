@@ -4,7 +4,8 @@ import {
   Boton, CampoTexto, ICONOS, obligatorio, Selector, ServicioConfirmacion, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector,
 } from '@facturacion-frontend/ui';
 import { FachadaMenu } from '../../aplicacion/fachada-menu/fachada-menu';
-import type { ModuloMenu, OpcionMenu } from '../../dominio/plataforma/plataforma';
+import type { ModuloMenu } from '../../dominio/plataforma/interfaces/modulo-menu';
+import type { OpcionMenu } from '../../dominio/plataforma/interfaces/opcion-menu';
 
 const SIN_ICONO = '—';
 const ORDEN_INICIAL = 10;

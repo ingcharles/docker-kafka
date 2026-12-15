@@ -2,8 +2,11 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { armarParametros, type ConsultaPagina, type Pagina } from '@facturacion-frontend/comun';
 import { firstValueFrom } from 'rxjs';
-import type { EscrituraCategorias, LecturaCategorias } from '../../aplicacion/puertos';
-import type { Categoria, DatosCategoria, FiltrosCategorias } from '../../dominio/categoria/categoria';
+import type { EscrituraCategorias } from '../../aplicacion/interfaces/escritura-categorias';
+import type { LecturaCategorias } from '../../aplicacion/interfaces/lectura-categorias';
+import type { Categoria } from '../../dominio/categoria/interfaces/categoria';
+import type { DatosCategoria } from '../../dominio/categoria/interfaces/datos-categoria';
+import type { FiltrosCategorias } from '../../dominio/categoria/interfaces/filtros-categorias';
 import { obtenerConfiguracion } from '../configuracion/configuracion';
 
 const RECURSO = 'categorias';

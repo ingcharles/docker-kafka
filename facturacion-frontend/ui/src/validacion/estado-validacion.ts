@@ -2,14 +2,7 @@ import { DestroyRef, afterNextRender, computed, effect, inject, signal, type Sig
 import { NgControl, type AbstractControl, type ControlValueAccessor } from '@angular/forms';
 import { describirErrorCampo } from './mensajes-validacion';
 import { esObligatorio } from './validadores';
-
-/** Lo que un componente de campo necesita para dibujarse en rojo, con su mensaje y la marca de obligatorio. */
-export interface EstadoValidacion {
-  /** El control es inválido y la persona ya lo tocó (salió del campo o presionó Guardar). */
-  readonly invalido: Signal<boolean>;
-  readonly mensaje: Signal<string | null>;
-  readonly requerido: Signal<boolean>;
-}
+import type { EstadoValidacion } from './interfaces/estado-validacion';
 
 function armarEstado(obtenerControl: () => AbstractControl | null, version: Signal<number>): EstadoValidacion {
   const control = computed(() => {

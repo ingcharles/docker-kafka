@@ -5,16 +5,9 @@ import {
   type AccionTabla, type ColumnaTabla, type OpcionSelector,
 } from '@facturacion-frontend/ui';
 import { FachadaCatalogos } from '../../aplicacion/fachada-catalogos/fachada-catalogos';
-import {
-  COLUMNA_ACTIVO,
-  OPCIONES_BOOLEANO,
-  armarValoresIniciales,
-  describirNombre,
-  describirValor,
-  esColumnaObligatoria,
-  type ColumnaCatalogo,
-  type FilaCatalogo,
-} from '../../dominio/catalogos/catalogos';
+import { COLUMNA_ACTIVO, OPCIONES_BOOLEANO, armarValoresIniciales, describirNombre, describirValor, esColumnaObligatoria } from '../../dominio/catalogos/catalogos';
+import type { ColumnaCatalogo } from '../../dominio/catalogos/interfaces/columna-catalogo';
+import type { FilaCatalogo } from '../../dominio/catalogos/tipos/fila-catalogo';
 
 /** Validadores de un campo según lo que dice la API de su columna: obligatoria y largo máximo de los textos. */
 function armarValidadores(columna: ColumnaCatalogo): ValidatorFn[] {
