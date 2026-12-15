@@ -26,7 +26,7 @@
     }
 
     @if (mostrandoFormulario()) {
-      <form class="formulario formulario-rejilla" id="frm-catalogos-fila" aria-label="Datos de la fila" [formGroup]="formulario()" (submit)="$event.preventDefault(); guardar()">
+      <form class="formulario formulario-rejilla" id="frm-catalogos-fila" aria-label="Datos de la fila" [formGroup]="formulario()" uiValidar (uiEnviar)="guardar()">
         @for (columna of fachada.columnas(); track columna.nombre) {
           @switch (columna.tipo) {
             @case ('BOOLEANO') {

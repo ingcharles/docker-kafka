@@ -3,7 +3,7 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { DomSanitizer } from '@angular/platform-browser';
 import { formatearFechaHora } from '@facturacion-frontend/comun';
 import {
-  AreaTexto, Boton, CampoTexto, Selector, ServicioConfirmacion, TablaPaginada, type AccionTabla, type ColumnaTabla, type OpcionSelector,
+  AreaTexto, Boton, CampoTexto, obligatorio, Selector, ServicioConfirmacion, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector,
 } from '@facturacion-frontend/ui';
 import { FachadaPlantillas } from '../../aplicacion/fachada-plantillas/fachada-plantillas';
 import {
@@ -20,7 +20,7 @@ const CONFIRMAR_ELIMINAR = 'Los correos de este tipo volverán a salir con la pl
 // Pantalla "Plantillas de correo": las propias de la empresa, el editor con sus variables y vista previa, y el historial.
 @Component({
   selector: 'micro-plantillas-correo-plantillas',
-  imports: [AreaTexto, Boton, CampoTexto, ReactiveFormsModule, Selector, TablaPaginada],
+  imports: [AreaTexto, Boton, CampoTexto, ReactiveFormsModule, Selector, TablaPaginada, ValidarEnvio],
   templateUrl: './plantillas.html',
 })
 export class Plantillas implements OnInit {
@@ -43,8 +43,8 @@ export class Plantillas implements OnInit {
 
   protected readonly tipoElegido = new FormControl<string>('', { nonNullable: true });
   protected readonly formulario = new FormGroup({
-    asunto: new FormControl('', { nonNullable: true }),
-    cuerpoHtml: new FormControl('', { nonNullable: true }),
+    asunto: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
+    cuerpoHtml: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
     cuerpoTexto: new FormControl('', { nonNullable: true }),
     activa: new FormControl(ACTIVA, { nonNullable: true }),
   });

@@ -74,10 +74,15 @@ export function armarCuerpo(columnas: readonly ColumnaCatalogo[], valores: Reado
   return cuerpo;
 }
 
+/** Una columna se exige si es requerida o clave y el servidor no le pone un valor por defecto. */
+export function esColumnaObligatoria(columna: ColumnaCatalogo): boolean {
+  return (columna.requerido || columna.clave) && (columna.valorPorDefecto ?? null) === null;
+}
+
 /** Nombres de las columnas obligatorias que quedaron vacías (las que tienen valor por defecto no cuentan). */
 export function buscarFaltantes(columnas: readonly ColumnaCatalogo[], valores: Readonly<Record<string, string>>): string[] {
   return columnas
-    .filter((columna) => (columna.requerido || columna.clave) && (columna.valorPorDefecto ?? null) === null)
+    .filter(esColumnaObligatoria)
     .filter((columna) => (valores[columna.nombre] ?? '').trim() === '')
     .map((columna) => columna.nombre);
 }

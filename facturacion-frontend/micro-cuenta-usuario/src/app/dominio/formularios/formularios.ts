@@ -5,8 +5,8 @@ import type { CambioContrasena, NuevaApiKey, PerfilEditable } from '../cuenta/cu
 export const EXPIRACION_POR_DEFECTO_DIAS = 365;
 export const EXPIRACION_MAXIMA_DIAS = 3650;
 
-const PATRON_RUC = /^\d{13}$/;
-const PATRON_CODIGO = /^\d{3}$/;
+export const PATRON_RUC = /^\d{13}$/;
+export const PATRON_CODIGO = /^\d{3}$/;
 
 export const ERROR_NOMBRE = 'El nombre es obligatorio.';
 export const ERROR_RUC = 'El RUC debe tener 13 dígitos.';

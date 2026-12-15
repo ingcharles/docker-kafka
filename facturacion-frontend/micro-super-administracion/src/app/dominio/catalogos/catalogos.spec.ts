@@ -5,6 +5,7 @@ import {
   buscarFaltantes,
   describirNombre,
   describirValor,
+  esColumnaObligatoria,
   extraerClaves,
   type ColumnaCatalogo,
 } from './catalogos';
@@ -15,6 +16,13 @@ const ACTIVO: ColumnaCatalogo = { nombre: 'activo', tipo: 'BOOLEANO', clave: fal
 const COLUMNAS = [CODIGO, DESCRIPCION, ACTIVO];
 
 describe('catalogos', () => {
+  it('deberia exigir las columnas requeridas o clave que no tienen valor por defecto', () => {
+    expect(esColumnaObligatoria(CODIGO)).toBe(true);
+    expect(esColumnaObligatoria(DESCRIPCION)).toBe(true);
+    expect(esColumnaObligatoria(ACTIVO)).toBe(false);
+    expect(esColumnaObligatoria({ ...DESCRIPCION, requerido: false })).toBe(false);
+  });
+
   it('deberia describir el nombre de una columna con su tilde y mayuscula inicial', () => {
     expect(describirNombre('descripcion')).toBe('Descripción');
     expect(describirNombre('vigente_desde')).toBe('Vigente desde');

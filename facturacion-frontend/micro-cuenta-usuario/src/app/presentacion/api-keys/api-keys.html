@@ -23,7 +23,7 @@
 }
 
 @if (mostrandoFormulario()) {
-  <form class="formulario formulario-rejilla" id="frm-api-keys-formulario" aria-label="Nueva api-key" [formGroup]="formulario" (submit)="$event.preventDefault(); crear()">
+  <form class="formulario formulario-rejilla" id="frm-api-keys-formulario" aria-label="Nueva api-key" [formGroup]="formulario" uiValidar (uiEnviar)="crear()">
     <ui-campo-texto identificador="api-keys-nombre" etiqueta="Nombre" formControlName="nombre" />
     <ui-campo-texto identificador="api-keys-ruc" etiqueta="RUC de la empresa" modoEntrada="numeric" [maximoCaracteres]="13" formControlName="ruc" />
     <ui-campo-texto identificador="api-keys-expiracion" etiqueta="Expira en (días; 0 = no expira)" tipo="number" formControlName="expiracionEnDias" />

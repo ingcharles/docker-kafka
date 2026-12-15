@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { Boton, CampoTexto, Selector, type OpcionSelector } from '@facturacion-frontend/ui';
+import { Boton, CampoTexto, obligatorio, Selector, type OpcionSelector } from '@facturacion-frontend/ui';
 import { FachadaFactura } from '../../aplicacion/fachada-factura/fachada-factura';
 import type { Cliente } from '../../dominio/cliente/cliente';
 import type { Comprador } from '../../dominio/factura/factura';
@@ -27,9 +27,9 @@ export class CompradorFactura {
 
   protected readonly busqueda = new FormControl('', { nonNullable: true });
   protected readonly formulario = new FormGroup({
-    tipoIdentificacion: new FormControl('', { nonNullable: true }),
-    identificacion: new FormControl('', { nonNullable: true }),
-    razonSocial: new FormControl('', { nonNullable: true }),
+    tipoIdentificacion: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
+    identificacion: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
+    razonSocial: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
     direccion: new FormControl('', { nonNullable: true }),
     correo: new FormControl('', { nonNullable: true }),
   });
@@ -38,6 +38,13 @@ export class CompradorFactura {
   );
 
   constructor() {
+    // Al intentar emitir, los campos con error de esta fila se marcan en rojo.
+    effect(() => {
+      if (this.fachada.intentosValidacion() > 0) {
+        this.formulario.markAllAsTouched();
+      }
+    });
+
     // La fachada manda: si elige un cliente o consumidor final, el formulario lo refleja sin volver a avisar el cambio.
     effect(() => {
       const comprador = this.fachada.comprador();

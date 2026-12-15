@@ -1,5 +1,5 @@
-<label class="area-texto" [attr.for]="id()">
-  {{ etiqueta() }}
+<label class="area-texto" [attr.for]="id()" [class.invalido]="validacion.invalido()">
+  <span class="etiqueta-texto">{{ etiqueta() }}@if (validacion.requerido()) {<span class="marca-requerido" aria-hidden="true"> *</span>}</span>
   <textarea
     [id]="id()"
     [rows]="filas()"
@@ -7,10 +7,16 @@
     [disabled]="deshabilitado()"
     [class.monoespaciado]="monoespaciado()"
     [attr.aria-label]="etiqueta()"
+    [attr.aria-invalid]="validacion.invalido() || null"
+    [attr.aria-required]="validacion.requerido() || null"
+    [attr.aria-describedby]="validacion.mensaje() ? id() + '-error' : null"
     [attr.placeholder]="marcador() || null"
     [attr.maxlength]="maximoCaracteres() ?? null"
     spellcheck="false"
     (input)="alEscribir($event)"
     (blur)="alSalir()"
   ></textarea>
+  @if (validacion.mensaje(); as mensaje) {
+    <span class="campo-error" role="alert" [id]="id() + '-error'">{{ mensaje }}</span>
+  }
 </label>

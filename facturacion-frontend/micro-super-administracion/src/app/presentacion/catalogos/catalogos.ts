@@ -1,7 +1,7 @@
 import { Component, type OnInit, computed, effect, inject, signal } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators, type ValidatorFn } from '@angular/forms';
 import {
-  Boton, CampoTexto, Selector, ServicioConfirmacion, TablaPaginada,
+  Boton, CampoTexto, obligatorio, Selector, ServicioConfirmacion, TablaPaginada, ValidarEnvio,
   type AccionTabla, type ColumnaTabla, type OpcionSelector,
 } from '@facturacion-frontend/ui';
 import { FachadaCatalogos } from '../../aplicacion/fachada-catalogos/fachada-catalogos';
@@ -11,9 +11,22 @@ import {
   armarValoresIniciales,
   describirNombre,
   describirValor,
+  esColumnaObligatoria,
   type ColumnaCatalogo,
   type FilaCatalogo,
 } from '../../dominio/catalogos/catalogos';
+
+/** Validadores de un campo según lo que dice la API de su columna: obligatoria y largo máximo de los textos. */
+function armarValidadores(columna: ColumnaCatalogo): ValidatorFn[] {
+  const validadores: ValidatorFn[] = [];
+  if (esColumnaObligatoria(columna)) {
+    validadores.push(obligatorio);
+  }
+  if (columna.tipo === 'TEXTO' && columna.maxLong > 0) {
+    validadores.push(Validators.maxLength(columna.maxLong));
+  }
+  return validadores;
+}
 
 const CONFIRMAR_BAJA = 'La fila deja de aceptarse al emitir en toda la plataforma. El histórico se conserva.';
 
@@ -21,7 +34,7 @@ const CONFIRMAR_BAJA = 'La fila deja de aceptarse al emitir en toda la plataform
 // formulario salen de las columnas que describe la API; cambiarlos solo lo permite la API a un super administrador.
 @Component({
   selector: 'micro-super-administracion-catalogos',
-  imports: [Boton, CampoTexto, Selector, TablaPaginada, ReactiveFormsModule],
+  imports: [Boton, CampoTexto, Selector, TablaPaginada, ReactiveFormsModule, ValidarEnvio],
   templateUrl: './catalogos.html',
 })
 export class Catalogos implements OnInit {
@@ -101,7 +114,10 @@ export class Catalogos implements OnInit {
     const controles = Object.fromEntries(
       columnas.map((columna) => [
         columna.nombre,
-        new FormControl({ value: valores[columna.nombre] ?? '', disabled: fila !== null && columna.clave }, { nonNullable: true }),
+        new FormControl(
+          { value: valores[columna.nombre] ?? '', disabled: fila !== null && columna.clave },
+          { nonNullable: true, validators: armarValidadores(columna) },
+        ),
       ]),
     );
     this.formulario.set(new FormGroup(controles));

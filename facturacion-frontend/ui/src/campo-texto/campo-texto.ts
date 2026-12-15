@@ -1,6 +1,7 @@
-import { Component, computed, forwardRef, input, signal } from '@angular/core';
-import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
+import { Component, computed, input, signal } from '@angular/core';
+import type { ControlValueAccessor } from '@angular/forms';
 import { PREFIJO_CAMPO_TEXTO, armarIdentificador, generarSufijo } from '../identificador/identificador';
+import { crearEstadoValidacion } from '../validacion/estado-validacion';
 
 export type TipoCampoTexto = 'text' | 'search' | 'email' | 'number' | 'tel' | 'date';
 
@@ -11,7 +12,6 @@ export type TipoCampoTexto = 'text' | 'search' | 'email' | 'number' | 'tel' | 'd
  */
 @Component({
   selector: 'ui-campo-texto',
-  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => CampoTexto), multi: true }],
   templateUrl: './campo-texto.html',
 })
 export class CampoTexto implements ControlValueAccessor {
@@ -25,6 +25,8 @@ export class CampoTexto implements ControlValueAccessor {
 
   protected readonly valor = signal<string | number>('');
   protected readonly deshabilitado = signal(false);
+  /** Estado rojo, mensaje y marca de obligatorio según los validadores del control. */
+  protected readonly validacion = crearEstadoValidacion(this);
   private readonly generado = generarSufijo(PREFIJO_CAMPO_TEXTO);
   protected readonly id = computed(() => armarIdentificador(PREFIJO_CAMPO_TEXTO, this.identificador(), this.generado));
 

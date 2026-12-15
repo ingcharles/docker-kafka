@@ -34,7 +34,7 @@ export const ERROR_CODIGO = 'El código es de 3 dígitos, por ejemplo 001.';
 export const ERROR_DIRECCION = 'La dirección es obligatoria.';
 export const ERROR_TIPO = 'El tipo es matriz o sucursal.';
 
-const TRES_DIGITOS = /^\d{3}$/;
+export const TRES_DIGITOS = /^\d{3}$/;
 
 export function validarEstablecimiento(datos: DatosEstablecimiento): string[] {
   const errores: string[] = [];

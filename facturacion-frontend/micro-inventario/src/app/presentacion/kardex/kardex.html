@@ -17,7 +17,7 @@
   }
 
   @if (formularioAbierto() === 'entrada') {
-    <form class="formulario formulario-rejilla" id="frm-kardex-entrada" aria-label="Entrada de mercadería" [formGroup]="entrada" (submit)="$event.preventDefault(); registrarEntrada()">
+    <form class="formulario formulario-rejilla" id="frm-kardex-entrada" aria-label="Entrada de mercadería" [formGroup]="entrada" uiValidar (uiEnviar)="registrarEntrada()">
       <ui-campo-texto identificador="entrada-cantidad" etiqueta="Cantidad" tipo="number" modoEntrada="decimal" formControlName="cantidad" />
       <ui-campo-texto identificador="entrada-costo" etiqueta="Costo unitario (USD)" tipo="number" modoEntrada="decimal" formControlName="costoUnitario" />
       <ui-campo-texto identificador="entrada-documento" etiqueta="Documento de compra (opcional)" marcador="001-001-000000123" formControlName="referenciaDocumento" />
@@ -29,7 +29,7 @@
   }
 
   @if (formularioAbierto() === 'ajuste') {
-    <form class="formulario formulario-rejilla" id="frm-kardex-ajuste" aria-label="Ajuste de existencias" [formGroup]="ajuste" (submit)="$event.preventDefault(); registrarAjuste()">
+    <form class="formulario formulario-rejilla" id="frm-kardex-ajuste" aria-label="Ajuste de existencias" [formGroup]="ajuste" uiValidar (uiEnviar)="registrarAjuste()">
       <ui-campo-texto identificador="ajuste-cantidad" etiqueta="Cantidad" tipo="number" modoEntrada="decimal" formControlName="cantidad" />
       <ui-selector identificador="ajuste-sentido" etiqueta="Sentido" [opciones]="opcionesSentido" formControlName="sentido" />
       <ui-campo-texto identificador="ajuste-motivo" etiqueta="Motivo" formControlName="motivo" />

@@ -39,9 +39,9 @@ export const ERROR_REGIMEN_RIMPE = 'Elige el régimen RIMPE: emprendedor o negoc
 export const ERROR_CODIGO_DEFECTO = 'El establecimiento y el punto de emisión por defecto son de 3 dígitos.';
 export const ERROR_COLOR = 'El color debe ser #rrggbb, por ejemplo #1a73e8.';
 
-const TRES_DIGITOS = /^\d{3}$/;
-const COLOR_HEX = /^#[0-9a-fA-F]{6}$/;
-const RESOLUCION_AGENTE = /^[1-9]\d{0,7}$/;
+export const TRES_DIGITOS = /^\d{3}$/;
+export const COLOR_HEX = /^#[0-9a-fA-F]{6}$/;
+export const RESOLUCION_AGENTE = /^[1-9]\d{0,7}$/;
 
 export function validarEmpresa(datos: DatosEmpresa): string[] {
   const errores: string[] = [];

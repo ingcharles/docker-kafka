@@ -1,9 +1,11 @@
 import { Component, type OnInit, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { Boton, CampoTexto, Selector, TablaPaginada, type AccionTabla, type ColumnaTabla, type OpcionSelector } from '@facturacion-frontend/ui';
+import {
+  Boton, CampoTexto, conFormato, obligatorio, Selector, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector,
+} from '@facturacion-frontend/ui';
 import { FachadaEstablecimientos } from '../../aplicacion/fachada-establecimientos/fachada-establecimientos';
 import {
-  type Establecimiento, type PuntoEmision, TIPOS_ESTABLECIMIENTO, type TipoEstablecimiento,
+  ERROR_CODIGO, type Establecimiento, type PuntoEmision, TIPOS_ESTABLECIMIENTO, TRES_DIGITOS, type TipoEstablecimiento,
 } from '../../dominio/establecimiento/establecimiento';
 
 const ACTIVO = 'si';
@@ -12,7 +14,7 @@ const INACTIVO = 'no';
 // Pantalla "Establecimientos": los de la empresa y, al elegir uno, sus puntos de emisión. El código no se cambia una vez creado.
 @Component({
   selector: 'micro-configuracion-empresa-establecimientos',
-  imports: [Boton, CampoTexto, Selector, TablaPaginada, ReactiveFormsModule],
+  imports: [Boton, CampoTexto, Selector, TablaPaginada, ReactiveFormsModule, ValidarEnvio],
   templateUrl: './establecimientos.html',
 })
 export class Establecimientos implements OnInit {
@@ -30,16 +32,16 @@ export class Establecimientos implements OnInit {
   protected readonly editandoEstablecimiento = signal<Establecimiento | null>(null);
   protected readonly mostrandoEstablecimiento = signal(false);
   protected readonly establecimiento = new FormGroup({
-    codigo: new FormControl('', { nonNullable: true }),
-    direccion: new FormControl('', { nonNullable: true }),
-    tipo: new FormControl<string>('SUCURSAL', { nonNullable: true }),
+    codigo: new FormControl('', { nonNullable: true, validators: [obligatorio, conFormato(TRES_DIGITOS, ERROR_CODIGO)] }),
+    direccion: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
+    tipo: new FormControl<string>('SUCURSAL', { nonNullable: true, validators: [obligatorio] }),
     activo: new FormControl(ACTIVO, { nonNullable: true }),
   });
 
   protected readonly editandoPunto = signal<PuntoEmision | null>(null);
   protected readonly mostrandoPunto = signal(false);
   protected readonly punto = new FormGroup({
-    codigo: new FormControl('', { nonNullable: true }),
+    codigo: new FormControl('', { nonNullable: true, validators: [obligatorio, conFormato(TRES_DIGITOS, ERROR_CODIGO)] }),
     descripcion: new FormControl('', { nonNullable: true }),
     activo: new FormControl(ACTIVO, { nonNullable: true }),
   });

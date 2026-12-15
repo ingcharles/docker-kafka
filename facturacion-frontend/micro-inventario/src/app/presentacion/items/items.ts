@@ -2,7 +2,9 @@ import { Component, type OnInit, computed, inject, signal } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { formatearDinero } from '@facturacion-frontend/comun';
-import { Boton, CampoTexto, Selector, TablaPaginada, type AccionTabla, type ColumnaTabla, type OpcionSelector } from '@facturacion-frontend/ui';
+import {
+  Boton, CampoTexto, obligatorio, Selector, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector,
+} from '@facturacion-frontend/ui';
 import { FachadaItems } from '../../aplicacion/fachada-items/fachada-items';
 import { FachadaKardex } from '../../aplicacion/fachada-kardex/fachada-kardex';
 import { admiteTipo } from '../../dominio/categoria/categoria';
@@ -19,7 +21,7 @@ const NO = 'no';
 // Pantalla "Ítems": listado con filtros, alta y edición, y el kárdex del producto elegido.
 @Component({
   selector: 'micro-inventario-items',
-  imports: [Boton, CampoTexto, Kardex, ReactiveFormsModule, Selector, TablaPaginada],
+  imports: [Boton, CampoTexto, Kardex, ReactiveFormsModule, Selector, TablaPaginada, ValidarEnvio],
   templateUrl: './items.html',
 })
 export class Items implements OnInit {
@@ -63,14 +65,14 @@ export class Items implements OnInit {
   protected readonly editando = signal<Item | null>(null);
   protected readonly mostrandoFormulario = signal(false);
   protected readonly formulario = new FormGroup({
-    tipo: new FormControl<string>('PRODUCTO', { nonNullable: true }),
-    codigoPrincipal: new FormControl('', { nonNullable: true }),
+    tipo: new FormControl<string>('PRODUCTO', { nonNullable: true, validators: [obligatorio] }),
+    codigoPrincipal: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
     codigoAuxiliar: new FormControl('', { nonNullable: true }),
-    descripcion: new FormControl('', { nonNullable: true }),
-    precioUnitario: new FormControl<number | null>(null),
+    descripcion: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
+    precioUnitario: new FormControl<number | null>(null, [obligatorio]),
     unidadMedida: new FormControl('', { nonNullable: true }),
     categoriaId: new FormControl('', { nonNullable: true }),
-    codigoPorcentajeIva: new FormControl('', { nonNullable: true }),
+    codigoPorcentajeIva: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
     codigoIce: new FormControl('', { nonNullable: true }),
     codigoIrbpnr: new FormControl('', { nonNullable: true }),
     stockMinimo: new FormControl<number | null>(null),

@@ -58,6 +58,15 @@ describe('FachadaFactura', () => {
     expect(fachada.errorAccion()).toBe(ERROR_SIN_EMPRESA);
   });
 
+  it('deberia contar cada intento de validar para que las filas marquen sus campos en rojo', async () => {
+    const { fachada } = crear(new EmisorEnMemoria(null));
+    await fachada.cargar();
+    expect(fachada.intentosValidacion()).toBe(0);
+    fachada.validar();
+    fachada.validar();
+    expect(fachada.intentosValidacion()).toBe(2);
+  });
+
   it('deberia armar lineas, totales y un pago unico igual al total', async () => {
     const { fachada } = await prepararFactura();
     fachada.agregarLineaManual();

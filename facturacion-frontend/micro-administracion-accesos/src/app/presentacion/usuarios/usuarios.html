@@ -15,7 +15,7 @@
   }
 
   @if (mostrandoAlta()) {
-    <form class="formulario formulario-rejilla" id="frm-usuarios-alta" aria-label="Agregar un usuario" [formGroup]="nuevo" (submit)="$event.preventDefault(); agregar()">
+    <form class="formulario formulario-rejilla" id="frm-usuarios-alta" aria-label="Agregar un usuario" [formGroup]="nuevo" uiValidar (uiEnviar)="agregar()">
       <ui-campo-texto identificador="usuarios-alta-correo" etiqueta="Correo (el usuario ya debe tener cuenta)" tipo="email" formControlName="email" />
       <ui-selector identificador="usuarios-alta-rol" etiqueta="Rol" [opciones]="opcionesRol" formControlName="rol" />
       <div class="acciones">
@@ -25,7 +25,7 @@
   }
 
   @if (cambiando(); as miembro) {
-    <form class="formulario formulario-rejilla" id="frm-usuarios-cambio-acceso" aria-label="Cambiar el rol y el alcance" [formGroup]="cambioAcceso" (submit)="$event.preventDefault(); confirmarCambioAcceso()">
+    <form class="formulario formulario-rejilla" id="frm-usuarios-cambio-acceso" aria-label="Cambiar el rol y el alcance" [formGroup]="cambioAcceso" uiValidar (uiEnviar)="confirmarCambioAcceso()">
       <p>Rol y alcance de <strong>{{ miembro.email }}</strong>. El alcance limita en qué establecimiento y punto de emisión puede emitir; sin elegir, puede en todos. Sus api-keys vigentes se revocarán.</p>
       <ui-selector identificador="usuarios-cambio-rol-selector" etiqueta="Rol" [opciones]="opcionesRol" formControlName="rol" />
       <ui-selector identificador="usuarios-cambio-establecimiento" etiqueta="Establecimiento" [marcador]="textoSinRestriccion" [opciones]="opcionesEstablecimiento()" formControlName="establecimiento" />
@@ -58,7 +58,7 @@
       <p class="nota">Lo que da su rol ({{ usuario.rol }}) más o menos lo que se indique aquí.</p>
 
       @if (fachada.puedeEscribir()) {
-        <form class="formulario formulario-rejilla" id="frm-usuarios-excepcion-formulario" aria-label="Nueva excepción" [formGroup]="excepcion" (submit)="$event.preventDefault(); guardarExcepcion()">
+        <form class="formulario formulario-rejilla" id="frm-usuarios-excepcion-formulario" aria-label="Nueva excepción" [formGroup]="excepcion" uiValidar (uiEnviar)="guardarExcepcion()">
           <ui-selector identificador="usuarios-excepcion-permiso" etiqueta="Permiso" marcador="Elige un permiso…" [opciones]="opcionesPermiso()" formControlName="permiso" />
           <ui-selector identificador="usuarios-excepcion-efecto" etiqueta="Qué hacer" [opciones]="opcionesEfecto" formControlName="efecto" />
           <div class="acciones">

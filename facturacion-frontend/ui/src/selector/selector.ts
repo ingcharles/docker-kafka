@@ -1,6 +1,7 @@
-import { Component, computed, forwardRef, input, signal } from '@angular/core';
-import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
+import { Component, computed, input, signal } from '@angular/core';
+import type { ControlValueAccessor } from '@angular/forms';
 import { PREFIJO_SELECTOR, armarIdentificador, generarSufijo } from '../identificador/identificador';
+import { crearEstadoValidacion } from '../validacion/estado-validacion';
 
 export interface OpcionSelector {
   valor: string;
@@ -14,7 +15,6 @@ export interface OpcionSelector {
  */
 @Component({
   selector: 'ui-selector',
-  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => Selector), multi: true }],
   templateUrl: './selector.html',
 })
 export class Selector implements ControlValueAccessor {
@@ -25,6 +25,8 @@ export class Selector implements ControlValueAccessor {
 
   protected readonly valor = signal('');
   protected readonly deshabilitado = signal(false);
+  /** Estado rojo, mensaje y marca de obligatorio según los validadores del control. */
+  protected readonly validacion = crearEstadoValidacion(this);
   private readonly generado = generarSufijo(PREFIJO_SELECTOR);
   protected readonly id = computed(() => armarIdentificador(PREFIJO_SELECTOR, this.identificador(), this.generado));
 

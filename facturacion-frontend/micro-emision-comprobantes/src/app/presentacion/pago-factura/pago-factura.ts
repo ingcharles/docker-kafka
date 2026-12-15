@@ -1,7 +1,7 @@
 import { Component, DestroyRef, type OnInit, computed, effect, inject, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { Boton, CampoTexto, Icono, Selector, type OpcionSelector } from '@facturacion-frontend/ui';
+import { Boton, CampoTexto, Icono, obligatorio, Selector, type OpcionSelector } from '@facturacion-frontend/ui';
 import { FachadaFactura } from '../../aplicacion/fachada-factura/fachada-factura';
 import type { PagoComprobante } from '../../dominio/factura/factura';
 
@@ -20,8 +20,8 @@ export class PagoFactura implements OnInit {
   readonly unica = input.required<boolean>();
 
   protected readonly formulario = new FormGroup({
-    formaPago: new FormControl('', { nonNullable: true }),
-    total: new FormControl<number | null>(null),
+    formaPago: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
+    total: new FormControl<number | null>(null, [obligatorio]),
     plazo: new FormControl('', { nonNullable: true }),
     unidadTiempo: new FormControl('', { nonNullable: true }),
   });
@@ -31,6 +31,13 @@ export class PagoFactura implements OnInit {
   protected readonly prefijo = computed(() => `pago-${this.pago().clave}`);
 
   constructor() {
+    // Al intentar emitir, los campos con error de esta fila se marcan en rojo.
+    effect(() => {
+      if (this.fachada.intentosValidacion() > 0) {
+        this.formulario.markAllAsTouched();
+      }
+    });
+
     // Si queda como única forma de pago, su valor sigue al total y no se edita; si hay varias, se reparte a mano.
     effect(() => {
       const total = this.formulario.controls.total;

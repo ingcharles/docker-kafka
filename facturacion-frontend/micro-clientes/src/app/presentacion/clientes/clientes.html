@@ -29,7 +29,7 @@
     id="frm-clientes-datos"
     [attr.aria-label]="editando() ? 'Editar el cliente' : 'Datos del cliente nuevo'"
     [formGroup]="formulario"
-    (submit)="$event.preventDefault(); guardar()"
+    uiValidar (uiEnviar)="guardar()"
   >
     <ui-selector identificador="cliente-tipo" etiqueta="Tipo de identificación" [opciones]="opcionesTipo()" formControlName="tipoIdentificacion" />
     <ui-campo-texto identificador="cliente-identificacion" etiqueta="Identificación" formControlName="identificacion" />

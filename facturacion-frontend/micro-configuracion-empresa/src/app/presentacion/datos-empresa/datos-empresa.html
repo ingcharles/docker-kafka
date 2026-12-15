@@ -11,7 +11,7 @@
 @if (fachada.empresa(); as empresa) {
   <p class="nota">RUC <strong>{{ empresa.ruc }}</strong>. El RUC no se puede cambiar.</p>
 
-  <form class="formulario formulario-rejilla" id="frm-empresa-datos" aria-label="Datos de la empresa" [formGroup]="formulario" (submit)="$event.preventDefault(); guardar()">
+  <form class="formulario formulario-rejilla" id="frm-empresa-datos" aria-label="Datos de la empresa" [formGroup]="formulario" uiValidar (uiEnviar)="guardar()">
     <ui-campo-texto identificador="empresa-razon-social" etiqueta="Razón social" formControlName="razonSocial" />
     <ui-campo-texto identificador="empresa-nombre-comercial" etiqueta="Nombre comercial" formControlName="nombreComercial" />
     <ui-campo-texto identificador="empresa-direccion-matriz" etiqueta="Dirección de la matriz" formControlName="direccionMatriz" />

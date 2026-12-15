@@ -1,7 +1,9 @@
 import { Component, type OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { Boton, CampoTexto, Selector, ServicioConfirmacion, TablaPaginada, type AccionTabla, type ColumnaTabla, type OpcionSelector } from '@facturacion-frontend/ui';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  Boton, CampoTexto, obligatorio, Selector, ServicioConfirmacion, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector,
+} from '@facturacion-frontend/ui';
 import { FachadaUsuarios } from '../../aplicacion/fachada-usuarios/fachada-usuarios';
 import {
   EFECTOS_PERMISO, ROLES_EMPRESA, TEXTO_SIN_RESTRICCION, describirAlcance, describirEfecto, obtenerAlcance, type Excepcion, type Miembro,
@@ -15,7 +17,7 @@ const CONFIRMAR_QUITAR_EXCEPCION = '¿Quitar esta excepción? El usuario vuelve 
 // Pantalla contenedora: empresa, alta de usuarios, cambio de rol y excepciones; la paginación, el orden y la exportación son comunes.
 @Component({
   selector: 'micro-administracion-accesos-usuarios',
-  imports: [Boton, CampoTexto, Selector, TablaPaginada, ReactiveFormsModule],
+  imports: [Boton, CampoTexto, Selector, TablaPaginada, ReactiveFormsModule, ValidarEnvio],
   templateUrl: './usuarios.html',
 })
 export class Usuarios implements OnInit {
@@ -37,17 +39,17 @@ export class Usuarios implements OnInit {
 
   protected readonly texto = new FormControl('', { nonNullable: true });
   protected readonly nuevo = new FormGroup({
-    email: new FormControl('', { nonNullable: true }),
-    rol: new FormControl<string>('OPERADOR', { nonNullable: true }),
+    email: new FormControl('', { nonNullable: true, validators: [obligatorio, Validators.email] }),
+    rol: new FormControl<string>('OPERADOR', { nonNullable: true, validators: [obligatorio] }),
   });
   protected readonly cambioAcceso = new FormGroup({
-    rol: new FormControl<string>('OPERADOR', { nonNullable: true }),
+    rol: new FormControl<string>('OPERADOR', { nonNullable: true, validators: [obligatorio] }),
     establecimiento: new FormControl('', { nonNullable: true }),
     puntoEmision: new FormControl('', { nonNullable: true }),
   });
   protected readonly excepcion = new FormGroup({
-    permiso: new FormControl('', { nonNullable: true }),
-    efecto: new FormControl<string>('DENEGAR', { nonNullable: true }),
+    permiso: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
+    efecto: new FormControl<string>('DENEGAR', { nonNullable: true, validators: [obligatorio] }),
   });
 
   protected readonly mostrandoAlta = signal(false);

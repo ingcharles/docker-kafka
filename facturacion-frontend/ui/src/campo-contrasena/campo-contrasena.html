@@ -1,5 +1,5 @@
-<div class="campo-contrasena">
-  <label [for]="'pwd-' + base()">{{ etiqueta() }}</label>
+<div class="campo-contrasena" [class.invalido]="validacion.invalido()">
+  <label [for]="'pwd-' + base()"><span class="etiqueta-texto">{{ etiqueta() }}@if (validacion.requerido()) {<span class="marca-requerido" aria-hidden="true"> *</span>}</span></label>
   <div class="campo-contrasena-entrada">
     <input
       [id]="'pwd-' + base()"
@@ -7,12 +7,18 @@
       [type]="visible() ? 'text' : 'password'"
       [formControl]="control()"
       [attr.autocomplete]="autocompletar()"
-      [attr.aria-describedby]="mostrarFortaleza() ? 'pwd-' + base() + '-ayuda' : null"
+      [attr.aria-invalid]="validacion.invalido() || null"
+      [attr.aria-required]="validacion.requerido() || null"
+      [attr.aria-describedby]="validacion.mensaje() ? 'pwd-' + base() + '-error' : mostrarFortaleza() ? 'pwd-' + base() + '-ayuda' : null"
     />
     <ui-boton [identificador]="base() + '-visibilidad'" [etiqueta]="(visible() ? 'Ocultar ' : 'Mostrar ') + etiqueta().toLowerCase()" variante="secundario" (pulsado)="alternarVisibilidad()">
       {{ visible() ? 'Ocultar' : 'Mostrar' }}
     </ui-boton>
   </div>
+
+  @if (validacion.mensaje(); as mensaje) {
+    <span class="campo-error" role="alert" [id]="'pwd-' + base() + '-error'">{{ mensaje }}</span>
+  }
 
   @if (mostrarFortaleza()) {
     <div class="fortaleza" [id]="'pwd-' + base() + '-ayuda'">

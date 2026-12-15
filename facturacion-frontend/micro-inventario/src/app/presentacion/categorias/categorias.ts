@@ -1,7 +1,9 @@
 import { Component, type OnInit, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { formatearFecha } from '@facturacion-frontend/comun';
-import { Boton, CampoTexto, Selector, TablaPaginada, type AccionTabla, type ColumnaTabla, type OpcionSelector } from '@facturacion-frontend/ui';
+import {
+  Boton, CampoTexto, obligatorio, Selector, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector,
+} from '@facturacion-frontend/ui';
 import { FachadaCategorias } from '../../aplicacion/fachada-categorias/fachada-categorias';
 import {
   TIPOS_CATEGORIA, obtenerNombreTipoCategoria, type Categoria, type FiltrosCategorias, type TipoCategoria,
@@ -14,7 +16,7 @@ const NO = 'no';
 // Pantalla "Categorías": agrupan los ítems (solo productos, solo servicios o ambos).
 @Component({
   selector: 'micro-inventario-categorias',
-  imports: [Boton, CampoTexto, ReactiveFormsModule, Selector, TablaPaginada],
+  imports: [Boton, CampoTexto, ReactiveFormsModule, Selector, TablaPaginada, ValidarEnvio],
   templateUrl: './categorias.html',
 })
 export class Categorias implements OnInit {
@@ -41,8 +43,8 @@ export class Categorias implements OnInit {
   protected readonly editando = signal<Categoria | null>(null);
   protected readonly mostrandoFormulario = signal(false);
   protected readonly formulario = new FormGroup({
-    nombre: new FormControl('', { nonNullable: true }),
-    tipo: new FormControl<string>('AMBOS', { nonNullable: true }),
+    nombre: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
+    tipo: new FormControl<string>('AMBOS', { nonNullable: true, validators: [obligatorio] }),
     descripcion: new FormControl('', { nonNullable: true }),
     activa: new FormControl(SI, { nonNullable: true }),
   });

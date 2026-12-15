@@ -2,6 +2,7 @@ import { Component, computed, effect, input, signal } from '@angular/core';
 import { type FormControl, ReactiveFormsModule } from '@angular/forms';
 import { evaluarFortaleza } from '@facturacion-frontend/comun';
 import { Boton } from '../boton/boton';
+import { crearEstadoDeControl } from '../validacion/estado-validacion';
 import { PREFIJO_CAMPO_CONTRASENA, generarSufijo } from '../identificador/identificador';
 
 /**
@@ -22,6 +23,7 @@ export class CampoContrasena {
 
   /** Parte propia del `id` (`pwd-…`) del campo y de sus elementos; si no se indica se genera uno único. */
   readonly identificador = input<string>();
+  protected readonly validacion = crearEstadoDeControl(this.control);
   private readonly generado = generarSufijo(PREFIJO_CAMPO_CONTRASENA);
   protected readonly base = computed(() => this.identificador() ?? this.generado);
   protected readonly visible = signal(false);

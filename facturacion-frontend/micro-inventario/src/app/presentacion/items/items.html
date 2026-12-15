@@ -23,7 +23,7 @@
 }
 
 @if (mostrandoFormulario()) {
-  <form class="formulario formulario-rejilla" id="frm-items-datos" aria-label="Datos del ítem" [formGroup]="formulario" (submit)="$event.preventDefault(); guardar()">
+  <form class="formulario formulario-rejilla" id="frm-items-datos" aria-label="Datos del ítem" [formGroup]="formulario" uiValidar (uiEnviar)="guardar()">
     <ui-selector identificador="item-tipo" etiqueta="Tipo" [opciones]="opcionesTipo" formControlName="tipo" />
     <ui-campo-texto identificador="item-codigo" etiqueta="Código principal" formControlName="codigoPrincipal" />
     <ui-campo-texto identificador="item-codigo-auxiliar" etiqueta="Código auxiliar (opcional)" formControlName="codigoAuxiliar" />

@@ -12,6 +12,7 @@
     "@facturacion-frontend/comun": "file:../comun"
   },
   "devDependencies": {
+    "@angular/compiler": "22.3.2",
     "@angular/core": "22.3.2",
     "@angular/forms": "22.3.2",
     "@vitest/coverage-v8": "5.1.2",

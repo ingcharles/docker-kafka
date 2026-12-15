@@ -1,8 +1,13 @@
 import { Component, type OnInit, effect, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { Boton, CampoTexto, Selector, type OpcionSelector } from '@facturacion-frontend/ui';
+import {
+  Boton, CampoTexto, conFormato, obligatorio, obligatorioSi, Selector, ValidarEnvio, type OpcionSelector,
+} from '@facturacion-frontend/ui';
 import { FachadaEmpresa } from '../../aplicacion/fachada-empresa/fachada-empresa';
-import { AMBIENTES, REGIMENES_RIMPE, type Ambiente, type Empresa, type RegimenRimpe } from '../../dominio/empresa/empresa';
+import {
+  AMBIENTES, COLOR_HEX, ERROR_AGENTE_RETENCION, ERROR_CODIGO_DEFECTO, ERROR_COLOR,
+  REGIMENES_RIMPE, RESOLUCION_AGENTE, TRES_DIGITOS, type Ambiente, type Empresa, type RegimenRimpe,
+} from '../../dominio/empresa/empresa';
 
 const SI = 'si';
 const NO = 'no';
@@ -17,7 +22,7 @@ const TEXTO_REGIMEN: Readonly<Record<RegimenRimpe, string>> = {
 // El RUC es de la empresa y no se cambia. Escribir exige configuracion-empresa:write; la API lo valida igual.
 @Component({
   selector: 'micro-configuracion-empresa-datos-empresa',
-  imports: [Boton, CampoTexto, Selector, ReactiveFormsModule],
+  imports: [Boton, CampoTexto, Selector, ReactiveFormsModule, ValidarEnvio],
   templateUrl: './datos-empresa.html',
 })
 export class DatosEmpresa implements OnInit {
@@ -38,24 +43,38 @@ export class DatosEmpresa implements OnInit {
   ];
 
   protected readonly formulario = new FormGroup({
-    razonSocial: new FormControl('', { nonNullable: true }),
+    razonSocial: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
     nombreComercial: new FormControl('', { nonNullable: true }),
-    direccionMatriz: new FormControl('', { nonNullable: true }),
-    ambiente: new FormControl<string>('PRUEBAS', { nonNullable: true }),
+    direccionMatriz: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
+    ambiente: new FormControl<string>('PRUEBAS', { nonNullable: true, validators: [obligatorio] }),
     obligadoContabilidad: new FormControl(NO, { nonNullable: true }),
     contribuyenteEspecial: new FormControl(NO, { nonNullable: true }),
-    numeroContribuyenteEspecial: new FormControl('', { nonNullable: true }),
+    numeroContribuyenteEspecial: new FormControl('', {
+      nonNullable: true,
+      validators: [obligatorioSi(() => this.esContribuyenteEspecial)],
+    }),
     esGranContribuyente: new FormControl(NO, { nonNullable: true }),
-    numeroResolucionGranContribuyente: new FormControl('', { nonNullable: true }),
+    numeroResolucionGranContribuyente: new FormControl('', {
+      nonNullable: true,
+      validators: [obligatorioSi(() => this.esGranContribuyente)],
+    }),
     esAgenteRetencion: new FormControl(NO, { nonNullable: true }),
-    agenteRetencion: new FormControl('', { nonNullable: true }),
+    agenteRetencion: new FormControl('', {
+      nonNullable: true,
+      validators: [obligatorioSi(() => this.esAgenteRetencion), conFormato(RESOLUCION_AGENTE, ERROR_AGENTE_RETENCION)],
+    }),
     regimenRimpe: new FormControl<string>(SIN_RIMPE, { nonNullable: true }),
-    establecimientoDefecto: new FormControl('001', { nonNullable: true }),
-    puntoEmisionDefecto: new FormControl('001', { nonNullable: true }),
-    color: new FormControl('', { nonNullable: true }),
+    establecimientoDefecto: new FormControl('001', { nonNullable: true, validators: [obligatorio, conFormato(TRES_DIGITOS, ERROR_CODIGO_DEFECTO)] }),
+    puntoEmisionDefecto: new FormControl('001', { nonNullable: true, validators: [obligatorio, conFormato(TRES_DIGITOS, ERROR_CODIGO_DEFECTO)] }),
+    color: new FormControl('', { nonNullable: true, validators: [conFormato(COLOR_HEX, ERROR_COLOR)] }),
   });
 
   constructor() {
+    // Los números dependen de su selector Sí/No: al cambiarlo se vuelve a evaluar si son obligatorios.
+    const { contribuyenteEspecial, numeroContribuyenteEspecial, esGranContribuyente, numeroResolucionGranContribuyente, esAgenteRetencion, agenteRetencion } = this.formulario.controls;
+    contribuyenteEspecial.valueChanges.subscribe(() => numeroContribuyenteEspecial.updateValueAndValidity());
+    esGranContribuyente.valueChanges.subscribe(() => numeroResolucionGranContribuyente.updateValueAndValidity());
+    esAgenteRetencion.valueChanges.subscribe(() => agenteRetencion.updateValueAndValidity());
     // Cuando llegan los datos (o cambian tras guardar) se vuelcan al formulario; sin permiso queda de solo lectura.
     effect(() => {
       const empresa = this.fachada.empresa();

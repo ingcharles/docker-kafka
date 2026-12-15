@@ -1,17 +1,21 @@
 import { Component, type OnInit, inject, signal } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { formatearFecha } from '@facturacion-frontend/comun';
-import { Boton, CampoTexto, ServicioConfirmacion, TablaPaginada, type AccionTabla, type ColumnaTabla } from '@facturacion-frontend/ui';
+import {
+  Boton, CampoTexto, conFormato, obligatorio, ServicioConfirmacion, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla,
+} from '@facturacion-frontend/ui';
 import { FachadaCuenta } from '../../aplicacion/fachada-cuenta/fachada-cuenta';
 import { TEXTO_VIGENTE, describirAlcance, describirEstado, type ApiKey } from '../../dominio/cuenta/cuenta';
-import { EXPIRACION_POR_DEFECTO_DIAS } from '../../dominio/formularios/formularios';
+import {
+  ERROR_ESTABLECIMIENTO, ERROR_PUNTO_EMISION, ERROR_RUC, EXPIRACION_MAXIMA_DIAS, EXPIRACION_POR_DEFECTO_DIAS, PATRON_CODIGO, PATRON_RUC,
+} from '../../dominio/formularios/formularios';
 
 const CONFIRMAR_REVOCAR = '¿Revocar esta api-key? Las integraciones que la usan dejarán de funcionar.';
 
 // Pantalla contenedora: filtros, columnas, formulario de alta y acciones; la paginación, el orden y la exportación son comunes.
 @Component({
   selector: 'micro-cuenta-usuario-api-keys',
-  imports: [Boton, CampoTexto, TablaPaginada, ReactiveFormsModule],
+  imports: [Boton, CampoTexto, TablaPaginada, ReactiveFormsModule, ValidarEnvio],
   templateUrl: './api-keys.html',
 })
 export class ApiKeys implements OnInit {
@@ -22,11 +26,11 @@ export class ApiKeys implements OnInit {
   protected readonly copiada = signal(false);
 
   protected readonly formulario = new FormGroup({
-    nombre: new FormControl('', { nonNullable: true }),
-    ruc: new FormControl('', { nonNullable: true }),
-    expiracionEnDias: new FormControl(EXPIRACION_POR_DEFECTO_DIAS, { nonNullable: true }),
-    establecimiento: new FormControl('', { nonNullable: true }),
-    puntoEmision: new FormControl('', { nonNullable: true }),
+    nombre: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
+    ruc: new FormControl('', { nonNullable: true, validators: [obligatorio, conFormato(PATRON_RUC, ERROR_RUC)] }),
+    expiracionEnDias: new FormControl(EXPIRACION_POR_DEFECTO_DIAS, { nonNullable: true, validators: [obligatorio, Validators.min(0), Validators.max(EXPIRACION_MAXIMA_DIAS)] }),
+    establecimiento: new FormControl('', { nonNullable: true, validators: [conFormato(PATRON_CODIGO, ERROR_ESTABLECIMIENTO)] }),
+    puntoEmision: new FormControl('', { nonNullable: true, validators: [conFormato(PATRON_CODIGO, ERROR_PUNTO_EMISION)] }),
   });
 
   protected readonly columnas: readonly ColumnaTabla<ApiKey>[] = [

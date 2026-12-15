@@ -1,7 +1,9 @@
 import { Component, inject, input, output, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { formatearDinero, formatearFechaHora } from '@facturacion-frontend/comun';
-import { Boton, CampoTexto, Selector, TablaPaginada, type ColumnaTabla, type OpcionSelector } from '@facturacion-frontend/ui';
+import {
+  Boton, CampoTexto, obligatorio, Selector, TablaPaginada, ValidarEnvio, type ColumnaTabla, type OpcionSelector,
+} from '@facturacion-frontend/ui';
 import { FachadaKardex } from '../../aplicacion/fachada-kardex/fachada-kardex';
 import type { Item } from '../../dominio/item/item';
 import { TIPOS_MOVIMIENTO, obtenerNombreMovimiento, type MovimientoKardex, type TipoMovimiento } from '../../dominio/kardex/kardex';
@@ -15,7 +17,7 @@ type Formulario = 'entrada' | 'ajuste' | null;
 // Kárdex de un producto: movimientos (costo promedio ponderado) y registro de entradas y ajustes.
 @Component({
   selector: 'micro-inventario-kardex',
-  imports: [Boton, CampoTexto, ReactiveFormsModule, Selector, TablaPaginada],
+  imports: [Boton, CampoTexto, ReactiveFormsModule, Selector, TablaPaginada, ValidarEnvio],
   templateUrl: './kardex.html',
 })
 export class Kardex {
@@ -40,15 +42,15 @@ export class Kardex {
     hasta: new FormControl('', { nonNullable: true }),
   });
   protected readonly entrada = new FormGroup({
-    cantidad: new FormControl<number | null>(null),
-    costoUnitario: new FormControl<number | null>(null),
+    cantidad: new FormControl<number | null>(null, [obligatorio]),
+    costoUnitario: new FormControl<number | null>(null, [obligatorio]),
     referenciaDocumento: new FormControl('', { nonNullable: true }),
     motivo: new FormControl('', { nonNullable: true }),
   });
   protected readonly ajuste = new FormGroup({
-    cantidad: new FormControl<number | null>(null),
-    sentido: new FormControl(RESTA, { nonNullable: true }),
-    motivo: new FormControl('', { nonNullable: true }),
+    cantidad: new FormControl<number | null>(null, [obligatorio]),
+    sentido: new FormControl(RESTA, { nonNullable: true, validators: [obligatorio] }),
+    motivo: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
   });
 
   protected readonly columnas: readonly ColumnaTabla<MovimientoKardex>[] = [

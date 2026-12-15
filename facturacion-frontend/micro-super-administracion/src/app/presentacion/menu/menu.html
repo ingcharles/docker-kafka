@@ -14,7 +14,7 @@
 }
 
 @if (mostrandoModulo()) {
-  <form class="formulario formulario-rejilla" id="frm-menu-modulo" aria-label="Datos del módulo" [formGroup]="modulo" (submit)="$event.preventDefault(); guardarModulo()">
+  <form class="formulario formulario-rejilla" id="frm-menu-modulo" aria-label="Datos del módulo" [formGroup]="modulo" uiValidar (uiEnviar)="guardarModulo()">
     <ui-campo-texto identificador="menu-modulo-codigo" etiqueta="Código (igual al del micro)" formControlName="codigo" />
     <ui-campo-texto identificador="menu-modulo-etiqueta" etiqueta="Texto del menú" formControlName="etiqueta" />
     <ui-campo-texto identificador="menu-modulo-orden" etiqueta="Orden" tipo="number" formControlName="orden" />
@@ -51,7 +51,7 @@
     }
 
     @if (mostrandoOpcion()) {
-      <form class="formulario formulario-rejilla" id="frm-menu-opcion" aria-label="Datos de la pantalla" [formGroup]="opcion" (submit)="$event.preventDefault(); guardarOpcion()">
+      <form class="formulario formulario-rejilla" id="frm-menu-opcion" aria-label="Datos de la pantalla" [formGroup]="opcion" uiValidar (uiEnviar)="guardarOpcion()">
         <ui-campo-texto identificador="menu-opcion-ruta" etiqueta="Ruta dentro del micro" formControlName="ruta" />
         <ui-campo-texto identificador="menu-opcion-etiqueta" etiqueta="Texto del menú" formControlName="etiqueta" />
         <ui-campo-texto identificador="menu-opcion-orden" etiqueta="Orden" tipo="number" formControlName="orden" />

@@ -208,8 +208,12 @@ export class FachadaFactura extends EstadoAcciones {
   }
 
   /** Valida sin llamar a la API; la pantalla confirma con el usuario solo si no hay errores. */
+  /** Cuántas veces se intentó validar o emitir; las filas del formulario lo usan para marcar sus campos con error. */
+  readonly intentosValidacion = signal(0);
+
   validar(): boolean {
     this.limpiarMensajes();
+    this.intentosValidacion.update((intentos) => intentos + 1);
     if (!this.empresa()) {
       return this.fallar([ERROR_SIN_EMPRESA]);
     }

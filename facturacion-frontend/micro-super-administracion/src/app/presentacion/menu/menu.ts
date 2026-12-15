@@ -1,8 +1,7 @@
 import { Component, type OnInit, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import {
-  Boton, CampoTexto, ICONOS, Selector, ServicioConfirmacion, TablaPaginada,
-  type AccionTabla, type ColumnaTabla, type OpcionSelector,
+  Boton, CampoTexto, ICONOS, obligatorio, Selector, ServicioConfirmacion, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector,
 } from '@facturacion-frontend/ui';
 import { FachadaMenu } from '../../aplicacion/fachada-menu/fachada-menu';
 import type { ModuloMenu, OpcionMenu } from '../../dominio/plataforma/plataforma';
@@ -17,7 +16,7 @@ const CONFIRMAR_BORRAR_OPCION = 'La pantalla deja de aparecer en el menú de tod
 // la API a un super administrador.
 @Component({
   selector: 'micro-super-administracion-menu',
-  imports: [Boton, CampoTexto, Selector, TablaPaginada, ReactiveFormsModule],
+  imports: [Boton, CampoTexto, Selector, TablaPaginada, ReactiveFormsModule, ValidarEnvio],
   templateUrl: './menu.html',
 })
 export class Menu implements OnInit {
@@ -30,19 +29,19 @@ export class Menu implements OnInit {
   protected readonly editandoModulo = signal<ModuloMenu | null>(null);
   protected readonly mostrandoModulo = signal(false);
   protected readonly modulo = new FormGroup({
-    codigo: new FormControl('', { nonNullable: true }),
-    etiqueta: new FormControl('', { nonNullable: true }),
-    orden: new FormControl<number | null>(ORDEN_INICIAL),
+    codigo: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
+    etiqueta: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
+    orden: new FormControl<number | null>(ORDEN_INICIAL, [obligatorio]),
     icono: new FormControl('', { nonNullable: true }),
   });
 
   protected readonly editandoOpcion = signal<OpcionMenu | null>(null);
   protected readonly mostrandoOpcion = signal(false);
   protected readonly opcion = new FormGroup({
-    ruta: new FormControl('', { nonNullable: true }),
-    etiqueta: new FormControl('', { nonNullable: true }),
-    orden: new FormControl<number | null>(ORDEN_INICIAL),
-    permiso: new FormControl('', { nonNullable: true }),
+    ruta: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
+    etiqueta: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
+    orden: new FormControl<number | null>(ORDEN_INICIAL, [obligatorio]),
+    permiso: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
     icono: new FormControl('', { nonNullable: true }),
   });
 

@@ -7,7 +7,7 @@
   <p class="alerta" role="alert">{{ error }}</p>
 }
 
-<form class="formulario formulario-rejilla" id="frm-perfil-datos" aria-label="Datos del usuario" [formGroup]="datos" (submit)="$event.preventDefault(); guardar()">
+<form class="formulario formulario-rejilla" id="frm-perfil-datos" aria-label="Datos del usuario" [formGroup]="datos" uiValidar (uiEnviar)="guardar()">
   <p class="nota">Correo de acceso: <strong>{{ fachada.perfil()?.email }}</strong></p>
   <ui-campo-texto identificador="perfil-nombres" etiqueta="Nombres" autocompletar="given-name" formControlName="nombres" />
   <ui-campo-texto identificador="perfil-apellidos" etiqueta="Apellidos" autocompletar="family-name" formControlName="apellidos" />
@@ -16,7 +16,7 @@
   </div>
 </form>
 
-<form class="formulario formulario-rejilla" id="frm-perfil-contrasena" aria-label="Cambiar contraseña" [formGroup]="contrasena" (submit)="$event.preventDefault(); cambiarContrasena()">
+<form class="formulario formulario-rejilla" id="frm-perfil-contrasena" aria-label="Cambiar contraseña" [formGroup]="contrasena" uiValidar (uiEnviar)="cambiarContrasena()">
   <h3>Cambiar contraseña</h3>
   <ui-campo-contrasena identificador="perfil-contrasena-actual" etiqueta="Contraseña actual" autocompletar="current-password" [control]="contrasena.controls.passwordActual" />
   <ui-campo-contrasena identificador="perfil-contrasena-nueva" etiqueta="Contraseña nueva" autocompletar="new-password" [mostrarFortaleza]="true" [control]="contrasena.controls.passwordNueva" />

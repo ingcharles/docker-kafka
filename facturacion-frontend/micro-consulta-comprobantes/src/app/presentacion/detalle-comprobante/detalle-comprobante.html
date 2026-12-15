@@ -62,7 +62,7 @@
   </div>
 
   @if (anulando()) {
-    <form class="formulario formulario-rejilla" id="frm-detalle-anulacion" aria-label="Anulación del comprobante" [formGroup]="anulacion" (submit)="$event.preventDefault(); anular()">
+    <form class="formulario formulario-rejilla" id="frm-detalle-anulacion" aria-label="Anulación del comprobante" [formGroup]="anulacion" uiValidar (uiEnviar)="anular()">
       <p class="nota">Primero anula el comprobante en el portal del SRI (con la aceptación del comprador); aquí solo se deja constancia.</p>
       <ui-area-texto identificador="anulacion-motivo" etiqueta="Motivo" [filas]="filasMotivo" [maximoCaracteres]="motivoMaximo" formControlName="motivo" />
       <ui-campo-texto identificador="anulacion-fecha" etiqueta="Fecha de anulación en el SRI (vacío = hoy)" tipo="date" formControlName="fechaAnulacion" />

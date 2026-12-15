@@ -1,7 +1,9 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { formatearDinero, formatearFechaHora } from '@facturacion-frontend/comun';
-import { AreaTexto, Boton, CampoTexto, ServicioConfirmacion, TablaPaginada, descargarArchivo, type ColumnaTabla } from '@facturacion-frontend/ui';
+import {
+  AreaTexto, Boton, CampoTexto, descargarArchivo, obligatorio, ServicioConfirmacion, TablaPaginada, ValidarEnvio, type ColumnaTabla,
+} from '@facturacion-frontend/ui';
 import { FachadaDetalle } from '../../aplicacion/fachada-detalle/fachada-detalle';
 import type { Archivo } from '../../aplicacion/puertos';
 import {
@@ -15,7 +17,7 @@ const FILAS_MOTIVO = 3;
 // Pantalla "Detalle del comprobante": datos, líneas, línea de tiempo (proceso, SRI, correo) y acciones de recuperación.
 @Component({
   selector: 'micro-consulta-comprobantes-detalle-comprobante',
-  imports: [AreaTexto, Boton, CampoTexto, ReactiveFormsModule, TablaPaginada],
+  imports: [AreaTexto, Boton, CampoTexto, ReactiveFormsModule, TablaPaginada, ValidarEnvio],
   templateUrl: './detalle-comprobante.html',
 })
 export class DetalleComprobante {
@@ -42,8 +44,8 @@ export class DetalleComprobante {
 
   protected readonly anulando = signal(false);
   protected readonly anulacion = new FormGroup({
-    motivo: new FormControl('', { nonNullable: true }),
-    fechaAnulacion: new FormControl('', { nonNullable: true }),
+    motivo: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
+    fechaAnulacion: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
   });
 
   protected readonly columnasLineas: readonly ColumnaTabla<LineaComprobante>[] = [

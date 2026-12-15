@@ -1,8 +1,8 @@
 import { Component, type OnInit, computed, inject, signal } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TIPO_CEDULA, formatearFecha } from '@facturacion-frontend/comun';
 import {
-  Boton, CampoTexto, Selector, ServicioConfirmacion, TablaPaginada, type AccionTabla, type ColumnaTabla, type OpcionSelector,
+  Boton, CampoTexto, obligatorio, Selector, ServicioConfirmacion, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector,
 } from '@facturacion-frontend/ui';
 import { FachadaClientes } from '../../aplicacion/fachada-clientes/fachada-clientes';
 import {
@@ -20,7 +20,7 @@ const CONFIRMAR_DESACTIVAR = 'El cliente dejará de aparecer al emitir comproban
 // Pantalla "Clientes": compradores frecuentes de la empresa activa, para elegirlos al emitir.
 @Component({
   selector: 'micro-clientes-clientes',
-  imports: [Boton, CampoTexto, ReactiveFormsModule, Selector, TablaPaginada],
+  imports: [Boton, CampoTexto, ReactiveFormsModule, Selector, TablaPaginada, ValidarEnvio],
   templateUrl: './clientes.html',
 })
 export class Clientes implements OnInit {
@@ -44,10 +44,10 @@ export class Clientes implements OnInit {
   protected readonly editando = signal<Cliente | null>(null);
   protected readonly mostrandoFormulario = signal(false);
   protected readonly formulario = new FormGroup({
-    tipoIdentificacion: new FormControl<string>(TIPO_INICIAL, { nonNullable: true }),
-    identificacion: new FormControl('', { nonNullable: true }),
-    razonSocial: new FormControl('', { nonNullable: true }),
-    correo: new FormControl('', { nonNullable: true }),
+    tipoIdentificacion: new FormControl<string>(TIPO_INICIAL, { nonNullable: true, validators: [obligatorio] }),
+    identificacion: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
+    razonSocial: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
+    correo: new FormControl('', { nonNullable: true, validators: [Validators.email] }),
     direccion: new FormControl('', { nonNullable: true }),
     telefono: new FormControl('', { nonNullable: true }),
   });

@@ -1,12 +1,18 @@
-<label [attr.for]="id()">
-  {{ etiqueta() }}
+<label [attr.for]="id()" [class.invalido]="validacion.invalido()">
+  <span class="etiqueta-texto">{{ etiqueta() }}@if (validacion.requerido()) {<span class="marca-requerido" aria-hidden="true"> *</span>}</span>
   <input
     type="file"
     [id]="id()"
     [disabled]="deshabilitado()"
     [attr.aria-label]="etiqueta()"
+    [attr.aria-invalid]="validacion.invalido() || null"
+    [attr.aria-required]="validacion.requerido() || null"
+    [attr.aria-describedby]="validacion.mensaje() ? id() + '-error' : null"
     [attr.accept]="aceptar() || null"
     (change)="alElegir($event)"
     (blur)="alSalir()"
   />
+  @if (validacion.mensaje(); as mensaje) {
+    <span class="campo-error" role="alert" [id]="id() + '-error'">{{ mensaje }}</span>
+  }
 </label>

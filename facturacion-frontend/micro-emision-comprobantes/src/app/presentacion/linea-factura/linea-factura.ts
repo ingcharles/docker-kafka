@@ -1,8 +1,8 @@
-import { Component, DestroyRef, type OnInit, computed, inject, input } from '@angular/core';
+import { Component, DestroyRef, type OnInit, computed, effect, inject, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { formatearDinero } from '@facturacion-frontend/comun';
-import { Boton, CampoTexto, Icono, Selector, type OpcionSelector } from '@facturacion-frontend/ui';
+import { Boton, CampoTexto, Icono, obligatorio, Selector, type OpcionSelector } from '@facturacion-frontend/ui';
 import { FachadaFactura } from '../../aplicacion/fachada-factura/fachada-factura';
 import { calcularSubtotalLinea } from '../../dominio/calculo/calculo';
 import { aCalculable, type LineaComprobante } from '../../dominio/linea/linea';
@@ -21,17 +21,26 @@ export class LineaFactura implements OnInit {
 
   protected readonly formulario = new FormGroup({
     codigoPrincipal: new FormControl('', { nonNullable: true }),
-    descripcion: new FormControl('', { nonNullable: true }),
-    cantidad: new FormControl<number | null>(null),
-    precioUnitario: new FormControl<number | null>(null),
+    descripcion: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
+    cantidad: new FormControl<number | null>(null, [obligatorio]),
+    precioUnitario: new FormControl<number | null>(null, [obligatorio]),
     descuento: new FormControl<number | null>(null),
-    codigoPorcentajeIva: new FormControl('', { nonNullable: true }),
+    codigoPorcentajeIva: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
   });
   protected readonly opcionesIva = computed<readonly OpcionSelector[]>(() =>
     this.fachada.tarifasIva().map((tarifa) => ({ valor: tarifa.codigoPorcentaje, texto: tarifa.descripcion })),
   );
   protected readonly subtotal = computed(() => formatearDinero(calcularSubtotalLinea(aCalculable(this.linea()))));
   protected readonly prefijo = computed(() => `linea-${this.linea().clave}`);
+
+  constructor() {
+    // Al intentar emitir, los campos con error de esta fila se marcan en rojo.
+    effect(() => {
+      if (this.fachada.intentosValidacion() > 0) {
+        this.formulario.markAllAsTouched();
+      }
+    });
+  }
 
   ngOnInit(): void {
     const linea = this.linea();

@@ -1,6 +1,7 @@
-import { Component, computed, forwardRef, input, signal } from '@angular/core';
-import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
+import { Component, computed, input, signal } from '@angular/core';
+import type { ControlValueAccessor } from '@angular/forms';
 import { PREFIJO_CAMPO_ARCHIVO, armarIdentificador, generarSufijo } from '../identificador/identificador';
+import { crearEstadoValidacion } from '../validacion/estado-validacion';
 
 /**
  * Elegir un archivo del equipo, con su etiqueta. Se usa con formularios reactivos como cualquier control
@@ -9,7 +10,6 @@ import { PREFIJO_CAMPO_ARCHIVO, armarIdentificador, generarSufijo } from '../ide
  */
 @Component({
   selector: 'ui-campo-archivo',
-  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => CampoArchivo), multi: true }],
   templateUrl: './campo-archivo.html',
 })
 export class CampoArchivo implements ControlValueAccessor {
@@ -20,6 +20,8 @@ export class CampoArchivo implements ControlValueAccessor {
 
   protected readonly nombre = signal('');
   protected readonly deshabilitado = signal(false);
+  /** Estado rojo, mensaje y marca de obligatorio según los validadores del control. */
+  protected readonly validacion = crearEstadoValidacion(this);
   private readonly generado = generarSufijo(PREFIJO_CAMPO_ARCHIVO);
   protected readonly id = computed(() => armarIdentificador(PREFIJO_CAMPO_ARCHIVO, this.identificador(), this.generado));
 

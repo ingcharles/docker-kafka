@@ -1,6 +1,7 @@
-import { Component, computed, forwardRef, input, signal } from '@angular/core';
-import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
+import { Component, computed, input, signal } from '@angular/core';
+import type { ControlValueAccessor } from '@angular/forms';
 import { PREFIJO_AREA_TEXTO, armarIdentificador, generarSufijo } from '../identificador/identificador';
+import { crearEstadoValidacion } from '../validacion/estado-validacion';
 
 const FILAS_POR_DEFECTO = 6;
 
@@ -10,7 +11,6 @@ const FILAS_POR_DEFECTO = 6;
  */
 @Component({
   selector: 'ui-area-texto',
-  providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => AreaTexto), multi: true }],
   templateUrl: './area-texto.html',
 })
 export class AreaTexto implements ControlValueAccessor {
@@ -24,6 +24,8 @@ export class AreaTexto implements ControlValueAccessor {
 
   protected readonly valor = signal('');
   protected readonly deshabilitado = signal(false);
+  /** Estado rojo, mensaje y marca de obligatorio según los validadores del control. */
+  protected readonly validacion = crearEstadoValidacion(this);
   private readonly generado = generarSufijo(PREFIJO_AREA_TEXTO);
   protected readonly id = computed(() => armarIdentificador(PREFIJO_AREA_TEXTO, this.identificador(), this.generado));
 
