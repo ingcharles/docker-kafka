@@ -1,9 +1,10 @@
-import { Component, inject, input, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { formatearDinero, formatearFechaHora } from '@facturacion-frontend/comun';
 import {
   Boton, CampoTexto, obligatorio, Selector, TablaPaginada, ValidarEnvio, type ColumnaTabla, type OpcionSelector,
 } from '@facturacion-frontend/ui';
+import { describirBodega } from '../../dominio/bodega/bodega';
 import { FachadaKardex } from '../../aplicacion/fachada-kardex/fachada-kardex';
 import type { Item } from '../../dominio/item/interfaces/item';
 import { TIPOS_MOVIMIENTO, obtenerNombreMovimiento } from '../../dominio/kardex/kardex';
@@ -14,8 +15,10 @@ import type { Formulario } from './tipos/formulario';
 const TODOS = '';
 const SUMA = 'suma';
 const RESTA = 'resta';
+const PRINCIPAL = '';
 
-// Kárdex de un producto: movimientos (costo promedio ponderado) y registro de entradas y ajustes.
+// Kárdex de un producto: lo que tiene en cada bodega, sus movimientos (costo promedio ponderado por bodega) y el registro de
+// entradas, ajustes y traspasos entre bodegas.
 @Component({
   selector: 'micro-inventario-kardex',
   imports: [Boton, CampoTexto, ReactiveFormsModule, Selector, TablaPaginada, ValidarEnvio],
@@ -28,6 +31,18 @@ export class Kardex {
   readonly movido = output<void>();
 
   protected readonly formularioAbierto = signal<Formulario>(null);
+  protected readonly opcionesBodegaFiltro = computed<readonly OpcionSelector[]>(() => [
+    { valor: TODOS, texto: 'Todas' },
+    ...this.fachada.bodegas().map((bodega) => ({ valor: bodega.id, texto: describirBodega(bodega) })),
+  ]);
+  /** Entradas y ajustes: sin elegir, va a la bodega principal. */
+  protected readonly opcionesBodegaMovimiento = computed<readonly OpcionSelector[]>(() => [
+    { valor: PRINCIPAL, texto: 'Bodega principal' },
+    ...this.fachada.bodegas().filter((bodega) => bodega.activa).map((bodega) => ({ valor: bodega.id, texto: describirBodega(bodega) })),
+  ]);
+  protected readonly opcionesBodegaTraspaso = computed<readonly OpcionSelector[]>(() =>
+    this.fachada.bodegas().filter((bodega) => bodega.activa).map((bodega) => ({ valor: bodega.id, texto: describirBodega(bodega) })),
+  );
   protected readonly opcionesTipo: readonly OpcionSelector[] = [
     { valor: TODOS, texto: 'Todos' },
     ...TIPOS_MOVIMIENTO.map((tipo) => ({ valor: tipo, texto: obtenerNombreMovimiento(tipo) })),
@@ -38,36 +53,51 @@ export class Kardex {
   ];
 
   protected readonly filtros = new FormGroup({
+    bodegaId: new FormControl(TODOS, { nonNullable: true }),
     tipoMovimiento: new FormControl(TODOS, { nonNullable: true }),
     desde: new FormControl('', { nonNullable: true }),
     hasta: new FormControl('', { nonNullable: true }),
   });
   protected readonly entrada = new FormGroup({
+    bodegaId: new FormControl(PRINCIPAL, { nonNullable: true }),
     cantidad: new FormControl<number | null>(null, [obligatorio]),
     costoUnitario: new FormControl<number | null>(null, [obligatorio]),
     referenciaDocumento: new FormControl('', { nonNullable: true }),
     motivo: new FormControl('', { nonNullable: true }),
   });
   protected readonly ajuste = new FormGroup({
+    bodegaId: new FormControl(PRINCIPAL, { nonNullable: true }),
     cantidad: new FormControl<number | null>(null, [obligatorio]),
     sentido: new FormControl(RESTA, { nonNullable: true, validators: [obligatorio] }),
     motivo: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
   });
 
-  protected readonly columnas: readonly ColumnaTabla<MovimientoKardex>[] = [
-    { titulo: 'Fecha', valor: (m) => formatearFechaHora(m.creadoEn), campoOrden: 'creadoEn' },
-    { titulo: 'Movimiento', valor: (m) => obtenerNombreMovimiento(m.tipoMovimiento) },
-    { titulo: 'Cantidad', valor: (m) => m.cantidad, campoOrden: 'cantidad' },
-    { titulo: 'Costo unitario', valor: (m) => formatearDinero(m.costoUnitario) },
-    { titulo: 'Saldo', valor: (m) => m.cantidadSaldo },
-    { titulo: 'Costo promedio', valor: (m) => formatearDinero(m.costoPromedioSaldo) },
-    { titulo: 'Valor del saldo', valor: (m) => formatearDinero(m.valorSaldo) },
-    { titulo: 'Documento o motivo', valor: (m) => m.referenciaDocumento ?? m.motivo ?? '' },
-  ];
+  protected readonly traspaso = new FormGroup({
+    bodegaOrigenId: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
+    bodegaDestinoId: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
+    cantidad: new FormControl<number | null>(null, [obligatorio]),
+    motivo: new FormControl('', { nonNullable: true }),
+  });
+
+  protected readonly columnas = computed<readonly ColumnaTabla<MovimientoKardex>[]>(() => {
+    const nombres = new Map(this.fachada.bodegas().map((bodega) => [bodega.id, describirBodega(bodega)]));
+    return [
+      { titulo: 'Fecha', valor: (m) => formatearFechaHora(m.creadoEn), campoOrden: 'creadoEn' },
+      { titulo: 'Bodega', valor: (m) => nombres.get(m.bodegaId) ?? '' },
+      { titulo: 'Movimiento', valor: (m) => obtenerNombreMovimiento(m.tipoMovimiento) },
+      { titulo: 'Cantidad', valor: (m) => m.cantidad, campoOrden: 'cantidad' },
+      { titulo: 'Costo unitario', valor: (m) => formatearDinero(m.costoUnitario) },
+      { titulo: 'Saldo', valor: (m) => m.cantidadSaldo },
+      { titulo: 'Costo promedio', valor: (m) => formatearDinero(m.costoPromedioSaldo) },
+      { titulo: 'Valor del saldo', valor: (m) => formatearDinero(m.valorSaldo) },
+      { titulo: 'Documento o motivo', valor: (m) => m.referenciaDocumento ?? m.motivo ?? '' },
+    ];
+  });
 
   protected filtrar(): void {
-    const { tipoMovimiento, desde, hasta } = this.filtros.getRawValue();
+    const { bodegaId, tipoMovimiento, desde, hasta } = this.filtros.getRawValue();
     void this.fachada.filtrar({
+      ...(bodegaId ? { bodegaId } : {}),
       ...(tipoMovimiento ? { tipoMovimiento: tipoMovimiento as TipoMovimiento } : {}),
       ...(desde ? { desde } : {}),
       ...(hasta ? { hasta } : {}),
@@ -75,8 +105,9 @@ export class Kardex {
   }
 
   protected abrir(formulario: Formulario): void {
-    this.entrada.reset({ referenciaDocumento: '', motivo: '' });
-    this.ajuste.reset({ sentido: RESTA, motivo: '' });
+    this.entrada.reset({ bodegaId: PRINCIPAL, referenciaDocumento: '', motivo: '' });
+    this.ajuste.reset({ bodegaId: PRINCIPAL, sentido: RESTA, motivo: '' });
+    this.traspaso.reset({ bodegaOrigenId: '', bodegaDestinoId: '', motivo: '' });
     this.formularioAbierto.update((actual) => (actual === formulario ? null : formulario));
   }
 
@@ -88,8 +119,15 @@ export class Kardex {
   }
 
   protected async registrarAjuste(): Promise<void> {
-    const { cantidad, sentido, motivo } = this.ajuste.getRawValue();
-    if (await this.fachada.registrarAjuste({ cantidad, positivo: sentido === SUMA, motivo })) {
+    const { bodegaId, cantidad, sentido, motivo } = this.ajuste.getRawValue();
+    if (await this.fachada.registrarAjuste({ bodegaId, cantidad, positivo: sentido === SUMA, motivo })) {
+      this.formularioAbierto.set(null);
+      this.movido.emit();
+    }
+  }
+
+  protected async registrarTraspaso(): Promise<void> {
+    if (await this.fachada.registrarTraspaso(this.traspaso.getRawValue())) {
       this.formularioAbierto.set(null);
       this.movido.emit();
     }

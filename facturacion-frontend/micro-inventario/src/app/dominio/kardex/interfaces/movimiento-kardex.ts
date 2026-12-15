@@ -2,6 +2,7 @@ import type { TipoMovimiento } from '../tipos/tipo-movimiento';
 
 export interface MovimientoKardex {
   readonly id: string;
+  readonly bodegaId: string;
   readonly tipoMovimiento: TipoMovimiento;
   readonly cantidad: number;
   readonly costoUnitario: number | null;

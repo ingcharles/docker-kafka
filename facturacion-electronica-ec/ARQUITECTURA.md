@@ -32,7 +32,7 @@ graph TB
         subgraph FacturacionStack["facturacion-electronica-ec/"]
             Identidad["identidad-service<br/>:8097 — usuarios, empresas/ruc, roles, api-keys JWT"]
             Firma["firma-electronica-service<br/>:8091 — Empresa + certificado + firma XAdES-BES"]
-            Inventario["inventario-service<br/>:8092 — catálogo, kardex, impuestos"]
+            Inventario["inventario-service<br/>:8092 — catálogo, bodegas, kardex, impuestos"]
             Comprobantes["comprobantes-service<br/>:8093 — 6 tipos de comprobante, XML, RIDE"]
             Sri["sri-conector-service<br/>:8094 — SOAP real hacia el SRI"]
             Notificacion["notificacion-service<br/>:8095 — envío de RIDE por correo"]
@@ -84,7 +84,7 @@ graph TB
 |---|---|---|---|---|---|
 | `identidad-service` | Usuarios, asociación usuario↔ruc con rol, emisión/revocación de api-keys JWT | `identidad` | `/identidad/api/v1` | `facturacion.apikey.revocaciones.v1` (revocaciones de api-keys, ver sección 8); consume `facturacion.empresa.eventos.v1` | *(nadie le manda comandos — no participa de la saga)* |
 | `firma-electronica-service` | Empresa (multi-tenant) + certificado digital + firma XAdES-BES | `firma` | `/empresas/api/v1` | *(nadie, solo responde)* | `facturacion-orchestrator-service` (`FirmarComprobanteCommand`) |
-| `inventario-service` | Catálogo (productos/servicios), kardex, impuestos; con el descuento de inventario habilitado, reserva/confirma/libera stock | `inventario` | `/inventario/api/v1` | `facturacion.inventario.item.eventos.v1` y, si el descuento está habilitado, `facturacion.inventario.eventos.v1` (StockReservado, StockNoDisponible, StockConfirmado, StockLiberado) | `facturacion.inventario.comandos.v1` (RESERVAR, CONFIRMAR, LIBERAR) — solo con el descuento de inventario habilitado, ver sección 13 |
+| `inventario-service` | Catálogo (productos/servicios), bodegas, kardex por bodega, impuestos; con el descuento de inventario habilitado, reserva/confirma/libera stock | `inventario` | `/inventario/api/v1` | `facturacion.inventario.item.eventos.v1` y, si el descuento está habilitado, `facturacion.inventario.eventos.v1` (StockReservado, StockNoDisponible, StockConfirmado, StockLiberado) | `facturacion.inventario.comandos.v1` (RESERVAR, CONFIRMAR, LIBERAR) — solo con el descuento de inventario habilitado, ver sección 13 |
 | `comprobantes-service` | Los 6 tipos de comprobante SRI, XML, RIDE | `comprobantes` | `/comprobantes/api/v1` | *(nadie — es el origen de la saga)* | `facturacion-orchestrator-service` (`MARCAR_FIRMADO`/`MARCAR_AUTORIZADO`/`MARCAR_NO_AUTORIZADO`/etc.) |
 | `sri-conector-service` | Integración SOAP real con el SRI (Recepción + Autorización) | `sri` | `/sri/api/v1` | *(nadie, solo responde)* | `facturacion-orchestrator-service` (`EnviarComprobanteCommand`) |
 | `notificacion-service` | Envío del RIDE autorizado por correo al receptor | `notificacion` | `/notificaciones/api/v1` | *(nadie, solo responde)* | *(nadie — no es comandado, actúa directamente sobre el evento `ComprobanteAutorizado`)* |
@@ -449,7 +449,7 @@ graph TB
             T1["empresa<br/>establecimiento<br/>punto_emision<br/>certificado_digital<br/>configuracion_empresa<br/>outbox_event<br/>processed_message"]
         end
         subgraph S2["esquema inventario"]
-            T2["item<br/>categoria<br/>imagen_item<br/>movimiento_kardex<br/>reserva_stock<br/>outbox_event<br/>processed_message"]
+            T2["item<br/>categoria<br/>bodega<br/>existencia_bodega<br/>imagen_item<br/>movimiento_kardex<br/>reserva_stock<br/>outbox_event<br/>processed_message"]
         end
         subgraph S3["esquema comprobantes"]
             T3["comprobante<br/>comprobante_pago<br/>forma_pago<br/>impuesto<br/>tarifa_impuesto<br/>tipo_identificacion<br/>impuesto_retencion<br/>retencion<br/>sustento_tributario<br/>detalle_comprobante<br/>detalle_impuesto<br/>destinatario_guia_remision<br/>item_local<br/>establecimiento_local<br/>punto_emision_local<br/>configuracion_empresa_local<br/>secuencial_comprobante<br/>outbox_event<br/>processed_message"]
@@ -780,6 +780,7 @@ El api-key **es** el JWT — no hay lookup en base de datos del lado de quien lo
 - **Recursos por id** (cliente, ítem, categoría, imagen, kárdex, empresa, establecimiento, punto de emisión, certificado, logo, configuración, envío al SRI, saga, notificación): se comprueba que el recurso sea de la empresa del token y, si no, responde `404` igual que uno inexistente, sin revelar que existe. En inventario y firma-electronica lo hace `AccesoEmpresa` en la frontera REST; los servicios de clientes, sri-conector, orquestador y notificación filtran por ruc en la consulta. Una ruta con varios ids (`/{empresaId}/establecimientos/{establecimientoId}/puntos-emision/{id}`) comprueba toda la cadena.
 - **Escrituras con ruc en el body** (`POST` de los 6 comprobantes, `POST /items`, `POST /empresas`): se compara con el ruc del token (`exigirEmpresa`/`exigirAlcance`) y responden `403` si no coincide. `POST /empresas` con un token de sesión (sin ruc) registra la empresa y deja al usuario como su ADMIN; el ruc solo se valida por formato (13 dígitos) y que no esté registrado.
 - **Referencias entre recursos:** la categoría de un ítem debe ser de la misma empresa (`ItemService.validarCategoriaCompatible`); los ítems de un comprobante se buscan por id y ruc (`ItemLocalRepository.findByIdsAndRuc`).
+- **Bodegas:** una bodega y su existencia son de la empresa de su RUC; una bodega de otra empresa responde `404` (`AccesoEmpresa.exigirBodega`) y en un movimiento o una reserva con bodega ajena o inactiva `BodegaService.resolver` la rechaza.
 - **Stock:** el descuento es del ítem (cada ítem pertenece a un solo ruc) y no depende de su categoría. El comando `RESERVAR` lleva `empresaRuc` y `ReservaStockService` no reserva nada si algún ítem no es de esa empresa (lo informa como insuficiente); `CONFIRMAR` y `LIBERAR` actúan sobre las reservas del comprobante.
 - **Identidad:** el token web solo se emite a un miembro de la empresa (`usuario_empresa_rol`) con el rol y el alcance que tiene en ese momento; un cambio de rol o la pérdida de acceso se aplican cuando vence el token (30 minutos) y revocar a un miembro revoca sus api-keys de esa empresa. Los miembros y las excepciones de permiso de una empresa los gestiona solo un ADMIN de ese ruc (`exigirAdmin`). Roles, permisos por rol, módulos y opciones del menú son globales y solo los edita el super administrador.
 - **Eventos entre servicios:** cada mensaje lleva `empresaRuc` y cada servicio lo usa para localizar su copia local de la empresa (`configuracion_empresa_local`, `establecimiento_local`, `punto_emision_local`, `item_local`), todas indexadas por ruc.
@@ -994,6 +995,16 @@ Con `true` y solo para una **FACTURA** con al menos una línea que apunte a un �
 Detalles: la bandera se evalúa **al crear** la saga y se guarda en ella (`saga_instance.usa_stock`), así que una saga en curso termina como empezó aunque cambies la bandera. Los `SERVICIO` no tienen stock y se ignoran al reservar (`ReservaStockService.sinServicios`); un ítem inexistente o de otra empresa sí cuenta como insuficiente (el comando `RESERVAR` lleva `empresaRuc` y no reserva nada si algún ítem no es de esa empresa; la categoría del ítem no interviene: el stock es del ítem y el ítem es de una sola empresa). Las notas de crédito/débito, guías, retenciones y liquidaciones no descuentan inventario. El watchdog reintenta `STOCK_PENDIENTE` y `STOCK_RESERVADO` con el plazo de la firma. Una saga `EXPIRADA` no libera su reserva sola (requiere atención humana, como el resto de `EXPIRADA`). El secuencial del comprobante ya se consumió al crearlo, así que un `STOCK_INSUFICIENTE` deja ese número sin usar.
 
 Con `true`, un ítem `PRODUCTO` sin existencias registradas (`cantidadInicial` o una entrada de kardex) rechaza toda factura que lo incluya.
+
+### 13.1.1 Bodegas y kárdex por bodega
+
+Cada empresa tiene **bodegas** (`bodega`: `codigo` único por empresa, `nombre`, `direccion`, `activa`) y exactamente **una principal** (índice único parcial). `existencia_bodega` guarda el disponible y el reservado de un producto en cada bodega; `item.cantidad_disponible` y `cantidad_reservada` son **el total de todas sus bodegas** y se actualizan en la misma transacción. Cada bodega lleva su **propia cadena de kárdex** (`movimiento_kardex.bodega_id`): el saldo y el costo promedio se calculan por ítem y bodega, y el `cantidad_saldo` del último movimiento de una bodega es igual a su disponible más reservado.
+
+- `/bodegas` (CRUD, `inventario:read/write`): la primera bodega creada es la principal; `PUT` con `esPrincipal: true` pasa la marca a otra (la anterior la pierde) y la principal no se puede desactivar (`INV-400-013`). Una empresa sin bodegas recibe la suya (`001` «Bodega principal») al primer movimiento: ni la emisión ni el kárdex dependen de crearla a mano.
+- Entradas, ajustes y la `cantidadInicial` de un ítem aceptan `bodegaId` (opcional; sin él, la principal). `POST /items/{id}/kardex/traspasos` mueve cantidad de una bodega a otra de la misma empresa: sale al costo promedio de la bodega de origen (`TRASPASO_SALIDA`) y entra a ese mismo costo en la de destino (`TRASPASO_ENTRADA`, que recalcula su promedio); el total del ítem no cambia y sin existencia suficiente en el origen responde `409`.
+- `GET /items/{id}/existencias` da el disponible y el reservado por bodega; `GET /items/{id}/kardex` acepta el filtro `bodegaId`.
+- Las reservas de la saga: `ItemCantidadPayload.bodegaId` es opcional y el orquestador no lo envía, así que hoy una venta sale siempre de la bodega principal; la reserva guarda su `bodega_id` y `CONFIRMAR`/`LIBERAR` actúan sobre esa bodega. Una línea no se reparte entre bodegas: si la bodega no tiene suficiente, es stock insuficiente aunque otra bodega tenga.
+- El reporte de valoración suma, por ítem, la existencia de cada bodega a su último costo promedio en esa bodega.
 
 ### 13.2 Logo de la empresa en el RIDE
 

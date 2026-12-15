@@ -8,12 +8,14 @@ import {
   AVISO_CERTIFICADO_REVOCADO, AVISO_CERTIFICADO_SUBIDO, AVISO_LOGO_BORRADO, AVISO_LOGO_SUBIDO, ERROR_SIN_EMPRESA, FachadaCertificado,
 } from './fachada-certificado';
 
-const EMPRESA = { id: 'emp-1', ruc: '1710034065001' } as Empresa;
+const EMPRESA = { id: 'emp-1', ruc: '1710034065001', tieneLogo: false } as Empresa;
+const EMPRESA_CON_LOGO = { ...EMPRESA, tieneLogo: true } as Empresa;
+const LOGO_GUARDADO = { tipo: 'image/png', tamano: 2048 };
 const P12 = new File(['x'], 'firma.p12', { type: 'application/x-pkcs12' });
 const PNG = new File(['x'], 'logo.png', { type: 'image/png' });
 
-function crear(empresa: Empresa | null = EMPRESA) {
-  const repositorio = new RepositorioCertificadoEnMemoria();
+function crear(empresa: Empresa | null = EMPRESA, logo: { tipo: string; tamano: number } | null = null) {
+  const repositorio = new RepositorioCertificadoEnMemoria(null, logo);
   TestBed.configureTestingModule({
     providers: [
       FachadaCertificado,
@@ -33,6 +35,19 @@ describe('FachadaCertificado', () => {
     expect(fachada.certificado()).toBeNull();
     expect(fachada.logo()).toBeNull();
     expect(fachada.errorCarga()).toBeUndefined();
+  });
+
+  it('deberia pedir el logo solo si la empresa lo tiene', async () => {
+    const sin = crear(EMPRESA);
+    await sin.fachada.cargar();
+    expect(sin.repositorio.lecturasLogo).toBe(0);
+    expect(sin.fachada.logo()).toBeNull();
+
+    TestBed.resetTestingModule();
+    const con = crear(EMPRESA_CON_LOGO, LOGO_GUARDADO);
+    await con.fachada.cargar();
+    expect(con.repositorio.lecturasLogo).toBe(1);
+    expect(con.fachada.logo()).toEqual(LOGO_GUARDADO);
   });
 
   it('deberia avisar si no hay empresa activa', async () => {

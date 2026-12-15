@@ -24,6 +24,9 @@ public class ReservaStockEntity extends PanacheEntityBase {
     @Column(name = "item_id", nullable = false)
     public UUID itemId;
 
+    @Column(name = "bodega_id", nullable = false)
+    public UUID bodegaId;
+
     @Column(nullable = false)
     public BigDecimal cantidad;
 

@@ -1,5 +1,6 @@
 package com.facturacion.inventario.application.service;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -17,6 +18,7 @@ import com.facturacion.inventario.application.event.ItemCantidadPayload;
 import com.facturacion.inventario.domain.model.entity.ReservaStock;
 import com.facturacion.inventario.domain.model.enums.EstadoReserva;
 import com.facturacion.inventario.domain.model.enums.TipoItem;
+import com.facturacion.inventario.domain.repository.ExistenciaBodegaRepository;
 import com.facturacion.inventario.domain.repository.ItemRepository;
 import com.facturacion.inventario.domain.repository.ReservaStockRepository;
 
@@ -39,14 +41,18 @@ import com.facturacion.inventario.domain.repository.ReservaStockRepository;
 public class ReservaStockService {
 
     private final ItemRepository itemRepository;
+    private final ExistenciaBodegaRepository existenciaRepository;
     private final ReservaStockRepository reservaRepository;
+    private final BodegaService bodegaService;
     private final KardexService kardexService;
 
     @Inject
-    public ReservaStockService(ItemRepository itemRepository, ReservaStockRepository reservaRepository,
-            KardexService kardexService) {
+    public ReservaStockService(ItemRepository itemRepository, ExistenciaBodegaRepository existenciaRepository,
+            ReservaStockRepository reservaRepository, BodegaService bodegaService, KardexService kardexService) {
         this.itemRepository = itemRepository;
+        this.existenciaRepository = existenciaRepository;
         this.reservaRepository = reservaRepository;
+        this.bodegaService = bodegaService;
         this.kardexService = kardexService;
     }
 
@@ -65,7 +71,7 @@ public class ReservaStockService {
                 .map(Revisado::item).toList();
             return productos.isEmpty()
                 ? Uni.createFrom().item(new ResultadoReserva(true, List.of()))
-                : reservarProductos(comprobanteId, productos);
+                : resolverBodegas(empresaRuc, productos).chain(lineas -> reservarProductos(comprobanteId, lineas));
         });
     }
 
@@ -79,37 +85,60 @@ public class ReservaStockService {
             .collect().asList();
     }
 
-    private Uni<ResultadoReserva> reservarProductos(UUID comprobanteId, List<ItemCantidadPayload> items) {
-        List<UUID> reservados = Collections.synchronizedList(new ArrayList<>());
+    /**
+     * Cada producto con la bodega de la que sale: la indicada o la principal de la empresa. Una bodega que no existe, es
+     * de otra empresa o está inactiva deja esa línea sin bodega ({@code null}) y cuenta como stock insuficiente.
+     */
+    private Uni<List<Linea>> resolverBodegas(String empresaRuc, List<ItemCantidadPayload> productos) {
+        return Multi.createFrom().iterable(productos)
+            .onItem().transformToUniAndConcatenate(item -> bodegaService.resolver(empresaRuc, item.bodegaId())
+                .map(bodega -> new Linea(item.itemId(), bodega.getId(), item.cantidad()))
+                .onFailure().recoverWithItem(new Linea(item.itemId(), null, item.cantidad())))
+            .collect().asList();
+    }
+
+    private Uni<ResultadoReserva> reservarProductos(UUID comprobanteId, List<Linea> lineas) {
+        List<Linea> reservadas = Collections.synchronizedList(new ArrayList<>());
         List<UUID> insuficientes = Collections.synchronizedList(new ArrayList<>());
 
-        return Multi.createFrom().iterable(items)
-            .onItem().transformToUniAndConcatenate(item -> itemRepository
-                .intentarReservar(item.itemId(), item.cantidad())
-                .onItem().invoke(filas -> {
-                    if (filas != null && filas > 0) {
-                        reservados.add(item.itemId());
+        return Multi.createFrom().iterable(lineas)
+            .onItem().transformToUniAndConcatenate(linea -> intentarReservar(linea)
+                .onItem().invoke(reservo -> {
+                    if (reservo) {
+                        reservadas.add(linea);
                     } else {
-                        insuficientes.add(item.itemId());
+                        insuficientes.add(linea.itemId());
                     }
                 }))
             .collect().last()
             .onItem().transformToUni(ignorado -> {
                 if (!insuficientes.isEmpty()) {
-                    return compensarReservasParciales(items, reservados)
+                    return compensarReservasParciales(reservadas)
                         .replaceWith(new ResultadoReserva(false, insuficientes));
                 }
-                return persistirReservas(comprobanteId, items).replaceWith(new ResultadoReserva(true, List.of()));
+                return persistirReservas(comprobanteId, lineas).replaceWith(new ResultadoReserva(true, List.of()));
             });
+    }
+
+    /** Reserva en la bodega y, si alcanzó, en el total del ítem (la bodega nunca tiene más que el total). */
+    private Uni<Boolean> intentarReservar(Linea linea) {
+        if (linea.bodegaId() == null) {
+            return Uni.createFrom().item(false);
+        }
+        return existenciaRepository.intentarReservar(linea.itemId(), linea.bodegaId(), linea.cantidad())
+            .chain(filas -> filas != null && filas > 0
+                ? itemRepository.intentarReservar(linea.itemId(), linea.cantidad()).map(total -> total != null && total > 0)
+                : Uni.createFrom().item(false));
     }
 
     public Uni<Void> confirmarTodos(UUID comprobanteId) {
         return reservaRepository.findByComprobanteIdAndEstado(comprobanteId, EstadoReserva.RESERVADO)
             .onItem().transformToMulti(reservas -> Multi.createFrom().iterable(reservas))
-            .onItem().transformToUniAndConcatenate(reserva -> itemRepository
-                .confirmarReserva(reserva.getItemId(), reserva.getCantidad())
-                .chain(ignorado -> kardexService.registrarSalidaConfirmada(reserva.getItemId(), reserva.getCantidad(),
-                    "comprobante:" + comprobanteId))
+            .onItem().transformToUniAndConcatenate(reserva -> existenciaRepository
+                .confirmarReserva(reserva.getItemId(), reserva.getBodegaId(), reserva.getCantidad())
+                .chain(ignorado -> itemRepository.confirmarReserva(reserva.getItemId(), reserva.getCantidad()))
+                .chain(ignorado -> kardexService.registrarSalidaConfirmada(reserva.getItemId(), reserva.getBodegaId(),
+                    reserva.getCantidad(), "comprobante:" + comprobanteId))
                 .chain(ignorado -> reservaRepository.actualizarEstado(reserva.getId(), EstadoReserva.CONFIRMADO,
                     EstadoReserva.RESERVADO)))
             .collect().last()
@@ -119,31 +148,37 @@ public class ReservaStockService {
     public Uni<Void> liberarTodos(UUID comprobanteId) {
         return reservaRepository.findByComprobanteIdAndEstado(comprobanteId, EstadoReserva.RESERVADO)
             .onItem().transformToMulti(reservas -> Multi.createFrom().iterable(reservas))
-            .onItem().transformToUniAndConcatenate(reserva -> itemRepository
-                .liberarReserva(reserva.getItemId(), reserva.getCantidad())
+            .onItem().transformToUniAndConcatenate(reserva -> liberar(reserva.getItemId(), reserva.getBodegaId(),
+                reserva.getCantidad())
                 .chain(ignorado -> reservaRepository.actualizarEstado(reserva.getId(), EstadoReserva.LIBERADO,
                     EstadoReserva.RESERVADO)))
             .collect().last()
             .replaceWithVoid();
     }
 
-    private Uni<Void> compensarReservasParciales(List<ItemCantidadPayload> items, List<UUID> reservados) {
-        List<ItemCantidadPayload> aLiberar = items.stream().filter(item -> reservados.contains(item.itemId()))
-            .toList();
-        return Multi.createFrom().iterable(aLiberar)
-            .onItem().transformToUniAndConcatenate(item -> itemRepository.liberarReserva(item.itemId(),
-                item.cantidad()))
+    private Uni<Void> compensarReservasParciales(List<Linea> reservadas) {
+        return Multi.createFrom().iterable(List.copyOf(reservadas))
+            .onItem().transformToUniAndConcatenate(linea -> liberar(linea.itemId(), linea.bodegaId(), linea.cantidad()))
             .collect().last()
             .replaceWithVoid();
     }
 
-    private Uni<Void> persistirReservas(UUID comprobanteId, List<ItemCantidadPayload> items) {
-        return Multi.createFrom().iterable(items)
-            .onItem().transformToUniAndConcatenate(item -> reservaRepository.persist(new ReservaStock(
-                UuidV7.generar(), comprobanteId, item.itemId(), item.cantidad(), EstadoReserva.RESERVADO,
-                Instant.now())))
+    private Uni<Integer> liberar(UUID itemId, UUID bodegaId, BigDecimal cantidad) {
+        return existenciaRepository.liberarReserva(itemId, bodegaId, cantidad)
+            .chain(ignorado -> itemRepository.liberarReserva(itemId, cantidad));
+    }
+
+    private Uni<Void> persistirReservas(UUID comprobanteId, List<Linea> lineas) {
+        return Multi.createFrom().iterable(lineas)
+            .onItem().transformToUniAndConcatenate(linea -> reservaRepository.persist(new ReservaStock(
+                UuidV7.generar(), comprobanteId, linea.itemId(), linea.bodegaId(), linea.cantidad(),
+                EstadoReserva.RESERVADO, Instant.now())))
             .collect().last()
             .replaceWithVoid();
+    }
+
+    /** Un producto, la bodega de la que sale ({@code null} si no se pudo resolver) y la cantidad pedida. */
+    private record Linea(UUID itemId, UUID bodegaId, BigDecimal cantidad) {
     }
 
     private record Revisado(ItemCantidadPayload item, boolean esDeLaEmpresa, boolean esServicio) {

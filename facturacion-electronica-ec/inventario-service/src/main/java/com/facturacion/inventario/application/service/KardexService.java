@@ -14,6 +14,7 @@ import io.quarkus.hibernate.reactive.panache.common.WithSession;
 import io.quarkus.hibernate.reactive.panache.common.WithTransaction;
 import io.smallrye.mutiny.Uni;
 
+import com.facturacion.commons.exception.ErrorNegocioException;
 import com.facturacion.commons.exception.NoEncontradoException;
 import com.facturacion.commons.id.UuidV7;
 import com.facturacion.commons.paging.Orden;
@@ -22,11 +23,14 @@ import com.facturacion.commons.paging.ResultadoPagina;
 import com.facturacion.inventario.application.dto.MovimientoKardexResponse;
 import com.facturacion.inventario.application.dto.RegistrarAjusteKardexRequest;
 import com.facturacion.inventario.application.dto.RegistrarEntradaKardexRequest;
+import com.facturacion.inventario.application.dto.RegistrarTraspasoRequest;
+import com.facturacion.inventario.application.dto.TraspasoResponse;
 import com.facturacion.inventario.application.mapper.MovimientoKardexResponseMapper;
 import com.facturacion.inventario.domain.model.entity.Item;
 import com.facturacion.inventario.domain.model.entity.MovimientoKardex;
 import com.facturacion.inventario.domain.model.enums.TipoMovimientoKardex;
 import com.facturacion.inventario.domain.model.vo.FiltroKardex;
+import com.facturacion.inventario.domain.repository.ExistenciaBodegaRepository;
 import com.facturacion.inventario.domain.repository.ItemRepository;
 import com.facturacion.inventario.domain.repository.MovimientoKardexRepository;
 import com.facturacion.inventario.domain.service.KardexCalculador;
@@ -35,88 +39,92 @@ import com.facturacion.inventario.shared.exception.ItemNoEsProductoException;
 import com.facturacion.inventario.shared.exception.StockInsuficienteException;
 
 /**
- * Kardex de costeo por promedio ponderado (ver {@link KardexCalculador}).
- * Invariante que mantiene todo este servicio: en todo momento,
- * {@code movimiento_kardex.cantidad_saldo} (el último movimiento de un
- * ítem) es igual a {@code item.cantidad_disponible + item.cantidad_reservada}
- * — una reserva de stock (ver {@code ReservaStockService}) mueve
- * cantidad entre esos dos baldes sin escribir kardex, porque nada salió
- * físicamente todavía; el kardex solo se escribe cuando el movimiento es
- * real: una entrada, un ajuste, o la confirmación de una venta.
+ * Kardex de costeo por promedio ponderado (ver {@link KardexCalculador}), llevado por ítem y por bodega: cada bodega
+ * tiene su propia cadena de saldos y su propio costo promedio. Invariantes que mantiene todo este servicio:
+ * <ul>
+ *   <li>en todo momento, {@code movimiento_kardex.cantidad_saldo} (el último movimiento de un ítem en una bodega) es
+ *       igual a {@code existencia_bodega.cantidad_disponible + cantidad_reservada} de esa bodega;</li>
+ *   <li>{@code item.cantidad_disponible} y {@code item.cantidad_reservada} son el total de todas las bodegas, y se
+ *       actualizan en la misma transacción que la existencia de la bodega.</li>
+ * </ul>
+ * Una reserva de stock (ver {@code ReservaStockService}) mueve cantidad entre disponible y reservada sin escribir kardex,
+ * porque nada salió físicamente todavía; el kardex solo se escribe cuando el movimiento es real: una entrada, un ajuste, un
+ * traspaso o la confirmación de una venta.
  */
 @ApplicationScoped
 public class KardexService {
 
     private final ItemRepository itemRepository;
+    private final ExistenciaBodegaRepository existenciaRepository;
     private final MovimientoKardexRepository kardexRepository;
+    private final BodegaService bodegaService;
     private final MovimientoKardexResponseMapper mapper;
 
     @Inject
-    public KardexService(ItemRepository itemRepository, MovimientoKardexRepository kardexRepository,
+    public KardexService(ItemRepository itemRepository, ExistenciaBodegaRepository existenciaRepository,
+            MovimientoKardexRepository kardexRepository, BodegaService bodegaService,
             MovimientoKardexResponseMapper mapper) {
         this.itemRepository = itemRepository;
+        this.existenciaRepository = existenciaRepository;
         this.kardexRepository = kardexRepository;
+        this.bodegaService = bodegaService;
         this.mapper = mapper;
     }
 
     @WithTransaction
     public Uni<MovimientoKardexResponse> registrarEntrada(UUID itemId, @Valid RegistrarEntradaKardexRequest request) {
         return cargarProducto(itemId)
-            .onItem().transformToUni(item -> obtenerSaldoActual(itemId)
-                .onItem().transformToUni(saldo -> {
-                    KardexCalculador.ResultadoMovimiento resultado = KardexCalculador.calcularEntrada(
-                        saldo.cantidadSaldo(), saldo.costoPromedioSaldo(), request.getCantidad(),
-                        request.getCostoUnitario());
-                    return itemRepository.incrementarDisponible(itemId, request.getCantidad())
-                        .chain(ignorado -> persistirMovimiento(itemId, TipoMovimientoKardex.ENTRADA,
-                            request.getCantidad(), request.getCostoUnitario(), resultado,
-                            request.getReferenciaDocumento(), request.getMotivo()));
-                }));
+            .chain(item -> bodegaService.resolver(item.getRuc(), request.getBodegaId()))
+            .chain(bodega -> obtenerSaldoActual(itemId, bodega.getId()).chain(saldo -> {
+                KardexCalculador.ResultadoMovimiento resultado = KardexCalculador.calcularEntrada(
+                    saldo.cantidadSaldo(), saldo.costoPromedioSaldo(), request.getCantidad(), request.getCostoUnitario());
+                return sumarDisponible(itemId, bodega.getId(), request.getCantidad())
+                    .chain(ignorado -> persistirMovimiento(itemId, bodega.getId(), TipoMovimientoKardex.ENTRADA,
+                        request.getCantidad(), request.getCostoUnitario(), resultado, request.getReferenciaDocumento(),
+                        request.getMotivo()));
+            }))
+            .map(mapper::toResponse);
     }
 
     @WithTransaction
     public Uni<MovimientoKardexResponse> registrarAjuste(UUID itemId, @Valid RegistrarAjusteKardexRequest request) {
         return cargarProducto(itemId)
-            .onItem().transformToUni(item -> {
-                if (request.isPositivo()) {
-                    return obtenerSaldoActual(itemId).onItem().transformToUni(saldo -> {
-                        KardexCalculador.ResultadoMovimiento resultado = KardexCalculador.calcularEntrada(
-                            saldo.cantidadSaldo(), saldo.costoPromedioSaldo(), request.getCantidad(),
-                            saldo.costoPromedioSaldo());
-                        return itemRepository.incrementarDisponible(itemId, request.getCantidad())
-                            .chain(ignorado -> persistirMovimiento(itemId, TipoMovimientoKardex.AJUSTE_POSITIVO,
-                                request.getCantidad(), saldo.costoPromedioSaldo(), resultado, null,
-                                request.getMotivo()));
-                    });
-                }
-                return itemRepository.decrementarDisponible(itemId, request.getCantidad())
-                    .onItem().transformToUni(filas -> {
-                        if (filas == 0) {
-                            return Uni.createFrom().failure(new StockInsuficienteException(itemId));
-                        }
-                        return obtenerSaldoActual(itemId).onItem().transformToUni(saldo -> {
-                            KardexCalculador.ResultadoMovimiento resultado = KardexCalculador.calcularSalida(
-                                saldo.cantidadSaldo(), saldo.costoPromedioSaldo(), request.getCantidad());
-                            return persistirMovimiento(itemId, TipoMovimientoKardex.AJUSTE_NEGATIVO,
-                                request.getCantidad(), saldo.costoPromedioSaldo(), resultado, null,
-                                request.getMotivo());
-                        });
-                    });
-            });
+            .chain(item -> bodegaService.resolver(item.getRuc(), request.getBodegaId()))
+            .chain(bodega -> request.isPositivo()
+                ? ajustarPositivo(itemId, bodega.getId(), request)
+                : ajustarNegativo(itemId, bodega.getId(), request))
+            .map(mapper::toResponse);
     }
 
     /**
-     * Usado por {@code ReservaStockService} al confirmar una venta: el
-     * stock ya salió de {@code cantidadDisponible} en el momento de la
-     * reserva, así que aquí solo se escribe el rastro contable (no se
-     * vuelve a tocar la tabla {@code item}).
+     * Mueve existencia de una bodega a otra de la misma empresa. El total del ítem no cambia: sale de la bodega de origen
+     * a su costo promedio y entra a la de destino a ese mismo costo (que recalcula el promedio del destino).
      */
-    public Uni<MovimientoKardex> registrarSalidaConfirmada(UUID itemId, BigDecimal cantidad,
+    @WithTransaction
+    public Uni<TraspasoResponse> registrarTraspaso(UUID itemId, @Valid RegistrarTraspasoRequest request) {
+        if (request.getBodegaOrigenId().equals(request.getBodegaDestinoId())) {
+            return Uni.createFrom().failure(new ErrorNegocioException(CodigoError.TRASPASO_MISMA_BODEGA));
+        }
+        return cargarProducto(itemId)
+            .chain(item -> bodegaService.resolver(item.getRuc(), request.getBodegaOrigenId())
+                .chain(origen -> bodegaService.resolver(item.getRuc(), request.getBodegaDestinoId())
+                    .map(destino -> new Bodegas(origen.getId(), destino.getId()))))
+            .chain(bodegas -> existenciaRepository.decrementarDisponible(itemId, bodegas.origen(), request.getCantidad())
+                .chain(filas -> filas == 0
+                    ? Uni.createFrom().<TraspasoResponse>failure(new StockInsuficienteException(itemId))
+                    : escribirTraspaso(itemId, bodegas, request)));
+    }
+
+    /**
+     * Usado por {@code ReservaStockService} al confirmar una venta: el stock ya salió de la existencia disponible en el
+     * momento de la reserva, así que aquí solo se escribe el rastro contable (no se vuelve a tocar la existencia).
+     */
+    public Uni<MovimientoKardex> registrarSalidaConfirmada(UUID itemId, UUID bodegaId, BigDecimal cantidad,
             String referenciaDocumento) {
-        return obtenerSaldoActual(itemId).onItem().transformToUni(saldo -> {
+        return obtenerSaldoActual(itemId, bodegaId).chain(saldo -> {
             KardexCalculador.ResultadoMovimiento resultado = KardexCalculador.calcularSalida(
                 saldo.cantidadSaldo(), saldo.costoPromedioSaldo(), cantidad);
-            MovimientoKardex movimiento = new MovimientoKardex(UuidV7.generar(), itemId,
+            MovimientoKardex movimiento = new MovimientoKardex(UuidV7.generar(), itemId, bodegaId,
                 TipoMovimientoKardex.SALIDA, cantidad, resultado.costoUnitarioAplicado(), resultado.cantidadSaldo(),
                 resultado.costoPromedioSaldo(), resultado.valorSaldo(), referenciaDocumento,
                 "Confirmación de venta", Instant.now());
@@ -136,6 +144,63 @@ public class KardexService {
             });
     }
 
+    private Uni<MovimientoKardex> ajustarPositivo(UUID itemId, UUID bodegaId, RegistrarAjusteKardexRequest request) {
+        return obtenerSaldoActual(itemId, bodegaId).chain(saldo -> {
+            KardexCalculador.ResultadoMovimiento resultado = KardexCalculador.calcularEntrada(
+                saldo.cantidadSaldo(), saldo.costoPromedioSaldo(), request.getCantidad(), saldo.costoPromedioSaldo());
+            return sumarDisponible(itemId, bodegaId, request.getCantidad())
+                .chain(ignorado -> persistirMovimiento(itemId, bodegaId, TipoMovimientoKardex.AJUSTE_POSITIVO,
+                    request.getCantidad(), saldo.costoPromedioSaldo(), resultado, null, request.getMotivo()));
+        });
+    }
+
+    private Uni<MovimientoKardex> ajustarNegativo(UUID itemId, UUID bodegaId, RegistrarAjusteKardexRequest request) {
+        return restarDisponible(itemId, bodegaId, request.getCantidad()).chain(restado -> {
+            if (!restado) {
+                return Uni.createFrom().<MovimientoKardex>failure(new StockInsuficienteException(itemId));
+            }
+            return obtenerSaldoActual(itemId, bodegaId).chain(saldo -> {
+                KardexCalculador.ResultadoMovimiento resultado = KardexCalculador.calcularSalida(
+                    saldo.cantidadSaldo(), saldo.costoPromedioSaldo(), request.getCantidad());
+                return persistirMovimiento(itemId, bodegaId, TipoMovimientoKardex.AJUSTE_NEGATIVO, request.getCantidad(),
+                    saldo.costoPromedioSaldo(), resultado, null, request.getMotivo());
+            });
+        });
+    }
+
+    private Uni<TraspasoResponse> escribirTraspaso(UUID itemId, Bodegas bodegas, RegistrarTraspasoRequest request) {
+        return obtenerSaldoActual(itemId, bodegas.origen()).chain(saldoOrigen -> {
+            KardexCalculador.ResultadoMovimiento salida = KardexCalculador.calcularSalida(
+                saldoOrigen.cantidadSaldo(), saldoOrigen.costoPromedioSaldo(), request.getCantidad());
+            return persistirMovimiento(itemId, bodegas.origen(), TipoMovimientoKardex.TRASPASO_SALIDA,
+                request.getCantidad(), saldoOrigen.costoPromedioSaldo(), salida, null, request.getMotivo())
+                .chain(movimientoSalida -> obtenerSaldoActual(itemId, bodegas.destino()).chain(saldoDestino -> {
+                    KardexCalculador.ResultadoMovimiento entrada = KardexCalculador.calcularEntrada(
+                        saldoDestino.cantidadSaldo(), saldoDestino.costoPromedioSaldo(), request.getCantidad(),
+                        saldoOrigen.costoPromedioSaldo());
+                    return existenciaRepository.incrementarDisponible(itemId, bodegas.destino(), request.getCantidad())
+                        .chain(ignorado -> persistirMovimiento(itemId, bodegas.destino(),
+                            TipoMovimientoKardex.TRASPASO_ENTRADA, request.getCantidad(), saldoOrigen.costoPromedioSaldo(),
+                            entrada, null, request.getMotivo()))
+                        .map(movimientoEntrada -> new TraspasoResponse(mapper.toResponse(movimientoSalida),
+                            mapper.toResponse(movimientoEntrada)));
+                }));
+        });
+    }
+
+    /** Suma a la existencia de la bodega y al total del ítem. */
+    private Uni<Integer> sumarDisponible(UUID itemId, UUID bodegaId, BigDecimal cantidad) {
+        return existenciaRepository.incrementarDisponible(itemId, bodegaId, cantidad)
+            .chain(ignorado -> itemRepository.incrementarDisponible(itemId, cantidad));
+    }
+
+    /** Resta de la existencia de la bodega y del total del ítem; {@code false} si la bodega no tiene suficiente. */
+    private Uni<Boolean> restarDisponible(UUID itemId, UUID bodegaId, BigDecimal cantidad) {
+        return existenciaRepository.decrementarDisponible(itemId, bodegaId, cantidad).chain(filas -> filas == 0
+            ? Uni.createFrom().item(false)
+            : itemRepository.decrementarDisponible(itemId, cantidad).replaceWith(true));
+    }
+
     private Uni<Item> cargarProducto(UUID itemId) {
         return itemRepository.findById(itemId)
             .onItem().ifNull().failWith(() -> new NoEncontradoException(CodigoError.ITEM_NO_ENCONTRADO, itemId))
@@ -147,8 +212,8 @@ public class KardexService {
             });
     }
 
-    private Uni<KardexCalculador.ResultadoMovimiento> obtenerSaldoActual(UUID itemId) {
-        return kardexRepository.findUltimoByItemId(itemId)
+    private Uni<KardexCalculador.ResultadoMovimiento> obtenerSaldoActual(UUID itemId, UUID bodegaId) {
+        return kardexRepository.findUltimoByItemIdYBodegaId(itemId, bodegaId)
             .map(ultimo -> ultimo == null
                 ? new KardexCalculador.ResultadoMovimiento(BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
                     BigDecimal.ZERO)
@@ -156,12 +221,15 @@ public class KardexService {
                     ultimo.getValorSaldo(), BigDecimal.ZERO));
     }
 
-    private Uni<MovimientoKardexResponse> persistirMovimiento(UUID itemId, TipoMovimientoKardex tipo,
+    private Uni<MovimientoKardex> persistirMovimiento(UUID itemId, UUID bodegaId, TipoMovimientoKardex tipo,
             BigDecimal cantidad, BigDecimal costoUnitario, KardexCalculador.ResultadoMovimiento resultado,
             String referenciaDocumento, String motivo) {
-        MovimientoKardex movimiento = new MovimientoKardex(UuidV7.generar(), itemId, tipo, cantidad, costoUnitario,
-            resultado.cantidadSaldo(), resultado.costoPromedioSaldo(), resultado.valorSaldo(), referenciaDocumento,
-            motivo, Instant.now());
-        return kardexRepository.persist(movimiento).map(mapper::toResponse);
+        MovimientoKardex movimiento = new MovimientoKardex(UuidV7.generar(), itemId, bodegaId, tipo, cantidad,
+            costoUnitario, resultado.cantidadSaldo(), resultado.costoPromedioSaldo(), resultado.valorSaldo(),
+            referenciaDocumento, motivo, Instant.now());
+        return kardexRepository.persist(movimiento);
+    }
+
+    private record Bodegas(UUID origen, UUID destino) {
     }
 }

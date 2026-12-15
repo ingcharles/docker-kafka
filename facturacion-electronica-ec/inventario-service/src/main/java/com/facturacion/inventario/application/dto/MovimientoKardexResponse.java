@@ -8,6 +8,7 @@ public class MovimientoKardexResponse {
 
     private UUID id;
     private UUID itemId;
+    private UUID bodegaId;
     private String tipoMovimiento;
     private BigDecimal cantidad;
     private BigDecimal costoUnitario;
@@ -104,5 +105,12 @@ public class MovimientoKardexResponse {
 
     public void setCreadoEn(Instant creadoEn) {
         this.creadoEn = creadoEn;
+    }
+    public UUID getBodegaId() {
+        return bodegaId;
+    }
+
+    public void setBodegaId(UUID bodegaId) {
+        this.bodegaId = bodegaId;
     }
 }

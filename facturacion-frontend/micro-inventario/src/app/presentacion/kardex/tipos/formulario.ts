@@ -1,1 +1,1 @@
-export type Formulario = 'entrada' | 'ajuste' | null;
+export type Formulario = 'entrada' | 'ajuste' | 'traspaso' | null;

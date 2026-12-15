@@ -1,6 +1,7 @@
 import { Component, computed, input, signal } from '@angular/core';
 import type { ControlValueAccessor } from '@angular/forms';
 import { PREFIJO_SELECTOR, armarIdentificador, generarSufijo } from '../identificador/identificador';
+import { normalizarColumnas } from '../rejilla/columnas';
 import { crearEstadoValidacion } from '../validacion/estado-validacion';
 import type { OpcionSelector } from './interfaces/opcion-selector';
 
@@ -15,6 +16,8 @@ import type { OpcionSelector } from './interfaces/opcion-selector';
 })
 export class Selector implements ControlValueAccessor {
   readonly etiqueta = input.required<string>();
+  /** Columnas (1 a 12) que ocupa en un formulario en rejilla; sin valor usa el ancho por defecto del formulario. */
+  readonly columnas = input<number | undefined, number | string | null | undefined>(undefined, { transform: normalizarColumnas });
   readonly opciones = input.required<readonly OpcionSelector[]>();
   readonly identificador = input<string>();
   readonly marcador = input<string>();

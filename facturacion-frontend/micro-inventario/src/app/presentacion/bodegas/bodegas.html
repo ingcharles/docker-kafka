@@ -1,0 +1,47 @@
+@if (fachada.aviso(); as aviso) {
+  <p class="exito" role="status">{{ aviso }}</p>
+}
+@if (fachada.errorAccion(); as error) {
+  <p class="alerta" role="alert">{{ error }}</p>
+}
+
+<p class="nota">Una bodega es un lugar donde se guarda la existencia de los productos. La principal es la que se usa cuando una compra, un ajuste o una venta no indica bodega.</p>
+
+<form class="filtros" id="frm-bodegas-filtros" aria-label="Filtros de bodegas" [formGroup]="filtros" (submit)="$event.preventDefault(); filtrar()">
+  <ui-campo-texto identificador="bodegas-buscar" etiqueta="Buscar por código, nombre o dirección" tipo="search" formControlName="q" />
+  <ui-selector identificador="bodegas-filtro-activa" etiqueta="Estado" [opciones]="opcionesFiltroActiva" formControlName="activa" />
+  <ui-boton identificador="bodegas-filtrar" etiqueta="Aplicar los filtros" tipo="submit">Filtrar</ui-boton>
+</form>
+
+@if (fachada.puedeEscribir()) {
+  <div class="acciones">
+    <ui-boton identificador="bodegas-nueva" [etiqueta]="mostrandoFormulario() ? 'Cancelar la bodega' : 'Agregar una bodega'" (pulsado)="alternarFormulario()">{{ mostrandoFormulario() ? 'Cancelar' : 'Agregar bodega' }}</ui-boton>
+  </div>
+}
+
+@if (mostrandoFormulario()) {
+  <form class="formulario formulario-rejilla" id="frm-bodegas-datos" aria-label="Datos de la bodega" [formGroup]="formulario" uiValidar (uiEnviar)="guardar()">
+    <ui-campo-texto identificador="bodega-codigo" columnas="3" etiqueta="Código" marcador="001" formControlName="codigo" />
+    <ui-campo-texto identificador="bodega-nombre" columnas="9" etiqueta="Nombre" formControlName="nombre" />
+    <ui-campo-texto identificador="bodega-direccion" columnas="12" etiqueta="Dirección (opcional)" formControlName="direccion" />
+    @if (editando(); as bodega) {
+      <ui-selector identificador="bodega-activa" columnas="3" etiqueta="Estado" [opciones]="opcionesActiva" formControlName="activa" />
+      @if (!bodega.esPrincipal) {
+        <ui-selector identificador="bodega-principal" columnas="4" etiqueta="Hacerla la principal" [opciones]="opcionesPrincipal" formControlName="principal" />
+      }
+    }
+    <div class="acciones">
+      <ui-boton identificador="bodega-guardar" etiqueta="Guardar la bodega" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar bodega</ui-boton>
+    </div>
+  </form>
+}
+
+<ui-tabla-paginada
+  identificador="bodegas-tabla"
+  titulo="Bodegas"
+  nombreArchivo="bodegas"
+  textoVacio="No hay bodegas con estos filtros. Si no creas ninguna, la primera compra crea la bodega principal."
+  [fachada]="fachada.bodegas"
+  [columnas]="columnas"
+  [acciones]="acciones()"
+/>

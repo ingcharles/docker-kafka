@@ -10,6 +10,7 @@ import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.exception.NoEncontradoException;
 import com.facturacion.commons.security.TokenPrincipal;
+import com.facturacion.inventario.domain.repository.BodegaRepository;
 import com.facturacion.inventario.domain.repository.CategoriaRepository;
 import com.facturacion.inventario.domain.repository.ImagenItemRepository;
 import com.facturacion.inventario.domain.repository.ItemRepository;
@@ -29,14 +30,32 @@ public class AccesoEmpresa {
     private final ItemRepository itemRepository;
     private final ImagenItemRepository imagenRepository;
     private final CategoriaRepository categoriaRepository;
+    private final BodegaRepository bodegaRepository;
 
     @Inject
     public AccesoEmpresa(TokenPrincipal tokenPrincipal, ItemRepository itemRepository,
-            ImagenItemRepository imagenRepository, CategoriaRepository categoriaRepository) {
+            ImagenItemRepository imagenRepository, CategoriaRepository categoriaRepository,
+            BodegaRepository bodegaRepository) {
         this.tokenPrincipal = tokenPrincipal;
         this.itemRepository = itemRepository;
         this.imagenRepository = imagenRepository;
         this.categoriaRepository = categoriaRepository;
+        this.bodegaRepository = bodegaRepository;
+    }
+
+    /** Falla con 404 si la bodega no existe o es de otra empresa. */
+    @WithSession
+    public Uni<Void> exigirBodega(UUID bodegaId) {
+        return bodegaRepository.findById(bodegaId)
+            .onItem().transformToUni(bodega -> bodega != null && tokenPrincipal.esDeLaEmpresa(bodega.getRuc())
+                ? Uni.createFrom().voidItem()
+                : Uni.createFrom().failure(new NoEncontradoException(CodigoError.BODEGA_NO_ENCONTRADA, bodegaId)));
+    }
+
+    /** Como {@link #exigirBodega}, pero para operaciones que modifican: además exige rol ADMIN u OPERADOR. */
+    public Uni<Void> exigirBodegaEscritura(UUID bodegaId) {
+        tokenPrincipal.exigirEscritura();
+        return exigirBodega(bodegaId);
     }
 
     /** Falla con 404 si el ítem no existe o es de otra empresa. */

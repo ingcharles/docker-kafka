@@ -23,13 +23,13 @@
 }
 
 @if (mostrandoFormulario()) {
-  <form class="formulario formulario-rejilla" id="frm-items-datos" aria-label="Datos del ítem" [formGroup]="formulario" uiValidar (uiEnviar)="guardar()">
+  <form class="formulario formulario-rejilla columnas-4" id="frm-items-datos" aria-label="Datos del ítem" [formGroup]="formulario" uiValidar (uiEnviar)="guardar()">
     <ui-selector identificador="item-tipo" etiqueta="Tipo" [opciones]="opcionesTipo" formControlName="tipo" />
     <ui-campo-texto identificador="item-codigo" etiqueta="Código principal" formControlName="codigoPrincipal" />
     <ui-campo-texto identificador="item-codigo-auxiliar" etiqueta="Código auxiliar (opcional)" formControlName="codigoAuxiliar" />
-    <ui-campo-texto identificador="item-descripcion" etiqueta="Descripción" formControlName="descripcion" />
-    <ui-campo-texto identificador="item-precio" etiqueta="Precio unitario (USD, sin IVA)" tipo="number" modoEntrada="decimal" formControlName="precioUnitario" />
     <ui-campo-texto identificador="item-unidad" etiqueta="Unidad de medida (opcional)" marcador="UNIDAD, KG, HORA…" formControlName="unidadMedida" />
+    <ui-campo-texto identificador="item-descripcion" columnas="12" etiqueta="Descripción" formControlName="descripcion" />
+    <ui-campo-texto identificador="item-precio" etiqueta="Precio unitario (USD, sin IVA)" tipo="number" modoEntrada="decimal" formControlName="precioUnitario" />
     <ui-selector identificador="item-categoria" etiqueta="Categoría" [opciones]="opcionesCategoria()" formControlName="categoriaId" />
     <ui-selector identificador="item-iva" etiqueta="Tarifa de IVA" [opciones]="opcionesIva()" marcador="Elige la tarifa…" formControlName="codigoPorcentajeIva" />
     <ui-selector identificador="item-ice" etiqueta="ICE" [opciones]="opcionesIce()" formControlName="codigoIce" />
@@ -37,6 +37,7 @@
     @if (esProductoFormulario()) {
       <ui-campo-texto identificador="item-stock-minimo" etiqueta="Stock mínimo (aviso de stock bajo)" tipo="number" modoEntrada="decimal" formControlName="stockMinimo" />
       @if (!editando()) {
+        <ui-selector identificador="item-bodega" etiqueta="Bodega de la existencia inicial" [opciones]="opcionesBodega()" formControlName="bodegaId" />
         <ui-campo-texto identificador="item-cantidad-inicial" etiqueta="Cantidad inicial (opcional)" tipo="number" modoEntrada="decimal" formControlName="cantidadInicial" />
         <ui-campo-texto identificador="item-costo-inicial" etiqueta="Costo unitario inicial" tipo="number" modoEntrada="decimal" formControlName="costoInicial" />
       }

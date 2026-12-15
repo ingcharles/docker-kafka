@@ -7,6 +7,7 @@ import {
 } from '@facturacion-frontend/ui';
 import { FachadaItems } from '../../aplicacion/fachada-items/fachada-items';
 import { FachadaKardex } from '../../aplicacion/fachada-kardex/fachada-kardex';
+import { describirBodega } from '../../dominio/bodega/bodega';
 import { admiteTipo } from '../../dominio/categoria/categoria';
 import { TIPOS_ITEM, esProducto, obtenerNombreTipoItem, tieneStockBajo } from '../../dominio/item/item';
 import type { CambiosItem } from '../../dominio/item/interfaces/cambios-item';
@@ -78,6 +79,7 @@ export class Items implements OnInit {
     codigoIce: new FormControl('', { nonNullable: true }),
     codigoIrbpnr: new FormControl('', { nonNullable: true }),
     stockMinimo: new FormControl<number | null>(null),
+    bodegaId: new FormControl('', { nonNullable: true }),
     cantidadInicial: new FormControl<number | null>(null),
     costoInicial: new FormControl<number | null>(null),
     activo: new FormControl(SI, { nonNullable: true }),
@@ -91,6 +93,11 @@ export class Items implements OnInit {
       .categoriasActivas()
       .filter((categoria) => admiteTipo(categoria, this.tipoFormulario()))
       .map((categoria) => ({ valor: categoria.id, texto: categoria.nombre })),
+  ]);
+
+  protected readonly opcionesBodega = computed<readonly OpcionSelector[]>(() => [
+    { valor: '', texto: 'Bodega principal' },
+    ...this.fachada.bodegasActivas().map((bodega) => ({ valor: bodega.id, texto: describirBodega(bodega) })),
   ]);
 
   protected readonly columnas = computed<readonly ColumnaTabla<Item>[]>(() => {
@@ -170,6 +177,7 @@ export class Items implements OnInit {
           tipo: valor.tipo as TipoItem,
           codigoPrincipal: valor.codigoPrincipal,
           codigoAuxiliar: valor.codigoAuxiliar,
+          bodegaId: valor.bodegaId,
           cantidadInicial: valor.cantidadInicial,
           costoInicial: valor.costoInicial,
         });
@@ -198,6 +206,7 @@ export class Items implements OnInit {
       codigoIce: item.codigoIce ?? '',
       codigoIrbpnr: item.codigoIrbpnr ?? '',
       stockMinimo: item.stockMinimo,
+      bodegaId: '',
       cantidadInicial: null,
       costoInicial: null,
       activo: item.activo ? SI : NO,

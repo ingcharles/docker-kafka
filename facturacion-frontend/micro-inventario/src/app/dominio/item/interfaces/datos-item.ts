@@ -7,6 +7,8 @@ export interface DatosItem extends CambiosItem {
   readonly tipo: TipoItem;
   readonly codigoPrincipal: string;
   readonly codigoAuxiliar: string;
+  /** Bodega donde entra la cantidad inicial; vacío = la bodega principal de la empresa. */
+  readonly bodegaId: string;
   readonly cantidadInicial: number | null;
   readonly costoInicial: number | null;
 }

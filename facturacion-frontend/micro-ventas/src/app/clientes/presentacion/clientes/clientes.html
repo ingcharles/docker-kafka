@@ -31,12 +31,12 @@
     [formGroup]="formulario"
     uiValidar (uiEnviar)="guardar()"
   >
-    <ui-selector identificador="cliente-tipo" etiqueta="Tipo de identificación" [opciones]="opcionesTipo()" formControlName="tipoIdentificacion" />
-    <ui-campo-texto identificador="cliente-identificacion" etiqueta="Identificación" formControlName="identificacion" />
-    <ui-campo-texto identificador="cliente-razon-social" etiqueta="Razón social o nombre" formControlName="razonSocial" />
-    <ui-campo-texto identificador="cliente-correo" etiqueta="Correo (opcional)" tipo="email" formControlName="correo" />
-    <ui-campo-texto identificador="cliente-direccion" etiqueta="Dirección (opcional)" formControlName="direccion" />
-    <ui-campo-texto identificador="cliente-telefono" etiqueta="Teléfono (opcional)" tipo="tel" formControlName="telefono" />
+    <ui-selector identificador="cliente-tipo" columnas="4" etiqueta="Tipo de identificación" [opciones]="opcionesTipo()" formControlName="tipoIdentificacion" />
+    <ui-campo-texto identificador="cliente-identificacion" columnas="8" etiqueta="Identificación" formControlName="identificacion" />
+    <ui-campo-texto identificador="cliente-razon-social" columnas="12" etiqueta="Razón social o nombre" formControlName="razonSocial" />
+    <ui-campo-texto identificador="cliente-correo" columnas="6" etiqueta="Correo (opcional)" tipo="email" formControlName="correo" />
+    <ui-campo-texto identificador="cliente-telefono" columnas="6" etiqueta="Teléfono (opcional)" tipo="tel" formControlName="telefono" />
+    <ui-campo-texto identificador="cliente-direccion" columnas="12" etiqueta="Dirección (opcional)" formControlName="direccion" />
     <div class="acciones">
       <ui-boton identificador="cliente-guardar" etiqueta="Guardar el cliente" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar cliente</ui-boton>
       @if (editando()) {

@@ -1,4 +1,4 @@
-<label [attr.for]="id()" [class.invalido]="validacion.invalido()">
+<label [attr.for]="id()" [class.invalido]="validacion.invalido()" [style.--columnas]="columnas()">
   <span class="etiqueta-texto">{{ etiqueta() }}@if (validacion.requerido()) {<span class="marca-requerido" aria-hidden="true"> *</span>}</span>
   <input
     [id]="id()"

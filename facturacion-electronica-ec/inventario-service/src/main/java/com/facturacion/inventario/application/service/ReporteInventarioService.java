@@ -86,16 +86,24 @@ public class ReporteInventarioService {
         });
     }
 
+    /**
+     * Valoración por ítem: la existencia de cada bodega a su último costo promedio en esa bodega (cada bodega lleva su
+     * propia cadena de kárdex), sumadas por ítem. Un producto sin existencias en ninguna bodega aparece con cero.
+     */
     static String armarSqlValoracion() {
         return "select i.id as id, i.codigo_principal as codigo_principal, i.descripcion as descripcion, "
-            + "i.unidad_medida as unidad_medida, i.cantidad_disponible::text as cantidad, "
-            + "coalesce(m.costo_promedio_saldo, 0)::text as costo, "
-            + "(i.cantidad_disponible * coalesce(m.costo_promedio_saldo, 0))::text as valor, "
-            + "(sum(i.cantidad_disponible * coalesce(m.costo_promedio_saldo, 0)) over ())::text as valor_general" + PaginadorSql.SELECT_TOTAL + " "
-            + "from item i left join lateral (select k.costo_promedio_saldo from movimiento_kardex k "
-            + "where k.item_id = i.id order by k.creado_en desc limit 1) m on true "
+            + "i.unidad_medida as unidad_medida, coalesce(sum(e.cantidad_disponible), 0)::text as cantidad, "
+            + "(coalesce(sum(e.cantidad_disponible * coalesce(m.costo_promedio_saldo, 0)), 0) "
+            + "/ nullif(sum(e.cantidad_disponible), 0))::numeric(19,6)::text as costo, "
+            + "coalesce(sum(e.cantidad_disponible * coalesce(m.costo_promedio_saldo, 0)), 0)::text as valor, "
+            + "(sum(coalesce(sum(e.cantidad_disponible * coalesce(m.costo_promedio_saldo, 0)), 0)) over ())::text as valor_general"
+            + PaginadorSql.SELECT_TOTAL + " "
+            + "from item i left join existencia_bodega e on e.item_id = i.id "
+            + "left join lateral (select k.costo_promedio_saldo from movimiento_kardex k "
+            + "where k.item_id = i.id and k.bodega_id = e.bodega_id order by k.creado_en desc limit 1) m on true "
             + "where i.ruc = $1 and i.activo and i.tipo = '" + TipoItem.PRODUCTO.name() + "' "
-            + "order by i.cantidad_disponible * coalesce(m.costo_promedio_saldo, 0) desc, i.descripcion";
+            + "group by i.id, i.codigo_principal, i.descripcion, i.unidad_medida "
+            + "order by coalesce(sum(e.cantidad_disponible * coalesce(m.costo_promedio_saldo, 0)), 0) desc, i.descripcion";
     }
 
     static String armarSqlMovimientos() {

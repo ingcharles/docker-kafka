@@ -42,26 +42,32 @@ export class DatosEmpresa implements OnInit {
     ...REGIMENES_RIMPE.map((valor) => ({ valor, texto: TEXTO_REGIMEN[valor] })),
   ];
 
+  // Los selectores Sí/No se crean antes del formulario: los validadores de los números se evalúan al construir cada control,
+  // cuando `this.formulario` todavía no existe.
+  private readonly seleccionEspecial = new FormControl(NO, { nonNullable: true });
+  private readonly seleccionGran = new FormControl(NO, { nonNullable: true });
+  private readonly seleccionAgente = new FormControl(NO, { nonNullable: true });
+
   protected readonly formulario = new FormGroup({
     razonSocial: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
     nombreComercial: new FormControl('', { nonNullable: true }),
     direccionMatriz: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
     ambiente: new FormControl<string>('PRUEBAS', { nonNullable: true, validators: [obligatorio] }),
     obligadoContabilidad: new FormControl(NO, { nonNullable: true }),
-    contribuyenteEspecial: new FormControl(NO, { nonNullable: true }),
+    contribuyenteEspecial: this.seleccionEspecial,
     numeroContribuyenteEspecial: new FormControl('', {
       nonNullable: true,
-      validators: [obligatorioSi(() => this.esContribuyenteEspecial)],
+      validators: [obligatorioSi(() => this.seleccionEspecial.value === SI)],
     }),
-    esGranContribuyente: new FormControl(NO, { nonNullable: true }),
+    esGranContribuyente: this.seleccionGran,
     numeroResolucionGranContribuyente: new FormControl('', {
       nonNullable: true,
-      validators: [obligatorioSi(() => this.esGranContribuyente)],
+      validators: [obligatorioSi(() => this.seleccionGran.value === SI)],
     }),
-    esAgenteRetencion: new FormControl(NO, { nonNullable: true }),
+    esAgenteRetencion: this.seleccionAgente,
     agenteRetencion: new FormControl('', {
       nonNullable: true,
-      validators: [obligatorioSi(() => this.esAgenteRetencion), conFormato(RESOLUCION_AGENTE, ERROR_AGENTE_RETENCION)],
+      validators: [obligatorioSi(() => this.seleccionAgente.value === SI), conFormato(RESOLUCION_AGENTE, ERROR_AGENTE_RETENCION)],
     }),
     regimenRimpe: new FormControl<string>(SIN_RIMPE, { nonNullable: true }),
     establecimientoDefecto: new FormControl('001', { nonNullable: true, validators: [obligatorio, conFormato(TRES_DIGITOS, ERROR_CODIGO_DEFECTO)] }),

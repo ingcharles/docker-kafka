@@ -3,7 +3,7 @@ import type { DatosItem } from './interfaces/datos-item';
 
 const VALIDO: DatosItem = {
   tipo: 'PRODUCTO', codigoPrincipal: 'P-001', codigoAuxiliar: '', descripcion: 'Teclado', precioUnitario: 25.5, unidadMedida: 'UNIDAD',
-  categoriaId: null, stockMinimo: 2, activo: true, codigoPorcentajeIva: '4', codigoIce: '', codigoIrbpnr: '', cantidadInicial: 10,
+  categoriaId: null, stockMinimo: 2, activo: true, codigoPorcentajeIva: '4', codigoIce: '', codigoIrbpnr: '', bodegaId: '', cantidadInicial: 10,
   costoInicial: 18,
 };
 

@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { obtenerMensajeDeError, recorrerPaginas } from '@facturacion-frontend/comun';
 import { FachadaListadoPaginado } from '@facturacion-frontend/ui';
+import type { Bodega } from '../../dominio/bodega/interfaces/bodega';
 import type { Categoria } from '../../dominio/categoria/interfaces/categoria';
 import { validarCambiosItem, validarItem } from '../../dominio/item/item';
 import type { CambiosItem } from '../../dominio/item/interfaces/cambios-item';
@@ -9,7 +10,7 @@ import type { FiltrosItems } from '../../dominio/item/interfaces/filtros-items';
 import type { Item } from '../../dominio/item/interfaces/item';
 import type { TarifaImpuesto } from '../../dominio/tarifa/interfaces/tarifa-impuesto';
 import { EstadoAcciones } from '../estado-acciones/estado-acciones';
-import { CATALOGO_TARIFAS, EMPRESA_ACTIVA, ESCRITURA_ITEMS, LECTURA_CATEGORIAS, LECTURA_ITEMS } from '../puertos';
+import { CATALOGO_TARIFAS, EMPRESA_ACTIVA, ESCRITURA_ITEMS, LECTURA_BODEGAS, LECTURA_CATEGORIAS, LECTURA_ITEMS } from '../puertos';
 
 const ORDEN = 'descripcion,asc';
 
@@ -23,12 +24,15 @@ export class FachadaItems extends EstadoAcciones {
   private readonly lectura = inject(LECTURA_ITEMS);
   private readonly escritura = inject(ESCRITURA_ITEMS);
   private readonly categorias = inject(LECTURA_CATEGORIAS);
+  private readonly bodegas = inject(LECTURA_BODEGAS);
   private readonly catalogo = inject(CATALOGO_TARIFAS);
   private readonly empresa = inject(EMPRESA_ACTIVA);
 
   readonly errorCarga = signal<string | undefined>(undefined);
   readonly tarifas = signal<readonly TarifaImpuesto[]>([]);
   readonly categoriasActivas = signal<readonly Categoria[]>([]);
+  /** Dónde puede entrar la existencia inicial de un producto nuevo. */
+  readonly bodegasActivas = signal<readonly Bodega[]>([]);
 
   readonly items = new FachadaListadoPaginado<Item, FiltrosItems>(
     (consulta, filtros) => this.lectura.listar(consulta, filtros),
@@ -44,12 +48,14 @@ export class FachadaItems extends EstadoAcciones {
 
   private async cargarOpciones(): Promise<void> {
     try {
-      const [tarifas, categorias] = await Promise.all([
+      const [tarifas, categorias, bodegas] = await Promise.all([
         this.catalogo.listarVigentes(),
         recorrerPaginas((consulta) => this.categorias.listar(consulta, { activa: true })),
+        recorrerPaginas((consulta) => this.bodegas.listar(consulta, { activa: true })),
       ]);
       this.tarifas.set(tarifas);
       this.categoriasActivas.set(categorias);
+      this.bodegasActivas.set(bodegas);
     } catch (error) {
       this.errorCarga.set(obtenerMensajeDeError(error));
     }

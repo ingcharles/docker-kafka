@@ -19,4 +19,6 @@ export interface Empresa {
   readonly establecimientoDefecto: string;
   readonly puntoEmisionDefecto: string;
   readonly activo: boolean;
+  /** La empresa tiene un logo guardado: solo entonces se consulta `GET …/logo` (sin logo la API responde 404). */
+  readonly tieneLogo: boolean;
 }

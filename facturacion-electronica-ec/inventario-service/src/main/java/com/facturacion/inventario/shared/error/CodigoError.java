@@ -15,6 +15,10 @@ public enum CodigoError implements ErrorCatalogo {
     TIPO_ITEM_INVALIDO("INV-400-009", 400, "item.tipo_invalido"),
     TIPO_CATEGORIA_INVALIDO("INV-400-010", 400, "categoria.tipo_invalido"),
 
+    // Bodegas
+    BODEGA_INACTIVA("INV-400-012", 400, "bodega.inactiva"),
+    BODEGA_PRINCIPAL_NO_SE_DESACTIVA("INV-400-013", 400, "bodega.principal_no_se_desactiva"),
+    TRASPASO_MISMA_BODEGA("INV-400-014", 400, "traspaso.misma_bodega"),
     // Imágenes
     IMAGEN_VACIA("INV-400-005", 400, "imagen.vacia"),
     IMAGEN_MUY_GRANDE("INV-400-007", 400, "imagen.muy_grande"),
@@ -23,6 +27,8 @@ public enum CodigoError implements ErrorCatalogo {
     // Existencias
     ITEM_NO_ENCONTRADO("INV-404-001", 404, "item.no_encontrado"),
     CATEGORIA_NO_ENCONTRADA("INV-404-002", 404, "categoria.no_encontrada"),
+    BODEGA_NO_ENCONTRADA("INV-404-004", 404, "bodega.no_encontrada"),
+    BODEGA_CODIGO_DUPLICADO("INV-409-002", 409, "bodega.codigo_duplicado"),
     IMAGEN_NO_ENCONTRADA("INV-404-003", 404, "imagen.no_encontrada"),
     STOCK_INSUFICIENTE("INV-409-001", 409, "stock.insuficiente"),
     ARCHIVO_IMAGEN_ILEGIBLE("INV-400-006", 400, "imagen.archivo_ilegible"),

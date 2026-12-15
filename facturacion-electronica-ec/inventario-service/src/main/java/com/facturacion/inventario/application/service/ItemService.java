@@ -110,6 +110,7 @@ public class ItemService {
                 RegistrarEntradaKardexRequest entrada = new RegistrarEntradaKardexRequest();
                 entrada.setCantidad(request.getCantidadInicial());
                 entrada.setCostoUnitario(request.getCostoInicial());
+                entrada.setBodegaId(request.getBodegaId());
                 entrada.setMotivo("Existencia inicial");
                 // OJO: no se vuelve a leer el ítem con repository.findById tras el
                 // UPDATE masivo (bulk) que hace incrementarDisponible — dentro de la

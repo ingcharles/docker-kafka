@@ -2,6 +2,7 @@ package com.facturacion.inventario.infrastructure.rest;
 
 import java.net.URI;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -24,6 +25,7 @@ import jakarta.ws.rs.core.UriInfo;
 
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.media.Content;
+import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 import org.eclipse.microprofile.openapi.annotations.parameters.Parameter;
 import org.eclipse.microprofile.openapi.annotations.responses.APIResponse;
@@ -40,10 +42,14 @@ import com.facturacion.commons.security.TokenPrincipal;
 import com.facturacion.commons.time.FechasSri;
 import com.facturacion.inventario.application.dto.ActualizarItemRequest;
 import com.facturacion.inventario.application.dto.CrearItemRequest;
+import com.facturacion.inventario.application.dto.ExistenciaItemResponse;
 import com.facturacion.inventario.application.dto.ItemResponse;
 import com.facturacion.inventario.application.dto.MovimientoKardexResponse;
 import com.facturacion.inventario.application.dto.RegistrarAjusteKardexRequest;
 import com.facturacion.inventario.application.dto.RegistrarEntradaKardexRequest;
+import com.facturacion.inventario.application.dto.RegistrarTraspasoRequest;
+import com.facturacion.inventario.application.dto.TraspasoResponse;
+import com.facturacion.inventario.application.service.ExistenciaItemService;
 import com.facturacion.inventario.application.service.ItemService;
 import com.facturacion.inventario.application.service.KardexService;
 import com.facturacion.inventario.domain.model.enums.TipoItem;
@@ -72,14 +78,16 @@ public class ItemResource {
 
     private final ItemService itemService;
     private final KardexService kardexService;
+    private final ExistenciaItemService existenciaService;
     private final TokenPrincipal tokenPrincipal;
     private final AccesoEmpresa acceso;
 
     @Inject
-    public ItemResource(ItemService itemService, KardexService kardexService, TokenPrincipal tokenPrincipal,
-            AccesoEmpresa acceso) {
+    public ItemResource(ItemService itemService, KardexService kardexService,
+            ExistenciaItemService existenciaService, TokenPrincipal tokenPrincipal, AccesoEmpresa acceso) {
         this.itemService = itemService;
         this.kardexService = kardexService;
+        this.existenciaService = existenciaService;
         this.tokenPrincipal = tokenPrincipal;
         this.acceso = acceso;
     }
@@ -178,15 +186,43 @@ public class ItemResource {
             .map(response -> Respuestas.creado(response));
     }
 
+    @POST
+    @Path("/items/{id}/kardex/traspasos")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Operation(summary = "Traspasar existencia entre bodegas",
+        description = "Mueve cantidad de una bodega a otra de la misma empresa al costo promedio de la de origen; el total del ítem no cambia. Deja una salida y una entrada de kardex.")
+    @APIResponse(responseCode = "201", description = "Traspaso registrado",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = TraspasoResponse.class)))
+    @APIResponse(responseCode = "400", description = "Mismo origen y destino, bodega inactiva o el ítem no es un PRODUCTO")
+    @APIResponse(responseCode = "404", description = "Ítem o bodega no encontrados")
+    @APIResponse(responseCode = "409", description = "La bodega de origen no tiene suficiente existencia")
+    public Uni<Response> registrarTraspaso(
+            @Parameter(description = "Id del ítem", required = true) @PathParam("id") UUID id,
+            @NotNull @Valid RegistrarTraspasoRequest request) {
+        return acceso.exigirItemEscritura(id).chain(() -> kardexService.registrarTraspaso(id, request))
+            .map(response -> Respuestas.creado(response));
+    }
+
+    @GET
+    @Path("/items/{id}/existencias")
+    @Operation(summary = "Existencias de un ítem por bodega", description = "Disponible y reservado en cada bodega de la empresa que tiene el ítem; la principal va primero.")
+    @APIResponse(responseCode = "200", description = "Existencias",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = ExistenciaItemResponse.class, type = SchemaType.ARRAY)))
+    @APIResponse(responseCode = "404", description = "Ítem no encontrado")
+    public Uni<List<ExistenciaItemResponse>> listarExistencias(
+            @Parameter(description = "Id del ítem", required = true) @PathParam("id") UUID id) {
+        return acceso.exigirItem(id).chain(() -> existenciaService.listarPorItem(id));
+    }
+
     @GET
     @Path("/items/{id}/kardex")
-    @Operation(summary = "Listar los movimientos de kardex de un ítem", description = "Paginado y ordenable (`sort`: creadoEn, cantidad; por defecto los más recientes primero). Filtros opcionales: tipoMovimiento, desde y hasta (yyyy-MM-dd, ambas incluidas).")
+    @Operation(summary = "Listar los movimientos de kardex de un ítem", description = "Paginado y ordenable (`sort`: creadoEn, cantidad; por defecto los más recientes primero). Filtros opcionales: bodegaId, tipoMovimiento, desde y hasta (yyyy-MM-dd, ambas incluidas).")
     @APIResponse(responseCode = "200", description = "Listado")
     public Uni<PaginadoResponse<MovimientoKardexResponse>> listarKardex(
             @Parameter(description = "Id del ítem", required = true) @PathParam("id") UUID id,
-            @QueryParam("tipoMovimiento") TipoMovimientoKardex tipoMovimiento, @QueryParam("desde") LocalDate desde,
+            @QueryParam("bodegaId") UUID bodegaId, @QueryParam("tipoMovimiento") TipoMovimientoKardex tipoMovimiento, @QueryParam("desde") LocalDate desde,
             @QueryParam("hasta") LocalDate hasta, @Valid @BeanParam PaginaRequest paginaRequest) {
-        FiltroKardex filtro = new FiltroKardex(id, tipoMovimiento, desde == null ? null : FechasSri.obtenerInicioDelDia(desde),
+        FiltroKardex filtro = new FiltroKardex(id, bodegaId, tipoMovimiento, desde == null ? null : FechasSri.obtenerInicioDelDia(desde),
             hasta == null ? null : FechasSri.obtenerInicioDelDia(hasta.plusDays(1)));
         return acceso.exigirItem(id)
             .chain(() -> kardexService.listarMovimientos(filtro, paginaRequest.getPage(), paginaRequest.getLimit(),

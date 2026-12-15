@@ -29,13 +29,16 @@ export class FachadaCertificado extends EstadoAcciones {
     this.cargando.set(true);
     this.errorCarga.set(undefined);
     try {
-      const empresa = await this.activa.obtener();
+      // `renovar`: el logo pudo cambiar desde otra pantalla o sesión, y de eso depende si se pide o no.
+      const empresa = await this.activa.renovar();
       if (!empresa) {
         this.errorCarga.set(ERROR_SIN_EMPRESA);
         return;
       }
       this.empresaId = empresa.id;
-      await this.leer();
+      await this.leerCertificado();
+      // Sin logo la API responde 404 (y el navegador lo registra como error): solo se pide si la empresa lo tiene.
+      this.logo.set(empresa.tieneLogo ? await this.repositorio.obtenerLogo(this.empresaId) : null);
     } catch (error) {
       this.errorCarga.set(obtenerMensajeDeError(error));
     } finally {
@@ -50,14 +53,14 @@ export class FachadaCertificado extends EstadoAcciones {
     }
     return this.ejecutar(AVISO_CERTIFICADO_SUBIDO, async () => {
       await this.repositorio.subir(this.empresaId, archivo, contrasena);
-      await this.leer();
+      await this.leerCertificado();
     });
   }
 
   revocarCertificado(): Promise<boolean> {
     return this.ejecutar(AVISO_CERTIFICADO_REVOCADO, async () => {
       await this.repositorio.revocar(this.empresaId);
-      await this.leer();
+      await this.leerCertificado();
     });
   }
 
@@ -68,19 +71,18 @@ export class FachadaCertificado extends EstadoAcciones {
     }
     return this.ejecutar(AVISO_LOGO_SUBIDO, async () => {
       await this.repositorio.subirLogo(this.empresaId, archivo);
-      await this.leer();
+      this.logo.set(await this.repositorio.obtenerLogo(this.empresaId));
     });
   }
 
   borrarLogo(): Promise<boolean> {
     return this.ejecutar(AVISO_LOGO_BORRADO, async () => {
       await this.repositorio.eliminarLogo(this.empresaId);
-      await this.leer();
+      this.logo.set(null);
     });
   }
 
-  private async leer(): Promise<void> {
+  private async leerCertificado(): Promise<void> {
     this.certificado.set(await this.repositorio.obtener(this.empresaId));
-    this.logo.set(await this.repositorio.obtenerLogo(this.empresaId));
   }
 }

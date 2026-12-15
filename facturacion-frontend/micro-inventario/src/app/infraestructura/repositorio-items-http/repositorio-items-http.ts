@@ -49,6 +49,7 @@ export class RepositorioItemsHttp implements LecturaItems, EscrituraItems {
       tipo: datos.tipo,
       codigoPrincipal: datos.codigoPrincipal.trim(),
       codigoAuxiliar: vacioANulo(datos.codigoAuxiliar),
+      bodegaId: vacioANulo(datos.bodegaId),
       cantidadInicial: datos.cantidadInicial ?? 0,
       costoInicial: datos.costoInicial,
     };

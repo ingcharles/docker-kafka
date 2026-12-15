@@ -303,7 +303,7 @@ firma-electronica-service no puede firmar el siguiente XML.
 curl -X POST -H "Authorization: Bearer <API_KEY>" -F "archivo=@logo.png;type=image/png" \
   http://localhost:8091/empresas/api/v1/{empresaId}/logo
 ```
-`GET .../{empresaId}/logo` devuelve la imagen; `DELETE .../{empresaId}/logo` la quita. Se guarda en la tabla `empresa`
+`GET .../{empresaId}/logo` devuelve la imagen (o `404` si la empresa no tiene logo: la respuesta de la empresa trae `tieneLogo` para saberlo sin pedirlo); `DELETE .../{empresaId}/logo` la quita. Se guarda en la tabla `empresa`
 y aparece en el recuadro del emisor del RIDE de los comprobantes que se **autoricen después** de subirla; `400` si no es
 PNG/JPEG o pesa más de 200 KB.
 
@@ -421,6 +421,26 @@ Si `esPrincipal=true`, desmarca cualquier otra imagen principal del mismo ítem.
   "motivo": "Merma detectada en conteo físico"
 }
 ```
+
+### 4.7.1 Bodegas
+Cada empresa tiene una bodega **principal**; la primera que se crea lo es, y una empresa sin bodegas la recibe sola al primer
+movimiento. `POST http://localhost:8092/inventario/api/v1/bodegas` (rol ADMIN u OPERADOR; `409` si el código ya existe):
+```json
+{ "codigo": "002", "nombre": "Sucursal norte", "direccion": "Av. Principal 123" }
+```
+`PUT .../bodegas/{id}` cambia `nombre`, `direccion`, `activa` y `esPrincipal` (true la hace la principal; la principal no se
+desactiva: `400` `INV-400-013`). `GET .../bodegas?activa=true&q=norte` y `GET .../bodegas/{id}`.
+
+Con `bodegaId` en el cuerpo, una entrada (4.6), un ajuste (4.7) o la `cantidadInicial` de un ítem (4.2) van a esa bodega; sin él,
+a la principal. `GET .../items/{id}/existencias` muestra el disponible y el reservado de cada bodega.
+
+### 4.7.2 Traspaso entre bodegas
+`POST http://localhost:8092/inventario/api/v1/items/{id}/kardex/traspasos` (mueve al costo promedio de la bodega de origen; el
+total del ítem no cambia; `409` si el origen no tiene suficiente; `400` si origen y destino son la misma bodega):
+```json
+{ "bodegaOrigenId": "{bodegaPrincipalId}", "bodegaDestinoId": "{bodegaNorteId}", "cantidad": 3, "motivo": "Reposición de la sucursal" }
+```
+La respuesta trae `salida` y `entrada`; `GET .../items/{id}/kardex?bodegaId={id}` filtra los movimientos de una bodega.
 
 ### 4.8 Consultas
 `GET .../items?tipo=PRODUCTO&limit=20&page=0&categoriaId={categoriaId}&ruc=1722039953001` — listar (todos los filtros son opcionales)
@@ -841,11 +861,13 @@ delete from orquestacion.saga_instance;
 delete from orquestacion.outbox_event;
 delete from orquestacion.processed_message;
 
--- inventario (hijos de item antes que item; item antes que categoria)
+-- inventario (hijos de item antes que item; item y bodega antes que categoria)
 delete from inventario.imagen_item;
 delete from inventario.movimiento_kardex;
 delete from inventario.reserva_stock;
+delete from inventario.existencia_bodega;
 delete from inventario.item;
+delete from inventario.bodega;
 delete from inventario.categoria;
 delete from inventario.outbox_event;
 delete from inventario.processed_message;
@@ -909,7 +931,9 @@ delete from orquestacion.processed_message;
 delete from inventario.imagen_item;
 delete from inventario.movimiento_kardex;
 delete from inventario.reserva_stock;
+delete from inventario.existencia_bodega;
 delete from inventario.item;
+delete from inventario.bodega;
 delete from inventario.categoria;
 delete from inventario.outbox_event;
 delete from inventario.processed_message;

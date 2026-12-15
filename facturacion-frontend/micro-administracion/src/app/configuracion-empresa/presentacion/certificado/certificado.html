@@ -36,8 +36,8 @@
 
   @if (fachada.puedeEscribir()) {
     <form class="formulario formulario-rejilla" id="frm-certificado-subir" aria-label="Subir un certificado" (submit)="$event.preventDefault(); subirCertificado()">
-      <ui-campo-archivo identificador="certificado-archivo" etiqueta="Archivo del certificado (.p12 o .pfx)" aceptar=".p12,.pfx" [formControl]="archivoCertificado" />
-      <ui-campo-contrasena identificador="certificado-contrasena" etiqueta="Contraseña del certificado" [control]="contrasena" />
+      <ui-campo-archivo columnas="12" identificador="certificado-archivo" etiqueta="Archivo del certificado (.p12 o .pfx)" aceptar=".p12,.pfx" [formControl]="archivoCertificado" />
+      <ui-campo-contrasena columnas="12" identificador="certificado-contrasena" etiqueta="Contraseña del certificado" [control]="contrasena" />
       <div class="acciones">
         <ui-boton identificador="certificado-subir" etiqueta="Subir el certificado" tipo="submit" [deshabilitado]="fachada.ocupado()">Subir certificado</ui-boton>
       </div>
@@ -60,9 +60,11 @@
   }
 
   @if (fachada.puedeEscribir()) {
-    <form class="formulario" id="frm-certificado-logo" aria-label="Subir un logo" (submit)="$event.preventDefault(); subirLogo()">
-      <ui-campo-archivo identificador="logo-archivo" etiqueta="Imagen del logo (PNG o JPEG, hasta 512 KB)" aceptar="image/png,image/jpeg" [formControl]="archivoLogo" />
-      <ui-boton identificador="logo-subir" etiqueta="Subir el logo" tipo="submit" [deshabilitado]="fachada.ocupado()">Subir logo</ui-boton>
+    <form class="formulario formulario-rejilla" id="frm-certificado-logo" aria-label="Subir un logo" (submit)="$event.preventDefault(); subirLogo()">
+      <ui-campo-archivo columnas="12" identificador="logo-archivo" etiqueta="Imagen del logo (PNG o JPEG, hasta 200 KB)" aceptar="image/png,image/jpeg" [formControl]="archivoLogo" />
+      <div class="acciones">
+        <ui-boton identificador="logo-subir" etiqueta="Subir el logo" tipo="submit" [deshabilitado]="fachada.ocupado()">Subir logo</ui-boton>
+      </div>
     </form>
   }
 </section>

@@ -13,7 +13,7 @@ Cubre los dos repositorios: `docker-kafka` (código, este) y `facturacion-despli
 
 ## 2. Qué está verificado
 
-- **Backend:** `mvn -B package` sin fallos (commons 130 pruebas, identidad 75, inventario 18, orquestador 47, comprobantes 251 y los demás servicios); Flyway aplica las migraciones al arrancar.
+- **Backend:** `mvn -B package` sin fallos (commons 130 pruebas, identidad 75, inventario 39, orquestador 47, comprobantes 251 y los demás servicios); Flyway aplica las migraciones al arrancar.
 - **Emisión punta a punta:** los 6 tipos de comprobante llegan a `AUTORIZADO` en el SRI de pruebas por el gateway WSO2 hacia pods en k3s con imágenes de un Harbor real, sin correo (`scripts/ejemplos/e2e-seis-tipos.sh`).
 - **Frontend:** lint, pruebas y build en verde en `comun`, `ui`, el shell y los 4 micros; el shell con `cuenta-usuario`, `administracion-accesos` y `configuracion-empresa` probado en un navegador con datos reales.
 - **Harbor:** dos cuentas robot (`ci` publica, `nodos` solo baja), escaneo al subir, bloqueo de imágenes vulnerables en `alta`, retención por prefijo de ambiente (`desarrollo` 5, `pruebas` 10, `produccion` 20) y recolección de basura (con simulación), descripciones por imagen. Las 8 imágenes tienen 0 críticas y 0 altas; `topic-init` usa `apache/kafka:4.4.0` con `snappy-java` 1.1.10.12 y `lz4-java` 1.15.0 (los jar se bajan de Maven Central con `ADD --checksum` SHA-256: al actualizarlos se cambia el hash en `topic-init/Dockerfile`).
@@ -87,4 +87,5 @@ Lo que no viaja con el repositorio y hay que rehacer:
 - **Red de la oficina:** `DNS_UPSTREAM="10.2.0.202 10.2.0.86"` y `SRI_CIDR_LOCAL=10.1.0.0/16` no aplican a otra red.
 - `scripts/ejemplos/e2e-seis-tipos.sh` emite los 6 tipos por el gateway: toma la api-key de WSO2 de `WSO2_API_KEY` o de `wso2/.local/api-key-desarrollo-local.txt`, exige `CLAVE_USUARIO`, y `DEST=<correo>` o `SIN_CORREO=1` (no envía correo).
 
+- **Bodegas:** el SQL nuevo (upsert de existencias, índice de una sola principal, cantidades no negativas, traspasos) se probó contra Postgres y la migración V10 se aplicó al arrancar, pero falta recorrer en el navegador y con una api-key real: crear bodegas, entrada y ajuste en una bodega, traspaso, `existencias` y que una venta descuente de la principal. El orquestador no envía `bodegaId`, así que no hay cómo vender desde otra bodega todavía.
 Orden de prueba sugerido: emisión por api-key hasta `NOTIFICADO`; *Nueva factura* desde el navegador con la empresa como agente de retención y RIMPE; DENEGAR `inventario:write` (colección Postman, carpeta 4); clientes con `clientes:write` y con solo lectura; inventario y consulta de comprobantes.

@@ -17,6 +17,7 @@ public class MovimientoKardex {
 
     private UUID id;
     private UUID itemId;
+    private UUID bodegaId;
     private TipoMovimientoKardex tipoMovimiento;
     private BigDecimal cantidad;
     private BigDecimal costoUnitario;
@@ -30,11 +31,12 @@ public class MovimientoKardex {
     public MovimientoKardex() {
     }
 
-    public MovimientoKardex(UUID id, UUID itemId, TipoMovimientoKardex tipoMovimiento, BigDecimal cantidad,
+    public MovimientoKardex(UUID id, UUID itemId, UUID bodegaId, TipoMovimientoKardex tipoMovimiento, BigDecimal cantidad,
             BigDecimal costoUnitario, BigDecimal cantidadSaldo, BigDecimal costoPromedioSaldo,
             BigDecimal valorSaldo, String referenciaDocumento, String motivo, Instant creadoEn) {
         this.id = id;
         this.itemId = itemId;
+        this.bodegaId = bodegaId;
         this.tipoMovimiento = tipoMovimiento;
         this.cantidad = cantidad;
         this.costoUnitario = costoUnitario;
@@ -132,5 +134,12 @@ public class MovimientoKardex {
 
     public void setCreadoEn(Instant creadoEn) {
         this.creadoEn = creadoEn;
+    }
+    public UUID getBodegaId() {
+        return bodegaId;
+    }
+
+    public void setBodegaId(UUID bodegaId) {
+        this.bodegaId = bodegaId;
     }
 }

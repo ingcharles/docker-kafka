@@ -11,6 +11,7 @@ public class ReservaStock {
     private UUID id;
     private UUID comprobanteId;
     private UUID itemId;
+    private UUID bodegaId;
     private BigDecimal cantidad;
     private EstadoReserva estado;
     private Instant creadoEn;
@@ -18,11 +19,12 @@ public class ReservaStock {
     public ReservaStock() {
     }
 
-    public ReservaStock(UUID id, UUID comprobanteId, UUID itemId, BigDecimal cantidad, EstadoReserva estado,
+    public ReservaStock(UUID id, UUID comprobanteId, UUID itemId, UUID bodegaId, BigDecimal cantidad, EstadoReserva estado,
             Instant creadoEn) {
         this.id = id;
         this.comprobanteId = comprobanteId;
         this.itemId = itemId;
+        this.bodegaId = bodegaId;
         this.cantidad = cantidad;
         this.estado = estado;
         this.creadoEn = creadoEn;
@@ -74,5 +76,12 @@ public class ReservaStock {
 
     public void setCreadoEn(Instant creadoEn) {
         this.creadoEn = creadoEn;
+    }
+    public UUID getBodegaId() {
+        return bodegaId;
+    }
+
+    public void setBodegaId(UUID bodegaId) {
+        this.bodegaId = bodegaId;
     }
 }

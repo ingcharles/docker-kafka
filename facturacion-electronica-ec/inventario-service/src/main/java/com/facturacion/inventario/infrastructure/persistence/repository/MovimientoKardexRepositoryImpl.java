@@ -39,8 +39,8 @@ public class MovimientoKardexRepositoryImpl implements MovimientoKardexRepositor
     }
 
     @Override
-    public Uni<MovimientoKardex> findUltimoByItemId(UUID itemId) {
-        return repository.find("itemId = ?1", Sort.descending("creadoEn"), itemId)
+    public Uni<MovimientoKardex> findUltimoByItemIdYBodegaId(UUID itemId, UUID bodegaId) {
+        return repository.find("itemId = ?1 and bodegaId = ?2", Sort.descending("creadoEn"), itemId, bodegaId)
             .<MovimientoKardexEntity>firstResult()
             .map(entity -> entity == null ? null : mapper.toDomain(entity));
     }
@@ -50,6 +50,7 @@ public class MovimientoKardexRepositoryImpl implements MovimientoKardexRepositor
             List<Orden> orden) {
         ConsultaJpql consulta = new ConsultaJpql()
             .igual("itemId", filtro.itemId())
+            .igual("bodegaId", filtro.bodegaId())
             .igual("tipoMovimiento", filtro.tipoMovimiento() == null ? null : filtro.tipoMovimiento().name())
             .desde("creadoEn", filtro.desde())
             .antesDe("creadoEn", filtro.hasta());

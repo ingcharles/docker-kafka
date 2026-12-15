@@ -81,6 +81,7 @@ export class RepositorioEstablecimientosEnMemoria implements RepositorioEstablec
 export class RepositorioCertificadoEnMemoria implements RepositorioCertificado {
   readonly subidas: { archivo: string; contrasena: string }[] = [];
   revocaciones = 0;
+  lecturasLogo = 0;
   constructor(private certificado: Certificado | null = null, private logo: InfoLogo | null = null) {}
   async obtener(): Promise<Certificado | null> {
     return this.certificado;
@@ -97,6 +98,7 @@ export class RepositorioCertificadoEnMemoria implements RepositorioCertificado {
     this.certificado = null;
   }
   async obtenerLogo(): Promise<InfoLogo | null> {
+    this.lecturasLogo += 1;
     return this.logo;
   }
   async subirLogo(_empresaId: string, archivo: File): Promise<void> {

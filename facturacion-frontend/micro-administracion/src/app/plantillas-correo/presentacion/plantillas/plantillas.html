@@ -31,8 +31,8 @@
 
     <div class="editor-columnas">
       <form class="formulario formulario-rejilla" id="frm-plantillas-datos" aria-label="Datos de la plantilla" [formGroup]="formulario" uiValidar (uiEnviar)="guardar()">
-        <ui-campo-texto identificador="plantilla-asunto" etiqueta="Asunto" [maximoCaracteres]="asuntoMaximo" formControlName="asunto" />
-        <ui-selector identificador="plantilla-estado" etiqueta="Estado" [opciones]="opcionesEstado" formControlName="activa" />
+        <ui-campo-texto identificador="plantilla-asunto" columnas="9" etiqueta="Asunto" [maximoCaracteres]="asuntoMaximo" formControlName="asunto" />
+        <ui-selector identificador="plantilla-estado" columnas="3" etiqueta="Estado" [opciones]="opcionesEstado" formControlName="activa" />
         <ui-area-texto identificador="plantilla-html" etiqueta="Cuerpo HTML" [filas]="filasHtml" [maximoCaracteres]="htmlMaximo" [monoespaciado]="true" formControlName="cuerpoHtml" />
         <ui-area-texto
           identificador="plantilla-texto"

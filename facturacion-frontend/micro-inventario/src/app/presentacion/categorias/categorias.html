@@ -20,12 +20,12 @@
 
 @if (mostrandoFormulario()) {
   <form class="formulario formulario-rejilla" id="frm-categorias-datos" aria-label="Datos de la categoría" [formGroup]="formulario" uiValidar (uiEnviar)="guardar()">
-    <ui-campo-texto identificador="categoria-nombre" etiqueta="Nombre" formControlName="nombre" />
-    <ui-selector identificador="categoria-tipo" etiqueta="Para" [opciones]="opcionesTipo" formControlName="tipo" />
-    <ui-campo-texto identificador="categoria-descripcion" etiqueta="Descripción (opcional)" formControlName="descripcion" />
+    <ui-campo-texto identificador="categoria-nombre" columnas="6" etiqueta="Nombre" formControlName="nombre" />
+    <ui-selector identificador="categoria-tipo" columnas="3" etiqueta="Para" [opciones]="opcionesTipo" formControlName="tipo" />
     @if (editando()) {
-      <ui-selector identificador="categoria-activa" etiqueta="Estado" [opciones]="opcionesActiva" formControlName="activa" />
+      <ui-selector identificador="categoria-activa" columnas="3" etiqueta="Estado" [opciones]="opcionesActiva" formControlName="activa" />
     }
+    <ui-campo-texto identificador="categoria-descripcion" columnas="12" etiqueta="Descripción (opcional)" formControlName="descripcion" />
     <div class="acciones">
       <ui-boton identificador="categoria-guardar" etiqueta="Guardar la categoría" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar categoría</ui-boton>
     </div>

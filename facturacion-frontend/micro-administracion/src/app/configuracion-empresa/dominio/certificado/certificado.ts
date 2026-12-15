@@ -1,6 +1,6 @@
 import type { ArchivoElegido } from './interfaces/archivo-elegido';
 export const TAMANO_MAXIMO_CERTIFICADO = 1024 * 1024;
-export const TAMANO_MAXIMO_LOGO = 512 * 1024;
+export const TAMANO_MAXIMO_LOGO = 200 * 1024;
 export const TIPOS_LOGO: readonly string[] = ['image/png', 'image/jpeg'];
 export const DIAS_AVISO_VENCIMIENTO = 30;
 
@@ -9,7 +9,7 @@ export const ERROR_EXTENSION_CERTIFICADO = 'El certificado debe ser un archivo .
 export const ERROR_TAMANO_CERTIFICADO = 'El certificado pesa demasiado (máximo 1 MB).';
 export const ERROR_SIN_CLAVE = 'Escribe la contraseña del certificado.';
 export const ERROR_TIPO_LOGO = 'El logo debe ser una imagen PNG o JPEG.';
-export const ERROR_TAMANO_LOGO = 'El logo pesa demasiado (máximo 512 KB).';
+export const ERROR_TAMANO_LOGO = 'El logo pesa demasiado (máximo 200 KB).';
 
 const EXTENSION_CERTIFICADO = /\.(p12|pfx)$/i;
 const MS_POR_DIA = 86_400_000;

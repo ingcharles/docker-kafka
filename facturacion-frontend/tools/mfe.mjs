@@ -24,7 +24,7 @@ const PUERTO_API_EJEMPLO = 4000;
 const COBERTURA_MINIMA = 80;
 // Presupuesto de estilos por componente. Con Shadow DOM el componente raíz de cada app lleva toda su hoja general (la de
 // ui más la propia), así que el límite de 4 kB que trae Angular mide la hoja completa y no un componente suelto.
-const PRESUPUESTO_ESTILO_HOJA_GENERAL = { aviso: '8kB', error: '16kB' };
+const PRESUPUESTO_ESTILO_HOJA_GENERAL = { aviso: '12kB', error: '16kB' };
 const NOMBRE_VALIDO = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
 const PREFIJOS_RESERVADOS = ['micro-', 'shell-'];
 

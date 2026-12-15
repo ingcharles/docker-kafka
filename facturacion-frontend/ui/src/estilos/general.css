@@ -31,12 +31,15 @@ h2 { margin: 0 0 0.75rem; font-size: 1.25rem; }
 
 /* Formularios y filtros */
 .filtros { display: flex; align-items: flex-end; gap: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap; }
-.filtros label, .paginador label { display: grid; gap: 0.25rem; font-size: 0.875rem; }
+.filtros label, .paginador label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.25rem; max-width: 100%; font-size: 0.875rem; }
 input, select, textarea {
   padding: 0.45rem 0.6rem; font: inherit; color: inherit; background: var(--surface, #fff);
   border: 1px solid var(--border, #d9dcec); border-radius: var(--radius-sm, 9px);
 }
-.filtros input { min-width: 16rem; }
+/* Una opción muy larga no ensancha la lista: se recorta con puntos suspensivos dentro de su contenedor (el texto completo se ve al desplegar). */
+select { max-width: 100%; min-width: 0; text-overflow: ellipsis; }
+.filtros label { flex: 1 1 12rem; }
+.filtros input { min-width: min(16rem, 100%); }
 
 /* Tabla paginada común (ui-tabla-paginada) */
 .tabla { display: grid; gap: 0.75rem; }
@@ -79,8 +82,8 @@ ui-acciones-fila { display: inline-flex; gap: 0.25rem; align-items: center; }
   color: inherit; background: transparent; border: 0; border-radius: 6px;
 }
 .menu-acciones-item:hover { background: var(--brand-soft, #e7e8fb); }
-.formulario { display: grid; gap: 0.75rem; max-width: 30rem; margin-bottom: 1.25rem; padding: 1rem; background: var(--surface, #fff); border: 1px solid var(--border, #d9dcec); border-radius: var(--radius, 12px); }
-.formulario label { display: grid; gap: 0.25rem; font-size: 0.875rem; }
+.formulario { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; max-width: 30rem; margin-bottom: 1.25rem; padding: 1rem; background: var(--surface, #fff); border: 1px solid var(--border, #d9dcec); border-radius: var(--radius, 12px); }
+.formulario label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.25rem; min-width: 0; font-size: 0.875rem; }
 /* Validación: campo obligatorio y campo inválido (en rojo, con su mensaje debajo) */
 .marca-requerido { color: var(--danger, #b42318); font-weight: 600; }
 .campo-error { color: var(--danger, #b42318); font-size: 0.8rem; }
@@ -91,16 +94,28 @@ label.invalido input, label.invalido select, label.invalido textarea, .campo-con
 label.invalido input:focus-visible, label.invalido select:focus-visible, label.invalido textarea:focus-visible, .campo-contrasena.invalido input:focus-visible {
   outline-color: var(--danger, #b42318);
 }
-/* Formulario en rejilla: filas de dos columnas iguales (6 y 6 de 12). En pantallas angostas, una sola columna. Lo que ocupa la fila entera (acciones, áreas de texto) lleva `grid-column: 1 / -1`. */
-.formulario.formulario-rejilla { max-width: none; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
+/* Formulario en rejilla de 12 columnas. Cada campo ocupa `--columnas` (entrada `columnas` de los ui-*, de 1 a 12); sin ella, el ancho por defecto
+   del formulario: 6 de 12 (dos por fila). `columnas-1`, `columnas-3` y `columnas-4` en el <form> cambian ese ancho por defecto. Lo que ocupa la fila
+   entera (acciones, áreas de texto, avisos) lleva `grid-column: 1 / -1`. En pantallas angostas, todo en una sola columna. */
+.formulario.formulario-rejilla { --columnas-defecto: 6; max-width: none; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; }
+.formulario.formulario-rejilla.columnas-1 { --columnas-defecto: 12; }
+.formulario.formulario-rejilla.columnas-3 { --columnas-defecto: 4; }
+.formulario.formulario-rejilla.columnas-4 { --columnas-defecto: 3; }
+/* Los ui-* son display: contents: el elemento de la rejilla es su hijo (label, .campo-contrasena, button), no el propio ui-*. */
+.formulario.formulario-rejilla > :not(ui-boton, ui-campo-texto, ui-area-texto, ui-campo-archivo, ui-campo-contrasena, ui-selector),
+.formulario.formulario-rejilla > :is(ui-boton, ui-campo-texto, ui-area-texto, ui-campo-archivo, ui-campo-contrasena, ui-selector) > * { grid-column: span var(--columnas, var(--columnas-defecto)); }
 .formulario.formulario-rejilla .acciones, .formulario.formulario-rejilla .area-texto, .formulario.formulario-rejilla .ancho-completo,
 .formulario.formulario-rejilla > p, .formulario.formulario-rejilla > h3 { grid-column: 1 / -1; margin-bottom: 0; }
-@media (max-width: 40rem) { .formulario.formulario-rejilla { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 40rem) {
+  .formulario.formulario-rejilla { grid-template-columns: minmax(0, 1fr); }
+  .formulario.formulario-rejilla > :not(ui-boton, ui-campo-texto, ui-area-texto, ui-campo-archivo, ui-campo-contrasena, ui-selector),
+  .formulario.formulario-rejilla > :is(ui-boton, ui-campo-texto, ui-area-texto, ui-campo-archivo, ui-campo-contrasena, ui-selector) > * { grid-column: 1 / -1; }
+}
 .exito { margin: 0 0 1rem; padding: 0.6rem 0.9rem; border-radius: var(--radius-sm, 9px); color: var(--success, #05603a); background: var(--success-soft, #e6f4ea); }
 .clave-secreta { display: block; margin-top: 0.4rem; padding: 0.5rem; overflow-wrap: anywhere; font-family: ui-monospace, monospace; background: var(--surface, #fff); border-radius: var(--radius-sm, 9px); }
 
 /* Campo de contraseña y su fortaleza */
-.campo-contrasena { display: grid; gap: 0.35rem; font-size: 0.875rem; }
+.campo-contrasena { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.35rem; min-width: 0; font-size: 0.875rem; }
 .campo-contrasena-entrada { display: flex; gap: 0.5rem; }
 .campo-contrasena-entrada input { flex: 1; }
 .fortaleza { display: grid; gap: 0.35rem; }
@@ -130,9 +145,22 @@ label.invalido input:focus-visible, label.invalido select:focus-visible, label.i
 .boton.peligro { background: var(--danger, #b42318); color: #fff; }
 
 /* Componentes base de formulario: el layout lo siguen mandando sus contenedores (.filtros, .formulario, .acciones) */
-ui-boton, ui-campo-texto, ui-area-texto, ui-campo-archivo, ui-selector { display: contents; }
+ui-boton, ui-campo-texto, ui-area-texto, ui-campo-archivo, ui-campo-contrasena, ui-selector { display: contents; }
 
 /* Área de texto (ui-area-texto) */
 .area-texto { display: grid; gap: 0.25rem; font-size: 0.875rem; }
 textarea { width: 100%; box-sizing: border-box; resize: vertical; line-height: 1.4; }
 textarea.monoespaciado { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.85rem; }
+
+/* Adaptación a pantallas: en angostas todo cabe sin desplazarse de lado (las tablas se desplazan dentro de su contenedor), y en
+   pantallas táctiles los controles tienen un alto cómodo para el dedo. */
+@media (max-width: 40rem) {
+  input, select, textarea { font-size: 1rem; } /* por debajo de 16 px, iOS acerca la página al enfocar un campo */
+  .formulario { padding: 0.75rem; }
+  .filtros label { flex-basis: 100%; }
+  .barra, .paginador { justify-content: flex-start; }
+}
+@media (pointer: coarse) {
+  .boton, input:not([type=file]), select { min-height: 2.75rem; }
+  .accion-icono { width: 2.5rem; height: 2.5rem; }
+}

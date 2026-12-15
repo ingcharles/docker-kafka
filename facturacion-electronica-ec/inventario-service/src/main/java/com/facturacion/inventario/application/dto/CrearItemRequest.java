@@ -40,6 +40,9 @@ public class CrearItemRequest {
     private String unidadMedida;
 
     /** Solo aplica si tipo=PRODUCTO. Si es mayor a cero, genera el primer movimiento de kardex (ENTRADA). */
+    /** Bodega donde entra la cantidad inicial; si no se indica, la bodega principal. */
+    private UUID bodegaId;
+
     private BigDecimal cantidadInicial = BigDecimal.ZERO;
 
     /** Costo unitario de la entrada inicial — obligatorio si cantidadInicial > 0. */
@@ -172,5 +175,12 @@ public class CrearItemRequest {
 
     public void setCodigoIrbpnr(String codigoIrbpnr) {
         this.codigoIrbpnr = codigoIrbpnr;
+    }
+    public UUID getBodegaId() {
+        return bodegaId;
+    }
+
+    public void setBodegaId(UUID bodegaId) {
+        this.bodegaId = bodegaId;
     }
 }

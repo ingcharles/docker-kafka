@@ -1,28 +1,39 @@
 import { Injectable, inject, signal } from '@angular/core';
+import { obtenerMensajeDeError, recorrerPaginas } from '@facturacion-frontend/comun';
 import { FachadaListadoPaginado } from '@facturacion-frontend/ui';
+import type { Bodega } from '../../dominio/bodega/interfaces/bodega';
+import type { ExistenciaBodega } from '../../dominio/bodega/interfaces/existencia-bodega';
 import { esProducto } from '../../dominio/item/item';
 import type { Item } from '../../dominio/item/interfaces/item';
-import { validarAjuste, validarEntrada } from '../../dominio/kardex/kardex';
+import { validarAjuste, validarEntrada, validarTraspaso } from '../../dominio/kardex/kardex';
 import type { DatosAjuste } from '../../dominio/kardex/interfaces/datos-ajuste';
+import type { DatosTraspaso } from '../../dominio/kardex/interfaces/datos-traspaso';
 import type { DatosEntrada } from '../../dominio/kardex/interfaces/datos-entrada';
 import type { FiltrosKardex } from '../../dominio/kardex/interfaces/filtros-kardex';
 import type { MovimientoKardex } from '../../dominio/kardex/interfaces/movimiento-kardex';
 import { EstadoAcciones } from '../estado-acciones/estado-acciones';
-import { ESCRITURA_KARDEX, LECTURA_KARDEX } from '../puertos';
+import { ESCRITURA_KARDEX, LECTURA_BODEGAS, LECTURA_KARDEX } from '../puertos';
 
 const ORDEN = 'creadoEn,desc';
 
 export const AVISO_ENTRADA = 'Entrada registrada.';
 export const AVISO_AJUSTE = 'Ajuste registrado.';
+export const AVISO_TRASPASO = 'Traspaso registrado.';
 export const ERROR_SIN_KARDEX = 'Solo los productos llevan kárdex; un servicio no tiene existencias.';
 
-// Caso de uso "kárdex": los movimientos de un producto, y registrar entradas y ajustes (las salidas las hace la venta).
+// Caso de uso "kárdex": los movimientos de un producto (de todas sus bodegas o de una), lo que tiene en cada bodega, y
+// registrar entradas, ajustes y traspasos entre bodegas (las salidas las hace la venta).
 @Injectable()
 export class FachadaKardex extends EstadoAcciones {
   private readonly lectura = inject(LECTURA_KARDEX);
   private readonly escritura = inject(ESCRITURA_KARDEX);
+  private readonly bodegasLectura = inject(LECTURA_BODEGAS);
 
   readonly itemElegido = signal<Item | null>(null);
+  /** Todas las bodegas de la empresa (también las inactivas: sus movimientos siguen en el kárdex). */
+  readonly bodegas = signal<readonly Bodega[]>([]);
+  readonly existencias = signal<readonly ExistenciaBodega[]>([]);
+  readonly errorExistencias = signal<string | undefined>(undefined);
 
   readonly movimientos = new FachadaListadoPaginado<MovimientoKardex, FiltrosKardex>(
     (consulta, filtros) => this.lectura.listar(this.itemElegido()?.id ?? '', consulta, filtros),
@@ -37,12 +48,13 @@ export class FachadaKardex extends EstadoAcciones {
       return this.fallar([ERROR_SIN_KARDEX]);
     }
     this.itemElegido.set(item);
-    await this.movimientos.aplicarFiltros({});
+    await Promise.all([this.movimientos.aplicarFiltros({}), this.cargarBodegasYExistencias(item.id)]);
     return true;
   }
 
   cerrar(): void {
     this.itemElegido.set(null);
+    this.existencias.set([]);
   }
 
   filtrar(filtros: FiltrosKardex): Promise<void> {
@@ -57,6 +69,10 @@ export class FachadaKardex extends EstadoAcciones {
     return this.registrar(validarAjuste(datos), AVISO_AJUSTE, (itemId) => this.escritura.registrarAjuste(itemId, datos));
   }
 
+  async registrarTraspaso(datos: DatosTraspaso): Promise<boolean> {
+    return this.registrar(validarTraspaso(datos), AVISO_TRASPASO, (itemId) => this.escritura.registrarTraspaso(itemId, datos));
+  }
+
   private async registrar(errores: string[], aviso: string, accion: (itemId: string) => Promise<void>): Promise<boolean> {
     const item = this.itemElegido();
     if (!item || errores.length > 0) {
@@ -64,7 +80,27 @@ export class FachadaKardex extends EstadoAcciones {
     }
     return this.ejecutar(aviso, async () => {
       await accion(item.id);
-      await this.movimientos.cargar(0);
+      await Promise.all([this.movimientos.cargar(0), this.cargarExistencias(item.id)]);
     });
+  }
+
+  /** Las bodegas se piden una vez por ítem elegido; sirven de opciones y para poner nombre a cada movimiento. */
+  private async cargarBodegasYExistencias(itemId: string): Promise<void> {
+    try {
+      this.bodegas.set(await recorrerPaginas((consulta) => this.bodegasLectura.listar(consulta, {})));
+    } catch (error) {
+      this.errorExistencias.set(obtenerMensajeDeError(error));
+      return;
+    }
+    await this.cargarExistencias(itemId);
+  }
+
+  private async cargarExistencias(itemId: string): Promise<void> {
+    this.errorExistencias.set(undefined);
+    try {
+      this.existencias.set(await this.bodegasLectura.listarExistencias(itemId));
+    } catch (error) {
+      this.errorExistencias.set(obtenerMensajeDeError(error));
+    }
   }
 }

@@ -1,6 +1,7 @@
 import { Component, computed, input, signal } from '@angular/core';
 import type { ControlValueAccessor } from '@angular/forms';
 import { PREFIJO_AREA_TEXTO, armarIdentificador, generarSufijo } from '../identificador/identificador';
+import { normalizarColumnas } from '../rejilla/columnas';
 import { crearEstadoValidacion } from '../validacion/estado-validacion';
 
 const FILAS_POR_DEFECTO = 6;
@@ -15,6 +16,8 @@ const FILAS_POR_DEFECTO = 6;
 })
 export class AreaTexto implements ControlValueAccessor {
   readonly etiqueta = input.required<string>();
+  /** Columnas (1 a 12) que ocupa en un formulario en rejilla; sin valor usa el ancho por defecto del formulario. */
+  readonly columnas = input<number | undefined, number | string | null | undefined>(undefined, { transform: normalizarColumnas });
   readonly identificador = input<string>();
   readonly filas = input(FILAS_POR_DEFECTO);
   readonly marcador = input('');

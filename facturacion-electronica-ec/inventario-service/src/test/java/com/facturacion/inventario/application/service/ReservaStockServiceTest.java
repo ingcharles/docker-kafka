@@ -18,9 +18,12 @@ import io.smallrye.mutiny.Uni;
 import com.facturacion.commons.id.UuidV7;
 import com.facturacion.inventario.application.event.ItemCantidadPayload;
 import com.facturacion.inventario.application.service.ReservaStockService.ResultadoReserva;
+import com.facturacion.inventario.domain.model.entity.Bodega;
 import com.facturacion.inventario.domain.model.entity.Item;
 import com.facturacion.inventario.domain.model.entity.ReservaStock;
 import com.facturacion.inventario.domain.model.enums.TipoItem;
+import com.facturacion.inventario.domain.repository.BodegaRepository;
+import com.facturacion.inventario.domain.repository.ExistenciaBodegaRepository;
 import com.facturacion.inventario.domain.repository.ItemRepository;
 import com.facturacion.inventario.domain.repository.ReservaStockRepository;
 
@@ -33,6 +36,10 @@ class ReservaStockServiceTest {
 
     private final List<UUID> itemsReservados = new ArrayList<>();
     private final List<ReservaStock> reservasGuardadas = new ArrayList<>();
+    private final List<UUID> bodegasReservadas = new ArrayList<>();
+    private final List<UUID> bodegasLiberadas = new ArrayList<>();
+    private final List<Bodega> bodegas = new ArrayList<>();
+    private int filasQueReservaLaBodega = 1;
 
     @Test
     void testDeberiaReservarUnItemDeLaEmpresaSinCategoria() {
@@ -60,7 +67,7 @@ class ReservaStockServiceTest {
 
     @Test
     void testDeberiaRechazarUnItemInexistente() {
-        ItemCantidadPayload inexistente = new ItemCantidadPayload(UuidV7.generar(), UNO);
+        ItemCantidadPayload inexistente = new ItemCantidadPayload(UuidV7.generar(), UNO, null);
 
         ResultadoReserva resultado = crearServicio(List.of())
             .reservarTodos(UuidV7.generar(), RUC_PROPIO, List.of(inexistente)).await().indefinitely();
@@ -91,10 +98,82 @@ class ReservaStockServiceTest {
         assertTrue(itemsReservados.isEmpty());
     }
 
+    @Test
+    void testDeberiaReservarEnLaBodegaPrincipalCuandoNoSeIndicaBodega() {
+        Item item = crearItem(RUC_PROPIO, null);
+        Bodega principal = crearBodega(RUC_PROPIO, true, true);
+
+        ResultadoReserva resultado = reservar(RUC_PROPIO, item).await().indefinitely();
+
+        assertTrue(resultado.exitoso());
+        assertEquals(List.of(principal.getId()), bodegasReservadas);
+        assertEquals(principal.getId(), reservasGuardadas.get(0).getBodegaId());
+    }
+
+    @Test
+    void testDeberiaReservarEnLaBodegaIndicada() {
+        Item item = crearItem(RUC_PROPIO, null);
+        crearBodega(RUC_PROPIO, true, true);
+        Bodega secundaria = crearBodega(RUC_PROPIO, false, true);
+
+        ResultadoReserva resultado = crearServicio(List.of(item)).reservarTodos(UuidV7.generar(), RUC_PROPIO,
+            List.of(new ItemCantidadPayload(item.getId(), UNO, secundaria.getId()))).await().indefinitely();
+
+        assertTrue(resultado.exitoso());
+        assertEquals(List.of(secundaria.getId()), bodegasReservadas);
+    }
+
+    @Test
+    void testDeberiaRechazarUnaBodegaDeOtraEmpresa() {
+        Item item = crearItem(RUC_PROPIO, null);
+        Bodega ajena = crearBodega(RUC_AJENO, true, true);
+
+        ResultadoReserva resultado = crearServicio(List.of(item)).reservarTodos(UuidV7.generar(), RUC_PROPIO,
+            List.of(new ItemCantidadPayload(item.getId(), UNO, ajena.getId()))).await().indefinitely();
+
+        assertFalse(resultado.exitoso());
+        assertEquals(List.of(item.getId()), resultado.itemsInsuficientes());
+        assertTrue(bodegasReservadas.isEmpty());
+        assertTrue(reservasGuardadas.isEmpty());
+    }
+
+    @Test
+    void testDeberiaRechazarUnaBodegaInactiva() {
+        Item item = crearItem(RUC_PROPIO, null);
+        Bodega inactiva = crearBodega(RUC_PROPIO, false, false);
+
+        ResultadoReserva resultado = crearServicio(List.of(item)).reservarTodos(UuidV7.generar(), RUC_PROPIO,
+            List.of(new ItemCantidadPayload(item.getId(), UNO, inactiva.getId()))).await().indefinitely();
+
+        assertFalse(resultado.exitoso());
+        assertTrue(reservasGuardadas.isEmpty());
+    }
+
+    @Test
+    void testDeberiaCompensarLasReservasSiUnaBodegaNoTieneExistencia() {
+        Item item = crearItem(RUC_PROPIO, null);
+        crearBodega(RUC_PROPIO, true, true);
+        filasQueReservaLaBodega = 0;
+
+        ResultadoReserva resultado = reservar(RUC_PROPIO, item).await().indefinitely();
+
+        assertFalse(resultado.exitoso());
+        assertEquals(List.of(item.getId()), resultado.itemsInsuficientes());
+        assertTrue(itemsReservados.isEmpty());
+        assertTrue(reservasGuardadas.isEmpty());
+    }
+
+    private Bodega crearBodega(String ruc, boolean principal, boolean activa) {
+        Bodega bodega = new Bodega(UuidV7.generar(), ruc, "B" + bodegas.size(), "Bodega", null, principal, activa,
+            Instant.now(), Instant.now());
+        bodegas.add(bodega);
+        return bodega;
+    }
+
     private Uni<ResultadoReserva> reservar(String empresaRuc, Item... items) {
         List<ItemCantidadPayload> pedidos = new ArrayList<>();
         for (Item item : items) {
-            pedidos.add(new ItemCantidadPayload(item.getId(), UNO));
+            pedidos.add(new ItemCantidadPayload(item.getId(), UNO, null));
         }
         return crearServicio(List.of(items)).reservarTodos(UuidV7.generar(), empresaRuc, pedidos);
     }
@@ -121,7 +200,39 @@ class ReservaStockServiceTest {
                 }
                 throw new UnsupportedOperationException(metodo.getName());
             });
-        return new ReservaStockService(itemRepository, reservaRepository, null);
+        ExistenciaBodegaRepository existenciaRepository = (ExistenciaBodegaRepository) Proxy.newProxyInstance(
+            getClass().getClassLoader(), new Class<?>[] {ExistenciaBodegaRepository.class},
+            (proxy, metodo, argumentos) -> {
+                if ("intentarReservar".equals(metodo.getName())) {
+                    if (filasQueReservaLaBodega > 0) {
+                        bodegasReservadas.add((UUID) argumentos[1]);
+                    }
+                    return Uni.createFrom().item(filasQueReservaLaBodega);
+                }
+                if ("liberarReserva".equals(metodo.getName())) {
+                    bodegasLiberadas.add((UUID) argumentos[1]);
+                    return Uni.createFrom().item(1);
+                }
+                throw new UnsupportedOperationException(metodo.getName());
+            });
+        BodegaRepository bodegaRepository = (BodegaRepository) Proxy.newProxyInstance(getClass().getClassLoader(),
+            new Class<?>[] {BodegaRepository.class}, (proxy, metodo, argumentos) -> {
+                if ("findById".equals(metodo.getName())) {
+                    return Uni.createFrom().item(bodegas.stream()
+                        .filter(bodega -> bodega.getId().equals(argumentos[0])).findFirst().orElse(null));
+                }
+                if ("findPrincipalByRuc".equals(metodo.getName())) {
+                    return Uni.createFrom().item(bodegas.stream().filter(bodega -> bodega.isEsPrincipal()
+                        && bodega.getRuc().equals(argumentos[0])).findFirst().orElse(null));
+                }
+                if ("persist".equals(metodo.getName())) {
+                    bodegas.add((Bodega) argumentos[0]);
+                    return Uni.createFrom().item(argumentos[0]);
+                }
+                throw new UnsupportedOperationException(metodo.getName());
+            });
+        return new ReservaStockService(itemRepository, existenciaRepository, reservaRepository,
+            new BodegaService(bodegaRepository, null), null);
     }
 
     private static Item crearItem(String ruc, UUID categoriaId) {

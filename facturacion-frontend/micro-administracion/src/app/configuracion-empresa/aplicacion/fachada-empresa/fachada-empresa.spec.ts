@@ -12,7 +12,7 @@ const DATOS: DatosEmpresa = {
   contribuyenteEspecial: false, numeroContribuyenteEspecial: null, esGranContribuyente: false,
   numeroResolucionGranContribuyente: null, agenteRetencion: null, regimenRimpe: null, ambiente: 'PRUEBAS', establecimientoDefecto: '001', puntoEmisionDefecto: '001', activo: true,
 };
-const EMPRESA: Empresa = { id: 'emp-1', ruc: '1710034065001', ...DATOS };
+const EMPRESA: Empresa = { id: 'emp-1', ruc: '1710034065001', tieneLogo: false, ...DATOS };
 
 function crear(empresa: Empresa | null = EMPRESA, permisos: readonly string[] = ['configuracion-empresa:write']) {
   const repositorio = new RepositorioEmpresaEnMemoria(empresa);

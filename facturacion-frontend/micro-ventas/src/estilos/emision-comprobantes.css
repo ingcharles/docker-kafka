@@ -18,6 +18,11 @@
 .resultados-busqueda { list-style: none; padding: 0; margin: 0 0 0.75rem; display: grid; gap: 0.25rem; }
 
 /* Totales */
-.totales-factura { display: grid; grid-template-columns: max-content 8rem; gap: 0.25rem 1rem; justify-content: end; margin: 1rem 0; }
+.totales-factura { display: grid; grid-template-columns: max-content minmax(0, 8rem); gap: 0.25rem 1rem; justify-content: end; margin: 1rem 0; }
 .totales-factura dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .totales-factura .total { font-weight: 700; font-size: 1.1rem; }
+
+@media (max-width: 40rem) {
+  .totales-factura { grid-template-columns: max-content minmax(0, 1fr); justify-content: stretch; }
+  .subtotal-fila { flex-basis: 100%; text-align: left; }
+}

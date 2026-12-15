@@ -1,6 +1,7 @@
 import { Component, computed, input, signal } from '@angular/core';
 import type { ControlValueAccessor } from '@angular/forms';
 import { PREFIJO_CAMPO_TEXTO, armarIdentificador, generarSufijo } from '../identificador/identificador';
+import { normalizarColumnas } from '../rejilla/columnas';
 import { crearEstadoValidacion } from '../validacion/estado-validacion';
 import type { TipoCampoTexto } from './tipos/tipo-campo-texto';
 
@@ -15,6 +16,8 @@ import type { TipoCampoTexto } from './tipos/tipo-campo-texto';
 })
 export class CampoTexto implements ControlValueAccessor {
   readonly etiqueta = input.required<string>();
+  /** Columnas (1 a 12) que ocupa en un formulario en rejilla; sin valor usa el ancho por defecto del formulario. */
+  readonly columnas = input<number | undefined, number | string | null | undefined>(undefined, { transform: normalizarColumnas });
   readonly identificador = input<string>();
   readonly tipo = input<TipoCampoTexto>('text');
   readonly marcador = input('');

@@ -21,6 +21,9 @@ public class MovimientoKardexEntity extends PanacheEntityBase {
     @Column(name = "item_id", nullable = false)
     public UUID itemId;
 
+    @Column(name = "bodega_id", nullable = false)
+    public UUID bodegaId;
+
     @Column(name = "tipo_movimiento", nullable = false)
     public String tipoMovimiento;
 

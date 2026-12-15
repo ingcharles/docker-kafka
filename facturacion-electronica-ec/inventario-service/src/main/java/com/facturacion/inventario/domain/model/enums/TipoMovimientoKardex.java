@@ -12,5 +12,9 @@ public enum TipoMovimientoKardex {
     ENTRADA,
     SALIDA,
     AJUSTE_POSITIVO,
-    AJUSTE_NEGATIVO
+    AJUSTE_NEGATIVO,
+    /** Entrada a la bodega de destino de un traspaso: conserva el costo que tenía en la de origen. */
+    TRASPASO_ENTRADA,
+    /** Salida de la bodega de origen de un traspaso. */
+    TRASPASO_SALIDA
 }

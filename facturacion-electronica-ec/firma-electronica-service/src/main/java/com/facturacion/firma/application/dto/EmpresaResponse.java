@@ -144,6 +144,14 @@ public class EmpresaResponse {
         this.puntoEmisionDefecto = puntoEmisionDefecto;
     }
 
+    public boolean isTieneLogo() {
+        return tieneLogo;
+    }
+
+    public void setTieneLogo(boolean tieneLogo) {
+        this.tieneLogo = tieneLogo;
+    }
+
     public boolean isActivo() {
         return activo;
     }

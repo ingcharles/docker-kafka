@@ -18,8 +18,8 @@
 
 @if (mostrandoEstablecimiento()) {
   <form class="formulario formulario-rejilla" id="frm-establecimientos-datos" aria-label="Datos del establecimiento" [formGroup]="establecimiento" uiValidar (uiEnviar)="guardarEstablecimiento()">
-    <ui-campo-texto identificador="establecimiento-codigo" etiqueta="Código" marcador="002" [maximoCaracteres]="3" modoEntrada="numeric" formControlName="codigo" />
-    <ui-campo-texto identificador="establecimiento-direccion" etiqueta="Dirección" formControlName="direccion" />
+    <ui-campo-texto identificador="establecimiento-codigo" columnas="3" etiqueta="Código" marcador="002" [maximoCaracteres]="3" modoEntrada="numeric" formControlName="codigo" />
+    <ui-campo-texto identificador="establecimiento-direccion" columnas="9" etiqueta="Dirección" formControlName="direccion" />
     <ui-selector identificador="establecimiento-tipo" etiqueta="Tipo" [opciones]="opcionesTipo" formControlName="tipo" />
     <ui-selector identificador="establecimiento-activo" etiqueta="Estado" [opciones]="opcionesActivo" formControlName="activo" />
     <div class="acciones">
@@ -50,9 +50,9 @@
 
     @if (mostrandoPunto()) {
       <form class="formulario formulario-rejilla" id="frm-establecimientos-punto" aria-label="Datos del punto de emisión" [formGroup]="punto" uiValidar (uiEnviar)="guardarPunto()">
-        <ui-campo-texto identificador="punto-codigo" etiqueta="Código" marcador="002" [maximoCaracteres]="3" modoEntrada="numeric" formControlName="codigo" />
-        <ui-campo-texto identificador="punto-descripcion" etiqueta="Descripción (por ejemplo, Caja 2)" formControlName="descripcion" />
-        <ui-selector identificador="punto-activo" etiqueta="Estado" [opciones]="opcionesActivo" formControlName="activo" />
+        <ui-campo-texto identificador="punto-codigo" columnas="3" etiqueta="Código" marcador="002" [maximoCaracteres]="3" modoEntrada="numeric" formControlName="codigo" />
+        <ui-campo-texto identificador="punto-descripcion" columnas="6" etiqueta="Descripción (por ejemplo, Caja 2)" formControlName="descripcion" />
+        <ui-selector identificador="punto-activo" columnas="3" etiqueta="Estado" [opciones]="opcionesActivo" formControlName="activo" />
         <div class="acciones">
           <ui-boton identificador="punto-guardar" etiqueta="Guardar el punto de emisión" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar punto de emisión</ui-boton>
         </div>

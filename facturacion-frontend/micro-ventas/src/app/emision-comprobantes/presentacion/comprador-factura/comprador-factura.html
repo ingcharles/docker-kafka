@@ -17,9 +17,9 @@
   }
 
   <div class="formulario formulario-rejilla" [formGroup]="formulario">
-    <ui-selector identificador="comprador-tipo" etiqueta="Tipo de identificación" [opciones]="opcionesTipo()" marcador="Elige el tipo…" formControlName="tipoIdentificacion" />
-    <ui-campo-texto identificador="comprador-identificacion" etiqueta="Identificación" formControlName="identificacion" />
-    <ui-campo-texto identificador="comprador-razon-social" etiqueta="Razón social o nombre" formControlName="razonSocial" />
+    <ui-selector identificador="comprador-tipo" columnas="4" etiqueta="Tipo de identificación" [opciones]="opcionesTipo()" marcador="Elige el tipo…" formControlName="tipoIdentificacion" />
+    <ui-campo-texto identificador="comprador-identificacion" columnas="8" etiqueta="Identificación" formControlName="identificacion" />
+    <ui-campo-texto identificador="comprador-razon-social" columnas="12" etiqueta="Razón social o nombre" formControlName="razonSocial" />
     <ui-campo-texto identificador="comprador-direccion" etiqueta="Dirección (opcional)" formControlName="direccion" />
     <ui-campo-texto identificador="comprador-correo" etiqueta="Correo (opcional; varios separados por coma)" tipo="email" formControlName="correo" />
   </div>

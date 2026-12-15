@@ -152,10 +152,15 @@ Toda respuesta de error de los microservicios tiene el mismo cuerpo (`ApiErrorRe
 | `INV-400-006` | 400 | No se pudo leer el archivo de imagen subido |
 | `INV-400-007` | 400 | La imagen supera el tamaño máximo permitido de {0} MB |
 | `INV-400-008` | 400 | Tipo de imagen no soportado: {0} (permitidos: {1}) |
+| `INV-400-012` | 400 | La bodega {0} está inactiva y no recibe movimientos |
+| `INV-400-013` | 400 | La bodega principal no se puede desactivar: primero elige otra como principal |
+| `INV-400-014` | 400 | La bodega de origen y la de destino deben ser distintas |
 | `INV-404-001` | 404 | Ítem no encontrado: {0} |
 | `INV-404-002` | 404 | Categoría no encontrada: {0} |
 | `INV-404-003` | 404 | Imagen no encontrada: {0} |
+| `INV-404-004` | 404 | Bodega no encontrada: {0} |
 | `INV-409-001` | 409 | Stock insuficiente para el ítem {0} |
+| `INV-409-002` | 409 | Ya existe una bodega con el código {0} |
 
 ## firma-electronica-service — `FIR`
 

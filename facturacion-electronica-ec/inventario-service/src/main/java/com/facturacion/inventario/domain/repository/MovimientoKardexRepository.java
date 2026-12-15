@@ -14,8 +14,8 @@ public interface MovimientoKardexRepository {
 
     Uni<MovimientoKardex> persist(MovimientoKardex movimiento);
 
-    /** El último movimiento registrado es la fuente de verdad del saldo actual (cantidad y costo promedio). */
-    Uni<MovimientoKardex> findUltimoByItemId(UUID itemId);
+    /** El último movimiento de un ítem en una bodega es la fuente de verdad de su saldo actual (cantidad y costo promedio). */
+    Uni<MovimientoKardex> findUltimoByItemIdYBodegaId(UUID itemId, UUID bodegaId);
 
     Uni<ResultadoPagina<MovimientoKardex>> findPagedByItemId(FiltroKardex filtro, int page, int limit, List<Orden> orden);
 }

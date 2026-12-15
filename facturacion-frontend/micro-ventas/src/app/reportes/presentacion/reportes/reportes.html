@@ -2,8 +2,8 @@
   <p class="alerta" role="alert">{{ error }}</p>
 }
 
-<form class="formulario formulario-rejilla" id="frm-reportes-filtros" aria-label="Filtros del reporte" [formGroup]="filtros" (submit)="$event.preventDefault(); consultar()">
-  <ui-selector identificador="reportes-reporte" etiqueta="Reporte" [opciones]="opcionesReporte" [formControl]="reporte" />
+<form class="formulario formulario-rejilla columnas-4" id="frm-reportes-filtros" aria-label="Filtros del reporte" [formGroup]="filtros" (submit)="$event.preventDefault(); consultar()">
+  <ui-selector identificador="reportes-reporte" columnas="6" etiqueta="Reporte" [opciones]="opcionesReporte" [formControl]="reporte" />
   <p class="nota ancho-completo">{{ fachada.definicion().descripcion }}</p>
 
   @if (fachada.definicion().usaRango) {
