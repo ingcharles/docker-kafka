@@ -1,7 +1,6 @@
 package com.facturacion.inventario.application.service;
 
 import java.time.Instant;
-import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -25,11 +24,15 @@ import com.facturacion.inventario.application.dto.CategoriaResponse;
 import com.facturacion.inventario.application.dto.CrearCategoriaRequest;
 import com.facturacion.inventario.application.mapper.CategoriaResponseMapper;
 import com.facturacion.inventario.domain.model.entity.Categoria;
-import com.facturacion.inventario.domain.model.enums.TipoCategoria;
 import com.facturacion.inventario.domain.model.vo.FiltroCategorias;
 import com.facturacion.inventario.domain.repository.CategoriaRepository;
 import com.facturacion.inventario.shared.error.CodigoError;
 
+/**
+ * Las categorías solo clasifican los ítems y se organizan como árbol ({@code categoriaPadreId}: Bebidas > Gaseosas).
+ * No restringen ni cambian el comportamiento de un ítem: eso lo decide {@code Item.tipo}. El padre tiene que ser de
+ * la misma empresa y no puede ser la propia categoría ni una de sus descendientes.
+ */
 @ApplicationScoped
 public class CategoriaService {
 
@@ -44,16 +47,20 @@ public class CategoriaService {
 
     @WithTransaction
     public Uni<CategoriaResponse> crear(String ruc, @Valid CrearCategoriaRequest request) {
-        Categoria categoria = new Categoria(UuidV7.generar(), ruc, request.getNombre(),
-            convertirATipoCategoria(request.getTipo()), request.getDescripcion(), true, Instant.now());
-        return repository.persist(categoria).map(mapper::toResponse);
+        Categoria categoria = new Categoria(UuidV7.generar(), ruc, request.getNombre(), request.getCategoriaPadreId(),
+            request.getDescripcion(), true, Instant.now());
+        return validarPadre(ruc, null, request.getCategoriaPadreId())
+            .chain(() -> repository.persist(categoria))
+            .map(mapper::toResponse);
     }
 
     @WithTransaction
     public Uni<CategoriaResponse> actualizar(UUID id, @Valid ActualizarCategoriaRequest request) {
-        Categoria categoria = new Categoria(id, null, request.getNombre(), convertirATipoCategoria(request.getTipo()),
-            request.getDescripcion(), request.isActiva(), null);
-        return repository.update(categoria)
+        return repository.findById(id)
+            .onItem().ifNull().failWith(() -> new NoEncontradoException(CodigoError.CATEGORIA_NO_ENCONTRADA, id))
+            .chain(existente -> validarPadre(existente.getRuc(), id, request.getCategoriaPadreId())
+                .chain(() -> repository.update(new Categoria(id, existente.getRuc(), request.getNombre(),
+                    request.getCategoriaPadreId(), request.getDescripcion(), request.isActiva(), null))))
             .onItem().ifNull().failWith(() -> new NoEncontradoException(CodigoError.CATEGORIA_NO_ENCONTRADA, id))
             .map(mapper::toResponse);
     }
@@ -77,11 +84,33 @@ public class CategoriaService {
             });
     }
 
-    static TipoCategoria convertirATipoCategoria(String texto) {
-        try {
-            return TipoCategoria.valueOf(texto);
-        } catch (IllegalArgumentException excepcion) {
-            throw new ErrorNegocioException(CodigoError.TIPO_CATEGORIA_INVALIDO, texto, Arrays.toString(TipoCategoria.values()));
+    /**
+     * El padre tiene que existir en la misma empresa (el de otra responde igual que uno inexistente) y no puede ser la
+     * categoría misma ni colgar de ella. {@code id} es null al crear: una categoría nueva no tiene descendientes.
+     */
+    private Uni<Void> validarPadre(String ruc, UUID id, UUID padreId) {
+        if (padreId == null) {
+            return Uni.createFrom().voidItem();
         }
+        if (padreId.equals(id)) {
+            return Uni.createFrom().failure(new ErrorNegocioException(CodigoError.CATEGORIA_PADRE_INVALIDA, padreId));
+        }
+        return repository.findById(padreId)
+            .onItem().transform(padre -> padre != null && ruc != null && ruc.equals(padre.getRuc()) ? padre : null)
+            .onItem().ifNull().failWith(() -> new NoEncontradoException(CodigoError.CATEGORIA_NO_ENCONTRADA, padreId))
+            .chain(padre -> id == null ? Uni.createFrom().voidItem() : verificarSinCiclo(id, padre));
+    }
+
+    /** Sube por los ancestros de {@code actual}: si aparece {@code id}, el nuevo padre es descendiente de la categoría. */
+    private Uni<Void> verificarSinCiclo(UUID id, Categoria actual) {
+        UUID superior = actual.getCategoriaPadreId();
+        if (superior == null) {
+            return Uni.createFrom().voidItem();
+        }
+        if (superior.equals(id)) {
+            return Uni.createFrom().failure(new ErrorNegocioException(CodigoError.CATEGORIA_PADRE_INVALIDA, actual.getId()));
+        }
+        return repository.findById(superior)
+            .chain(ancestro -> ancestro == null ? Uni.createFrom().voidItem() : verificarSinCiclo(id, ancestro));
     }
 }

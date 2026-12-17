@@ -32,6 +32,7 @@ public class ComprobanteResponse {
     private String motivoRechazo;
     private Instant anuladoEn;
     private String motivoAnulacion;
+    private UUID emitidoPor;
 
     private String direccionEstablecimiento;
     private String docModificadoTipo;
@@ -236,6 +237,14 @@ public class ComprobanteResponse {
 
     public void setAnuladoEn(Instant anuladoEn) {
         this.anuladoEn = anuladoEn;
+    }
+
+    public UUID getEmitidoPor() {
+        return emitidoPor;
+    }
+
+    public void setEmitidoPor(UUID emitidoPor) {
+        this.emitidoPor = emitidoPor;
     }
 
     public String getMotivoAnulacion() {

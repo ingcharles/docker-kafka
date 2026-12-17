@@ -323,7 +323,7 @@ una categoría de otra empresa responde `404` (también al asignarla a un ítem)
 ```json
 {
   "nombre": "Electrónica",
-  "tipo": "PRODUCTO",
+  "categoriaPadreId": null,
   "descripcion": "Dispositivos electrónicos"
 }
 ```
@@ -331,7 +331,7 @@ una categoría de otra empresa responde `404` (también al asignarla a un ítem)
 ```json
 {
   "nombre": "Electrónica y tecnología",
-  "tipo": "AMBOS",
+  "categoriaPadreId": null,
   "descripcion": "Dispositivos electrónicos y accesorios",
   "activa": true
 }
@@ -347,7 +347,7 @@ una categoría de otra empresa responde `404` (también al asignarla a un ítem)
   "codigoAuxiliar": "TAB-02",
   "descripcion": "Tablet 10 pulgadas",
   "precioUnitario": 300.00,
-  "unidadMedida": "unidad",
+  "unidadMedida": "UNIDAD",
   "cantidadInicial": 20,
   "costoInicial": 220.00,
   "stockMinimo": 5,
@@ -381,7 +381,7 @@ Guarda el `id` de la respuesta — es el `itemId` opcional de la sección 5.
   "categoriaId": "{categoriaId}",
   "descripcion": "Tablet 10 pulgadas (modelo actualizado)",
   "precioUnitario": 320.00,
-  "unidadMedida": "unidad",
+  "unidadMedida": "UNIDAD",
   "stockMinimo": 5,
   "activo": true,
   "codigoPorcentajeIva": "4"
@@ -968,7 +968,7 @@ GET http://localhost:8093/comprobantes/api/v1/catalogos/tarifa_impuesto?vigentes
 GET http://localhost:8093/comprobantes/api/v1/catalogos/retencion?vigentes=true&fecha=2023-03-01
 ```
 Cada `GET /catalogos/{catalogo}` es paginado (`page`, `limit`; responde `{items, page, limit, total, totalPages}`).
-Catálogos: `impuesto`, `tarifa_impuesto`, `forma_pago`, `tipo_identificacion`, `impuesto_retencion`, `retencion`, `sustento_tributario`.
+Catálogos: `impuesto`, `tarifa_impuesto`, `forma_pago`, `tipo_identificacion`, `impuesto_retencion`, `retencion`, `sustento_tributario`, `tipo_comprobante`, `unidad_medida`.
 
 ### 9.2 Cambiar una tarifa (una sola vez, sin tocar ítems ni código)
 Por ejemplo, cerrar la vigencia del IVA 14% (código `3`):

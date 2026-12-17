@@ -43,7 +43,7 @@ public class CategoriaRepositoryImpl implements CategoriaRepository {
         return repository.<CategoriaEntity>findById(domain.getId())
             .onItem().ifNotNull().transformToUni(entity -> {
                 entity.nombre = domain.getNombre();
-                entity.tipo = domain.getTipo().name();
+                entity.categoriaPadreId = domain.getCategoriaPadreId();
                 entity.descripcion = domain.getDescripcion();
                 entity.activa = domain.isActiva();
                 return Uni.createFrom().item(mapper.toDomain(entity));
@@ -60,7 +60,7 @@ public class CategoriaRepositoryImpl implements CategoriaRepository {
     public Uni<ResultadoPagina<Categoria>> findPaged(int page, int limit, FiltroCategorias filtro, List<Orden> orden) {
         ConsultaJpql consulta = new ConsultaJpql()
             .igual("ruc", filtro.ruc())
-            .igual("tipo", filtro.tipo() == null ? null : filtro.tipo().name())
+            .igual("categoriaPadreId", filtro.categoriaPadreId())
             .igual("activa", filtro.activa())
             .cualquieraContiene(CAMPOS_TEXTO, filtro.texto());
         var panacheQuery = repository.find(consulta.consulta(orden), consulta.parametros()).page(Page.of(page, limit));

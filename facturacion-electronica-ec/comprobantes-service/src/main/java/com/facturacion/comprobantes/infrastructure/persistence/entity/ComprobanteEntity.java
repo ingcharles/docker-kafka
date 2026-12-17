@@ -78,6 +78,9 @@ public class ComprobanteEntity extends PanacheEntityBase {
     @Column(name = "empresa_proveedor_ruc")
     public String proveedorRuc;
 
+    @Column(name = "emitido_por")
+    public UUID emitidoPor;
+
     @Column(name = "fecha_emision", nullable = false)
     public Instant fechaEmision;
 

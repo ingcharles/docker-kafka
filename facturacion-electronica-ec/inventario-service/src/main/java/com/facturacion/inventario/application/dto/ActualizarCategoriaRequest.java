@@ -1,20 +1,16 @@
 package com.facturacion.inventario.application.dto;
 
+import java.util.UUID;
+
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-
-import org.eclipse.microprofile.openapi.annotations.media.Schema;
-
-import com.facturacion.inventario.domain.model.enums.TipoCategoria;
 
 public class ActualizarCategoriaRequest {
 
     @NotBlank
     private String nombre;
 
-    @NotNull
-    @Schema(implementation = TipoCategoria.class)
-    private String tipo;
+    /** Categoría de la que cuelga; opcional (sin ella es de primer nivel). */
+    private UUID categoriaPadreId;
 
     private String descripcion;
 
@@ -28,12 +24,12 @@ public class ActualizarCategoriaRequest {
         this.nombre = nombre;
     }
 
-    public String getTipo() {
-        return tipo;
+    public UUID getCategoriaPadreId() {
+        return categoriaPadreId;
     }
 
-    public void setTipo(String tipo) {
-        this.tipo = tipo;
+    public void setCategoriaPadreId(UUID categoriaPadreId) {
+        this.categoriaPadreId = categoriaPadreId;
     }
 
     public String getDescripcion() {

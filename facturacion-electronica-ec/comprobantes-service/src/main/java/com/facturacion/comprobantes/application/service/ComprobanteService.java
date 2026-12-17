@@ -1,6 +1,7 @@
 package com.facturacion.comprobantes.application.service;
 
 import java.time.LocalDate;
+import java.util.UUID;
 import java.util.function.BiFunction;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -106,46 +107,52 @@ public class ComprobanteService {
     }
 
     @WithTransaction
-    public Uni<ResultadoEmision> crearFactura(@Valid CrearFacturaRequest request, String claveIdempotencia) {
-        return emitirUnaVez(request.getEmpresa(), request, TipoComprobante.FACTURA, claveIdempotencia,
+    public Uni<ResultadoEmision> crearFactura(@Valid CrearFacturaRequest request, String claveIdempotencia,
+            UUID emitidoPor) {
+        return emitirUnaVez(request.getEmpresa(), request, emitidoPor, TipoComprobante.FACTURA, claveIdempotencia,
             (secuencial, catalogos) -> constructorFactura.construir(request, secuencial, catalogos));
     }
 
     @WithTransaction
-    public Uni<ResultadoEmision> crearNotaCredito(@Valid CrearNotaCreditoRequest request, String claveIdempotencia) {
-        return emitirUnaVez(request.getEmpresa(), request, TipoComprobante.NOTA_CREDITO, claveIdempotencia,
+    public Uni<ResultadoEmision> crearNotaCredito(@Valid CrearNotaCreditoRequest request, String claveIdempotencia,
+            UUID emitidoPor) {
+        return emitirUnaVez(request.getEmpresa(), request, emitidoPor, TipoComprobante.NOTA_CREDITO, claveIdempotencia,
             (secuencial, catalogos) -> constructorNotaCredito.construir(request, secuencial, catalogos));
     }
 
     @WithTransaction
-    public Uni<ResultadoEmision> crearNotaDebito(@Valid CrearNotaDebitoRequest request, String claveIdempotencia) {
-        return emitirUnaVez(request.getEmpresa(), request, TipoComprobante.NOTA_DEBITO, claveIdempotencia,
+    public Uni<ResultadoEmision> crearNotaDebito(@Valid CrearNotaDebitoRequest request, String claveIdempotencia,
+            UUID emitidoPor) {
+        return emitirUnaVez(request.getEmpresa(), request, emitidoPor, TipoComprobante.NOTA_DEBITO, claveIdempotencia,
             (secuencial, catalogos) -> constructorNotaDebito.construir(request, secuencial, catalogos));
     }
 
     @WithTransaction
-    public Uni<ResultadoEmision> crearGuiaRemision(@Valid CrearGuiaRemisionRequest request, String claveIdempotencia) {
-        return emitirUnaVez(request.getEmpresa(), request, TipoComprobante.GUIA_REMISION, claveIdempotencia,
+    public Uni<ResultadoEmision> crearGuiaRemision(@Valid CrearGuiaRemisionRequest request, String claveIdempotencia,
+            UUID emitidoPor) {
+        return emitirUnaVez(request.getEmpresa(), request, emitidoPor, TipoComprobante.GUIA_REMISION, claveIdempotencia,
             (secuencial, catalogos) -> constructorGuiaRemision.construir(request, secuencial, catalogos));
     }
 
     @WithTransaction
-    public Uni<ResultadoEmision> crearRetencion(@Valid CrearRetencionRequest request, String claveIdempotencia) {
-        return emitirUnaVez(request.getEmpresa(), request, TipoComprobante.RETENCION, claveIdempotencia,
+    public Uni<ResultadoEmision> crearRetencion(@Valid CrearRetencionRequest request, String claveIdempotencia,
+            UUID emitidoPor) {
+        return emitirUnaVez(request.getEmpresa(), request, emitidoPor, TipoComprobante.RETENCION, claveIdempotencia,
             (secuencial, catalogos) -> constructorRetencion.construir(request, secuencial, catalogos));
     }
 
     @WithTransaction
-    public Uni<ResultadoEmision> crearLiquidacionCompra(@Valid CrearLiquidacionCompraRequest request, String claveIdempotencia) {
-        return emitirUnaVez(request.getEmpresa(), request, TipoComprobante.LIQUIDACION_COMPRA, claveIdempotencia,
+    public Uni<ResultadoEmision> crearLiquidacionCompra(@Valid CrearLiquidacionCompraRequest request, String claveIdempotencia,
+            UUID emitidoPor) {
+        return emitirUnaVez(request.getEmpresa(), request, emitidoPor, TipoComprobante.LIQUIDACION_COMPRA, claveIdempotencia,
             (secuencial, catalogos) -> constructorLiquidacionCompra.construir(request, secuencial, catalogos));
     }
 
     /** Emite el comprobante una sola vez por clave de idempotencia (ver {@link EmisionIdempotente}); sin clave, emite siempre. */
-    private Uni<ResultadoEmision> emitirUnaVez(EmpresaRequest empresa, Object solicitud, TipoComprobante tipo,
+    private Uni<ResultadoEmision> emitirUnaVez(EmpresaRequest empresa, Object solicitud, UUID emitidoPor, TipoComprobante tipo,
             String claveIdempotencia, BiFunction<Long, CatalogosSriAFecha, Uni<Comprobante>> constructor) {
         return emisionIdempotente.ejecutar(empresa.getRuc(), claveIdempotencia, tipo, solicitud,
-            () -> emitir(empresa, tipo, constructor));
+            () -> emitir(empresa, tipo, emitidoPor, constructor));
     }
 
     /** Lo que necesita el constructor de cada tipo de comprobante además del request. */
@@ -166,7 +173,7 @@ public class ComprobanteService {
      * {@code constructor}), genera el XML sin firmar y lo persiste junto con
      * el evento {@code ComprobanteCreado} en el outbox.
      */
-    private Uni<ComprobanteResponse> emitir(EmpresaRequest empresa, TipoComprobante tipo,
+    private Uni<ComprobanteResponse> emitir(EmpresaRequest empresa, TipoComprobante tipo, UUID emitidoPor,
             BiFunction<Long, CatalogosSriAFecha, Uni<Comprobante>> constructor) {
         return validarEstablecimientoYPuntoEmision(empresa)
             // Catálogos del SRI (tablas propias, leídas con entidades, sin caché) a la fecha de emisión: se cargan
@@ -189,6 +196,7 @@ public class ComprobanteService {
                             // empresa; null si no está configurada, sin afectar el XML.
                             comprobante.setProveedorRuc(
                                 configuracionProveedor == null ? null : configuracionProveedor.getValor());
+                            comprobante.setEmitidoPor(emitidoPor);
                             // El XML se genera ya con la clave de acceso, los totales y el detalle
                             // completos — es este texto el que queda guardado en xml_generado y el
                             // que viaja, sin cambios, hasta firma-electronica-service.

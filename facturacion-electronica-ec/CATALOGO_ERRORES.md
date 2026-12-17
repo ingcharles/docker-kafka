@@ -143,10 +143,8 @@ Toda respuesta de error de los microservicios tiene el mismo cuerpo (`ApiErrorRe
 
 | Código | HTTP | Mensaje (`{n}` = parámetro) |
 |---|---|---|
-| `INV-400-001` | 400 | La categoría es de tipo {0} y no admite ítems de tipo {1} |
 | `INV-400-002` | 400 | El ítem {0} es un SERVICIO — no maneja existencias ni kardex |
 | `INV-400-009` | 400 | El tipo de ítem {0} no es válido; los aceptados son: {1} |
-| `INV-400-010` | 400 | El tipo de categoría {0} no es válido; los aceptados son: {1} |
 | `INV-400-011` | 400 | El rango {0} a {1} no es válido: desde y hasta son obligatorios (yyyy-MM-dd), hasta no puede ser anterior a desde y el rango no puede pasar de {2} días. |
 | `INV-400-005` | 400 | El archivo de imagen está vacío |
 | `INV-400-006` | 400 | No se pudo leer el archivo de imagen subido |
@@ -155,6 +153,7 @@ Toda respuesta de error de los microservicios tiene el mismo cuerpo (`ApiErrorRe
 | `INV-400-012` | 400 | La bodega {0} está inactiva y no recibe movimientos |
 | `INV-400-013` | 400 | La bodega principal no se puede desactivar: primero elige otra como principal |
 | `INV-400-014` | 400 | La bodega de origen y la de destino deben ser distintas |
+| `INV-400-015` | 400 | Una categoría no puede ser su propio padre ni colgar de una de sus descendientes: {0} |
 | `INV-404-001` | 404 | Ítem no encontrado: {0} |
 | `INV-404-002` | 404 | Categoría no encontrada: {0} |
 | `INV-404-003` | 404 | Imagen no encontrada: {0} |

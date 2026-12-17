@@ -3,15 +3,14 @@ package com.facturacion.inventario.domain.model.entity;
 import java.time.Instant;
 import java.util.UUID;
 
-import com.facturacion.inventario.domain.model.enums.TipoCategoria;
-
 public class Categoria {
 
     private UUID id;
     /** RUC de la empresa dueña de la categoría. */
     private String ruc;
     private String nombre;
-    private TipoCategoria tipo;
+    /** Categoría de la que esta cuelga (árbol: Bebidas > Gaseosas); null si es de primer nivel. */
+    private UUID categoriaPadreId;
     private String descripcion;
     private boolean activa;
     private Instant creadoEn;
@@ -19,12 +18,12 @@ public class Categoria {
     public Categoria() {
     }
 
-    public Categoria(UUID id, String ruc, String nombre, TipoCategoria tipo, String descripcion, boolean activa,
+    public Categoria(UUID id, String ruc, String nombre, UUID categoriaPadreId, String descripcion, boolean activa,
             Instant creadoEn) {
         this.id = id;
         this.ruc = ruc;
         this.nombre = nombre;
-        this.tipo = tipo;
+        this.categoriaPadreId = categoriaPadreId;
         this.descripcion = descripcion;
         this.activa = activa;
         this.creadoEn = creadoEn;
@@ -54,12 +53,12 @@ public class Categoria {
         this.nombre = nombre;
     }
 
-    public TipoCategoria getTipo() {
-        return tipo;
+    public UUID getCategoriaPadreId() {
+        return categoriaPadreId;
     }
 
-    public void setTipo(TipoCategoria tipo) {
-        this.tipo = tipo;
+    public void setCategoriaPadreId(UUID categoriaPadreId) {
+        this.categoriaPadreId = categoriaPadreId;
     }
 
     public String getDescripcion() {

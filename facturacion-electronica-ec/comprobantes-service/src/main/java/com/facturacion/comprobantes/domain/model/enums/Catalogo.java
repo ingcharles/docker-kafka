@@ -5,7 +5,8 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Los catálogos del SRI que administra este servicio (Tablas 6, 16, 17, 19, 20, 24 y el sustento del ATS).
+ * Los catálogos que administra este servicio: los del SRI (Tablas 3, 6, 16, 17, 19, 20, 24 y el sustento del ATS) y las
+ * unidades de medida de los ítems.
  * {@code nombre()} es el nombre de la tabla y el segmento de la URL ({@code /catalogos/{nombre}}).
  */
 public enum Catalogo {
@@ -17,7 +18,8 @@ public enum Catalogo {
     IMPUESTO_RETENCION("impuesto_retencion"),
     RETENCION("retencion"),
     SUSTENTO_TRIBUTARIO("sustento_tributario"),
-    TIPO_COMPROBANTE("tipo_comprobante");
+    TIPO_COMPROBANTE("tipo_comprobante"),
+    UNIDAD_MEDIDA("unidad_medida");
 
     private final String nombre;
 

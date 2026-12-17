@@ -155,8 +155,9 @@ public class ComprobanteResource {
             @HeaderParam(ConstantesApi.HEADER_CLAVE_IDEMPOTENCIA) @Parameter(description = DESCRIPCION_CLAVE) String claveIdempotencia,
             @Context UriInfo uriInfo) {
         validarAlcance(request.getEmpresa());
+        UUID usuarioId = tokenPrincipal.getUsuarioId(); // se toma antes de la cadena asíncrona
         return exigirLimite(OperacionLimitada.EMISION)
-            .chain(() -> comprobanteService.crearFactura(request, claveIdempotencia))
+            .chain(() -> comprobanteService.crearFactura(request, claveIdempotencia, usuarioId))
             .map(resultado -> armarRespuestaCreacion(resultado, uriInfo));
     }
 
@@ -172,8 +173,9 @@ public class ComprobanteResource {
             @HeaderParam(ConstantesApi.HEADER_CLAVE_IDEMPOTENCIA) @Parameter(description = DESCRIPCION_CLAVE) String claveIdempotencia,
             @Context UriInfo uriInfo) {
         validarAlcance(request.getEmpresa());
+        UUID usuarioId = tokenPrincipal.getUsuarioId(); // se toma antes de la cadena asíncrona
         return exigirLimite(OperacionLimitada.EMISION)
-            .chain(() -> comprobanteService.crearNotaCredito(request, claveIdempotencia))
+            .chain(() -> comprobanteService.crearNotaCredito(request, claveIdempotencia, usuarioId))
             .map(resultado -> armarRespuestaCreacion(resultado, uriInfo));
     }
 
@@ -189,8 +191,9 @@ public class ComprobanteResource {
             @HeaderParam(ConstantesApi.HEADER_CLAVE_IDEMPOTENCIA) @Parameter(description = DESCRIPCION_CLAVE) String claveIdempotencia,
             @Context UriInfo uriInfo) {
         validarAlcance(request.getEmpresa());
+        UUID usuarioId = tokenPrincipal.getUsuarioId(); // se toma antes de la cadena asíncrona
         return exigirLimite(OperacionLimitada.EMISION)
-            .chain(() -> comprobanteService.crearNotaDebito(request, claveIdempotencia))
+            .chain(() -> comprobanteService.crearNotaDebito(request, claveIdempotencia, usuarioId))
             .map(resultado -> armarRespuestaCreacion(resultado, uriInfo));
     }
 
@@ -206,8 +209,9 @@ public class ComprobanteResource {
             @HeaderParam(ConstantesApi.HEADER_CLAVE_IDEMPOTENCIA) @Parameter(description = DESCRIPCION_CLAVE) String claveIdempotencia,
             @Context UriInfo uriInfo) {
         validarAlcance(request.getEmpresa());
+        UUID usuarioId = tokenPrincipal.getUsuarioId(); // se toma antes de la cadena asíncrona
         return exigirLimite(OperacionLimitada.EMISION)
-            .chain(() -> comprobanteService.crearGuiaRemision(request, claveIdempotencia))
+            .chain(() -> comprobanteService.crearGuiaRemision(request, claveIdempotencia, usuarioId))
             .map(resultado -> armarRespuestaCreacion(resultado, uriInfo));
     }
 
@@ -223,8 +227,9 @@ public class ComprobanteResource {
             @HeaderParam(ConstantesApi.HEADER_CLAVE_IDEMPOTENCIA) @Parameter(description = DESCRIPCION_CLAVE) String claveIdempotencia,
             @Context UriInfo uriInfo) {
         validarAlcance(request.getEmpresa());
+        UUID usuarioId = tokenPrincipal.getUsuarioId(); // se toma antes de la cadena asíncrona
         return exigirLimite(OperacionLimitada.EMISION)
-            .chain(() -> comprobanteService.crearRetencion(request, claveIdempotencia))
+            .chain(() -> comprobanteService.crearRetencion(request, claveIdempotencia, usuarioId))
             .map(resultado -> armarRespuestaCreacion(resultado, uriInfo));
     }
 
@@ -240,8 +245,9 @@ public class ComprobanteResource {
             @HeaderParam(ConstantesApi.HEADER_CLAVE_IDEMPOTENCIA) @Parameter(description = DESCRIPCION_CLAVE) String claveIdempotencia,
             @Context UriInfo uriInfo) {
         validarAlcance(request.getEmpresa());
+        UUID usuarioId = tokenPrincipal.getUsuarioId(); // se toma antes de la cadena asíncrona
         return exigirLimite(OperacionLimitada.EMISION)
-            .chain(() -> comprobanteService.crearLiquidacionCompra(request, claveIdempotencia))
+            .chain(() -> comprobanteService.crearLiquidacionCompra(request, claveIdempotencia, usuarioId))
             .map(resultado -> armarRespuestaCreacion(resultado, uriInfo));
     }
 

@@ -40,7 +40,6 @@ import com.facturacion.inventario.application.dto.ActualizarCategoriaRequest;
 import com.facturacion.inventario.application.dto.CategoriaResponse;
 import com.facturacion.inventario.application.dto.CrearCategoriaRequest;
 import com.facturacion.inventario.application.service.CategoriaService;
-import com.facturacion.inventario.domain.model.enums.TipoCategoria;
 import com.facturacion.inventario.domain.model.vo.FiltroCategorias;
 import com.facturacion.inventario.infrastructure.security.AccesoEmpresa;
 
@@ -106,13 +105,13 @@ public class CategoriaResource {
 
     @GET
     @Path("/categorias")
-    @Operation(summary = "Listar categorías", description = "Paginado y ordenable (`sort`: nombre, creadoEn); solo las de la empresa de la api-key. Filtros opcionales: tipo, activa y q (nombre o descripción).")
+    @Operation(summary = "Listar categorías", description = "Paginado y ordenable (`sort`: nombre, creadoEn); solo las de la empresa de la api-key. Filtros opcionales: padre (id de la categoría de la que cuelgan), activa y q (nombre o descripción).")
     @APIResponse(responseCode = "200", description = "Listado")
     @APIResponse(responseCode = "400", description = "Campo de orden no permitido")
     public Uni<PaginadoResponse<CategoriaResponse>> listar(@Valid @BeanParam PaginaRequest paginaRequest,
-            @QueryParam("tipo") TipoCategoria tipo, @QueryParam("activa") Boolean activa,
+            @QueryParam("padre") UUID categoriaPadreId, @QueryParam("activa") Boolean activa,
             @QueryParam("q") String texto) {
-        FiltroCategorias filtro = new FiltroCategorias(tokenPrincipal.getRuc(), tipo, activa, texto);
+        FiltroCategorias filtro = new FiltroCategorias(tokenPrincipal.getRuc(), categoriaPadreId, activa, texto);
         return categoriaService.listarPaginado(paginaRequest.getPage(), paginaRequest.getLimit(), filtro,
                 paginaRequest.ordenar(CAMPOS_ORDENABLES, ORDEN_POR_DEFECTO));
     }

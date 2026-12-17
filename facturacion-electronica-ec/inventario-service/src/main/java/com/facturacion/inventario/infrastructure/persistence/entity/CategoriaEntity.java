@@ -23,8 +23,8 @@ public class CategoriaEntity extends PanacheEntityBase {
     @Column(nullable = false)
     public String nombre;
 
-    @Column(nullable = false)
-    public String tipo;
+    @Column(name = "categoria_padre_id")
+    public UUID categoriaPadreId;
 
     @Column
     public String descripcion;

@@ -34,7 +34,7 @@ Cubre los dos repositorios: `docker-kafka` (código, este) y `facturacion-despli
 ## 4. Qué no existe
 
 - **Frontend:** acciones de soporte masivas en `consulta-comprobantes`, valor total en el reporte de valoración, alcance al agregar un usuario, emisión de los otros 5 tipos de comprobante y pruebas de punta a punta (`FRONTEND.md`, secciones 10 y 11).
-- **Listas que siguen escritas en el código** por no tener tabla: rol (`identidad.rol` no tiene nombre para mostrar), ambiente, estados del comprobante, tipo de establecimiento, tipo de ítem y de categoría, tipo de movimiento del kárdex y régimen RIMPE.
+- **Listas que siguen escritas en el código** por no tener tabla: rol (`identidad.rol` no tiene nombre para mostrar), ambiente, estados del comprobante, tipo de establecimiento, tipo de ítem, tipo de movimiento del kárdex y régimen RIMPE.
 - **Contabilidad Fase 1 en adelante:** `contabilidad-service` (plan de cuentas, periodos, asientos y reversos, reglas, libros y estados, conciliación), `compras-service`, `impuestos-service`, `cartera-service`, `tesoreria-service`, `activos-fijos-service`, `nomina-service`. Contabilidad no entra a la saga: consume eventos con inbox. Antes de la Fase 1 hay preguntas abiertas para el dueño del producto (sección 7 del diseño) y una validación de las reglas de cuentas con un contador.
 - **OpenTelemetry** (necesita un colector).
 
@@ -46,7 +46,8 @@ Cubre los dos repositorios: `docker-kafka` (código, este) y `facturacion-despli
 | Harbor en un servidor propio | `./install.sh --with-trivy` con certificado válido y luego `harbor/configurar-harbor.sh` (`LEVANTAR_TODO.md`, 4.1); probado solo en local, sin TLS |
 | RKE2 real (3 servidores de control + agentes), StorageClass (Longhorn), IP del balanceador, ArgoCD | README del repositorio de despliegue |
 | Ingress nginx y dominios/TLS (`facturacion-tls`, `grafana-tls`) | solo existe en el clúster real; en k3s las aplicaciones quedan `Progressing` |
-| Variables de los micros agrupados: `administracion` (`API_IDENTIDAD_URL`, `API_EMPRESAS_URL`, `API_NOTIFICACIONES_URL`, `API_CATALOGOS_URL`) y `ventas` (`API_URL`, `API_EMPRESAS_URL`, `API_INVENTARIO_URL`, `API_SAGAS_URL`, `API_SRI_URL`, `API_NOTIFICACIONES_URL`); además `URL_MICRO_ADMINISTRACION` y `URL_MICRO_VENTAS` en el shell y la imagen de cada micro nuevo | faltan en los manifiestos y ConfigMaps de `facturacion-despliegue` (hoy con un micro por módulo); `API_CATALOGOS_URL` también falta para inventario y super administración |
+| Frontend en Kubernetes: hosts `app-…`, `administracion-…`, `ventas-…`, `inventario-…` y `super-administracion-…` de `ingress-frontend.yaml` (con `dominio-por-definir`), secreto TLS `facturacion-frontend-tls` y las URL de los ConfigMaps de cada overlay | los manifiestos y el CI existen y compilan con `kustomize`, pero no se han desplegado en un clúster ni se ha corrido el pipeline; hay que reemplazar los dominios |
+| Llamadas del navegador al API con WSO2 | el frontend no envía la cabecera `ApiKey` que exige el gateway, y el Ingress del API solo admite IP privadas (`whitelist-source-range`): decidir si el navegador llama al gateway con una api-key de la aplicación cliente o a otro Ingress sin WSO2 |
 | CI real | GitHub Actions (o GitLab) con variables, secretos y *environments* con aprobación; protección de ramas; no se ha corrido contra GitHub ni GitLab reales |
 | WSO2 real | completar los `CAMBIAR-` de `wso2/env/pruebas.env` y `produccion.env` y la IP del gateway en `whitelist-source-range` |
 | Retención y GC de Harbor en producción | revisar con `--simular-retencion` y `--simular-gc` antes de confiar en ellas |

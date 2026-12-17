@@ -9,11 +9,10 @@ import com.facturacion.commons.error.ErrorCatalogo;
  */
 public enum CodigoError implements ErrorCatalogo {
 
-    // Clasificación del ítem
-    CATEGORIA_INCOMPATIBLE("INV-400-001", 400, "item.categoria_incompatible"),
+    // Clasificación del ítem y categorías
     ITEM_NO_ES_PRODUCTO("INV-400-002", 400, "item.no_es_producto"),
     TIPO_ITEM_INVALIDO("INV-400-009", 400, "item.tipo_invalido"),
-    TIPO_CATEGORIA_INVALIDO("INV-400-010", 400, "categoria.tipo_invalido"),
+    CATEGORIA_PADRE_INVALIDA("INV-400-015", 400, "categoria.padre_invalida"),
 
     // Bodegas
     BODEGA_INACTIVA("INV-400-012", 400, "bodega.inactiva"),

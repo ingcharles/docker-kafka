@@ -122,6 +122,10 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
             Columna.texto("codigo", 2, true),
             Columna.texto("clave", 30, false),
             Columna.texto("descripcion", 100, false),
+            Columna.activo())),
+        new CatalogoDef(Catalogo.UNIDAD_MEDIDA, List.of(
+            Columna.texto("codigo", 30, true),
+            Columna.texto("descripcion", 100, false),
             Columna.activo())));
 
     public static Optional<CatalogoDef> buscar(String nombre) {

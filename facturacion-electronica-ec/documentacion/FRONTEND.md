@@ -38,7 +38,7 @@ En un micro con varios módulos cada módulo es un corte `src/app/<modulo>/` con
 | `configuracion-empresa` (`/configuracion-empresa`) | Datos de la empresa (incluye agente de retención y régimen RIMPE), Establecimientos y puntos de emisión, Certificado `.p12` y logo (hasta 200 KB; el logo se consulta solo si la empresa lo tiene, según `tieneLogo` en la respuesta de la empresa), color de la empresa | firma-electronica (`apiEmpresasUrl`) | `configuracion-empresa:read/write` |
 | `plantillas-correo` (`/plantillas-correo`) | Plantillas por tipo de comprobante (más la genérica), variables, vista previa, historial, restaurar la de por defecto | notificacion (`apiNotificacionesUrl`), comprobantes (`apiCatalogosUrl`) | `plantillas-correo:*` |
 | `inventario` (`/inventario`) | Ítems y kárdex (alta con bodega de la existencia inicial, edición, existencias por bodega, entradas, ajustes y traspasos entre bodegas, filtro por bodega, tipo y fechas), Categorías, Bodegas | inventario (`apiUrl`), comprobantes (`apiCatalogosUrl`) | `inventario:read/write` |
-| `emision-comprobantes` (`/emision-comprobantes`) | Nueva factura: comprador buscado entre los clientes, líneas con cálculo idéntico al backend, pagos que cuadran al centavo, campos adicionales, leyendas de agente de retención y RIMPE, `Idempotency-Key` | comprobantes (`apiUrl`), firma-electronica (`apiEmpresasUrl`), inventario (`apiInventarioUrl`) | `emision-comprobantes:write` |
+| `emision-comprobantes` (`/emision-comprobantes`) | Nueva nota de débito (`/emision-comprobantes/nota-debito`): el mismo emisor, comprador y factura de referencia, con motivos de cobro (razón y valor) en lugar de líneas y un IVA calculado sobre su suma; la API asume una forma de pago por el total. Nueva nota de crédito (`/emision-comprobantes/nota-credito`): reutiliza el emisor, el comprador y el detalle de la factura (su fachada extiende la de la factura) y agrega la factura que corrige (número `001-001-000000123`, fecha y motivo; el backend la comprueba contra la factura si la emitió este sistema), sin pagos. Nueva factura: comprador buscado entre los clientes, líneas con cálculo idéntico al backend, pagos que cuadran al centavo, campos adicionales, leyendas de agente de retención y RIMPE, `Idempotency-Key` | comprobantes (`apiUrl`), firma-electronica (`apiEmpresasUrl`), inventario (`apiInventarioUrl`) | `emision-comprobantes:write` |
 | `consulta-comprobantes` (`/consulta-comprobantes`) | Listado con filtros en la API, detalle con línea de tiempo (saga, envío al SRI, correo), descarga de RIDE y XML, reenviar correo, reintentar la saga, reabrir la consulta al SRI, registrar la anulación (ADMIN) | comprobantes (`apiUrl`), orquestador (`apiSagasUrl`), sri-conector (`apiSriUrl`), notificacion (`apiNotificacionesUrl`) | `consulta-comprobantes:read/write` |
 | `clientes` (`/clientes`) | Listado con filtros, alta, edición (la identificación no cambia), activar o desactivar | comprobantes (`apiUrl`) | `clientes:read/write` |
 | `reportes` (`/reportes`) | Una pantalla para los 12 reportes; cada reporte es una definición en `dominio/catalogo-reportes` (ruta, columnas, filtros) | comprobantes (`apiUrl`), inventario (`apiInventarioUrl`) | `reportes:read` |
@@ -107,15 +107,17 @@ Un combo muestra un nombre legible en `texto` y el código del servicio en `valo
 | Tipo de comprobante | `tipo_comprobante` | consulta, plantillas, reportes |
 | Tipo de identificación | `tipo_identificacion` | clientes, emisión |
 | Formas de pago, tarifas e impuestos | `forma_pago`, `tarifa_impuesto`, `impuesto` | emisión, inventario |
+| Unidad de medida | `unidad_medida` | inventario (formulario de ítems) |
 
-Siguen escritos en el código porque no tienen tabla: rol (`ADMIN`, `OPERADOR`, `LECTURA`; `identidad.rol` no tiene nombre para mostrar), ambiente, estados del comprobante, tipo de establecimiento, tipo de ítem y de categoría, tipo de movimiento del kárdex y régimen RIMPE.
+Siguen escritos en el código porque no tienen tabla: rol (`ADMIN`, `OPERADOR`, `LECTURA`; `identidad.rol` no tiene nombre para mostrar), ambiente, estados del comprobante, tipo de establecimiento, tipo de ítem, tipo de movimiento del kárdex y régimen RIMPE.
 
 ## 9. Configuración y despliegue
 
 - `public/config.json` en desarrollo; en el contenedor se genera al arrancar desde variables de entorno (`despliegue/config.json.template`, valores por defecto en `despliegue/05-valores-por-defecto.envsh`). Una imagen sirve para todos los ambientes.
 - Variables por micro (claves de su `config.json`): `administracion` usa `API_IDENTIDAD_URL`, `API_EMPRESAS_URL`, `API_NOTIFICACIONES_URL` y `API_CATALOGOS_URL`; `ventas` usa `API_URL` (comprobantes), `API_EMPRESAS_URL`, `API_INVENTARIO_URL`, `API_SAGAS_URL`, `API_SRI_URL` y `API_NOTIFICACIONES_URL`; `inventario` y `super-administracion` conservan las suyas.
 - Puertos de los servicios en desarrollo: firma-electronica 8091, inventario 8092, comprobantes 8093, sri-conector 8094, notificacion 8095, orquestador 8096, identidad 8097.
-- Desarrollo: el navegador llama directo a cada servicio (CORS con `http://localhost:4200`; `CORS_ORIGINS` solo admite 4200, 3000 y 5173, así que un micro abierto solo en su puerto da 403). Pruebas y producción: gateway del mismo origen, donde WSO2 valida el JWT.
+- Desarrollo local: el navegador llama directo a cada servicio (CORS con `http://localhost:4200`; `CORS_ORIGINS` solo admite 4200, 3000 y 5173, así que un micro abierto solo en su puerto da 403).
+- Kubernetes (`facturacion-despliegue`): cinco imágenes (`shell-facturacion` y los 4 micros), cada una con su Deployment, Service, HPA, PDB y NetworkPolicy en `base/frontend/<app>`. El shell y cada micro tienen su propio host en `overlays/<ambiente>/ingress-frontend.yaml` (el shell carga cada micro desde su origen); las URL del API (`https://<host del API>/<servicio>/api/v1`), los orígenes que permiten la CSP del shell y el CORS de los micros (`ORIGEN_SHELL`) salen de los ConfigMaps `<app>-config` de cada overlay, y `CORS_ORIGINS` de los servicios lleva el origen del shell. El CI (GitHub y GitLab) corre lint, pruebas y build del frontend y publica las 5 imágenes junto con las de los servicios.
 - Imagen: nginx sin root en 8080, `/salud`, CSP y cabeceras de seguridad, logs JSON por stdout con `traceparent`.
 - Telemetría: Grafana Faro (errores y Web Vitals, sin datos personales) hacia Alloy.
 - `npm start` no recompila `comun`: tras cambiar `comun/src` se corre `npm run build` en `comun`.
@@ -141,7 +143,7 @@ Siguen escritos en el código porque no tienen tabla: rol (`ADMIN`, `OPERADOR`, 
 - Alcance (establecimiento y punto) al agregar un usuario; hoy solo se fija al cambiar su rol (la API del alta ya lo acepta).
 - Nombre para mostrar de los roles en el selector de empresa y en las pantallas.
 - Pruebas de punta a punta (Playwright), clientes generados del OpenAPI y prueba de contrato.
-- Otros comprobantes en emisión: nota de crédito, nota de débito, retención, guía de remisión y liquidación de compra (el backend los emite; la pantalla solo tiene factura).
+- Otros comprobantes en emisión: retención, guía de remisión y liquidación de compra (el backend los emite; las pantallas son la factura y las notas de crédito y de débito). Cada tipo nuevo es una pantalla con su puerto de emisión y su adaptador; los que llevan comprador y detalle extienden `FachadaFactura`, y la opción de menú se siembra en `identidad` (`opcion_menu`).
 
 ## 11. Decisiones abiertas
 

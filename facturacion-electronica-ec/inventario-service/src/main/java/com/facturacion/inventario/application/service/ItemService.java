@@ -32,7 +32,6 @@ import com.facturacion.inventario.application.event.ItemEventMessage;
 import com.facturacion.inventario.application.mapper.ItemResponseMapper;
 import com.facturacion.inventario.domain.model.entity.Categoria;
 import com.facturacion.inventario.domain.model.entity.Item;
-import com.facturacion.inventario.domain.model.enums.TipoCategoria;
 import com.facturacion.inventario.domain.model.enums.TipoItem;
 import com.facturacion.inventario.domain.model.vo.FiltroItems;
 import com.facturacion.inventario.domain.port.EventoSaliente;
@@ -41,25 +40,12 @@ import com.facturacion.inventario.domain.repository.CategoriaRepository;
 import com.facturacion.inventario.domain.repository.ItemRepository;
 import com.facturacion.inventario.shared.constant.ConstantesMensajeria;
 import com.facturacion.inventario.shared.error.CodigoError;
-import com.facturacion.inventario.shared.exception.CategoriaIncompatibleException;
 
 /**
- * {@code Item.tipo} existe como campo propio — deliberadamente no se deriva
- * de {@code Categoria.tipo} — por dos razones concretas:
- * <ol>
- *   <li>{@code categoriaId} es opcional (nullable): un ítem sin categoría
- *       asignada igual necesita saber si es PRODUCTO o SERVICIO para que el
- *       kardex, las reservas de stock y la validación de imágenes
- *       funcionen — esas reglas no pueden depender de un dato que puede no
- *       existir.</li>
- *   <li>{@code Categoria.tipo} admite {@code AMBOS} — una categoría
- *       "AMBOS" no alcanza para saber si un ítem concreto que la usa es un
- *       PRODUCTO o un SERVICIO; el tipo de la categoría solo restringe qué
- *       categorías puede usar cada ítem, nunca sustituye al tipo del ítem.</li>
- * </ol>
- * Lo que sí faltaba (y este servicio ya valida) es la regla inversa: que la
- * categoría elegida sea compatible con el tipo del ítem — ver
- * {@link #validarCategoriaCompatible}.
+ * {@code Item.tipo} (PRODUCTO o SERVICIO) decide el comportamiento del ítem: un producto lleva existencias, kárdex y
+ * reservas de stock; un servicio no. La categoría es opcional y solo clasifica (se organiza como árbol): no restringe
+ * ni cambia nada del ítem. Lo único que se valida de ella es que sea de la misma empresa — ver
+ * {@link #validarCategoria}.
  */
 @ApplicationScoped
 public class ItemService {
@@ -98,7 +84,7 @@ public class ItemService {
             TipoItem.PRODUCTO.equals(tipo) ? request.getStockMinimo() : BigDecimal.ZERO, true,
             request.getCodigoPorcentajeIva(), request.getCodigoIce(), request.getCodigoIrbpnr(), ahora, ahora);
 
-        return validarCategoriaCompatible(tipo, request.getCategoriaId(), request.getRuc())
+        return validarCategoria(request.getCategoriaId(), request.getRuc())
             .chain(() -> repository.persist(item))
             .onItem().transformToUni(guardado -> {
                 boolean requiereEntradaInicial = TipoItem.PRODUCTO.equals(tipo)
@@ -133,7 +119,7 @@ public class ItemService {
     public Uni<ItemResponse> actualizar(UUID id, @Valid ActualizarItemRequest request) {
         return repository.findById(id)
             .onItem().ifNull().failWith(() -> new NoEncontradoException(CodigoError.ITEM_NO_ENCONTRADO, id))
-            .onItem().transformToUni(existente -> validarCategoriaCompatible(existente.getTipo(), request.getCategoriaId(), existente.getRuc())
+            .onItem().transformToUni(existente -> validarCategoria(request.getCategoriaId(), existente.getRuc())
                 .chain(() -> {
                     existente.setCategoriaId(request.getCategoriaId());
                     existente.setDescripcion(request.getDescripcion());
@@ -175,13 +161,10 @@ public class ItemService {
     }
 
     /**
-     * Una categoría {@code tipo=AMBOS} admite cualquier ítem; una categoría
-     * {@code tipo=PRODUCTO} o {@code tipo=SERVICIO} solo admite ítems de ese
-     * mismo tipo. Sin categoría asignada ({@code categoriaId == null}) no
-     * hay nada que validar. La categoría tiene que ser de la misma empresa que el ítem: la de otra empresa
-     * responde igual que una inexistente.
+     * Sin categoría asignada ({@code categoriaId == null}) no hay nada que validar. La categoría tiene que ser de la
+     * misma empresa que el ítem: la de otra empresa responde igual que una inexistente.
      */
-    private Uni<Void> validarCategoriaCompatible(TipoItem tipoItem, UUID categoriaId, String ruc) {
+    private Uni<Void> validarCategoria(UUID categoriaId, String ruc) {
         if (categoriaId == null) {
             return Uni.createFrom().voidItem();
         }
@@ -189,15 +172,7 @@ public class ItemService {
             .onItem().transform(categoria -> categoria != null && ruc != null && ruc.equals(categoria.getRuc())
                 ? categoria : null)
             .onItem().ifNull().failWith(() -> new NoEncontradoException(CodigoError.CATEGORIA_NO_ENCONTRADA, categoriaId))
-            .onItem().transform(Categoria::getTipo)
-            .onItem().transformToUni(tipoCategoria -> {
-                boolean compatible = TipoCategoria.AMBOS.equals(tipoCategoria)
-                    || tipoCategoria.name().equals(tipoItem.name());
-                if (!compatible) {
-                    return Uni.createFrom().failure(new CategoriaIncompatibleException(tipoItem, tipoCategoria));
-                }
-                return Uni.createFrom().voidItem();
-            });
+            .replaceWithVoid();
     }
 
     @WithSession

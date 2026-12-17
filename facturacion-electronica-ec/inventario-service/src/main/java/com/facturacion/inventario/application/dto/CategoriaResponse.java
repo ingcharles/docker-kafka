@@ -8,7 +8,7 @@ public class CategoriaResponse {
     private UUID id;
     private String ruc;
     private String nombre;
-    private String tipo;
+    private UUID categoriaPadreId;
     private String descripcion;
     private boolean activa;
     private Instant creadoEn;
@@ -37,12 +37,12 @@ public class CategoriaResponse {
         this.nombre = nombre;
     }
 
-    public String getTipo() {
-        return tipo;
+    public UUID getCategoriaPadreId() {
+        return categoriaPadreId;
     }
 
-    public void setTipo(String tipo) {
-        this.tipo = tipo;
+    public void setCategoriaPadreId(UUID categoriaPadreId) {
+        this.categoriaPadreId = categoriaPadreId;
     }
 
     public String getDescripcion() {
