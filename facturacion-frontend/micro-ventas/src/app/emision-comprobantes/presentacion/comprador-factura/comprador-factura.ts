@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject } from '@angular/core';
+import { Component, computed, effect, inject, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Boton, CampoTexto, obligatorio, Selector, type OpcionSelector } from '@facturacion-frontend/ui';
@@ -16,7 +16,7 @@ function esMismoComprador(a: Comprador, b: Comprador): boolean {
   );
 }
 
-// Comprador de la factura: buscar un cliente guardado, consumidor final o escribirlo a mano.
+// Comprador de la factura (o proveedor de la liquidación de compra): buscar un cliente guardado, consumidor final o escribirlo a mano.
 @Component({
   selector: 'micro-emision-comprobantes-comprador-factura',
   imports: [Boton, CampoTexto, ReactiveFormsModule, Selector],
@@ -24,6 +24,9 @@ function esMismoComprador(a: Comprador, b: Comprador): boolean {
 })
 export class CompradorFactura {
   protected readonly fachada = inject(FachadaFactura);
+  /** Cómo se llama la contraparte en el comprobante (comprador, proveedor...). */
+  readonly titulo = input('Comprador');
+  readonly conConsumidorFinal = input(true);
 
   protected readonly busqueda = new FormControl('', { nonNullable: true });
   protected readonly formulario = new FormGroup({

@@ -1,9 +1,11 @@
 <fieldset id="sec-factura-comprador" class="seccion-factura">
-  <legend>Comprador</legend>
+  <legend>{{ titulo() }}</legend>
   <form class="filtros" id="frm-factura-buscar-cliente" aria-label="Buscar un cliente" (submit)="$event.preventDefault(); buscar()">
     <ui-campo-texto identificador="factura-buscar-cliente" etiqueta="Buscar cliente por identificación o nombre" tipo="search" [formControl]="busqueda" />
     <ui-boton identificador="factura-buscar-cliente" etiqueta="Buscar el cliente" tipo="submit" variante="secundario">Buscar</ui-boton>
-    <ui-boton identificador="factura-consumidor-final" etiqueta="Facturar a consumidor final" variante="secundario" (pulsado)="fachada.usarConsumidorFinal()">Consumidor final</ui-boton>
+    @if (conConsumidorFinal()) {
+      <ui-boton identificador="factura-consumidor-final" etiqueta="Facturar a consumidor final" variante="secundario" (pulsado)="fachada.usarConsumidorFinal()">Consumidor final</ui-boton>
+    }
   </form>
 
   @if (fachada.clientesEncontrados().length > 0) {

@@ -17,6 +17,7 @@ export const BUSQUEDA_ITEMS = new InjectionToken<BusquedaItems>('BusquedaItems')
 export const BUSQUEDA_CLIENTES = new InjectionToken<BusquedaClientes>('BusquedaClientes');
 export const EMISION_FACTURA = new InjectionToken<EmisionComprobante<SolicitudFactura>>('EmisionFactura');
 export const EMISION_NOTA_CREDITO = new InjectionToken<EmisionComprobante<SolicitudNotaCredito>>('EmisionNotaCredito');
+export const EMISION_LIQUIDACION_COMPRA = new InjectionToken<EmisionComprobante<SolicitudFactura>>('EmisionLiquidacionCompra');
 export const EMISION_NOTA_DEBITO = new InjectionToken<EmisionComprobante<SolicitudNotaDebito>>('EmisionNotaDebito');
 
 export const SHELL = new InjectionToken<Shell>('Shell');
