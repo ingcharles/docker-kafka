@@ -13,7 +13,11 @@ const RECURSO = 'categorias';
 
 function armarCuerpo(datos: DatosCategoria) {
   const descripcion = datos.descripcion.trim();
-  return { nombre: datos.nombre.trim(), tipo: datos.tipo, descripcion: descripcion === '' ? null : descripcion };
+  return {
+    nombre: datos.nombre.trim(),
+    categoriaPadreId: datos.categoriaPadreId === '' ? null : datos.categoriaPadreId,
+    descripcion: descripcion === '' ? null : descripcion,
+  };
 }
 
 // Adaptador HTTP de las categorías (inventario-service).

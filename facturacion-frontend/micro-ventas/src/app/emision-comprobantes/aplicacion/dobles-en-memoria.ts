@@ -13,6 +13,7 @@ import type { CatalogosSri } from './interfaces/catalogos-sri';
 import type { EmisionComprobante } from './interfaces/emision-comprobante';
 import type { LecturaEmisor } from './interfaces/lectura-emisor';
 import type { Shell } from './interfaces/shell';
+import type { PuntoVenta } from '../dominio/emisor/interfaces/punto-venta';
 import type { SolicitudFactura } from './interfaces/solicitud-factura';
 
 export const EMPRESA: EmpresaEmisora = {
@@ -94,13 +95,14 @@ export class ClientesEnMemoria implements BusquedaClientes {
 }
 
 /** Simula la API: guarda cada solicitud y, con la misma clave, responde el mismo comprobante (repetida). */
-export class EmisionEnMemoria implements EmisionComprobante<SolicitudFactura> {
-  readonly solicitudes: { solicitud: SolicitudFactura; clave: string }[] = [];
+/** Doble de la emisión de cualquier comprobante (factura por defecto): guarda lo recibido y repite la respuesta si llega la misma clave. */
+export class EmisionEnMemoria<S extends { readonly puntoVenta: PuntoVenta } = SolicitudFactura> implements EmisionComprobante<S> {
+  readonly solicitudes: { solicitud: S; clave: string }[] = [];
   private readonly porClave = new Map<string, ComprobanteEmitido>();
   /** Errores que lanzará en las próximas llamadas, en orden. */
   readonly fallas: unknown[] = [];
 
-  async emitir(solicitud: SolicitudFactura, clave: string): Promise<ComprobanteEmitido> {
+  async emitir(solicitud: S, clave: string): Promise<ComprobanteEmitido> {
     this.solicitudes.push({ solicitud, clave });
     const falla = this.fallas.shift();
     if (falla) {

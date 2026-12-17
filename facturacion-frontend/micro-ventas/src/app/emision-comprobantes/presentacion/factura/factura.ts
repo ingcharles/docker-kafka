@@ -1,12 +1,11 @@
 import { Component, type OnInit, computed, inject } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { formatearDinero } from '@facturacion-frontend/comun';
-import { Boton, Selector, ServicioConfirmacion, type OpcionSelector } from '@facturacion-frontend/ui';
+import { Boton, ServicioConfirmacion } from '@facturacion-frontend/ui';
 import { FachadaFactura } from '../../aplicacion/fachada-factura/fachada-factura';
-import { AMBIENTE_PRODUCCION, armarLeyendasEmisor, describirPuntoVenta } from '../../dominio/emisor/emisor';
+import { AMBIENTE_PRODUCCION, describirPuntoVenta } from '../../dominio/emisor/emisor';
 import { AdicionalFactura } from '../adicional-factura/adicional-factura';
 import { CompradorFactura } from '../comprador-factura/comprador-factura';
+import { EmisorComprobante } from '../emisor-comprobante/emisor-comprobante';
 import { LineasFactura } from '../lineas-factura/lineas-factura';
 import { PagoFactura } from '../pago-factura/pago-factura';
 
@@ -16,44 +15,21 @@ const ETIQUETA_MIGA = 'Nueva factura';
 // como los calculará el servidor y emite tras confirmar.
 @Component({
   selector: 'micro-emision-comprobantes-factura',
-  imports: [AdicionalFactura, Boton, CompradorFactura, LineasFactura, PagoFactura, ReactiveFormsModule, Selector],
+  imports: [AdicionalFactura, Boton, CompradorFactura, EmisorComprobante, LineasFactura, PagoFactura],
   templateUrl: './factura.html',
 })
 export class Factura implements OnInit {
   protected readonly fachada = inject(FachadaFactura);
   private readonly confirmacion = inject(ServicioConfirmacion);
 
-  protected readonly establecimiento = new FormControl('', { nonNullable: true });
-  protected readonly puntoEmision = new FormControl('', { nonNullable: true });
-  protected readonly opcionesEstablecimiento = computed<readonly OpcionSelector[]>(() =>
-    this.fachada.establecimientos().map((opcion) => ({ valor: opcion.id, texto: `${opcion.codigo} · ${opcion.direccion}` })),
-  );
-  protected readonly opcionesPunto = computed<readonly OpcionSelector[]>(() =>
-    this.fachada.puntos().map((opcion) => ({ valor: opcion.id, texto: opcion.descripcion ? `${opcion.codigo} · ${opcion.descripcion}` : opcion.codigo })),
-  );
   protected readonly esProduccion = computed(() => this.fachada.empresa()?.ambiente === AMBIENTE_PRODUCCION);
   protected readonly dinero = formatearDinero;
-  protected readonly leyendasEmisor = armarLeyendasEmisor;
-
-  constructor() {
-    this.establecimiento.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => void this.elegirEstablecimiento());
-    this.puntoEmision.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.elegirPunto());
-  }
 
   ngOnInit(): void {
     this.fachada.limpiarMensajes();
     this.fachada.mostrarMigas(ETIQUETA_MIGA);
     void this.fachada.cargarPermisos();
-    void this.cargar();
-  }
-
-  private async elegirEstablecimiento(): Promise<void> {
-    await this.fachada.elegirEstablecimiento(this.establecimiento.value);
-    this.puntoEmision.setValue(this.fachada.puntoEmision()?.id ?? '', { emitEvent: false });
-  }
-
-  private elegirPunto(): void {
-    this.fachada.elegirPunto(this.puntoEmision.value);
+    void this.fachada.cargar();
   }
 
   protected async emitir(): Promise<void> {
@@ -72,9 +48,4 @@ export class Factura implements OnInit {
     }
   }
 
-  private async cargar(): Promise<void> {
-    await this.fachada.cargar();
-    this.establecimiento.setValue(this.fachada.establecimiento()?.id ?? '', { emitEvent: false });
-    this.puntoEmision.setValue(this.fachada.puntoEmision()?.id ?? '', { emitEvent: false });
-  }
 }

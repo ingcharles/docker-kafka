@@ -10,6 +10,7 @@ import { MOTIVO_ANULACION_MAXIMO, armarNumero, obtenerNombreEstado, puedeAnular,
 import type { DetalleComprobante as Comprobante } from '../../dominio/comprobante/interfaces/detalle-comprobante';
 import type { LineaComprobante } from '../../dominio/comprobante/interfaces/linea-comprobante';
 import { obtenerNombreOrigen, puedeReabrirConsulta } from '../../dominio/historial/historial';
+import { describirEstadoCorreo } from '../../dominio/historial/nombres-historial';
 
 const FILAS_MOTIVO = 3;
 
@@ -27,6 +28,7 @@ export class DetalleComprobante {
   protected readonly dinero = formatearDinero;
   protected readonly fecha = formatearFechaHora;
   protected readonly nombreEstado = obtenerNombreEstado;
+  protected readonly nombreEstadoCorreo = describirEstadoCorreo;
   protected readonly nombreOrigen = obtenerNombreOrigen;
   protected readonly filasMotivo = FILAS_MOTIVO;
   protected readonly motivoMaximo = MOTIVO_ANULACION_MAXIMO;

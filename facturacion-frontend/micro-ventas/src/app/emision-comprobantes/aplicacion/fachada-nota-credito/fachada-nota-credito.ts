@@ -1,0 +1,47 @@
+import { Injectable, inject, signal } from '@angular/core';
+import { obtenerHoyEcuador } from '@facturacion-frontend/comun';
+import type { ComprobanteEmitido } from '../../dominio/emitido/interfaces/comprobante-emitido';
+import type { EmpresaEmisora } from '../../dominio/emisor/interfaces/empresa-emisora';
+import type { PuntoVenta } from '../../dominio/emisor/interfaces/punto-venta';
+import type { BorradorNotaCredito } from '../../dominio/nota-credito/interfaces/borrador-nota-credito';
+import type { DocumentoModificado } from '../../dominio/nota-credito/interfaces/documento-modificado';
+import { DOCUMENTO_VACIO, validarNotaCredito } from '../../dominio/nota-credito/nota-credito';
+import { FachadaFactura } from '../fachada-factura/fachada-factura';
+import { EMISION_NOTA_CREDITO } from '../puertos';
+
+export const AVISO_NOTA_EMITIDA = 'Nota de crédito emitida. Se firma y se envía al SRI en segundo plano.';
+export const AVISO_NOTA_REPETIDA = 'Esta nota de crédito ya se había emitido: no se creó otra.';
+
+// Caso de uso "emitir una nota de crédito": el mismo emisor, comprador y detalle que la factura (hereda su estado), sin pagos,
+// más la factura que corrige y el motivo. Se emite por su propia estrategia (puerto EMISION_NOTA_CREDITO).
+@Injectable()
+export class FachadaNotaCredito extends FachadaFactura {
+  private readonly emisionNota = inject(EMISION_NOTA_CREDITO);
+
+  readonly documento = signal<DocumentoModificado>(DOCUMENTO_VACIO);
+
+  protected override readonly avisoEmitido: string = AVISO_NOTA_EMITIDA;
+  protected override readonly avisoRepetido: string = AVISO_NOTA_REPETIDA;
+
+  cambiarDocumento(documento: DocumentoModificado): void {
+    this.documento.set(documento);
+  }
+
+  /** La nota tal como se enviaría. */
+  armarBorradorNota(): BorradorNotaCredito {
+    return { comprador: this.comprador(), documento: this.documento(), lineas: this.lineas(), adicionales: this.adicionales() };
+  }
+
+  protected override armarErrores(): string[] {
+    return validarNotaCredito(this.armarBorradorNota(), obtenerHoyEcuador());
+  }
+
+  protected override enviar(emisor: EmpresaEmisora, puntoVenta: PuntoVenta, clave: string): Promise<ComprobanteEmitido> {
+    return this.emisionNota.emitir({ emisor, puntoVenta, borrador: this.armarBorradorNota() }, clave);
+  }
+
+  override nuevoComprobante(): void {
+    super.nuevoComprobante();
+    this.documento.set(DOCUMENTO_VACIO);
+  }
+}

@@ -138,7 +138,7 @@ describe('FachadaFactura', () => {
     fachada.verEnConsulta();
     expect(shell.navegaciones).toEqual(['/consulta-comprobantes/comprobantes/f-1']);
 
-    fachada.nuevaFactura();
+    fachada.nuevoComprobante();
     expect(fachada.lineas()).toEqual([]);
     expect(fachada.emitido()).toBeNull();
     fachada.agregarAdicional();

@@ -3,7 +3,10 @@
 import type { ConsultaPagina, ElementoCatalogo, Pagina } from '@facturacion-frontend/comun';
 import type { DefinicionReporte } from '../dominio/reporte/interfaces/definicion-reporte';
 import type { FiltrosReporte } from '../dominio/reporte/interfaces/filtros-reporte';
+import type { Establecimiento } from '../dominio/sede/interfaces/establecimiento';
+import type { PuntoEmision } from '../dominio/sede/interfaces/punto-emision';
 import type { CatalogoTiposComprobante } from './interfaces/catalogo-tipos-comprobante';
+import type { LecturaSedes } from './interfaces/lectura-sedes';
 import type { FilaReporte } from './tipos/fila-reporte';
 import type { LecturaReportes } from './interfaces/lectura-reportes';
 import type { Shell } from './interfaces/shell';
@@ -32,6 +35,28 @@ export class CatalogoTiposComprobanteEnMemoria implements CatalogoTiposComproban
   constructor(private readonly tipos: readonly ElementoCatalogo[] = []) {}
   async listar(): Promise<readonly ElementoCatalogo[]> {
     return this.tipos;
+  }
+}
+
+export class SedesEnMemoria implements LecturaSedes {
+  falla: Error | null = null;
+  readonly puntosPedidos: string[] = [];
+  constructor(
+    private readonly establecimientos: readonly Establecimiento[] = [],
+    private readonly puntos: Readonly<Record<string, readonly PuntoEmision[]>> = {},
+  ) {}
+  async listarEstablecimientos(): Promise<readonly Establecimiento[]> {
+    if (this.falla) {
+      throw this.falla;
+    }
+    return this.establecimientos;
+  }
+  async listarPuntos(establecimientoId: string): Promise<readonly PuntoEmision[]> {
+    this.puntosPedidos.push(establecimientoId);
+    if (this.falla) {
+      throw this.falla;
+    }
+    return this.puntos[establecimientoId] ?? [];
   }
 }
 

@@ -27,7 +27,7 @@
     <ui-selector identificador="item-tipo" etiqueta="Tipo" [opciones]="opcionesTipo" formControlName="tipo" />
     <ui-campo-texto identificador="item-codigo" etiqueta="Código principal" formControlName="codigoPrincipal" />
     <ui-campo-texto identificador="item-codigo-auxiliar" etiqueta="Código auxiliar (opcional)" formControlName="codigoAuxiliar" />
-    <ui-campo-texto identificador="item-unidad" etiqueta="Unidad de medida (opcional)" marcador="UNIDAD, KG, HORA…" formControlName="unidadMedida" />
+    <ui-selector identificador="item-unidad" etiqueta="Unidad de medida (opcional)" [opciones]="opcionesUnidad()" marcador="Sin unidad" formControlName="unidadMedida" />
     <ui-campo-texto identificador="item-descripcion" columnas="12" etiqueta="Descripción" formControlName="descripcion" />
     <ui-campo-texto identificador="item-precio" etiqueta="Precio unitario (USD, sin IVA)" tipo="number" modoEntrada="decimal" formControlName="precioUnitario" />
     <ui-selector identificador="item-categoria" etiqueta="Categoría" [opciones]="opcionesCategoria()" formControlName="categoriaId" />

@@ -5,7 +5,7 @@ import { CategoriasEnMemoria, ShellEnMemoria } from '../dobles-en-memoria';
 import { ESCRITURA_CATEGORIAS, LECTURA_CATEGORIAS, SHELL } from '../puertos';
 import { AVISO_CATEGORIA_CAMBIADA, AVISO_CATEGORIA_CREADA, FachadaCategorias } from './fachada-categorias';
 
-const DATOS = { nombre: 'Bebidas', tipo: 'PRODUCTO' as const, descripcion: '', activa: true };
+const DATOS = { nombre: 'Bebidas', categoriaPadreId: '', descripcion: '', activa: true };
 
 function crear() {
   const categorias = new CategoriasEnMemoria();
@@ -35,6 +35,28 @@ describe('FachadaCategorias', () => {
 
     await fachada.filtrar({ activa: true });
     expect(fachada.categorias.items()).toEqual([]);
+  });
+
+  it('deberia guardar la categoria padre y tener todas las categorias a mano', async () => {
+    const { fachada } = crear();
+    await fachada.cargar();
+    await fachada.crear(DATOS);
+    const padre = fachada.categorias.items()[0];
+
+    expect(await fachada.crear({ ...DATOS, nombre: 'Gaseosas', categoriaPadreId: padre.id })).toBe(true);
+
+    expect(fachada.todas().map((categoria) => categoria.nombre)).toEqual(['Bebidas', 'Gaseosas']);
+    expect(fachada.porId().get(padre.id)?.nombre).toBe('Bebidas');
+    expect(fachada.todas()[1].categoriaPadreId).toBe(padre.id);
+    expect(fachada.todas()[0].categoriaPadreId).toBeNull();
+  });
+
+  it('deberia avisar si no se pueden leer todas las categorias', async () => {
+    const { fachada, categorias } = crear();
+    categorias.listar = () => Promise.reject(new ErrorApi(500, 'INV-500', 'Falla'));
+    await fachada.cargar();
+    expect(fachada.errorAccion()).toBe('Falla (INV-500)');
+    expect(fachada.todas()).toEqual([]);
   });
 
   it('deberia validar el nombre y mostrar errores de carga', async () => {

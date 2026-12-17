@@ -11,10 +11,12 @@ import { CATALOGO_TIPOS_IDENTIFICACION, ESCRITURA_CLIENTES, LECTURA_CLIENTES, SH
 import { CatalogoTiposIdentificacionHttp } from './clientes/infraestructura/catalogo-tipos-identificacion-http/catalogo-tipos-identificacion-http';
 import { ShellNavegador as ShellNavegadorClientes } from './clientes/infraestructura/puente-shell/puente-shell';
 import { RepositorioClientesHttp } from './clientes/infraestructura/repositorio-clientes-http/repositorio-clientes-http';
-import { BUSQUEDA_CLIENTES, BUSQUEDA_ITEMS, CATALOGOS_SRI, EMISION_FACTURA, LECTURA_EMISOR, SHELL as SHELL_EMISION_COMPROBANTES } from './emision-comprobantes/aplicacion/puertos';
+import { BUSQUEDA_CLIENTES, BUSQUEDA_ITEMS, CATALOGOS_SRI, EMISION_FACTURA, EMISION_NOTA_CREDITO, EMISION_NOTA_DEBITO, LECTURA_EMISOR, SHELL as SHELL_EMISION_COMPROBANTES } from './emision-comprobantes/aplicacion/puertos';
 import { BusquedaClientesHttp, BusquedaItemsHttp } from './emision-comprobantes/infraestructura/busqueda-http/busqueda-http';
 import { CatalogosSriHttp } from './emision-comprobantes/infraestructura/catalogos-sri-http/catalogos-sri-http';
 import { EmisionFacturaHttp } from './emision-comprobantes/infraestructura/emision-factura-http/emision-factura-http';
+import { EmisionNotaCreditoHttp } from './emision-comprobantes/infraestructura/emision-nota-credito-http/emision-nota-credito-http';
+import { EmisionNotaDebitoHttp } from './emision-comprobantes/infraestructura/emision-nota-debito-http/emision-nota-debito-http';
 import { ShellNavegador as ShellNavegadorEmisionComprobantes } from './emision-comprobantes/infraestructura/puente-shell/puente-shell';
 import { RepositorioEmisorHttp } from './emision-comprobantes/infraestructura/repositorio-emisor-http/repositorio-emisor-http';
 import { ACCIONES_COMPROBANTE, CATALOGO_TIPOS_COMPROBANTE as CATALOGO_TIPOS_COMPROBANTE_CONSULTA_COMPROBANTES, DESCARGA_COMPROBANTES, LECTURA_COMPROBANTES, LECTURA_HISTORIAL, SHELL as SHELL_CONSULTA_COMPROBANTES } from './consulta-comprobantes/aplicacion/puertos';
@@ -23,9 +25,10 @@ import { CatalogoTiposComprobanteHttp as CatalogoTiposComprobanteHttpConsultaCom
 import { HistorialHttp } from './consulta-comprobantes/infraestructura/historial-http/historial-http';
 import { ShellNavegador as ShellNavegadorConsultaComprobantes } from './consulta-comprobantes/infraestructura/puente-shell/puente-shell';
 import { RepositorioComprobantesHttp } from './consulta-comprobantes/infraestructura/repositorio-comprobantes-http/repositorio-comprobantes-http';
-import { CATALOGO_TIPOS_COMPROBANTE as CATALOGO_TIPOS_COMPROBANTE_REPORTES, LECTURA_REPORTES, SHELL as SHELL_REPORTES } from './reportes/aplicacion/puertos';
+import { CATALOGO_TIPOS_COMPROBANTE as CATALOGO_TIPOS_COMPROBANTE_REPORTES, LECTURA_REPORTES, LECTURA_SEDES, SHELL as SHELL_REPORTES } from './reportes/aplicacion/puertos';
 import { CatalogoTiposComprobanteHttp as CatalogoTiposComprobanteHttpReportes } from './reportes/infraestructura/catalogo-tipos-comprobante-http/catalogo-tipos-comprobante-http';
 import { LecturaReportesHttp } from './reportes/infraestructura/lectura-reportes-http/lectura-reportes-http';
+import { LecturaSedesHttp } from './reportes/infraestructura/lectura-sedes-http/lectura-sedes-http';
 import { ShellNavegador as ShellNavegadorReportes } from './reportes/infraestructura/puente-shell/puente-shell';
 
 const MICRO = 'ventas';
@@ -51,6 +54,8 @@ export const configuracionMicro: ApplicationConfig = {
     { provide: BUSQUEDA_ITEMS, useClass: BusquedaItemsHttp },
     { provide: BUSQUEDA_CLIENTES, useClass: BusquedaClientesHttp },
     { provide: EMISION_FACTURA, useClass: EmisionFacturaHttp },
+    { provide: EMISION_NOTA_CREDITO, useClass: EmisionNotaCreditoHttp },
+    { provide: EMISION_NOTA_DEBITO, useClass: EmisionNotaDebitoHttp },
     { provide: SHELL_EMISION_COMPROBANTES, useClass: ShellNavegadorEmisionComprobantes },
     // consulta-comprobantes
     RepositorioComprobantesHttp,
@@ -62,6 +67,7 @@ export const configuracionMicro: ApplicationConfig = {
     { provide: SHELL_CONSULTA_COMPROBANTES, useClass: ShellNavegadorConsultaComprobantes },
     // reportes
     { provide: LECTURA_REPORTES, useClass: LecturaReportesHttp },
+    { provide: LECTURA_SEDES, useClass: LecturaSedesHttp },
     { provide: CATALOGO_TIPOS_COMPROBANTE_REPORTES, useClass: CatalogoTiposComprobanteHttpReportes },
     { provide: SHELL_REPORTES, useClass: ShellNavegadorReportes },
   ],

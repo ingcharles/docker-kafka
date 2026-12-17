@@ -1,0 +1,10 @@
+<fieldset id="sec-comprobante-emisor" class="seccion-factura">
+  <legend>Emisor · {{ empresa().razonSocial }} · RUC {{ empresa().ruc }} · ambiente {{ empresa().ambiente }}</legend>
+  @for (leyenda of leyendas(); track leyenda) {
+    <p class="nota">{{ leyenda }}</p>
+  }
+  <div class="formulario formulario-rejilla">
+    <ui-selector identificador="comprobante-establecimiento" etiqueta="Establecimiento" [opciones]="opcionesEstablecimiento()" marcador="Elige…" [formControl]="establecimiento" />
+    <ui-selector identificador="comprobante-punto" etiqueta="Punto de emisión" [opciones]="opcionesPunto()" marcador="Elige…" [formControl]="puntoEmision" />
+  </div>
+</fieldset>

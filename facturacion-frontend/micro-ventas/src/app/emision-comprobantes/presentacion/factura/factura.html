@@ -8,7 +8,7 @@
     <p>Factura <strong>{{ emitido.numero }}</strong> por <strong>{{ dinero(emitido.importeTotal) }}</strong> · estado {{ emitido.estado }}.</p>
     <div class="acciones">
       <ui-boton identificador="factura-ver-consulta" etiqueta="Ver la factura en la consulta de comprobantes" (pulsado)="fachada.verEnConsulta()">Ver en la consulta</ui-boton>
-      <ui-boton identificador="factura-nueva" etiqueta="Empezar otra factura" variante="secundario" (pulsado)="fachada.nuevaFactura()">Nueva factura</ui-boton>
+      <ui-boton identificador="factura-nueva" etiqueta="Empezar otra factura" variante="secundario" (pulsado)="fachada.nuevoComprobante()">Nueva factura</ui-boton>
     </div>
   </section>
 } @else if (fachada.empresa(); as empresa) {
@@ -16,17 +16,7 @@
     <p class="alerta" role="alert">Tu acceso a esta empresa no permite emitir comprobantes.</p>
   }
 
-  <fieldset id="sec-factura-emisor" class="seccion-factura">
-    <legend>Emisor · {{ empresa.razonSocial }} · RUC {{ empresa.ruc }} · ambiente {{ empresa.ambiente }}</legend>
-    @for (leyenda of leyendasEmisor(empresa); track leyenda) {
-      <p class="nota">{{ leyenda }}</p>
-    }
-    <div class="formulario formulario-rejilla">
-      <ui-selector identificador="factura-establecimiento" etiqueta="Establecimiento" [opciones]="opcionesEstablecimiento()" marcador="Elige…" [formControl]="establecimiento" />
-      <ui-selector identificador="factura-punto" etiqueta="Punto de emisión" [opciones]="opcionesPunto()" marcador="Elige…" [formControl]="puntoEmision" />
-    </div>
-  </fieldset>
-
+  <micro-emision-comprobantes-emisor [empresa]="empresa" />
   <micro-emision-comprobantes-comprador-factura />
   <micro-emision-comprobantes-lineas-factura />
 

@@ -5,16 +5,16 @@ import {
   Boton, CampoTexto, obligatorio, Selector, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector,
 } from '@facturacion-frontend/ui';
 import { FachadaCategorias } from '../../aplicacion/fachada-categorias/fachada-categorias';
-import { TIPOS_CATEGORIA, obtenerNombreTipoCategoria } from '../../dominio/categoria/categoria';
+import { describirRutaCategoria, listarPadresPosibles } from '../../dominio/categoria/categoria';
 import type { Categoria } from '../../dominio/categoria/interfaces/categoria';
 import type { FiltrosCategorias } from '../../dominio/categoria/interfaces/filtros-categorias';
-import type { TipoCategoria } from '../../dominio/categoria/tipos/tipo-categoria';
 
 const TODOS = '';
+const SIN_PADRE = '';
 const SI = 'si';
 const NO = 'no';
 
-// Pantalla "Categorías": agrupan los ítems (solo productos, solo servicios o ambos).
+// Pantalla "Categorías": clasifican los ítems y se organizan como árbol (cada una puede colgar de otra).
 @Component({
   selector: 'micro-inventario-categorias',
   imports: [Boton, CampoTexto, ReactiveFormsModule, Selector, TablaPaginada, ValidarEnvio],
@@ -23,8 +23,6 @@ const NO = 'no';
 export class Categorias implements OnInit {
   protected readonly fachada = inject(FachadaCategorias);
 
-  protected readonly opcionesTipo: readonly OpcionSelector[] = TIPOS_CATEGORIA.map((tipo) => ({ valor: tipo, texto: obtenerNombreTipoCategoria(tipo) }));
-  protected readonly opcionesFiltroTipo: readonly OpcionSelector[] = [{ valor: TODOS, texto: 'Todos' }, ...this.opcionesTipo];
   protected readonly opcionesFiltroActiva: readonly OpcionSelector[] = [
     { valor: TODOS, texto: 'Todas' },
     { valor: SI, texto: 'Activas' },
@@ -37,7 +35,6 @@ export class Categorias implements OnInit {
 
   protected readonly filtros = new FormGroup({
     q: new FormControl('', { nonNullable: true }),
-    tipo: new FormControl(TODOS, { nonNullable: true }),
     activa: new FormControl(TODOS, { nonNullable: true }),
   });
 
@@ -45,14 +42,23 @@ export class Categorias implements OnInit {
   protected readonly mostrandoFormulario = signal(false);
   protected readonly formulario = new FormGroup({
     nombre: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
-    tipo: new FormControl<string>('AMBOS', { nonNullable: true, validators: [obligatorio] }),
+    categoriaPadreId: new FormControl(SIN_PADRE, { nonNullable: true }),
     descripcion: new FormControl('', { nonNullable: true }),
     activa: new FormControl(SI, { nonNullable: true }),
   });
 
+  /** Sin ella misma ni sus descendientes (formarían un ciclo): la API lo rechaza igual. */
+  protected readonly opcionesPadre = computed<readonly OpcionSelector[]>(() => [
+    { valor: SIN_PADRE, texto: 'Sin categoría padre' },
+    ...listarPadresPosibles(this.fachada.todas(), this.editando()?.id ?? null).map((categoria) => ({
+      valor: categoria.id,
+      texto: describirRutaCategoria(categoria, this.fachada.porId()),
+    })),
+  ]);
+
   protected readonly columnas: readonly ColumnaTabla<Categoria>[] = [
     { titulo: 'Nombre', valor: (c) => c.nombre, campoOrden: 'nombre' },
-    { titulo: 'Para', valor: (c) => obtenerNombreTipoCategoria(c.tipo) },
+    { titulo: 'Categoría padre', valor: (c) => this.describirPadre(c) },
     { titulo: 'Descripción', valor: (c) => c.descripcion ?? '' },
     { titulo: 'Estado', valor: (c) => (c.activa ? 'Activa' : 'Inactiva') },
     { titulo: 'Creada', valor: (c) => formatearFecha(c.creadoEn), campoOrden: 'creadoEn' },
@@ -70,10 +76,9 @@ export class Categorias implements OnInit {
   }
 
   protected filtrar(): void {
-    const { q, tipo, activa } = this.filtros.getRawValue();
+    const { q, activa } = this.filtros.getRawValue();
     const filtros: FiltrosCategorias = {
       ...(q.trim() ? { q: q.trim() } : {}),
-      ...(tipo ? { tipo: tipo as TipoCategoria } : {}),
       ...(activa ? { activa: activa === SI } : {}),
     };
     void this.fachada.filtrar(filtros);
@@ -81,13 +86,13 @@ export class Categorias implements OnInit {
 
   protected alternarFormulario(): void {
     this.editando.set(null);
-    this.formulario.reset({ tipo: 'AMBOS', activa: SI });
+    this.formulario.reset({ categoriaPadreId: SIN_PADRE, activa: SI });
     this.mostrandoFormulario.update((visible) => !visible);
   }
 
   protected async guardar(): Promise<void> {
-    const { nombre, tipo, descripcion, activa } = this.formulario.getRawValue();
-    const datos = { nombre, tipo: tipo as TipoCategoria, descripcion, activa: activa === SI };
+    const { nombre, categoriaPadreId, descripcion, activa } = this.formulario.getRawValue();
+    const datos = { nombre, categoriaPadreId, descripcion, activa: activa === SI };
     const editando = this.editando();
     const guardado = editando ? await this.fachada.actualizar(editando.id, datos) : await this.fachada.crear(datos);
     if (guardado) {
@@ -96,11 +101,16 @@ export class Categorias implements OnInit {
     }
   }
 
+  private describirPadre(categoria: Categoria): string {
+    const padre = categoria.categoriaPadreId === null ? undefined : this.fachada.porId().get(categoria.categoriaPadreId);
+    return padre ? describirRutaCategoria(padre, this.fachada.porId()) : '';
+  }
+
   private editar(categoria: Categoria): void {
     this.editando.set(categoria);
     this.formulario.setValue({
       nombre: categoria.nombre,
-      tipo: categoria.tipo,
+      categoriaPadreId: categoria.categoriaPadreId ?? SIN_PADRE,
       descripcion: categoria.descripcion ?? '',
       activa: categoria.activa ? SI : NO,
     });

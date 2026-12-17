@@ -1,0 +1,10 @@
+<fieldset id="sec-nota-documento" class="seccion-factura">
+  <legend>{{ conMotivo() ? 'Factura que se corrige' : 'Factura que se recarga' }}</legend>
+  <div class="formulario formulario-rejilla" [formGroup]="formulario">
+    <ui-campo-texto identificador="nota-documento-numero" columnas="6" etiqueta="Número de la factura" marcador="001-001-000000123" formControlName="numero" />
+    <ui-campo-texto identificador="nota-documento-fecha" columnas="6" etiqueta="Fecha de emisión de la factura" tipo="date" formControlName="fecha" />
+    @if (conMotivo()) {
+      <ui-campo-texto identificador="nota-documento-motivo" columnas="12" etiqueta="Motivo de la nota de crédito" marcador="Devolución de mercadería" formControlName="motivo" />
+    }
+  </div>
+</fieldset>

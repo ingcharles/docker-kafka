@@ -9,7 +9,7 @@ import {
 } from './fachada-detalle';
 
 const HISTORIAL: Historial = {
-  saga: { state: 'NOTIFICADO', failureReason: null, reintentos: 0, steps: [{ stepName: 'FIRMAR', status: 'OK', createdAt: '2026-12-08T15:00:01Z' }] },
+  saga: { state: 'NOTIFICADO', failureReason: null, reintentos: 0, steps: [{ stepName: 'FirmarComprobante', status: 'SENT', createdAt: '2026-12-08T15:00:01Z' }] },
   envio: null,
   notificacion: null,
 };
@@ -37,7 +37,7 @@ describe('FachadaDetalle', () => {
     await fachada.cargar('1');
     expect(fachada.comprobante()?.id).toBe('1');
     expect(fachada.lineas.items()).toHaveLength(1);
-    expect(fachada.lineaDeTiempo().map((evento) => evento.texto)).toEqual(['FIRMAR: OK']);
+    expect(fachada.lineaDeTiempo().map((evento) => evento.texto)).toEqual(['Se pidió firmar el comprobante']);
     expect(fachada.cargando()).toBe(false);
   });
 

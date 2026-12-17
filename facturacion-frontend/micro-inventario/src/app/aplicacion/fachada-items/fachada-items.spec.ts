@@ -4,13 +4,14 @@ import type { Categoria } from '../../dominio/categoria/interfaces/categoria';
 import { ERROR_PRECIO } from '../../dominio/item/item';
 import type { DatosItem } from '../../dominio/item/interfaces/datos-item';
 import {
-  BodegasEnMemoria, CategoriasEnMemoria, EmpresaActivaEnMemoria, ItemsEnMemoria, ShellEnMemoria, TarifasEnMemoria, crearBodega, crearItem,
+  BodegasEnMemoria, CatalogoUnidadesMedidaEnMemoria, CategoriasEnMemoria, EmpresaActivaEnMemoria, ItemsEnMemoria, ShellEnMemoria, TarifasEnMemoria, crearBodega, crearItem,
 } from '../dobles-en-memoria';
-import { CATALOGO_TARIFAS, EMPRESA_ACTIVA, ESCRITURA_ITEMS, LECTURA_BODEGAS, LECTURA_CATEGORIAS, LECTURA_ITEMS, SHELL } from '../puertos';
+import { CATALOGO_TARIFAS, CATALOGO_UNIDADES_MEDIDA, EMPRESA_ACTIVA, ESCRITURA_ITEMS, LECTURA_BODEGAS, LECTURA_CATEGORIAS, LECTURA_ITEMS, SHELL } from '../puertos';
 import { AVISO_ITEM_CAMBIADO, AVISO_ITEM_CREADO, ERROR_SIN_EMPRESA, FachadaItems } from './fachada-items';
 
 const TARIFA = { impuestoCodigo: '2', codigoPorcentaje: '4', descripcion: '15%', tarifa: 15 };
-const ACTIVA: Categoria = { id: 'cat-1', nombre: 'Bebidas', tipo: 'PRODUCTO', descripcion: null, activa: true, creadoEn: '' };
+const ACTIVA: Categoria = { id: 'cat-1', nombre: 'Bebidas', categoriaPadreId: null, descripcion: null, activa: true, creadoEn: '' };
+const UNIDADES = [{ valor: 'UNIDAD', texto: 'Unidad' }, { valor: 'HORA', texto: 'Hora' }];
 const INACTIVA: Categoria = { ...ACTIVA, id: 'cat-2', activa: false };
 const NUEVO: DatosItem = {
   tipo: 'SERVICIO', codigoPrincipal: 'S-1', codigoAuxiliar: '', descripcion: 'Soporte', precioUnitario: 30, unidadMedida: '',
@@ -28,6 +29,7 @@ function crear(ruc: string | null = '1722039953001') {
       { provide: LECTURA_BODEGAS, useValue: new BodegasEnMemoria([crearBodega('b-1', { esPrincipal: true }), crearBodega('b-2', { activa: false })]) },
       { provide: LECTURA_CATEGORIAS, useValue: new CategoriasEnMemoria([ACTIVA, INACTIVA]) },
       { provide: CATALOGO_TARIFAS, useValue: new TarifasEnMemoria([TARIFA]) },
+      { provide: CATALOGO_UNIDADES_MEDIDA, useValue: new CatalogoUnidadesMedidaEnMemoria(UNIDADES) },
       { provide: EMPRESA_ACTIVA, useValue: new EmpresaActivaEnMemoria(ruc) },
       { provide: SHELL, useValue: new ShellEnMemoria(['inventario:*']) },
     ],
@@ -42,6 +44,7 @@ describe('FachadaItems', () => {
     expect(fachada.items.items()).toHaveLength(2);
     expect(fachada.tarifas()).toEqual([TARIFA]);
     expect(fachada.categoriasActivas()).toEqual([ACTIVA]);
+    expect(fachada.unidadesMedida.opciones()).toEqual(UNIDADES);
   });
 
   it('deberia ofrecer solo las bodegas activas para la existencia inicial', async () => {

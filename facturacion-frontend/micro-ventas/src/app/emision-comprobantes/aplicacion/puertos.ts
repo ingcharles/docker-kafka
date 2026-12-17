@@ -6,6 +6,8 @@ import type { CatalogosSri } from './interfaces/catalogos-sri';
 import type { BusquedaItems } from './interfaces/busqueda-items';
 import type { BusquedaClientes } from './interfaces/busqueda-clientes';
 import type { SolicitudFactura } from './interfaces/solicitud-factura';
+import type { SolicitudNotaCredito } from './interfaces/solicitud-nota-credito';
+import type { SolicitudNotaDebito } from './interfaces/solicitud-nota-debito';
 import type { EmisionComprobante } from './interfaces/emision-comprobante';
 import type { Shell } from './interfaces/shell';
 
@@ -14,5 +16,7 @@ export const CATALOGOS_SRI = new InjectionToken<CatalogosSri>('CatalogosSri');
 export const BUSQUEDA_ITEMS = new InjectionToken<BusquedaItems>('BusquedaItems');
 export const BUSQUEDA_CLIENTES = new InjectionToken<BusquedaClientes>('BusquedaClientes');
 export const EMISION_FACTURA = new InjectionToken<EmisionComprobante<SolicitudFactura>>('EmisionFactura');
+export const EMISION_NOTA_CREDITO = new InjectionToken<EmisionComprobante<SolicitudNotaCredito>>('EmisionNotaCredito');
+export const EMISION_NOTA_DEBITO = new InjectionToken<EmisionComprobante<SolicitudNotaDebito>>('EmisionNotaDebito');
 
 export const SHELL = new InjectionToken<Shell>('Shell');

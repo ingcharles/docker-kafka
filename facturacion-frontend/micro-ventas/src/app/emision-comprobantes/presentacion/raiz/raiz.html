@@ -1,4 +1,10 @@
 @switch (path()) {
+  @case ('nota-credito') {
+    <micro-emision-comprobantes-nota-credito />
+  }
+  @case ('nota-debito') {
+    <micro-emision-comprobantes-nota-debito />
+  }
   @default {
     <micro-emision-comprobantes-factura />
   }

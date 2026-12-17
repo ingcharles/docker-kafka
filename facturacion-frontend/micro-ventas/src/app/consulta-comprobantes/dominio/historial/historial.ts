@@ -3,6 +3,7 @@ import type { Notificacion } from './interfaces/notificacion';
 import type { Historial } from './interfaces/historial';
 import type { OrigenEvento } from './tipos/origen-evento';
 import type { EventoHistorial } from './interfaces/evento-historial';
+import { describirEstadoCorreo, describirEstadoEnvio, describirPaso } from './nombres-historial';
 // Lo que pasó con un comprobante después de emitirlo, según cada servicio: la saga (orquestador), el envío al SRI
 // (sri-conector) y el correo (notificación). Se junta en una sola línea de tiempo ordenada por fecha.
 
@@ -30,7 +31,7 @@ function describirEnvio(envio: EnvioSri): EventoHistorial[] {
     eventos.push({
       fecha: envio.ultimaConsultaEn,
       origen: 'sri',
-      texto: `${envio.estado} tras ${envio.intentosAutorizacion} consultas de autorización${detalle}`,
+      texto: `${describirEstadoEnvio(envio.estado)} tras ${envio.intentosAutorizacion} consultas de autorización${detalle}`,
     });
   }
   return eventos;
@@ -41,7 +42,7 @@ function describirNotificacion(notificacion: Notificacion): EventoHistorial[] {
     return [];
   }
   const detalle = notificacion.motivoError ? `: ${notificacion.motivoError}` : '';
-  return [{ fecha: notificacion.enviadoEn, origen: 'correo', texto: `${notificacion.estado} a ${notificacion.destinatario}${detalle}` }];
+  return [{ fecha: notificacion.enviadoEn, origen: 'correo', texto: `Correo ${describirEstadoCorreo(notificacion.estado)} a ${notificacion.destinatario}${detalle}` }];
 }
 
 /** Línea de tiempo de los tres servicios, de lo más antiguo a lo más reciente. */
@@ -49,7 +50,7 @@ export function armarLineaDeTiempo(historial: Historial): EventoHistorial[] {
   const pasos: EventoHistorial[] = (historial.saga?.steps ?? []).map((paso) => ({
     fecha: paso.createdAt,
     origen: 'proceso',
-    texto: `${paso.stepName}: ${paso.status}`,
+    texto: describirPaso(paso.stepName, paso.status),
   }));
   const eventos = [
     ...pasos,

@@ -46,7 +46,8 @@ function esRechazoDefinitivo(error: unknown): boolean {
 const PAGO_INICIAL: PagoComprobante = { clave: 0, formaPago: FORMA_PAGO_POR_DEFECTO, total: null, plazo: '', unidadTiempo: '' };
 
 // Caso de uso "emitir una factura": arma el borrador (comprador, líneas, pagos), calcula los totales como el servidor
-// y lo emite con una clave de idempotencia que se conserva mientras se reintenta el mismo envío.
+// y lo emite con una clave de idempotencia que se conserva mientras se reintenta el mismo envío. Los demás comprobantes con
+// comprador y detalle (nota de crédito...) la extienden: cambian qué se valida (`armarErrores`), cómo se envía (`enviar`) y los avisos.
 @Injectable()
 export class FachadaFactura extends EstadoAcciones {
   private readonly emisor = inject(LECTURA_EMISOR);
@@ -227,9 +228,22 @@ export class FachadaFactura extends EstadoAcciones {
     if (!this.puntoVenta()) {
       return this.fallar([ERROR_SIN_PUNTO_VENTA]);
     }
-    const errores = validarFactura(this.armarBorrador());
+    const errores = this.armarErrores();
     return errores.length > 0 ? this.fallar(errores) : true;
   }
+
+  /** Los errores del borrador; cada tipo de comprobante pone sus reglas. */
+  protected armarErrores(): string[] {
+    return validarFactura(this.armarBorrador());
+  }
+
+  /** Envía el comprobante a su API; cada tipo de comprobante usa su puerto. */
+  protected enviar(emisor: EmpresaEmisora, puntoVenta: PuntoVenta, clave: string): Promise<ComprobanteEmitido> {
+    return this.emision.emitir({ emisor, puntoVenta, borrador: this.armarBorrador() }, clave);
+  }
+
+  protected readonly avisoEmitido: string = AVISO_EMITIDA;
+  protected readonly avisoRepetido: string = AVISO_REPETIDA;
 
   async emitir(): Promise<boolean> {
     const emisor = this.empresa();
@@ -239,10 +253,9 @@ export class FachadaFactura extends EstadoAcciones {
     }
     this.claveIdempotencia ??= crypto.randomUUID();
     const clave = this.claveIdempotencia;
-    const borrador = this.armarBorrador();
-    const emitida = await this.ejecutar(AVISO_EMITIDA, async () => {
+    const emitida = await this.ejecutar(this.avisoEmitido, async () => {
       try {
-        this.emitido.set(await this.emision.emitir({ emisor, puntoVenta, borrador }, clave));
+        this.emitido.set(await this.enviar(emisor, puntoVenta, clave));
         this.claveIdempotencia = null;
       } catch (error) {
         if (esRechazoDefinitivo(error)) {
@@ -252,7 +265,7 @@ export class FachadaFactura extends EstadoAcciones {
       }
     });
     if (emitida && this.emitido()?.repetida) {
-      this.aviso.set(AVISO_REPETIDA);
+      this.aviso.set(this.avisoRepetido);
     }
     return emitida;
   }
@@ -264,8 +277,8 @@ export class FachadaFactura extends EstadoAcciones {
     }
   }
 
-  /** Empieza otra factura con el mismo punto de venta. */
-  nuevaFactura(): void {
+  /** Empieza otro comprobante con el mismo punto de venta. */
+  nuevoComprobante(): void {
     this.comprador.set(COMPRADOR_VACIO);
     this.lineas.set([]);
     this.pagos.set([PAGO_INICIAL]);

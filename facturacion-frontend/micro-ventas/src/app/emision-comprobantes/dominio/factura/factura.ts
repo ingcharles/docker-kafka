@@ -1,6 +1,8 @@
 import { calcularTotales, superaElValorDeLaLinea } from '../calculo/calculo';
 import type { TotalesComprobante } from '../calculo/interfaces/totales-comprobante';
 import { validarIdentificacion } from '../identificacion/identificacion';
+import type { Comprador } from './interfaces/comprador';
+import type { CampoAdicional } from './interfaces/campo-adicional';
 import { aCalculable, tieneIva } from '../linea/linea';
 import type { LineaComprobante } from '../linea/interfaces/linea-comprobante';
 import type { PagoComprobante } from './interfaces/pago-comprobante';
@@ -72,19 +74,31 @@ export function calcularTotalesFactura(lineas: readonly LineaComprobante[]): Tot
   return calcularTotales(lineas.map(aCalculable));
 }
 
-export function validarFactura(borrador: BorradorFactura): string[] {
-  const { comprador } = borrador;
+/** Tipo y número de identificación, y nombre del comprador. */
+export function validarComprador(comprador: Comprador): string[] {
   const errores = [...validarIdentificacion(comprador.tipoIdentificacion, comprador.identificacion)];
   if (!comprador.razonSocial.trim()) errores.push(ERROR_RAZON_SOCIAL);
+  return errores;
+}
+
+/** Cada línea del detalle (código, descripción, cantidad, precio, descuento e IVA); quien llama revisa que haya líneas. */
+export function validarDetalle(lineas: readonly LineaComprobante[]): string[] {
+  return lineas.flatMap((linea, indice) => validarLinea(linea, indice + 1));
+}
+
+export function validarAdicionales(adicionales: readonly CampoAdicional[]): string[] {
+  return adicionales.flatMap((campo, indice) =>
+    !campo.nombre.trim() || !campo.valor.trim() ? [`Información adicional ${indice + 1}: escribe el nombre y el valor.`] : [],
+  );
+}
+
+export function validarFactura(borrador: BorradorFactura): string[] {
+  const errores = validarComprador(borrador.comprador);
   if (borrador.lineas.length === 0) {
     return [...errores, ERROR_SIN_LINEAS];
   }
-  errores.push(...borrador.lineas.flatMap((linea, indice) => validarLinea(linea, indice + 1)));
+  errores.push(...validarDetalle(borrador.lineas));
   errores.push(...validarPagos(borrador.pagos, calcularTotalesFactura(borrador.lineas)));
-  borrador.adicionales.forEach((campo, indice) => {
-    if (!campo.nombre.trim() || !campo.valor.trim()) {
-      errores.push(`Información adicional ${indice + 1}: escribe el nombre y el valor.`);
-    }
-  });
+  errores.push(...validarAdicionales(borrador.adicionales));
   return errores;
 }

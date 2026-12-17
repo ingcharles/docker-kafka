@@ -6,4 +6,6 @@ export interface ConfiguracionMicro {
   apiUrl: string;
   /** inventario-service: valoración, movimientos y salidas. */
   apiInventarioUrl: string;
+  /** firma-electronica-service: los establecimientos y puntos de emisión de la empresa. */
+  apiEmpresasUrl: string;
 }

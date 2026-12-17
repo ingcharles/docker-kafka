@@ -1,69 +1,25 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { firstValueFrom } from 'rxjs';
 import type { EmisionComprobante } from '../../aplicacion/interfaces/emision-comprobante';
 import type { SolicitudFactura } from '../../aplicacion/interfaces/solicitud-factura';
 import type { ComprobanteEmitido } from '../../dominio/emitido/interfaces/comprobante-emitido';
-import { obtenerConfiguracion } from '../configuracion/configuracion';
-import type { RespuestaComprobante } from './interfaces/respuesta-comprobante';
+import { armarAdicionales, armarComprador, armarDetalles, armarEmpresa, publicarComprobante, vacioANulo } from '../emision-comprobante-http/cuerpo-comprobante';
 
 const RECURSO = 'facturas';
-const CABECERA_IDEMPOTENCIA = 'Idempotency-Key';
-/** La API la agrega cuando responde una emisión anterior con la misma clave (expuesta por CORS). */
-const CABECERA_REPETIDA = 'Idempotency-Replayed';
-const VALOR_VERDADERO = 'true';
 
-function vacioANulo(texto: string): string | null {
-  const limpio = texto.trim();
-  return limpio === '' ? null : limpio;
-}
-
-/** CrearFacturaRequest. Cada línea lleva sus impuestos explícitos: no depende de que la copia del ítem ya esté en comprobantes. */
+/** CrearFacturaRequest. */
 function armarCuerpo({ emisor, puntoVenta, borrador }: SolicitudFactura) {
   return {
-    empresa: {
-      ruc: emisor.ruc,
-      razonSocial: emisor.razonSocial,
-      nombreComercial: emisor.nombreComercial,
-      direccionMatriz: emisor.direccionMatriz,
-      direccionEstablecimiento: puntoVenta.establecimiento.direccion,
-      obligadoContabilidad: emisor.obligadoContabilidad,
-      contribuyenteEspecial: emisor.contribuyenteEspecial,
-      numeroContribuyenteEspecial: emisor.numeroContribuyenteEspecial,
-      esGranContribuyente: emisor.esGranContribuyente,
-      numeroResolucionGranContribuyente: emisor.numeroResolucionGranContribuyente,
-      agenteRetencion: emisor.agenteRetencion,
-      regimenRimpe: emisor.regimenRimpe,
-      ambiente: emisor.ambiente,
-      establecimiento: puntoVenta.establecimiento.codigo,
-      puntoEmision: puntoVenta.puntoEmision.codigo,
-    },
-    compradorTipoIdentificacion: borrador.comprador.tipoIdentificacion,
-    compradorIdentificacion: borrador.comprador.identificacion.trim(),
-    compradorRazonSocial: borrador.comprador.razonSocial.trim(),
-    compradorDireccion: vacioANulo(borrador.comprador.direccion),
-    compradorCorreo: vacioANulo(borrador.comprador.correo),
-    detalles: borrador.lineas.map((linea) => ({
-      itemId: linea.itemId,
-      codigoPrincipal: linea.codigoPrincipal.trim(),
-      codigoAuxiliar: vacioANulo(linea.codigoAuxiliar),
-      descripcion: linea.descripcion.trim(),
-      cantidad: linea.cantidad,
-      precioUnitario: linea.precioUnitario,
-      descuento: linea.descuento ?? 0,
-      impuestos: linea.impuestos.map((impuesto) => ({
-        codigo: impuesto.codigo,
-        codigoPorcentaje: impuesto.codigoPorcentaje,
-        tipoTarifa: impuesto.tipoTarifa,
-      })),
-    })),
+    empresa: armarEmpresa(emisor, puntoVenta),
+    ...armarComprador(borrador.comprador),
+    detalles: armarDetalles(borrador.lineas),
     pagos: borrador.pagos.map((pago) => ({
       formaPago: pago.formaPago,
       total: pago.total,
       plazo: vacioANulo(pago.plazo),
       unidadTiempo: vacioANulo(pago.unidadTiempo),
     })),
-    campoAdicional: borrador.adicionales.map((campo) => ({ nombre: campo.nombre.trim(), valor: campo.valor.trim() })),
+    campoAdicional: armarAdicionales(borrador.adicionales),
   };
 }
 
@@ -72,21 +28,7 @@ function armarCuerpo({ emisor, puntoVenta, borrador }: SolicitudFactura) {
 export class EmisionFacturaHttp implements EmisionComprobante<SolicitudFactura> {
   private readonly http = inject(HttpClient);
 
-  async emitir(solicitud: SolicitudFactura, claveIdempotencia: string): Promise<ComprobanteEmitido> {
-    const { apiUrl } = await obtenerConfiguracion();
-    const respuesta = await firstValueFrom(
-      this.http.post<RespuestaComprobante>(`${apiUrl}/${RECURSO}`, armarCuerpo(solicitud), {
-        headers: new HttpHeaders({ [CABECERA_IDEMPOTENCIA]: claveIdempotencia }),
-        observe: 'response',
-      }),
-    );
-    const comprobante = respuesta.body as RespuestaComprobante;
-    return {
-      id: comprobante.id,
-      numero: `${comprobante.establecimiento}-${comprobante.puntoEmision}-${comprobante.secuencial}`,
-      estado: comprobante.estado,
-      importeTotal: Number(comprobante.importeTotal),
-      repetida: respuesta.headers.get(CABECERA_REPETIDA) === VALOR_VERDADERO,
-    };
+  emitir(solicitud: SolicitudFactura, claveIdempotencia: string): Promise<ComprobanteEmitido> {
+    return publicarComprobante(this.http, RECURSO, armarCuerpo(solicitud), claveIdempotencia);
   }
 }

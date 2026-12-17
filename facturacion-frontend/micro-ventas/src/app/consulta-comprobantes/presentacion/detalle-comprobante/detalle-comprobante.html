@@ -87,7 +87,7 @@
       <p class="alerta" role="alert">No se pudo leer todo el historial: {{ error }}</p>
     }
     @if (fachada.historial().notificacion; as notificacion) {
-      <p class="nota">Correo: {{ notificacion.estado }} a {{ notificacion.destinatario }}@if (notificacion.motivoError) { · {{ notificacion.motivoError }}}</p>
+      <p class="nota">Correo: {{ nombreEstadoCorreo(notificacion.estado) }} a {{ notificacion.destinatario }}@if (notificacion.motivoError) { · {{ notificacion.motivoError }}}</p>
     }
     <ol class="linea-tiempo">
       @for (evento of fachada.lineaDeTiempo(); track $index) {

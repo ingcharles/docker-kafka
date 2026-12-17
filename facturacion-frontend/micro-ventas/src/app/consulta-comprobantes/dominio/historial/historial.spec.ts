@@ -9,11 +9,13 @@ const ENVIO: EnvioSri = {
 describe('historial', () => {
   it('deberia juntar los tres servicios en orden de fecha, con o sin fraccion de segundo', () => {
     const eventos = armarLineaDeTiempo({
-      saga: { state: 'NOTIFICADO', failureReason: null, reintentos: 0, steps: [{ stepName: 'FIRMAR', status: 'OK', createdAt: '2026-12-08T10:00:01Z' }] },
+      saga: { state: 'NOTIFICADO', failureReason: null, reintentos: 0, steps: [{ stepName: 'ComprobanteCreado', status: 'RECEIVED', createdAt: '2026-12-08T10:00:01Z' }] },
       envio: ENVIO,
-      notificacion: { destinatario: 'ana@example.com', estado: 'ENVIADO', motivoError: null, enviadoEn: '2026-12-08T10:00:04Z' },
+      notificacion: { destinatario: 'ana@example.com', estado: 'ENVIADA', motivoError: null, enviadoEn: '2026-12-08T10:00:04Z' },
     });
     expect(eventos.map((evento) => evento.origen)).toEqual(['proceso', 'sri', 'correo', 'sri']);
+    expect(eventos[0].texto).toBe('Comprobante creado');
+    expect(eventos[2].texto).toBe('Correo enviado a ana@example.com');
     expect(eventos[3].texto).toBe('Autorizado (0812202601)');
     expect(obtenerNombreOrigen('sri')).toBe('SRI');
   });
@@ -22,11 +24,11 @@ describe('historial', () => {
     const eventos = armarLineaDeTiempo({
       saga: null,
       envio: { ...ENVIO, estado: 'ERROR_CONSULTA', fechaAutorizacion: null, numeroAutorizacion: null, intentosAutorizacion: 5, motivoRechazo: 'Sin respuesta', mensajesRecepcion: 'RECIBIDA' },
-      notificacion: { destinatario: 'ana@example.com', estado: 'FALLIDO', motivoError: 'Buzón lleno', enviadoEn: null },
+      notificacion: { destinatario: 'ana@example.com', estado: 'FALLIDA', motivoError: 'Buzón lleno', enviadoEn: null },
     });
     expect(eventos.map((evento) => evento.texto)).toEqual([
       'Enviado a Recepción: RECIBIDA',
-      'ERROR_CONSULTA tras 5 consultas de autorización: Sin respuesta',
+      'Sin respuesta del SRI tras 5 consultas de autorización: Sin respuesta',
     ]);
   });
 

@@ -1,23 +1,59 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 import { ERROR_FECHAS } from '../../dominio/reporte/reporte';
-import { CatalogoTiposComprobanteEnMemoria, ReportesEnMemoria, ShellEnMemoria } from '../dobles-en-memoria';
-import { CATALOGO_TIPOS_COMPROBANTE, LECTURA_REPORTES, SHELL } from '../puertos';
+import { CatalogoTiposComprobanteEnMemoria, ReportesEnMemoria, SedesEnMemoria, ShellEnMemoria } from '../dobles-en-memoria';
+import { CATALOGO_TIPOS_COMPROBANTE, LECTURA_REPORTES, LECTURA_SEDES, SHELL } from '../puertos';
 import { FachadaReportes } from './fachada-reportes';
 
 const FILAS = [{ periodo: '2026-12-01', cantidad: 3 }, { periodo: '2026-12-02', cantidad: 1 }];
 const TIPOS = [{ valor: 'FACTURA', texto: 'Factura' }, { valor: 'NOTA_CREDITO', texto: 'Nota de crédito' }];
 
+const MATRIZ = { id: 'e1', codigo: '001', direccion: 'Av. Amazonas' };
+const SUCURSAL = { id: 'e2', codigo: '002', direccion: 'Cumbayá' };
+const CAJA = { id: 'p1', codigo: '001', descripcion: 'Caja 1' };
+
 function crear() {
   const lectura = new ReportesEnMemoria(FILAS);
   const shell = new ShellEnMemoria();
+  const sedes = new SedesEnMemoria([MATRIZ, SUCURSAL], { e1: [CAJA] });
   TestBed.configureTestingModule({
-    providers: [FachadaReportes, { provide: LECTURA_REPORTES, useValue: lectura }, { provide: SHELL, useValue: shell }, { provide: CATALOGO_TIPOS_COMPROBANTE, useValue: new CatalogoTiposComprobanteEnMemoria(TIPOS) }],
+    providers: [FachadaReportes, { provide: LECTURA_REPORTES, useValue: lectura }, { provide: SHELL, useValue: shell }, { provide: LECTURA_SEDES, useValue: sedes }, { provide: CATALOGO_TIPOS_COMPROBANTE, useValue: new CatalogoTiposComprobanteEnMemoria(TIPOS) }],
   });
-  return { fachada: TestBed.inject(FachadaReportes), lectura, shell };
+  return { fachada: TestBed.inject(FachadaReportes), lectura, shell, sedes };
 }
 
 describe('FachadaReportes', () => {
+  it('deberia cargar los establecimientos y los puntos del establecimiento elegido', async () => {
+    const { fachada, sedes } = crear();
+    await fachada.cargarSedes();
+    expect(fachada.establecimientos()).toEqual([MATRIZ, SUCURSAL]);
+    await fachada.elegirEstablecimiento('001');
+    expect(fachada.puntos()).toEqual([CAJA]);
+    expect(sedes.puntosPedidos).toEqual(['e1']);
+  });
+
+  it('deberia vaciar los puntos al quitar el establecimiento o elegir uno desconocido', async () => {
+    const { fachada, sedes } = crear();
+    await fachada.cargarSedes();
+    await fachada.elegirEstablecimiento('001');
+    await fachada.elegirEstablecimiento('');
+    expect(fachada.puntos()).toEqual([]);
+    await fachada.elegirEstablecimiento('999');
+    expect(fachada.puntos()).toEqual([]);
+    expect(sedes.puntosPedidos).toEqual(['e1']);
+  });
+
+  it('deberia avisar si no se pueden leer los establecimientos ni los puntos', async () => {
+    const { fachada, sedes } = crear();
+    await fachada.cargarSedes();
+    sedes.falla = new Error('sin conexión');
+    await fachada.elegirEstablecimiento('001');
+    expect(fachada.errorSedes()).toBeDefined();
+    fachada.errorSedes.set(undefined);
+    await fachada.cargarSedes();
+    expect(fachada.errorSedes()).toBeDefined();
+  });
+
   it('deberia abrir sin llamar a la API', () => {
     const { fachada, lectura } = crear();
     expect(fachada.consultado()).toBe(false);

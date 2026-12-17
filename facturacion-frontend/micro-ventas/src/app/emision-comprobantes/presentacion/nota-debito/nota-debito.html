@@ -1,0 +1,51 @@
+@if (fachada.errorCarga(); as error) {
+  <p class="alerta" role="alert">{{ error }}</p>
+}
+
+@if (fachada.emitido(); as emitido) {
+  <section id="sec-debito-emitida" aria-label="Nota de débito emitida">
+    <p class="exito" role="status">{{ fachada.aviso() }}</p>
+    <p>Nota de débito <strong>{{ emitido.numero }}</strong> por <strong>{{ dinero(emitido.importeTotal) }}</strong> · estado {{ emitido.estado }}.</p>
+    <div class="acciones">
+      <ui-boton identificador="debito-ver-consulta" etiqueta="Ver la nota de débito en la consulta de comprobantes" (pulsado)="fachada.verEnConsulta()">Ver en la consulta</ui-boton>
+      <ui-boton identificador="debito-nueva" etiqueta="Empezar otra nota de débito" variante="secundario" (pulsado)="fachada.nuevoComprobante()">Otra nota de débito</ui-boton>
+    </div>
+  </section>
+} @else if (fachada.empresa(); as empresa) {
+  @if (!fachada.puedeEscribir()) {
+    <p class="alerta" role="alert">Tu acceso a esta empresa no permite emitir comprobantes.</p>
+  }
+
+  <micro-emision-comprobantes-emisor [empresa]="empresa" />
+  <micro-emision-comprobantes-documento-modificado [conMotivo]="false" />
+  <micro-emision-comprobantes-comprador-factura />
+  <micro-emision-comprobantes-motivos-debito />
+
+  <fieldset id="sec-debito-adicionales" class="seccion-factura">
+    <legend>Información adicional (opcional)</legend>
+    @for (campo of fachada.adicionales(); track campo.clave; let indice = $index) {
+      <micro-emision-comprobantes-adicional-factura [campo]="campo" [numero]="indice + 1" />
+    }
+    <ui-boton identificador="debito-agregar-adicional" etiqueta="Agregar información adicional" variante="secundario" (pulsado)="fachada.agregarAdicional()">Agregar dato</ui-boton>
+  </fieldset>
+
+  <dl id="sec-debito-totales" class="totales-factura" aria-label="Totales de la nota de débito">
+    <dt>Subtotal sin impuestos</dt><dd>{{ dinero(fachada.totalesDebito().subtotalSinImpuestos) }}</dd>
+    <dt>Descuento</dt><dd>{{ dinero(fachada.totalesDebito().totalDescuento) }}</dd>
+    @if (fachada.totalesDebito().totalIce > 0) {
+      <dt>ICE</dt><dd>{{ dinero(fachada.totalesDebito().totalIce) }}</dd>
+    }
+    <dt>IVA</dt><dd>{{ dinero(fachada.totalesDebito().totalIva) }}</dd>
+    @if (fachada.totalesDebito().totalIrbpnr > 0) {
+      <dt>IRBPNR</dt><dd>{{ dinero(fachada.totalesDebito().totalIrbpnr) }}</dd>
+    }
+    <dt class="total">Total</dt><dd class="total">{{ dinero(fachada.totalesDebito().importeTotal) }}</dd>
+  </dl>
+
+  @if (fachada.errorAccion(); as error) {
+    <p class="alerta" role="alert">{{ error }}</p>
+  }
+  <div class="acciones">
+    <ui-boton identificador="debito-emitir" etiqueta="Emitir la nota de débito" [deshabilitado]="fachada.ocupado() || !fachada.puedeEscribir()" (pulsado)="emitir()">Emitir nota de débito</ui-boton>
+  </div>
+}

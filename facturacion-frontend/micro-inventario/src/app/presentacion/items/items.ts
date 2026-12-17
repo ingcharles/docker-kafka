@@ -8,7 +8,7 @@ import {
 import { FachadaItems } from '../../aplicacion/fachada-items/fachada-items';
 import { FachadaKardex } from '../../aplicacion/fachada-kardex/fachada-kardex';
 import { describirBodega } from '../../dominio/bodega/bodega';
-import { admiteTipo } from '../../dominio/categoria/categoria';
+import { describirRutaCategoria } from '../../dominio/categoria/categoria';
 import { TIPOS_ITEM, esProducto, obtenerNombreTipoItem, tieneStockBajo } from '../../dominio/item/item';
 import type { CambiosItem } from '../../dominio/item/interfaces/cambios-item';
 import type { FiltrosItems } from '../../dominio/item/interfaces/filtros-items';
@@ -84,16 +84,24 @@ export class Items implements OnInit {
     costoInicial: new FormControl<number | null>(null),
     activo: new FormControl(SI, { nonNullable: true }),
   });
-  /** El tipo elegido en el formulario decide qué categorías se ofrecen y si se piden existencias iniciales. */
+  /** El tipo elegido en el formulario decide si se piden existencias iniciales; las categorías se ofrecen todas (solo clasifican). */
   private readonly tipoFormulario = signal<TipoItem>('PRODUCTO');
   protected readonly esProductoFormulario = computed(() => this.tipoFormulario() === 'PRODUCTO');
+  private readonly categoriasPorId = computed(() => new Map(this.fachada.categoriasActivas().map((categoria) => [categoria.id, categoria])));
   protected readonly opcionesCategoria = computed<readonly OpcionSelector[]>(() => [
     { valor: '', texto: 'Sin categoría' },
     ...this.fachada
       .categoriasActivas()
-      .filter((categoria) => admiteTipo(categoria, this.tipoFormulario()))
-      .map((categoria) => ({ valor: categoria.id, texto: categoria.nombre })),
+      .map((categoria) => ({ valor: categoria.id, texto: describirRutaCategoria(categoria, this.categoriasPorId()) })),
   ]);
+
+  /** La unidad de un ítem anterior al catálogo (texto libre) se conserva como opción para no perderla al editarlo. */
+  private readonly unidadPropia = signal('');
+  protected readonly opcionesUnidad = computed<readonly OpcionSelector[]>(() => {
+    const unidades = this.fachada.unidadesMedida.opciones();
+    const propia = this.unidadPropia();
+    return propia === '' || unidades.some((unidad) => unidad.valor === propia) ? unidades : [...unidades, { valor: propia, texto: propia }];
+  });
 
   protected readonly opcionesBodega = computed<readonly OpcionSelector[]>(() => [
     { valor: '', texto: 'Bodega principal' },
@@ -149,6 +157,7 @@ export class Items implements OnInit {
 
   protected alternarFormulario(): void {
     this.editando.set(null);
+    this.unidadPropia.set('');
     this.formulario.reset({ tipo: 'PRODUCTO', activo: SI, codigoPorcentajeIva: this.opcionesIva()[0]?.valor ?? '' });
     this.formulario.controls.tipo.enable();
     this.formulario.controls.codigoPrincipal.enable();
@@ -194,6 +203,7 @@ export class Items implements OnInit {
 
   private editar(item: Item): void {
     this.editando.set(item);
+    this.unidadPropia.set(item.unidadMedida ?? '');
     this.formulario.setValue({
       tipo: item.tipo,
       codigoPrincipal: item.codigoPrincipal,

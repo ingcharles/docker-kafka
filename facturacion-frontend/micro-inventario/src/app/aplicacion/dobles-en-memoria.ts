@@ -1,6 +1,6 @@
 // Dobles en memoria de los puertos, SOLO para pruebas (no los importa la app). Cumplen el mismo contrato:
 // filtran y cortan por página como lo hace el servidor.
-import type { ConsultaPagina, Pagina } from '@facturacion-frontend/comun';
+import type { ConsultaPagina, ElementoCatalogo, Pagina } from '@facturacion-frontend/comun';
 import type { Bodega } from '../dominio/bodega/interfaces/bodega';
 import type { DatosBodega } from '../dominio/bodega/interfaces/datos-bodega';
 import type { ExistenciaBodega } from '../dominio/bodega/interfaces/existencia-bodega';
@@ -19,6 +19,7 @@ import type { FiltrosKardex } from '../dominio/kardex/interfaces/filtros-kardex'
 import type { MovimientoKardex } from '../dominio/kardex/interfaces/movimiento-kardex';
 import type { TarifaImpuesto } from '../dominio/tarifa/interfaces/tarifa-impuesto';
 import type { CatalogoTarifas } from './interfaces/catalogo-tarifas';
+import type { CatalogoUnidadesMedida } from './interfaces/catalogo-unidades-medida';
 import type { EmpresaActiva } from './interfaces/empresa-activa';
 import type { EscrituraBodegas } from './interfaces/escritura-bodegas';
 import type { EscrituraCategorias } from './interfaces/escritura-categorias';
@@ -76,6 +77,13 @@ export class ItemsEnMemoria implements LecturaItems, EscrituraItems {
   }
 }
 
+export class CatalogoUnidadesMedidaEnMemoria implements CatalogoUnidadesMedida {
+  constructor(private readonly unidades: readonly ElementoCatalogo[] = []) {}
+  async listar(): Promise<readonly ElementoCatalogo[]> {
+    return this.unidades;
+  }
+}
+
 export class CategoriasEnMemoria implements LecturaCategorias, EscrituraCategorias {
   readonly creadas: DatosCategoria[] = [];
   constructor(private categorias: Categoria[] = []) {}
@@ -86,11 +94,11 @@ export class CategoriasEnMemoria implements LecturaCategorias, EscrituraCategori
 
   async crear(datos: DatosCategoria): Promise<void> {
     this.creadas.push(datos);
-    this.categorias = [...this.categorias, { id: `cat-${this.categorias.length + 1}`, ...datos, creadoEn: FECHA }];
+    this.categorias = [...this.categorias, { id: `cat-${this.categorias.length + 1}`, ...datos, categoriaPadreId: datos.categoriaPadreId || null, descripcion: datos.descripcion || null, creadoEn: FECHA }];
   }
 
   async actualizar(id: string, datos: DatosCategoria): Promise<void> {
-    this.categorias = this.categorias.map((c) => (c.id === id ? { ...c, ...datos } : c));
+    this.categorias = this.categorias.map((c) => (c.id === id ? { ...c, ...datos, categoriaPadreId: datos.categoriaPadreId || null } : c));
   }
 }
 

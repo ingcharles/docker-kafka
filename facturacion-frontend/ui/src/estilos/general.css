@@ -101,6 +101,11 @@ label.invalido input:focus-visible, label.invalido select:focus-visible, label.i
 .formulario.formulario-rejilla.columnas-1 { --columnas-defecto: 12; }
 .formulario.formulario-rejilla.columnas-3 { --columnas-defecto: 4; }
 .formulario.formulario-rejilla.columnas-4 { --columnas-defecto: 3; }
+/* Cada campo reserva siempre una línea para su mensaje de error: al aparecer "Este campo es obligatorio." solo se rellena ese espacio y los campos de la
+   fila no cambian de altura ni de nivel. La tercera fila del campo (etiqueta, control, mensaje) mide al menos `--alto-mensaje`. */
+.formulario.formulario-rejilla { --alto-mensaje: 1.25rem; }
+.formulario.formulario-rejilla > :is(ui-campo-texto, ui-selector, ui-area-texto, ui-campo-archivo) > label,
+.formulario.formulario-rejilla > ui-campo-contrasena > .campo-contrasena { grid-template-rows: auto auto minmax(var(--alto-mensaje), auto); }
 /* Los ui-* son display: contents: el elemento de la rejilla es su hijo (label, .campo-contrasena, button), no el propio ui-*. */
 .formulario.formulario-rejilla > :not(ui-boton, ui-campo-texto, ui-area-texto, ui-campo-archivo, ui-campo-contrasena, ui-selector),
 .formulario.formulario-rejilla > :is(ui-boton, ui-campo-texto, ui-area-texto, ui-campo-archivo, ui-campo-contrasena, ui-selector) > * { grid-column: span var(--columnas, var(--columnas-defecto)); }

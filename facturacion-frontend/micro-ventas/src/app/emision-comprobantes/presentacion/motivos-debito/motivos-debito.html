@@ -1,0 +1,12 @@
+<fieldset id="sec-debito-motivos" class="seccion-factura">
+  <legend>Motivos del cobro</legend>
+  @for (motivo of fachada.motivos(); track motivo.clave; let indice = $index) {
+    <micro-emision-comprobantes-motivo-debito [motivo]="motivo" [numero]="indice + 1" />
+  } @empty {
+    <p class="nota">Agrega cada cobro (intereses, mora, gastos) con su valor.</p>
+  }
+  <ui-boton identificador="debito-agregar-motivo" etiqueta="Agregar un motivo de cobro" variante="secundario" (pulsado)="fachada.agregarMotivo()">Agregar motivo</ui-boton>
+  <div class="formulario formulario-rejilla">
+    <ui-selector identificador="debito-iva" columnas="4" etiqueta="IVA sobre el total de los motivos" [opciones]="opcionesIva()" marcador="Elige…" [formControl]="iva" />
+  </div>
+</fieldset>

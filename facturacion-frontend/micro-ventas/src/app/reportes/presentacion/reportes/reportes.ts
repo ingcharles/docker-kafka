@@ -6,10 +6,10 @@ import { FachadaReportes } from '../../aplicacion/fachada-reportes/fachada-repor
 import type { FilaReporte } from '../../aplicacion/tipos/fila-reporte';
 import { formatearCelda } from '../../dominio/reporte/formato-celda';
 import { AGRUPACIONES } from '../../dominio/reporte/reporte';
+import { TEXTO_TODOS, describirEstablecimiento, describirPuntoEmision } from '../../dominio/sede/sede';
 import type { Agrupacion } from '../../dominio/reporte/tipos/agrupacion';
 
 const ETIQUETAS_AGRUPACION: Readonly<Record<Agrupacion, string>> = { DIA: 'Por día', MES: 'Por mes' };
-const TEXTO_SEDE_TODAS = 'Todos';
 
 // Pantalla única de reportes: elegir uno, indicar sus filtros y ver la tabla (paginada y exportable por el componente común).
 @Component({
@@ -20,10 +20,16 @@ const TEXTO_SEDE_TODAS = 'Todos';
 export class Reportes implements OnInit {
   protected readonly fachada = inject(FachadaReportes);
 
-  protected readonly textoSedeTodas = TEXTO_SEDE_TODAS;
+  protected readonly textoTodos = TEXTO_TODOS;
   protected readonly opcionesReporte: readonly OpcionSelector[] = this.fachada.reportes.map((reporte) => ({ valor: reporte.id, texto: reporte.etiqueta }));
   protected readonly opcionesAgrupacion: readonly OpcionSelector[] = AGRUPACIONES.map((agrupacion) => ({ valor: agrupacion, texto: ETIQUETAS_AGRUPACION[agrupacion] }));
   protected readonly opcionesTipo = this.fachada.tiposComprobante.opciones;
+  protected readonly opcionesEstablecimiento = computed<readonly OpcionSelector[]>(() =>
+    this.fachada.establecimientos().map((establecimiento) => ({ valor: establecimiento.codigo, texto: describirEstablecimiento(establecimiento) })),
+  );
+  protected readonly opcionesPunto = computed<readonly OpcionSelector[]>(() =>
+    this.fachada.puntos().map((punto) => ({ valor: punto.codigo, texto: describirPuntoEmision(punto) })),
+  );
 
   protected readonly reporte = new FormControl(this.fachada.definicion().id, { nonNullable: true });
   protected readonly filtros = new FormGroup({
@@ -41,10 +47,16 @@ export class Reportes implements OnInit {
 
   constructor() {
     this.reporte.valueChanges.pipe(takeUntilDestroyed()).subscribe((id) => this.fachada.elegir(id));
+    // Al cambiar de establecimiento se cargan sus puntos y se limpia el punto elegido antes.
+    this.filtros.controls.establecimiento.valueChanges.pipe(takeUntilDestroyed()).subscribe((codigo) => {
+      this.filtros.controls.puntoEmision.setValue('');
+      void this.fachada.elegirEstablecimiento(codigo);
+    });
   }
 
   ngOnInit(): void {
     void this.fachada.tiposComprobante.cargar();
+    void this.fachada.cargarSedes();
     this.fachada.mostrarMigas(null);
   }
 

@@ -1,6 +1,9 @@
 @if (fachada.errorFiltros(); as error) {
   <p class="alerta" role="alert">{{ error }}</p>
 }
+@if (fachada.errorSedes(); as error) {
+  <p class="alerta" role="alert">{{ error }}</p>
+}
 
 <form class="formulario formulario-rejilla columnas-4" id="frm-reportes-filtros" aria-label="Filtros del reporte" [formGroup]="filtros" (submit)="$event.preventDefault(); consultar()">
   <ui-selector identificador="reportes-reporte" columnas="6" etiqueta="Reporte" [opciones]="opcionesReporte" [formControl]="reporte" />
@@ -17,8 +20,8 @@
     <ui-selector identificador="reportes-tipo" etiqueta="Tipo de comprobante" [opciones]="opcionesTipo()" formControlName="tipo" />
   }
   @if (fachada.definicion().usaSede) {
-    <ui-campo-texto identificador="reportes-establecimiento" etiqueta="Establecimiento (opcional, 3 dígitos)" formControlName="establecimiento" />
-    <ui-campo-texto identificador="reportes-punto-emision" etiqueta="Punto de emisión (opcional, 3 dígitos)" formControlName="puntoEmision" />
+    <ui-selector identificador="reportes-establecimiento" etiqueta="Establecimiento" [opciones]="opcionesEstablecimiento()" [marcador]="textoTodos" formControlName="establecimiento" />
+    <ui-selector identificador="reportes-punto-emision" etiqueta="Punto de emisión" [opciones]="opcionesPunto()" [marcador]="textoTodos" formControlName="puntoEmision" />
   }
   <div class="acciones">
     <ui-boton identificador="reportes-consultar" etiqueta="Consultar el reporte" tipo="submit" [deshabilitado]="fachada.listado.cargando()">Consultar</ui-boton>

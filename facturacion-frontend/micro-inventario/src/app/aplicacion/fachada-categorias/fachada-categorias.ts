@@ -1,4 +1,5 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { obtenerMensajeDeError, recorrerPaginas } from '@facturacion-frontend/comun';
 import { FachadaListadoPaginado } from '@facturacion-frontend/ui';
 import { validarCategoria } from '../../dominio/categoria/categoria';
 import type { Categoria } from '../../dominio/categoria/interfaces/categoria';
@@ -24,9 +25,13 @@ export class FachadaCategorias extends EstadoAcciones {
     { orden: ORDEN },
   );
 
+  /** Todas las categorías de la empresa (no solo la página): dan el nombre del padre y las opciones del formulario. */
+  readonly todas = signal<readonly Categoria[]>([]);
+  readonly porId = computed(() => new Map(this.todas().map((categoria) => [categoria.id, categoria])));
+
   /** Los errores del listado los guarda y los muestra la tabla (categorias.error). */
-  cargar(): Promise<void> {
-    return this.categorias.cargar(0);
+  async cargar(): Promise<void> {
+    await Promise.all([this.categorias.cargar(0), this.cargarTodas()]);
   }
 
   filtrar(filtros: FiltrosCategorias): Promise<void> {
@@ -40,7 +45,7 @@ export class FachadaCategorias extends EstadoAcciones {
     }
     return this.ejecutar(AVISO_CATEGORIA_CREADA, async () => {
       await this.escritura.crear(datos);
-      await this.categorias.cargar(0);
+      await Promise.all([this.categorias.cargar(0), this.cargarTodas()]);
     });
   }
 
@@ -51,7 +56,15 @@ export class FachadaCategorias extends EstadoAcciones {
     }
     return this.ejecutar(AVISO_CATEGORIA_CAMBIADA, async () => {
       await this.escritura.actualizar(id, datos);
-      await this.categorias.cargar(this.categorias.pagina()?.page);
+      await Promise.all([this.categorias.cargar(this.categorias.pagina()?.page), this.cargarTodas()]);
     });
+  }
+
+  private async cargarTodas(): Promise<void> {
+    try {
+      this.todas.set(await recorrerPaginas((consulta) => this.lectura.listar(consulta, {})));
+    } catch (error) {
+      this.fallar([obtenerMensajeDeError(error)]);
+    }
   }
 }
