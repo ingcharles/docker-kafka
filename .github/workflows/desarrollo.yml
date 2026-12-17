@@ -12,6 +12,7 @@ on:
     paths:
       - "facturacion-electronica-ec/**"
       - "kafka/topic-init/**"
+      - "facturacion-frontend/**"
       - ".github/workflows/facturacion-flujo.yml"
       - ".github/workflows/desarrollo.yml"
   pull_request:
@@ -19,6 +20,7 @@ on:
     paths:
       - "facturacion-electronica-ec/**"
       - "kafka/topic-init/**"
+      - "facturacion-frontend/**"
       - ".github/workflows/facturacion-flujo.yml"
       - ".github/workflows/desarrollo.yml"
   workflow_dispatch:

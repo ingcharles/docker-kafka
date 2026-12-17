@@ -1,7 +1,9 @@
 # Flujo común de cada ambiente (lo invocan desarrollo.yml, pruebas.yml y produccion.yml; no se ejecuta solo).
 #
 #   pruebas ...... mvn test de los 8 módulos.
-#   imagenes ..... docker build + push a Harbor de los 7 servicios y del job de tópicos (en paralelo); cada imagen queda con su digest.
+#   pruebas-frontend  lint, pruebas y build de comun, ui, el shell y los 4 micros (npm).
+#   imagenes ..... docker build + push a Harbor de los 7 servicios, el job de tópicos y las 5 imágenes del frontend (en paralelo); cada imagen
+#                  queda con su digest.
 #   promover ..... escribe los digests en overlays/<ambiente>/kustomization.yaml de la rama <ambiente> del REPOSITORIO DE DESPLIEGUE.
 #                  ArgoCD ve ese commit y sincroniza. Este job usa el "environment" de GitHub del mismo nombre: en produccion exige
 #                  revisores, así que espera una aprobación antes de tocar el repositorio de despliegue.
@@ -33,6 +35,7 @@ permissions:
 env:
   RAIZ: facturacion-electronica-ec
   KUSTOMIZE_VERSION: v5.4.3
+  RAIZ_FRONTEND: facturacion-frontend
 
 jobs:
   pruebas:
@@ -56,9 +59,33 @@ jobs:
           path: ${{ env.RAIZ }}/**/target/surefire-reports/
           retention-days: 7
 
+  pruebas-frontend:
+    name: Pruebas del frontend (lint, test, build)
+    runs-on: ${{ vars.RUNNER_ETIQUETA || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: |
+            ${{ env.RAIZ_FRONTEND }}/*/package-lock.json
+      - name: Instalar dependencias (npm ci en comun, ui, shell y micros)
+        working-directory: ${{ env.RAIZ_FRONTEND }}
+        run: npm run install:all
+      - name: Lint
+        working-directory: ${{ env.RAIZ_FRONTEND }}
+        run: npm run lint
+      - name: Pruebas
+        working-directory: ${{ env.RAIZ_FRONTEND }}
+        run: npm test
+      - name: Build
+        working-directory: ${{ env.RAIZ_FRONTEND }}
+        run: npm run build
+
   imagenes:
     name: Imagen ${{ matrix.imagen }}
-    needs: pruebas
+    needs: [pruebas, pruebas-frontend]
     if: ${{ inputs.publicar }}
     runs-on: ${{ vars.RUNNER_ETIQUETA || 'ubuntu-latest' }}
     strategy:
@@ -73,6 +100,11 @@ jobs:
           - { imagen: facturacion-orchestrator-service, contexto: facturacion-electronica-ec, dockerfile: facturacion-electronica-ec/facturacion-orchestrator-service/Dockerfile }
           - { imagen: identidad-service, contexto: facturacion-electronica-ec, dockerfile: facturacion-electronica-ec/identidad-service/Dockerfile }
           - { imagen: topic-init, contexto: kafka/topic-init, dockerfile: kafka/topic-init/Dockerfile }
+          - { imagen: shell-facturacion, contexto: facturacion-frontend, dockerfile: facturacion-frontend/shell-facturacion/Dockerfile }
+          - { imagen: micro-administracion, contexto: facturacion-frontend, dockerfile: facturacion-frontend/micro-administracion/Dockerfile }
+          - { imagen: micro-inventario, contexto: facturacion-frontend, dockerfile: facturacion-frontend/micro-inventario/Dockerfile }
+          - { imagen: micro-ventas, contexto: facturacion-frontend, dockerfile: facturacion-frontend/micro-ventas/Dockerfile }
+          - { imagen: micro-super-administracion, contexto: facturacion-frontend, dockerfile: facturacion-frontend/micro-super-administracion/Dockerfile }
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3

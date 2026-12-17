@@ -54,6 +54,27 @@ pruebas:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - !reference [.solo_rama_de_ambiente, rules]
 
+# Frontend: instala (npm ci) y corre lint, pruebas y build de comun, ui, el shell y los 4 micros.
+pruebas-frontend:
+  stage: validar
+  image: node:24-alpine
+  needs: []
+  cache:
+    key: npm-frontend
+    paths:
+      - .npm
+  variables:
+    npm_config_cache: $CI_PROJECT_DIR/.npm
+  script:
+    - cd facturacion-frontend
+    - npm run install:all
+    - npm run lint
+    - npm test
+    - npm run build
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - !reference [.solo_rama_de_ambiente, rules]
+
 # El monitoreo de Kubernetes se genera desde observabilidad/ de este repositorio: falla si el repositorio de despliegue quedó atrás.
 # No bloquea las imágenes (imagenes solo depende de pruebas): avisa en rojo que falta generar y commitear en el repositorio de despliegue.
 monitoreo:
@@ -76,7 +97,7 @@ imagenes:
   image: docker:27
   services:
     - docker:27-dind
-  needs: [pruebas]
+  needs: [pruebas, pruebas-frontend]
   script:
     - echo "$HARBOR_CLAVE" | docker login "$HARBOR_URL" -u "$HARBOR_USUARIO" --password-stdin
     - IMG="$HARBOR_URL/$HARBOR_PROYECTO/$NOMBRE"
@@ -117,6 +138,21 @@ imagenes:
       - NOMBRE: topic-init
         DOCKERFILE: kafka/topic-init/Dockerfile
         CONTEXTO: kafka/topic-init
+      - NOMBRE: shell-facturacion
+        DOCKERFILE: facturacion-frontend/shell-facturacion/Dockerfile
+        CONTEXTO: facturacion-frontend
+      - NOMBRE: micro-administracion
+        DOCKERFILE: facturacion-frontend/micro-administracion/Dockerfile
+        CONTEXTO: facturacion-frontend
+      - NOMBRE: micro-inventario
+        DOCKERFILE: facturacion-frontend/micro-inventario/Dockerfile
+        CONTEXTO: facturacion-frontend
+      - NOMBRE: micro-ventas
+        DOCKERFILE: facturacion-frontend/micro-ventas/Dockerfile
+        CONTEXTO: facturacion-frontend
+      - NOMBRE: micro-super-administracion
+        DOCKERFILE: facturacion-frontend/micro-super-administracion/Dockerfile
+        CONTEXTO: facturacion-frontend
 
 # Escribe los digests en la rama del ambiente del repositorio de despliegue (el nombre de la rama de ambiente es el del ambiente).
 .promover:
