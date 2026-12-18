@@ -15,11 +15,16 @@ describe('validarRuc', () => {
 
 describe('validarNuevoMiembro', () => {
   it('deberia aceptar un correo y un rol de empresa', () => {
-    expect(validarNuevoMiembro({ email: 'ana@example.com', rol: 'OPERADOR' })).toEqual([]);
+    expect(validarNuevoMiembro({ email: 'ana@example.com', rol: 'OPERADOR', alcance: { establecimiento: '', puntoEmision: '' } })).toEqual([]);
+    expect(validarNuevoMiembro({ email: 'ana@example.com', rol: 'OPERADOR', alcance: { establecimiento: '001', puntoEmision: '002' } })).toEqual([]);
   });
 
   it('deberia rechazar un correo sin arroba y un rol que no se puede dar', () => {
-    expect(validarNuevoMiembro({ email: 'ana', rol: 'USUARIO' })).toEqual([ERROR_CORREO, ERROR_ROL]);
+    expect(validarNuevoMiembro({ email: 'ana', rol: 'USUARIO', alcance: { establecimiento: '', puntoEmision: '' } })).toEqual([ERROR_CORREO, ERROR_ROL]);
+  });
+
+  it('deberia rechazar un punto de emisión sin su establecimiento', () => {
+    expect(validarNuevoMiembro({ email: 'ana@example.com', rol: 'OPERADOR', alcance: { establecimiento: '', puntoEmision: '001' } })).toEqual([ERROR_ALCANCE_PUNTO_SIN_ESTABLECIMIENTO]);
   });
 });
 

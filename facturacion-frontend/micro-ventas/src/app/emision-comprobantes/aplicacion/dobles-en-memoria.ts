@@ -5,6 +5,7 @@ import type { Establecimiento } from '../dominio/emisor/interfaces/establecimien
 import type { PuntoEmision } from '../dominio/emisor/interfaces/punto-emision';
 import type { ComprobanteEmitido } from '../dominio/emitido/interfaces/comprobante-emitido';
 import type { OpcionCatalogo } from '../dominio/emitido/interfaces/opcion-catalogo';
+import type { CodigoRetencion } from '../dominio/retencion/interfaces/codigo-retencion';
 import type { ItemVendible } from '../dominio/linea/interfaces/item-vendible';
 import type { TarifaImpuesto } from '../dominio/tarifa/interfaces/tarifa-impuesto';
 import type { BusquedaClientes } from './interfaces/busqueda-clientes';
@@ -62,6 +63,11 @@ export class EmisorEnMemoria implements LecturaEmisor {
   }
 }
 
+export const CODIGOS_RETENCION: readonly CodigoRetencion[] = [
+  { impuestoCodigo: '2', codigo: '9', descripcion: 'Retención IVA 10%', porcentaje: 10 },
+  { impuestoCodigo: '2', codigo: '1', descripcion: 'Retención IVA 30%', porcentaje: 30 },
+];
+
 export class CatalogosEnMemoria implements CatalogosSri {
   async listarTarifas(): Promise<readonly TarifaImpuesto[]> {
     return TARIFAS;
@@ -71,6 +77,18 @@ export class CatalogosEnMemoria implements CatalogosSri {
   }
   async listarTiposIdentificacion(): Promise<readonly OpcionCatalogo[]> {
     return [{ codigo: '05', descripcion: 'CEDULA' }, { codigo: '07', descripcion: 'CONSUMIDOR FINAL' }];
+  }
+  async listarImpuestosRetencion(): Promise<readonly OpcionCatalogo[]> {
+    return [{ codigo: '1', descripcion: 'RENTA' }, { codigo: '2', descripcion: 'IVA' }];
+  }
+  async listarCodigosRetencion(): Promise<readonly CodigoRetencion[]> {
+    return CODIGOS_RETENCION;
+  }
+  async listarSustentos(): Promise<readonly OpcionCatalogo[]> {
+    return [{ codigo: '01', descripcion: 'Crédito tributario para declaración de IVA' }];
+  }
+  async listarTiposComprobante(): Promise<readonly OpcionCatalogo[]> {
+    return [{ codigo: '01', descripcion: 'Factura' }, { codigo: '03', descripcion: 'Liquidación de compra' }];
   }
 }
 

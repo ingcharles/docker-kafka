@@ -1,0 +1,48 @@
+@if (fachada.errorCarga(); as error) {
+  <p class="alerta" role="alert">{{ error }}</p>
+}
+
+@if (fachada.emitido(); as emitido) {
+  <section id="sec-retencion-emitida" aria-label="Retención emitida">
+    <p class="exito" role="status">{{ fachada.aviso() }}</p>
+    <p>Retención <strong>{{ emitido.numero }}</strong> por <strong>{{ dinero(emitido.importeTotal) }}</strong> · estado {{ emitido.estado }}.</p>
+    <div class="acciones">
+      <ui-boton identificador="retencion-ver-consulta" etiqueta="Ver la retención en la consulta de comprobantes" (pulsado)="fachada.verEnConsulta()">Ver en la consulta</ui-boton>
+      <ui-boton identificador="retencion-nueva" etiqueta="Empezar otra retención" variante="secundario" (pulsado)="fachada.nuevoComprobante()">Nueva retención</ui-boton>
+    </div>
+  </section>
+} @else if (fachada.empresa(); as empresa) {
+  @if (!fachada.puedeEscribir()) {
+    <p class="alerta" role="alert">Tu acceso a esta empresa no permite emitir comprobantes.</p>
+  }
+
+  <micro-emision-comprobantes-emisor [empresa]="empresa" />
+  <micro-emision-comprobantes-comprador-factura titulo="Sujeto retenido" [conConsumidorFinal]="false" />
+  <micro-emision-comprobantes-datos-retencion />
+
+  @for (documento of fachada.documentos(); track documento.clave; let indice = $index) {
+    <micro-emision-comprobantes-documento-retencion [documento]="documento" [numero]="indice + 1" />
+  } @empty {
+    <p class="nota">Agrega el documento de compra (factura, liquidación...) sobre el que se retiene.</p>
+  }
+  <ui-boton identificador="retencion-agregar-documento" etiqueta="Agregar un documento sustento" variante="secundario" (pulsado)="fachada.agregarDocumento()">Agregar documento</ui-boton>
+
+  <fieldset id="sec-retencion-adicionales" class="seccion-factura">
+    <legend>Información adicional (opcional)</legend>
+    @for (campo of fachada.adicionales(); track campo.clave; let indice = $index) {
+      <micro-emision-comprobantes-adicional-factura [campo]="campo" [numero]="indice + 1" />
+    }
+    <ui-boton identificador="retencion-agregar-adicional" etiqueta="Agregar información adicional" variante="secundario" (pulsado)="fachada.agregarAdicional()">Agregar dato</ui-boton>
+  </fieldset>
+
+  <dl id="sec-retencion-totales" class="totales-factura" aria-label="Total de la retención">
+    <dt class="total">Total retenido</dt><dd class="total">{{ dinero(fachada.totalRetenido()) }}</dd>
+  </dl>
+
+  @if (fachada.errorAccion(); as error) {
+    <p class="alerta" role="alert">{{ error }}</p>
+  }
+  <div class="acciones">
+    <ui-boton identificador="retencion-emitir" etiqueta="Emitir la retención" [deshabilitado]="fachada.ocupado() || !fachada.puedeEscribir()" (pulsado)="emitir()">Emitir retención</ui-boton>
+  </div>
+}

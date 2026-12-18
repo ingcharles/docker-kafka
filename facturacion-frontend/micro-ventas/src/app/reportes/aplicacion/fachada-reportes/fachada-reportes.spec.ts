@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ERROR_FECHAS } from '../../dominio/reporte/reporte';
 import { CatalogoTiposComprobanteEnMemoria, ReportesEnMemoria, SedesEnMemoria, ShellEnMemoria } from '../dobles-en-memoria';
 import { CATALOGO_TIPOS_COMPROBANTE, LECTURA_REPORTES, LECTURA_SEDES, SHELL } from '../puertos';
@@ -12,8 +12,8 @@ const MATRIZ = { id: 'e1', codigo: '001', direccion: 'Av. Amazonas' };
 const SUCURSAL = { id: 'e2', codigo: '002', direccion: 'Cumbayá' };
 const CAJA = { id: 'p1', codigo: '001', descripcion: 'Caja 1' };
 
-function crear() {
-  const lectura = new ReportesEnMemoria(FILAS);
+function crear(total: number | null = null) {
+  const lectura = new ReportesEnMemoria(FILAS, total);
   const shell = new ShellEnMemoria();
   const sedes = new SedesEnMemoria([MATRIZ, SUCURSAL], { e1: [CAJA] });
   TestBed.configureTestingModule({
@@ -69,6 +69,26 @@ describe('FachadaReportes', () => {
     expect(lectura.consultas[0]).toMatchObject({ reporte: 'ventas-netas', filtros: { agrupar: 'MES' }, consulta: { page: 0 } });
     expect(fachada.consultado()).toBe(true);
     expect(fachada.listado.items()).toEqual(FILAS);
+  });
+
+  it('deberia traer el valor total solo en el reporte que lo tiene', async () => {
+    const { fachada } = crear(1250.5);
+    fachada.elegir('valoracion');
+    expect(await fachada.consultar(fachada.listado.filtros())).toBe(true);
+    expect(fachada.total()).toBe(1250.5);
+    fachada.elegir('ventas-netas');
+    expect(fachada.total()).toBeNull();
+    await fachada.consultar({ ...fachada.listado.filtros(), desde: '2026-12-01', hasta: '2026-12-31' });
+    expect(fachada.total()).toBeNull();
+  });
+
+  it('deberia avisar si falla la lectura del total', async () => {
+    const { fachada, lectura } = crear(1);
+    vi.spyOn(lectura, 'obtenerTotal').mockRejectedValueOnce(new Error('sin servicio'));
+    fachada.elegir('valoracion');
+    expect(await fachada.consultar(fachada.listado.filtros())).toBe(false);
+    expect(fachada.errorFiltros()).toBeDefined();
+    expect(fachada.total()).toBeNull();
   });
 
   it('deberia rechazar los filtros invalidos sin llamar a la API', async () => {

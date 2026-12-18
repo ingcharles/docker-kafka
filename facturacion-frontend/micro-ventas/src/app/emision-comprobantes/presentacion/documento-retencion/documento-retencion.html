@@ -1,0 +1,30 @@
+<fieldset class="seccion-factura" [attr.aria-label]="'Documento sustento ' + numero()">
+  <legend>Documento sustento {{ numero() }}</legend>
+  <div class="formulario formulario-rejilla" [formGroup]="formulario">
+    <ui-selector [identificador]="prefijo() + '-sustento'" columnas="8" etiqueta="Sustento tributario" [opciones]="opcionesSustento()" marcador="Elige…" formControlName="codigoSustento" />
+    <ui-selector [identificador]="prefijo() + '-tipo'" columnas="4" etiqueta="Tipo de comprobante recibido" [opciones]="opcionesTipo()" marcador="Elige…" formControlName="tipoDocumento" />
+    <ui-campo-texto [identificador]="prefijo() + '-numero'" columnas="4" etiqueta="Número del documento" marcador="001-001-000000123" formControlName="numero" />
+    <ui-campo-texto [identificador]="prefijo() + '-fecha'" columnas="4" etiqueta="Fecha de emisión" tipo="date" formControlName="fecha" />
+    <ui-campo-texto [identificador]="prefijo() + '-subtotal'" columnas="2" etiqueta="Total sin impuestos" tipo="number" modoEntrada="decimal" formControlName="totalSinImpuestos" />
+    <ui-campo-texto [identificador]="prefijo() + '-total'" columnas="2" etiqueta="Importe total" tipo="number" modoEntrada="decimal" formControlName="importeTotal" />
+  </div>
+
+  <h3 class="subtitulo">Impuestos del documento</h3>
+  @for (impuesto of documento().impuestos; track impuesto.clave; let indice = $index) {
+    <micro-emision-comprobantes-impuesto-documento [documento]="documento().clave" [impuesto]="impuesto" [numero]="indice + 1" />
+  } @empty {
+    <p class="nota">Agrega el IVA (u otro impuesto) con el que se emitió el documento.</p>
+  }
+  <ui-boton [identificador]="prefijo() + '-agregar-impuesto'" etiqueta="Agregar un impuesto del documento" variante="secundario" (pulsado)="fachada.agregarImpuesto(documento().clave)">Agregar impuesto</ui-boton>
+
+  <h3 class="subtitulo">Retenciones</h3>
+  @for (linea of documento().retenciones; track linea.clave; let indice = $index) {
+    <micro-emision-comprobantes-linea-retencion [documento]="documento().clave" [linea]="linea" [numero]="indice + 1" />
+  } @empty {
+    <p class="nota">Agrega cada retención (renta, IVA o ISD) que se aplica a este documento.</p>
+  }
+  <div class="acciones">
+    <ui-boton [identificador]="prefijo() + '-agregar-retencion'" etiqueta="Agregar una retención" variante="secundario" (pulsado)="fachada.agregarRetencion(documento().clave)">Agregar retención</ui-boton>
+    <ui-boton [identificador]="prefijo() + '-quitar'" [etiqueta]="'Quitar el documento sustento ' + numero()" variante="secundario" (pulsado)="fachada.quitarDocumento(documento().clave)">Quitar documento</ui-boton>
+  </div>
+</fieldset>

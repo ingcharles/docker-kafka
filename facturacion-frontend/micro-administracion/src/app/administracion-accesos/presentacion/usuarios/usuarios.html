@@ -18,6 +18,9 @@
     <form class="formulario formulario-rejilla" id="frm-usuarios-alta" aria-label="Agregar un usuario" [formGroup]="nuevo" uiValidar (uiEnviar)="agregar()">
       <ui-campo-texto identificador="usuarios-alta-correo" columnas="8" etiqueta="Correo (el usuario ya debe tener cuenta)" tipo="email" formControlName="email" />
       <ui-selector identificador="usuarios-alta-rol" columnas="4" etiqueta="Rol" [opciones]="opcionesRol" formControlName="rol" />
+      <p class="nota ancho-completo">El alcance limita en qué establecimiento y punto de emisión puede emitir; sin elegir, puede en todos.</p>
+      <ui-selector identificador="usuarios-alta-establecimiento" columnas="6" etiqueta="Establecimiento" [marcador]="textoSinRestriccion" [opciones]="opcionesEstablecimiento()" formControlName="establecimiento" />
+      <ui-selector identificador="usuarios-alta-punto" columnas="6" etiqueta="Punto de emisión" [marcador]="textoTodosLosPuntos" [opciones]="opcionesPunto()" formControlName="puntoEmision" />
       <div class="acciones">
         <ui-boton identificador="usuarios-alta-guardar" etiqueta="Agregar el usuario" tipo="submit" [deshabilitado]="fachada.ocupado()">Agregar</ui-boton>
       </div>

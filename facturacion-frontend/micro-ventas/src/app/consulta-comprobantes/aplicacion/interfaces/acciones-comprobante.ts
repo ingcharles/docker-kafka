@@ -8,6 +8,8 @@ export interface AccionesComprobante {
   anular(id: string, datos: DatosAnulacion): Promise<void>;
   /** El orquestador vuelve a mandar el último paso de una saga detenida. */
   reintentar(id: string): Promise<void>;
+  /** Reenvía el correo de las notificaciones fallidas de la empresa, hasta `limite` por llamada: envía correos reales. Devuelve cuántos se mandaron a reenviar. */
+  reenviarCorreosFallidos(limite: number): Promise<number>;
   /** sri-conector vuelve a consultar la autorización de un envío que agotó sus intentos. */
   reabrirConsulta(id: string): Promise<void>;
 }

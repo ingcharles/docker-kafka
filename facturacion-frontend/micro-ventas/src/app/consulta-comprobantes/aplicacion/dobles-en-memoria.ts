@@ -42,6 +42,8 @@ export function crearComprobante(id: string, cambios: Partial<DetalleComprobante
 /** Simula comprobantes-service: filtra, corta por página y cambia el estado al anular (409 si no está autorizado). */
 export class ComprobantesEnMemoria implements LecturaComprobantes, DescargaComprobantes, AccionesComprobante {
   readonly llamadas: string[] = [];
+  /** Correos fallidos que el reenvío masivo dice haber mandado a reenviar. */
+  fallidos = 0;
   ultimosFiltros: FiltrosComprobantes = {};
   constructor(private comprobantes: DetalleComprobante[] = [crearComprobante('1'), crearComprobante('2', { estado: 'NO_AUTORIZADO' })]) {}
 
@@ -62,6 +64,11 @@ export class ComprobantesEnMemoria implements LecturaComprobantes, DescargaCompr
   async descargarRide(id: string): Promise<Archivo> {
     this.llamadas.push(`ride:${id}`);
     return { nombre: `${id}.pdf`, tipo: 'application/pdf', contenido: new Blob(['%PDF']) };
+  }
+
+  async reenviarCorreosFallidos(limite: number): Promise<number> {
+    this.llamadas.push(`correos-fallidos:${limite}`);
+    return this.fallidos;
   }
 
   async reenviarCorreo(id: string): Promise<void> {

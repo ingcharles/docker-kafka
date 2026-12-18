@@ -11,6 +11,7 @@
 .fila-editable { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: end; padding: 0.5rem 0; border-bottom: 1px solid var(--border); }
 .fila-editable > * { flex: 1 1 8rem; }
 .fila-editable > ui-boton, .fila-editable > .numero-fila { flex: 0 0 auto; }
+.subtitulo { font-size: 1rem; margin: 1rem 0 0.25rem; }
 .numero-fila { font-weight: 600; min-width: 1.5rem; align-self: center; }
 .subtotal-fila { flex: 0 0 7rem; text-align: right; font-variant-numeric: tabular-nums; align-self: center; }
 

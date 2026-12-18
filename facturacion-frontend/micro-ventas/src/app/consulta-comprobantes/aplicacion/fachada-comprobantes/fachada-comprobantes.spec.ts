@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { ErrorApi } from '@facturacion-frontend/comun';
 import { CatalogoTiposComprobanteEnMemoria, ComprobantesEnMemoria, ShellEnMemoria, crearComprobante } from '../dobles-en-memoria';
-import { CATALOGO_TIPOS_COMPROBANTE, DESCARGA_COMPROBANTES, LECTURA_COMPROBANTES, SHELL } from '../puertos';
-import { FachadaComprobantes } from './fachada-comprobantes';
+import { ACCIONES_COMPROBANTE, CATALOGO_TIPOS_COMPROBANTE, DESCARGA_COMPROBANTES, LECTURA_COMPROBANTES, SHELL } from '../puertos';
+import { AVISO_SIN_CORREOS_FALLIDOS, FachadaComprobantes, LIMITE_REENVIO_MASIVO, armarAvisoReenvioMasivo } from './fachada-comprobantes';
 
 function crear() {
   const comprobantes = new ComprobantesEnMemoria();
@@ -12,6 +12,7 @@ function crear() {
       FachadaComprobantes,
       { provide: LECTURA_COMPROBANTES, useValue: comprobantes },
       { provide: DESCARGA_COMPROBANTES, useValue: comprobantes },
+      { provide: ACCIONES_COMPROBANTE, useValue: comprobantes },
       { provide: SHELL, useValue: shell },
       { provide: CATALOGO_TIPOS_COMPROBANTE, useValue: new CatalogoTiposComprobanteEnMemoria([{ valor: 'FACTURA', texto: 'Factura' }]) },
     ],
@@ -33,6 +34,17 @@ describe('FachadaComprobantes', () => {
     await fachada.filtrar({ estado: 'NO_AUTORIZADO', desde: '2026-12-01' });
     expect(comprobantes.ultimosFiltros).toEqual({ estado: 'NO_AUTORIZADO', desde: '2026-12-01' });
     expect(fachada.comprobantes.items().map((c) => c.id)).toEqual(['2']);
+  });
+
+  it('deberia reenviar en masa los correos fallidos y decir cuántos se mandaron', async () => {
+    const { fachada, comprobantes } = crear();
+    comprobantes.fallidos = 3;
+    expect(await fachada.reenviarCorreosFallidos()).toBe(true);
+    expect(comprobantes.llamadas).toContain(`correos-fallidos:${LIMITE_REENVIO_MASIVO}`);
+    expect(fachada.aviso()).toBe(armarAvisoReenvioMasivo(3));
+    comprobantes.fallidos = 0;
+    await fachada.reenviarCorreosFallidos();
+    expect(fachada.aviso()).toBe(AVISO_SIN_CORREOS_FALLIDOS);
   });
 
   it('deberia abrir el detalle dentro del micro', () => {

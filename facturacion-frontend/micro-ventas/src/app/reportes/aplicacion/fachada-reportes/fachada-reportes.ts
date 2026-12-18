@@ -32,6 +32,8 @@ export class FachadaReportes {
   readonly consultado = signal(false);
   /** Lo que la pantalla rechaza antes de llamar a la API (fechas, códigos); los errores de la API los muestra la tabla. */
   readonly errorFiltros = signal<string | undefined>(undefined);
+  /** Total que acompaña al reporte (valor del inventario); null si el reporte elegido no tiene. */
+  readonly total = signal<number | null>(null);
 
   readonly listado = new FachadaListadoPaginado<FilaReporte, FiltrosReporte>(
     (consulta, filtros) => this.lectura.listar(this.definicion(), filtros, consulta),
@@ -69,6 +71,7 @@ export class FachadaReportes {
     }
     this.definicion.set(definicion);
     this.consultado.set(false);
+    this.total.set(null);
     this.errorFiltros.set(undefined);
   }
 
@@ -80,7 +83,21 @@ export class FachadaReportes {
     }
     this.consultado.set(true);
     await this.listado.aplicarFiltros(filtros);
-    return this.listado.error() === undefined;
+    if (this.listado.error() !== undefined) {
+      return false;
+    }
+    return this.leerTotal(filtros);
+  }
+
+  private async leerTotal(filtros: FiltrosReporte): Promise<boolean> {
+    try {
+      this.total.set(await this.lectura.obtenerTotal(this.definicion(), filtros));
+      return true;
+    } catch (error) {
+      this.total.set(null);
+      this.errorFiltros.set(obtenerMensajeDeError(error));
+      return false;
+    }
   }
 
   mostrarMigas(etiqueta: string | null): void {

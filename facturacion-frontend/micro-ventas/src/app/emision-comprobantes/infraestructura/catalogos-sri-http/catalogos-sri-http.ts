@@ -4,14 +4,20 @@ import { armarParametros, recorrerPaginas, type Pagina } from '@facturacion-fron
 import { firstValueFrom } from 'rxjs';
 import type { CatalogosSri } from '../../aplicacion/interfaces/catalogos-sri';
 import type { OpcionCatalogo } from '../../dominio/emitido/interfaces/opcion-catalogo';
+import type { CodigoRetencion } from '../../dominio/retencion/interfaces/codigo-retencion';
 import type { TarifaImpuesto } from '../../dominio/tarifa/interfaces/tarifa-impuesto';
 import { obtenerConfiguracion } from '../configuracion/configuracion';
 import type { FilaTarifa } from './interfaces/fila-tarifa';
 import type { FilaCodigo } from './interfaces/fila-codigo';
+import type { FilaRetencion } from './interfaces/fila-retencion';
 
 const CATALOGO_TARIFAS = 'tarifa_impuesto';
 const CATALOGO_FORMAS_PAGO = 'forma_pago';
 const CATALOGO_TIPOS_IDENTIFICACION = 'tipo_identificacion';
+const CATALOGO_IMPUESTOS_RETENCION = 'impuesto_retencion';
+const CATALOGO_RETENCIONES = 'retencion';
+const CATALOGO_SUSTENTOS = 'sustento_tributario';
+const CATALOGO_TIPOS_COMPROBANTE = 'tipo_comprobante';
 
 // Adaptador HTTP de los catálogos del SRI (comprobantes-service): solo las filas activas y vigentes hoy.
 @Injectable()
@@ -35,6 +41,28 @@ export class CatalogosSriHttp implements CatalogosSri {
 
   async listarTiposIdentificacion(): Promise<readonly OpcionCatalogo[]> {
     return this.listarCodigos(CATALOGO_TIPOS_IDENTIFICACION);
+  }
+
+  async listarImpuestosRetencion(): Promise<readonly OpcionCatalogo[]> {
+    return this.listarCodigos(CATALOGO_IMPUESTOS_RETENCION);
+  }
+
+  async listarCodigosRetencion(): Promise<readonly CodigoRetencion[]> {
+    const filas = await this.listarVigentes<FilaRetencion>(CATALOGO_RETENCIONES);
+    return filas.map((fila) => ({
+      impuestoCodigo: fila.impuesto_codigo,
+      codigo: fila.codigo,
+      descripcion: fila.descripcion,
+      porcentaje: Number(fila.porcentaje),
+    }));
+  }
+
+  async listarSustentos(): Promise<readonly OpcionCatalogo[]> {
+    return this.listarCodigos(CATALOGO_SUSTENTOS);
+  }
+
+  async listarTiposComprobante(): Promise<readonly OpcionCatalogo[]> {
+    return this.listarCodigos(CATALOGO_TIPOS_COMPROBANTE);
   }
 
   private async listarCodigos(catalogo: string): Promise<readonly OpcionCatalogo[]> {

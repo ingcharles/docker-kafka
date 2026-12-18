@@ -41,6 +41,8 @@ export class Usuarios implements OnInit {
   protected readonly nuevo = new FormGroup({
     email: new FormControl('', { nonNullable: true, validators: [obligatorio, Validators.email] }),
     rol: new FormControl<string>('OPERADOR', { nonNullable: true, validators: [obligatorio] }),
+    establecimiento: new FormControl('', { nonNullable: true }),
+    puntoEmision: new FormControl('', { nonNullable: true }),
   });
   protected readonly cambioAcceso = new FormGroup({
     rol: new FormControl<string>('OPERADOR', { nonNullable: true, validators: [obligatorio] }),
@@ -72,6 +74,11 @@ export class Usuarios implements OnInit {
   protected readonly accionesExcepciones = signal<readonly AccionTabla<Excepcion>[]>([]);
 
   constructor() {
+    // Igual que al cambiar el rol: al elegir otro establecimiento se cargan sus puntos y se limpia el punto anterior.
+    this.nuevo.controls.establecimiento.valueChanges.pipe(takeUntilDestroyed()).subscribe((codigo) => {
+      this.nuevo.controls.puntoEmision.setValue('');
+      void this.fachada.cargarPuntos(codigo);
+    });
     // Al cambiar de establecimiento, el punto de emisión anterior deja de valer y se cargan los del nuevo.
     this.cambioAcceso.controls.establecimiento.valueChanges.pipe(takeUntilDestroyed()).subscribe((codigo) => {
       this.cambioAcceso.controls.puntoEmision.setValue('');
@@ -105,10 +112,14 @@ export class Usuarios implements OnInit {
 
   protected alternarAlta(): void {
     this.mostrandoAlta.update((valor) => !valor);
+    if (this.mostrandoAlta()) {
+      void this.fachada.cargarEstablecimientos();
+    }
   }
 
   protected async agregar(): Promise<void> {
-    if (await this.fachada.agregarMiembro(this.nuevo.getRawValue())) {
+    const { email, rol, establecimiento, puntoEmision } = this.nuevo.getRawValue();
+    if (await this.fachada.agregarMiembro({ email, rol, alcance: { establecimiento, puntoEmision } })) {
       this.nuevo.reset({ rol: 'OPERADOR' });
       this.mostrandoAlta.set(false);
     }

@@ -24,7 +24,10 @@ function cortar<T>(todas: readonly T[], consulta: ConsultaPagina): Pagina<T> {
 
 export class ReportesEnMemoria implements LecturaReportes {
   readonly consultas: { reporte: string; filtros: FiltrosReporte; consulta: ConsultaPagina }[] = [];
-  constructor(private readonly filas: readonly FilaReporte[] = []) {}
+  constructor(private readonly filas: readonly FilaReporte[] = [], private readonly total: number | null = null) {}
+  async obtenerTotal(definicion: DefinicionReporte): Promise<number | null> {
+    return definicion.etiquetaTotal === undefined ? null : this.total;
+  }
   async listar(definicion: DefinicionReporte, filtros: FiltrosReporte, consulta: ConsultaPagina): Promise<Pagina<FilaReporte>> {
     this.consultas.push({ reporte: definicion.id, filtros, consulta });
     return cortar(this.filas, consulta);

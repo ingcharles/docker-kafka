@@ -82,7 +82,7 @@ export class FachadaUsuarios extends EstadoAcciones {
       return this.fallar(errores);
     }
     return this.ejecutar(AVISO_MIEMBRO_AGREGADO, async () => {
-      await this.repositorioMiembros.agregar(this.ruc(), { email: datos.email.trim(), rol: datos.rol });
+      await this.repositorioMiembros.agregar(this.ruc(), { email: datos.email.trim(), rol: datos.rol, alcance: datos.alcance });
       await this.miembros.cargar();
     });
   }

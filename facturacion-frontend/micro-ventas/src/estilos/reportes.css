@@ -2,3 +2,8 @@
    Lo común (botones, avisos, formularios, tabla paginada) viene de la librería ui, que npm run sincronizar-ui copia
    a src/app/compartido/ui; las reglas propias de este micro van debajo. */
 @import '../app/compartido/ui/estilos/general.css';
+
+/* Total que acompaña a un reporte (valor del inventario) */
+.total-reporte { display: grid; grid-template-columns: max-content minmax(0, 10rem); gap: 0.25rem 1rem; justify-content: end; margin: 1rem 0; }
+.total-reporte dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.total-reporte .total { font-weight: 700; font-size: 1.1rem; }

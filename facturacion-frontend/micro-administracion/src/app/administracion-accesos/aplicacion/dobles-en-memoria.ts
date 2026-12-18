@@ -45,7 +45,10 @@ export class RepositorioMiembrosEnMemoria implements RepositorioMiembros {
   }
   async agregar(_ruc: string, datos: NuevoMiembro): Promise<void> {
     this.agregados.push(datos);
-    this.miembros.push({ usuarioId: `u-${this.miembros.length + 1}`, email: datos.email, nombres: '', apellidos: '', rol: datos.rol });
+    this.miembros.push({
+      usuarioId: `u-${this.miembros.length + 1}`, email: datos.email, nombres: '', apellidos: '', rol: datos.rol,
+      establecimiento: datos.alcance.establecimiento || null, puntoEmision: datos.alcance.puntoEmision || null,
+    });
   }
   async cambiarAcceso(_ruc: string, usuarioId: string, rol: string, alcance: AlcanceMiembro): Promise<void> {
     this.cambios.push({ usuarioId, rol, alcance });

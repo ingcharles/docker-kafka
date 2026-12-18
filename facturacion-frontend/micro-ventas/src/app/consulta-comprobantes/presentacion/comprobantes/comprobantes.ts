@@ -2,9 +2,9 @@ import { Component, type OnInit, computed, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { formatearDinero, formatearFechaHora } from '@facturacion-frontend/comun';
 import {
-  Boton, CampoTexto, Selector, TablaPaginada, descargarArchivo, type AccionTabla, type ColumnaTabla, type OpcionSelector,
+  Boton, CampoTexto, Selector, ServicioConfirmacion, TablaPaginada, descargarArchivo, type AccionTabla, type ColumnaTabla, type OpcionSelector,
 } from '@facturacion-frontend/ui';
-import { FachadaComprobantes } from '../../aplicacion/fachada-comprobantes/fachada-comprobantes';
+import { FachadaComprobantes, LIMITE_REENVIO_MASIVO } from '../../aplicacion/fachada-comprobantes/fachada-comprobantes';
 import type { Archivo } from '../../aplicacion/interfaces/archivo';
 import { ESTADOS_COMPROBANTE, armarNumero, obtenerNombreEstado, tieneRide } from '../../dominio/comprobante/comprobante';
 import type { EstadoComprobante } from '../../dominio/comprobante/tipos/estado-comprobante';
@@ -21,6 +21,7 @@ const TODOS = '';
 })
 export class Comprobantes implements OnInit {
   protected readonly fachada = inject(FachadaComprobantes);
+  private readonly confirmacion = inject(ServicioConfirmacion);
 
   protected readonly opcionesTipo = computed<readonly OpcionSelector[]>(() => [{ valor: TODOS, texto: 'Todos' }, ...this.fachada.tiposComprobante.opciones()]);
   protected readonly opcionesEstado: readonly OpcionSelector[] = [
@@ -53,6 +54,7 @@ export class Comprobantes implements OnInit {
   ngOnInit(): void {
     this.fachada.limpiarMensajes();
     this.fachada.mostrarMigas(null);
+    void this.fachada.cargarPermisos();
     void this.fachada.tiposComprobante.cargar();
     void this.fachada.cargar();
   }
@@ -67,6 +69,16 @@ export class Comprobantes implements OnInit {
       ...(hasta ? { hasta } : {}),
     };
     void this.fachada.filtrar(filtros);
+  }
+
+  protected async reenviarCorreosFallidos(): Promise<void> {
+    const confirmado = await this.confirmacion.confirmar({
+      mensaje: `¿Reenviar los correos fallidos de la empresa (hasta ${LIMITE_REENVIO_MASIVO} por vez)? Se envían correos reales a los compradores.`,
+      etiquetaConfirmar: 'Reenviar',
+    });
+    if (confirmado) {
+      await this.fachada.reenviarCorreosFallidos();
+    }
   }
 
   private async entregar(pedido: Promise<Archivo | null>): Promise<void> {

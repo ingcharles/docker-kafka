@@ -25,7 +25,8 @@ export class RepositorioMiembrosHttp implements RepositorioMiembros {
   }
 
   async agregar(ruc: string, datos: NuevoMiembro): Promise<void> {
-    await firstValueFrom(this.http.post<unknown>(await this.ruta(ruc), datos));
+    const cuerpo = { email: datos.email, rol: datos.rol, establecimiento: sinVacio(datos.alcance.establecimiento), puntoEmision: sinVacio(datos.alcance.puntoEmision) };
+    await firstValueFrom(this.http.post<unknown>(await this.ruta(ruc), cuerpo));
   }
 
   async cambiarAcceso(ruc: string, usuarioId: string, rol: string, alcance: AlcanceMiembro): Promise<void> {

@@ -16,5 +16,7 @@ export interface DefinicionReporte {
   readonly usaSede: boolean;
   /** Dónde viene la página: en la raíz de la respuesta o dentro de `items` (la valoración trae además un total). */
   readonly listaEn: 'raiz' | 'items';
+  /** Título del total que trae la respuesta junto a la página (la valoración: valor total del inventario); sin él no hay total. */
+  readonly etiquetaTotal?: string;
   readonly columnas: readonly ColumnaReporte[];
 }

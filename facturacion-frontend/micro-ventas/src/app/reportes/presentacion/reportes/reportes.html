@@ -37,4 +37,9 @@
     [fachada]="fachada.listado"
     [columnas]="columnas()"
   />
+  @if (fachada.total() !== null) {
+    <dl id="sec-reportes-total" class="total-reporte" aria-label="Total del reporte">
+      <dt class="total">{{ fachada.definicion().etiquetaTotal }}</dt><dd class="total">{{ dinero(fachada.total() ?? 0) }}</dd>
+    </dl>
+  }
 }

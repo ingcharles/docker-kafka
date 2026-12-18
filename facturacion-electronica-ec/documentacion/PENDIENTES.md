@@ -33,7 +33,7 @@ Cubre los dos repositorios: `docker-kafka` (código, este) y `facturacion-despli
 
 ## 4. Qué no existe
 
-- **Frontend:** acciones de soporte masivas en `consulta-comprobantes`, valor total en el reporte de valoración, alcance al agregar un usuario, emisión de los otros 5 tipos de comprobante y pruebas de punta a punta (`FRONTEND.md`, secciones 10 y 11).
+- **Frontend:** la pantalla de guía de remisión, un micro de operaciones, el nombre de los roles y pruebas de punta a punta (`FRONTEND.md`, secciones 10 y 11). Los códigos de retención de la renta (303, 304…) no están cargados en `comprobantes.retencion`: hasta que se carguen con `PUT /catalogos/retencion` desde el catálogo oficial del SRI, la pantalla de retención pide el código y el porcentaje de la renta a mano.
 - **Listas que siguen escritas en el código** por no tener tabla: rol (`identidad.rol` no tiene nombre para mostrar), ambiente, estados del comprobante, tipo de establecimiento, tipo de ítem, tipo de movimiento del kárdex y régimen RIMPE.
 - **Contabilidad Fase 1 en adelante:** `contabilidad-service` (plan de cuentas, periodos, asientos y reversos, reglas, libros y estados, conciliación), `compras-service`, `impuestos-service`, `cartera-service`, `tesoreria-service`, `activos-fijos-service`, `nomina-service`. Contabilidad no entra a la saga: consume eventos con inbox. Antes de la Fase 1 hay preguntas abiertas para el dueño del producto (sección 7 del diseño) y una validación de las reglas de cuentas con un contador.
 - **OpenTelemetry** (necesita un colector).

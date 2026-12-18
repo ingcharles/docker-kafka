@@ -20,6 +20,16 @@ function elegirUrl(configuracion: ConfiguracionMicro, definicion: DefinicionRepo
 export class LecturaReportesHttp implements LecturaReportes {
   private readonly http = inject(HttpClient);
 
+  async obtenerTotal(definicion: DefinicionReporte, filtros: FiltrosReporte): Promise<number | null> {
+    if (definicion.etiquetaTotal === undefined) {
+      return null;
+    }
+    const url = `${elegirUrl(await obtenerConfiguracion(), definicion)}${definicion.ruta}`;
+    const params = { ...armarParametrosApi(definicion, filtros), ...Object.fromEntries(armarParametros({ page: 0, limit: 1 })) };
+    const respuesta = await firstValueFrom(this.http.get<RespuestaConLista>(url, { params }));
+    return Number(respuesta.valorTotal);
+  }
+
   async listar(definicion: DefinicionReporte, filtros: FiltrosReporte, consulta: ConsultaPagina): Promise<Pagina<FilaReporte>> {
     const url = `${elegirUrl(await obtenerConfiguracion(), definicion)}${definicion.ruta}`;
     const params = { ...armarParametrosApi(definicion, filtros), ...Object.fromEntries(armarParametros(consulta)) };

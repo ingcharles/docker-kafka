@@ -8,6 +8,7 @@ import type { BusquedaClientes } from './interfaces/busqueda-clientes';
 import type { SolicitudFactura } from './interfaces/solicitud-factura';
 import type { SolicitudNotaCredito } from './interfaces/solicitud-nota-credito';
 import type { SolicitudNotaDebito } from './interfaces/solicitud-nota-debito';
+import type { SolicitudRetencion } from './interfaces/solicitud-retencion';
 import type { EmisionComprobante } from './interfaces/emision-comprobante';
 import type { Shell } from './interfaces/shell';
 
@@ -18,6 +19,7 @@ export const BUSQUEDA_CLIENTES = new InjectionToken<BusquedaClientes>('BusquedaC
 export const EMISION_FACTURA = new InjectionToken<EmisionComprobante<SolicitudFactura>>('EmisionFactura');
 export const EMISION_NOTA_CREDITO = new InjectionToken<EmisionComprobante<SolicitudNotaCredito>>('EmisionNotaCredito');
 export const EMISION_LIQUIDACION_COMPRA = new InjectionToken<EmisionComprobante<SolicitudFactura>>('EmisionLiquidacionCompra');
+export const EMISION_RETENCION = new InjectionToken<EmisionComprobante<SolicitudRetencion>>('EmisionRetencion');
 export const EMISION_NOTA_DEBITO = new InjectionToken<EmisionComprobante<SolicitudNotaDebito>>('EmisionNotaDebito');
 
 export const SHELL = new InjectionToken<Shell>('Shell');

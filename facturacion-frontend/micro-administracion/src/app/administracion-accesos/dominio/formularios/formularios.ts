@@ -23,7 +23,7 @@ export function validarNuevoMiembro(datos: NuevoMiembro): string[] {
   if (!(ROLES_EMPRESA as readonly string[]).includes(datos.rol)) {
     errores.push(ERROR_ROL);
   }
-  return errores;
+  return [...errores, ...validarAlcance(datos.alcance)];
 }
 
 const PATRON_CODIGO_SEDE = /^\d{3}$/;
@@ -31,12 +31,9 @@ const PATRON_CODIGO_SEDE = /^\d{3}$/;
 export const ERROR_ALCANCE_CODIGO = 'El establecimiento y el punto de emisión son de 3 dígitos, por ejemplo 001.';
 export const ERROR_ALCANCE_PUNTO_SIN_ESTABLECIMIENTO = 'Para acotar a un punto de emisión elige primero su establecimiento.';
 
-/** Rol y alcance de un usuario (la API reemplaza los dos juntos); un código vacío significa sin restricción. */
-export function validarAcceso(rol: string, alcance: AlcanceMiembro): string[] {
+/** El alcance de un usuario: un código vacío significa sin restricción; el punto de emisión exige su establecimiento. */
+export function validarAlcance(alcance: AlcanceMiembro): string[] {
   const errores: string[] = [];
-  if (!(ROLES_EMPRESA as readonly string[]).includes(rol)) {
-    errores.push(ERROR_ROL);
-  }
   const { establecimiento, puntoEmision } = alcance;
   if ((establecimiento !== '' && !PATRON_CODIGO_SEDE.test(establecimiento)) || (puntoEmision !== '' && !PATRON_CODIGO_SEDE.test(puntoEmision))) {
     errores.push(ERROR_ALCANCE_CODIGO);
@@ -45,6 +42,15 @@ export function validarAcceso(rol: string, alcance: AlcanceMiembro): string[] {
     errores.push(ERROR_ALCANCE_PUNTO_SIN_ESTABLECIMIENTO);
   }
   return errores;
+}
+
+/** Rol y alcance de un usuario (la API reemplaza los dos juntos). */
+export function validarAcceso(rol: string, alcance: AlcanceMiembro): string[] {
+  const errores: string[] = [];
+  if (!(ROLES_EMPRESA as readonly string[]).includes(rol)) {
+    errores.push(ERROR_ROL);
+  }
+  return [...errores, ...validarAlcance(alcance)];
 }
 
 export function validarPermiso(permiso: string): string[] {

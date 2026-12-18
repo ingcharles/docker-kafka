@@ -69,8 +69,9 @@ describe('FachadaUsuarios', () => {
   it('deberia agregar un usuario y recargar el listado desde la API', async () => {
     const { fachada, miembros } = crear();
     await fachada.elegirEmpresa(RUC);
-    expect(await fachada.agregarMiembro({ email: ' luis@example.com ', rol: 'LECTURA' })).toBe(true);
-    expect(miembros.agregados).toEqual([{ email: 'luis@example.com', rol: 'LECTURA' }]);
+    expect(await fachada.agregarMiembro({ email: ' luis@example.com ', rol: 'LECTURA', alcance: { establecimiento: '002', puntoEmision: '001' } })).toBe(true);
+    expect(miembros.agregados).toEqual([{ email: 'luis@example.com', rol: 'LECTURA', alcance: { establecimiento: '002', puntoEmision: '001' } }]);
+    expect(fachada.miembros.items().find((m) => m.email === 'luis@example.com')).toMatchObject({ establecimiento: '002', puntoEmision: '001' });
     expect(fachada.aviso()).toBe(AVISO_MIEMBRO_AGREGADO);
     expect(fachada.miembros.items().map((m) => m.email)).toContain('luis@example.com');
   });
@@ -78,7 +79,7 @@ describe('FachadaUsuarios', () => {
   it('deberia no agregar con un correo invalido', async () => {
     const { fachada, miembros } = crear();
     await fachada.elegirEmpresa(RUC);
-    expect(await fachada.agregarMiembro({ email: 'ana', rol: 'LECTURA' })).toBe(false);
+    expect(await fachada.agregarMiembro({ email: 'ana', rol: 'LECTURA', alcance: SIN_ALCANCE })).toBe(false);
     expect(fachada.errorAccion()).toContain(ERROR_CORREO);
     expect(miembros.agregados).toHaveLength(0);
   });

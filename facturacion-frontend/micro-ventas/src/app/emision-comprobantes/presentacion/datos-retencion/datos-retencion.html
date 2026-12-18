@@ -1,0 +1,7 @@
+<fieldset id="sec-retencion-datos" class="seccion-factura">
+  <legend>Período de la retención</legend>
+  <div class="formulario formulario-rejilla" [formGroup]="formulario">
+    <ui-campo-texto identificador="retencion-periodo" columnas="6" etiqueta="Período fiscal" marcador="12/2026" formControlName="periodoFiscal" />
+    <ui-selector identificador="retencion-relacionada" columnas="6" etiqueta="¿El sujeto retenido es parte relacionada?" [opciones]="opcionesRelacionada" formControlName="parteRelacionada" />
+  </div>
+</fieldset>

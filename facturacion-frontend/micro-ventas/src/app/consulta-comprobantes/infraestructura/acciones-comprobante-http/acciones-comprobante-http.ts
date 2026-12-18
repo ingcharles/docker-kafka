@@ -4,6 +4,7 @@ import { firstValueFrom } from 'rxjs';
 import type { AccionesComprobante } from '../../aplicacion/interfaces/acciones-comprobante';
 import type { DatosAnulacion } from '../../dominio/comprobante/interfaces/datos-anulacion';
 import { obtenerConfiguracion } from '../configuracion/configuracion';
+import type { RespuestaReenvioMasivo } from './interfaces/respuesta-reenvio-masivo';
 
 const SIN_CUERPO = null;
 
@@ -26,6 +27,12 @@ export class AccionesComprobanteHttp implements AccionesComprobante {
   async reintentar(id: string): Promise<void> {
     const { apiSagasUrl } = await obtenerConfiguracion();
     await firstValueFrom(this.http.post<unknown>(`${apiSagasUrl}/${encodeURIComponent(id)}/retry`, SIN_CUERPO));
+  }
+
+  async reenviarCorreosFallidos(limite: number): Promise<number> {
+    const { apiSagasUrl } = await obtenerConfiguracion();
+    const respuesta = await firstValueFrom(this.http.post<RespuestaReenvioMasivo>(`${apiSagasUrl}/reenviar-notificaciones`, SIN_CUERPO, { params: { limite } }));
+    return respuesta.solicitados;
   }
 
   async reabrirConsulta(id: string): Promise<void> {

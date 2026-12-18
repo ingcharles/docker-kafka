@@ -1,0 +1,9 @@
+<div class="fila-editable" role="group" [attr.aria-label]="'Impuesto ' + numero() + ' del documento'" [formGroup]="formulario">
+  <span class="numero-fila">{{ numero() }}</span>
+  <ui-selector [identificador]="prefijo() + '-tarifa'" etiqueta="Impuesto y tarifa" [opciones]="opcionesTarifa()" marcador="Elige…" formControlName="tarifa" />
+  <ui-campo-texto [identificador]="prefijo() + '-base'" etiqueta="Base imponible (USD)" tipo="number" modoEntrada="decimal" formControlName="base" />
+  <output class="subtotal-fila" [attr.aria-label]="'Valor del impuesto ' + numero()">{{ valor() }}</output>
+  <ui-boton [identificador]="prefijo() + '-quitar'" [etiqueta]="'Quitar el impuesto ' + numero()" variante="secundario" (pulsado)="fachada.quitarImpuesto(documento(), impuesto().clave)">
+    <ui-icono nombre="eliminar" />
+  </ui-boton>
+</div>

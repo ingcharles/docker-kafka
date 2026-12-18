@@ -5,11 +5,20 @@ import { elegirEtapaXml } from '../../dominio/comprobante/comprobante';
 import type { FiltrosComprobantes } from '../../dominio/comprobante/interfaces/filtros-comprobantes';
 import type { ResumenComprobante } from '../../dominio/comprobante/interfaces/resumen-comprobante';
 import { EstadoAcciones } from '../estado-acciones/estado-acciones';
-import { CATALOGO_TIPOS_COMPROBANTE, DESCARGA_COMPROBANTES, LECTURA_COMPROBANTES } from '../puertos';
+import { ACCIONES_COMPROBANTE, CATALOGO_TIPOS_COMPROBANTE, DESCARGA_COMPROBANTES, LECTURA_COMPROBANTES } from '../puertos';
 import type { Archivo } from '../interfaces/archivo';
 
 const ORDEN = 'fechaEmision,desc';
 export const RUTA_LISTADO = 'comprobantes';
+/** Máximo de correos que la API reenvía por llamada (1 a 500); si quedan más, se vuelve a pulsar. */
+export const LIMITE_REENVIO_MASIVO = 100;
+export const AVISO_SIN_CORREOS_FALLIDOS = 'No hay correos fallidos que reenviar.';
+
+export function armarAvisoReenvioMasivo(solicitados: number): string {
+  return solicitados === 0
+    ? AVISO_SIN_CORREOS_FALLIDOS
+    : `Se mandaron a reenviar ${solicitados} correo(s). Revisa el estado de los comprobantes en unos segundos.`;
+}
 
 // Caso de uso "consultar comprobantes": listado con filtros (los filtra la API), descargas y abrir el detalle.
 @Injectable()
@@ -17,6 +26,7 @@ export class FachadaComprobantes extends EstadoAcciones {
   private readonly lectura = inject(LECTURA_COMPROBANTES);
   private readonly descarga = inject(DESCARGA_COMPROBANTES);
   private readonly catalogoTipos = inject(CATALOGO_TIPOS_COMPROBANTE);
+  private readonly acciones = inject(ACCIONES_COMPROBANTE);
 
   /** Los tipos de comprobante salen del catálogo de la base de datos, no de una lista en el código. */
   readonly tiposComprobante = new ListaCatalogo(() => this.catalogoTipos.listar());
@@ -33,6 +43,18 @@ export class FachadaComprobantes extends EstadoAcciones {
 
   filtrar(filtros: FiltrosComprobantes): Promise<void> {
     return this.comprobantes.aplicarFiltros(filtros);
+  }
+
+  /** Pide reenviar los correos de las notificaciones fallidas de la empresa (correos reales, hasta el límite por llamada). */
+  async reenviarCorreosFallidos(): Promise<boolean> {
+    let solicitados = 0;
+    const reenviados = await this.ejecutar('', async () => {
+      solicitados = await this.acciones.reenviarCorreosFallidos(LIMITE_REENVIO_MASIVO);
+    });
+    if (reenviados) {
+      this.aviso.set(armarAvisoReenvioMasivo(solicitados));
+    }
+    return reenviados;
   }
 
   abrir(comprobante: ResumenComprobante): void {

@@ -1,4 +1,5 @@
 import { Component, type OnInit, computed, inject } from '@angular/core';
+import { formatearDinero } from '@facturacion-frontend/comun';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Boton, CampoTexto, Selector, TablaPaginada, type ColumnaTabla, type OpcionSelector } from '@facturacion-frontend/ui';
@@ -21,6 +22,7 @@ export class Reportes implements OnInit {
   protected readonly fachada = inject(FachadaReportes);
 
   protected readonly textoTodos = TEXTO_TODOS;
+  protected readonly dinero = formatearDinero;
   protected readonly opcionesReporte: readonly OpcionSelector[] = this.fachada.reportes.map((reporte) => ({ valor: reporte.id, texto: reporte.etiqueta }));
   protected readonly opcionesAgrupacion: readonly OpcionSelector[] = AGRUPACIONES.map((agrupacion) => ({ valor: agrupacion, texto: ETIQUETAS_AGRUPACION[agrupacion] }));
   protected readonly opcionesTipo = this.fachada.tiposComprobante.opciones;

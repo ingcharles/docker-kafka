@@ -92,6 +92,7 @@ export const REPORTES: readonly DefinicionReporte[] = [
   },
   {
     ...INVENTARIO, listaEn: 'items', usaRango: false, usaAgrupacion: false, usaTipo: false, usaSede: false,
+    etiquetaTotal: 'Valor total del inventario',
     id: 'valoracion', etiqueta: 'Valoración del inventario', descripcion: 'Existencia por costo promedio de cada producto.',
     ruta: '/reportes/valoracion',
     columnas: [
