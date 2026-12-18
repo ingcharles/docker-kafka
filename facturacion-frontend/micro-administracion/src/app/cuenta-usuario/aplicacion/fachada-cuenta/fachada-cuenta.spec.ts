@@ -61,6 +61,25 @@ describe('FachadaCuenta', () => {
     expect(fachada.apiKeys.pagina()?.page).toBe(0);
   });
 
+  it('deberia ofrecer las empresas del usuario para la api-key y empezar con la activa del shell', async () => {
+    const empresas = crearEmpresas(3);
+    const fachada = crearFachada(new RepositorioEmpresasEnMemoria(empresas), undefined, new ShellEnMemoria(null, empresas[1].ruc));
+    await fachada.cargarEmpresasDeApiKey();
+    expect(fachada.empresasDeApiKey()).toEqual(empresas);
+    expect(fachada.rucInicialDeApiKey()).toBe(empresas[1].ruc);
+  });
+
+  it('deberia empezar con la primera empresa si la activa del shell no es del usuario o no hay shell', async () => {
+    const empresas = crearEmpresas(2);
+    const conOtra = crearFachada(new RepositorioEmpresasEnMemoria(empresas), undefined, new ShellEnMemoria(null, '0999999999001'));
+    await conOtra.cargarEmpresasDeApiKey();
+    expect(conOtra.rucInicialDeApiKey()).toBe(empresas[0].ruc);
+    TestBed.resetTestingModule();
+    const sinShell = crearFachada(new RepositorioEmpresasEnMemoria(empresas));
+    await sinShell.cargarEmpresasDeApiKey();
+    expect(sinShell.rucInicialDeApiKey()).toBe(empresas[0].ruc);
+  });
+
   it('deberia poner y quitar las migas de pan', () => {
     const shell = new ShellEnMemoria();
     const fachada = crearFachada(undefined, undefined, shell);

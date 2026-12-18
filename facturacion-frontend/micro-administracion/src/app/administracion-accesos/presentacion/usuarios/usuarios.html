@@ -62,7 +62,7 @@
 
       @if (fachada.puedeEscribir()) {
         <form class="formulario formulario-rejilla" id="frm-usuarios-excepcion-formulario" aria-label="Nueva excepción" [formGroup]="excepcion" uiValidar (uiEnviar)="guardarExcepcion()">
-          <ui-selector identificador="usuarios-excepcion-permiso" columnas="8" etiqueta="Permiso" marcador="Elige un permiso…" [opciones]="opcionesPermiso()" formControlName="permiso" />
+          <ui-selector identificador="usuarios-excepcion-permiso" columnas="8" etiqueta="Permiso" [opciones]="opcionesPermiso()" formControlName="permiso" />
           <ui-selector identificador="usuarios-excepcion-efecto" columnas="4" etiqueta="Qué hacer" [opciones]="opcionesEfecto" formControlName="efecto" />
           <div class="acciones">
             <ui-boton identificador="usuarios-excepcion-guardar" etiqueta="Guardar la excepción" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar excepción</ui-boton>

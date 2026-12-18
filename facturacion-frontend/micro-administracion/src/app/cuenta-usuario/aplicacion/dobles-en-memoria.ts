@@ -100,9 +100,15 @@ export class RepositorioPerfilEnMemoria implements RepositorioPerfil {
 
 export class ShellEnMemoria implements Shell {
   migas: readonly { label: string; href?: string }[] = [];
-  constructor(private readonly permisos: readonly string[] | null = null) {}
+  constructor(
+    private readonly permisos: readonly string[] | null = null,
+    private readonly empresaActiva: string | null = null,
+  ) {}
   async obtenerPermisos(): Promise<readonly string[] | null> {
     return this.permisos;
+  }
+  async obtenerEmpresaActiva(): Promise<string | null> {
+    return this.empresaActiva;
   }
   navegar(): void {
     // sin efecto en las pruebas

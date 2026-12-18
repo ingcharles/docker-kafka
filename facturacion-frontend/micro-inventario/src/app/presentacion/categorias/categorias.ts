@@ -1,4 +1,4 @@
-import { Component, type OnInit, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, type OnInit, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { formatearFecha } from '@facturacion-frontend/comun';
 import {
@@ -13,6 +13,7 @@ const TODOS = '';
 const SIN_PADRE = '';
 const SI = 'si';
 const NO = 'no';
+const IDENTIFICADOR_FORMULARIO = '#frm-categorias-datos';
 
 // Pantalla "Categorías": clasifican los ítems y se organizan como árbol (cada una puede colgar de otra).
 @Component({
@@ -22,6 +23,7 @@ const NO = 'no';
 })
 export class Categorias implements OnInit {
   protected readonly fachada = inject(FachadaCategorias);
+  private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly opcionesFiltroActiva: readonly OpcionSelector[] = [
     { valor: TODOS, texto: 'Todas' },
@@ -115,5 +117,11 @@ export class Categorias implements OnInit {
       activa: categoria.activa ? SI : NO,
     });
     this.mostrandoFormulario.set(true);
+    this.mostrarFormulario();
+  }
+
+  /** El formulario se abre arriba de la tabla: al editar una fila lejana se lleva la vista hasta él. */
+  private mostrarFormulario(): void {
+    setTimeout(() => this.elemento.nativeElement.querySelector(IDENTIFICADOR_FORMULARIO)?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }));
   }
 }

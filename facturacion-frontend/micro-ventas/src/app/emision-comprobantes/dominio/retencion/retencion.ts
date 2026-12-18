@@ -63,6 +63,11 @@ export function buscarCodigoRetencion(codigos: readonly CodigoRetencion[], impue
   return codigos.find((fila) => fila.impuestoCodigo === impuestoCodigo && fila.codigo === codigo);
 }
 
+/** El código admite varios porcentajes (el SRI publica un rango): se escribe uno entre el mínimo y el máximo. */
+export function admiteRango(fila: CodigoRetencion): boolean {
+  return fila.porcentajeMaximo !== null && fila.porcentajeMaximo > fila.porcentaje;
+}
+
 export function tieneCodigosCargados(codigos: readonly CodigoRetencion[], impuestoCodigo: string): boolean {
   return codigos.some((fila) => fila.impuestoCodigo === impuestoCodigo);
 }
@@ -81,13 +86,15 @@ export function sugerirBase(documento: DocumentoSustento, impuestoCodigo: string
 
 /**
  * Deja la retención coherente con el catálogo: al cambiar de impuesto se vacían el código y el porcentaje y se sugiere la base; con
- * un código del catálogo el porcentaje es el suyo (no se escribe); sin códigos cargados para el impuesto (renta) lo escribe el usuario.
+ * un código del catálogo el porcentaje es el suyo (no se escribe), salvo que el código admita un rango, en cuyo caso lo escribe el
+ * usuario (se vacía al cambiar de código); sin códigos cargados para el impuesto lo escribe el usuario.
  */
 export function ajustarLinea(anterior: LineaRetencion, nueva: LineaRetencion, codigos: readonly CodigoRetencion[], documento: DocumentoSustento): LineaRetencion {
   if (nueva.impuestoCodigo !== anterior.impuestoCodigo) {
     return { ...nueva, codigoRetencion: '', porcentaje: null, base: nueva.base ?? sugerirBase(documento, nueva.impuestoCodigo) };
   }
   const fila = buscarCodigoRetencion(codigos, nueva.impuestoCodigo, nueva.codigoRetencion);
+  if (fila && admiteRango(fila)) return { ...nueva, porcentaje: nueva.codigoRetencion === anterior.codigoRetencion ? nueva.porcentaje : null };
   if (fila) return { ...nueva, porcentaje: fila.porcentaje };
   return tieneCodigosCargados(codigos, nueva.impuestoCodigo) ? { ...nueva, porcentaje: null } : nueva;
 }
@@ -120,7 +127,11 @@ function validarLineas(lineas: readonly LineaRetencion[], codigos: readonly Codi
       errores.push(`${etiqueta}: el código ${linea.codigoRetencion} no está vigente para ese impuesto.`);
     }
     if (linea.base === null || linea.base <= 0) errores.push(`${etiqueta}: la base debe ser mayor que cero.`);
+    const fila = buscarCodigoRetencion(codigos, linea.impuestoCodigo, linea.codigoRetencion);
     if (linea.porcentaje === null || linea.porcentaje < 0 || linea.porcentaje > CIEN) errores.push(`${etiqueta}: el porcentaje a retener va de 0 a 100.`);
+    else if (fila && admiteRango(fila) && fila.porcentajeMaximo !== null && (linea.porcentaje < fila.porcentaje || linea.porcentaje > fila.porcentajeMaximo)) {
+      errores.push(`${etiqueta}: el porcentaje del código ${fila.codigo} va de ${fila.porcentaje} a ${fila.porcentajeMaximo}.`);
+    }
     return errores;
   });
 }

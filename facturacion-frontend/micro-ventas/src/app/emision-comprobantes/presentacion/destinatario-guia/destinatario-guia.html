@@ -1,0 +1,32 @@
+<fieldset class="seccion-factura" [attr.aria-label]="'Destinatario ' + numero()">
+  <legend>Destinatario {{ numero() }}</legend>
+  <div class="formulario formulario-rejilla" [formGroup]="formulario">
+    <ui-campo-texto [identificador]="prefijo() + '-identificacion'" columnas="4" etiqueta="Identificación" formControlName="identificacion" />
+    <ui-campo-texto [identificador]="prefijo() + '-razon-social'" columnas="8" etiqueta="Razón social o nombre" formControlName="razonSocial" />
+    <ui-campo-texto [identificador]="prefijo() + '-direccion'" columnas="12" etiqueta="Dirección de destino" formControlName="direccion" />
+    <ui-campo-texto [identificador]="prefijo() + '-motivo'" columnas="12" etiqueta="Motivo del traslado" marcador="Venta, traslado entre bodegas…" [maximoCaracteres]="300" formControlName="motivoTraslado" />
+    <ui-campo-texto [identificador]="prefijo() + '-correo'" columnas="12" etiqueta="Correo (opcional; varios separados por coma)" tipo="email" formControlName="correo" />
+    <ui-campo-texto [identificador]="prefijo() + '-ruta'" columnas="8" etiqueta="Ruta (opcional)" [maximoCaracteres]="300" formControlName="ruta" />
+    <ui-campo-texto [identificador]="prefijo() + '-establecimiento-destino'" columnas="4" etiqueta="Establecimiento de destino (opcional)" marcador="001" [maximoCaracteres]="3" formControlName="codigoEstablecimientoDestino" />
+    <ui-campo-texto [identificador]="prefijo() + '-aduanero'" columnas="12" etiqueta="Documento aduanero único (opcional)" [maximoCaracteres]="20" formControlName="documentoAduanero" />
+  </div>
+
+  <h3 class="subtitulo">Comprobante que sustenta el traslado (opcional)</h3>
+  <div class="formulario formulario-rejilla" [formGroup]="formulario">
+    <ui-selector [identificador]="prefijo() + '-sustento-tipo'" columnas="4" etiqueta="Tipo de comprobante" [opciones]="opcionesTipo()" marcador="Sin comprobante" formControlName="tipoDocumentoSustento" />
+    <ui-campo-texto [identificador]="prefijo() + '-sustento-numero'" columnas="4" etiqueta="Número" marcador="001-001-000000123" formControlName="numeroDocumentoSustento" />
+    <ui-campo-texto [identificador]="prefijo() + '-sustento-fecha'" columnas="4" etiqueta="Fecha de emisión" tipo="date" formControlName="fechaDocumentoSustento" />
+    <ui-campo-texto [identificador]="prefijo() + '-sustento-autorizacion'" columnas="12" etiqueta="Número de autorización" [maximoCaracteres]="49" formControlName="autorizacionDocumentoSustento" />
+  </div>
+
+  <h3 class="subtitulo">Bienes a trasladar</h3>
+  @for (detalle of destinatario().detalles; track detalle.clave; let indice = $index) {
+    <micro-emision-comprobantes-detalle-guia [destinatario]="destinatario().clave" [detalle]="detalle" [numero]="indice + 1" />
+  } @empty {
+    <p class="nota">Agrega los bienes que se llevan a este destinatario.</p>
+  }
+  <div class="acciones">
+    <ui-boton [identificador]="prefijo() + '-agregar-bien'" etiqueta="Agregar un bien a trasladar" variante="secundario" (pulsado)="fachada.agregarDetalle(destinatario().clave)">Agregar bien</ui-boton>
+    <ui-boton [identificador]="prefijo() + '-quitar'" [etiqueta]="'Quitar el destinatario ' + numero()" variante="secundario" (pulsado)="fachada.quitarDestinatario(destinatario().clave)">Quitar destinatario</ui-boton>
+  </div>
+</fieldset>

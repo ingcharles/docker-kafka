@@ -7,6 +7,6 @@
   }
   <ui-boton identificador="debito-agregar-motivo" etiqueta="Agregar un motivo de cobro" variante="secundario" (pulsado)="fachada.agregarMotivo()">Agregar motivo</ui-boton>
   <div class="formulario formulario-rejilla">
-    <ui-selector identificador="debito-iva" columnas="4" etiqueta="IVA sobre el total de los motivos" [opciones]="opcionesIva()" marcador="Elige…" [formControl]="iva" />
+    <ui-selector identificador="debito-iva" columnas="4" etiqueta="IVA sobre el total de los motivos" [opciones]="opcionesIva()" [formControl]="iva" />
   </div>
 </fieldset>

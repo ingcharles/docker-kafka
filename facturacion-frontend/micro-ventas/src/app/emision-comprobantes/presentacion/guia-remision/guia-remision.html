@@ -1,0 +1,48 @@
+@if (fachada.errorCarga(); as error) {
+  <p class="alerta" role="alert">{{ error }}</p>
+}
+
+@if (fachada.emitido(); as emitido) {
+  <section id="sec-guia-emitida" aria-label="Guía de remisión emitida">
+    <p class="exito" role="status">{{ fachada.aviso() }}</p>
+    <p>Guía de remisión <strong>{{ emitido.numero }}</strong> · estado {{ emitido.estado }}.</p>
+    <div class="acciones">
+      <ui-boton identificador="guia-ver-consulta" etiqueta="Ver la guía de remisión en la consulta de comprobantes" (pulsado)="fachada.verEnConsulta()">Ver en la consulta</ui-boton>
+      <ui-boton identificador="guia-nueva" etiqueta="Empezar otra guía de remisión" variante="secundario" (pulsado)="fachada.nuevoComprobante()">Nueva guía</ui-boton>
+    </div>
+  </section>
+} @else if (fachada.empresa(); as empresa) {
+  @if (!fachada.puedeEscribir()) {
+    <p class="alerta" role="alert">Tu acceso a esta empresa no permite emitir comprobantes.</p>
+  }
+
+  <micro-emision-comprobantes-emisor [empresa]="empresa" />
+  <micro-emision-comprobantes-datos-transporte />
+
+  @for (destinatario of fachada.destinatarios(); track destinatario.clave; let indice = $index) {
+    <micro-emision-comprobantes-destinatario-guia [destinatario]="destinatario" [numero]="indice + 1" />
+  } @empty {
+    <p class="nota">Agrega a quien recibe los bienes: una guía lleva uno o más destinatarios.</p>
+  }
+  <ui-boton identificador="guia-agregar-destinatario" etiqueta="Agregar un destinatario" variante="secundario" (pulsado)="fachada.agregarDestinatario()">Agregar destinatario</ui-boton>
+
+  <fieldset id="sec-guia-adicionales" class="seccion-factura">
+    <legend>Información adicional (opcional)</legend>
+    @for (campo of fachada.adicionales(); track campo.clave; let indice = $index) {
+      <micro-emision-comprobantes-adicional-factura [campo]="campo" [numero]="indice + 1" />
+    }
+    <ui-boton identificador="guia-agregar-adicional" etiqueta="Agregar información adicional" variante="secundario" (pulsado)="fachada.agregarAdicional()">Agregar dato</ui-boton>
+  </fieldset>
+
+  <dl id="sec-guia-totales" class="totales-factura" aria-label="Resumen de la guía">
+    <dt class="total">Destinatarios</dt><dd class="total">{{ fachada.destinatarios().length }}</dd>
+    <dt class="total">Bienes a trasladar</dt><dd class="total">{{ fachada.totalBienes() }}</dd>
+  </dl>
+
+  @if (fachada.errorAccion(); as error) {
+    <p class="alerta" role="alert">{{ error }}</p>
+  }
+  <div class="acciones">
+    <ui-boton identificador="guia-emitir" etiqueta="Emitir la guía de remisión" [deshabilitado]="fachada.ocupado() || !fachada.puedeEscribir()" (pulsado)="emitir()">Emitir guía de remisión</ui-boton>
+  </div>
+}

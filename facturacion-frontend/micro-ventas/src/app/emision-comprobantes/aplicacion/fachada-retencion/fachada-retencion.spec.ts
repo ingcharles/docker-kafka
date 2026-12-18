@@ -45,7 +45,7 @@ describe('FachadaRetencion', () => {
     await fachada.cargar();
     expect(fachada.impuestosRetenidos().length).toBeGreaterThan(0);
     expect(fachada.codigosDe('2')).toHaveLength(2);
-    expect(fachada.codigosDe('1')).toHaveLength(0);
+    expect(fachada.codigosDe('1')).toHaveLength(2);
     expect(fachada.sustentos().length).toBeGreaterThan(0);
     expect(fachada.tiposComprobante().length).toBeGreaterThan(0);
     fachada.cambiarComprador({ tipoIdentificacion: '05', identificacion: '1710034065', razonSocial: 'Proveedor Prueba', direccion: '', correo: '' });

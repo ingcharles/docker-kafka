@@ -5,7 +5,7 @@
   <ui-campo-texto [identificador]="prefijo() + '-cantidad'" etiqueta="Cantidad" tipo="number" modoEntrada="decimal" formControlName="cantidad" />
   <ui-campo-texto [identificador]="prefijo() + '-precio'" etiqueta="Precio unitario" tipo="number" modoEntrada="decimal" formControlName="precioUnitario" />
   <ui-campo-texto [identificador]="prefijo() + '-descuento'" etiqueta="Descuento (USD)" tipo="number" modoEntrada="decimal" formControlName="descuento" />
-  <ui-selector [identificador]="prefijo() + '-iva'" etiqueta="IVA" [opciones]="opcionesIva()" marcador="Elige…" formControlName="codigoPorcentajeIva" />
+  <ui-selector [identificador]="prefijo() + '-iva'" etiqueta="IVA" [opciones]="opcionesIva()" formControlName="codigoPorcentajeIva" />
   <output class="subtotal-fila" [attr.aria-label]="'Subtotal de la línea ' + numero()">{{ subtotal() }}</output>
   <ui-boton [identificador]="prefijo() + '-quitar'" [etiqueta]="'Quitar la línea ' + numero()" variante="secundario" (pulsado)="fachada.quitarLinea(linea().clave)">
     <ui-icono nombre="eliminar" />

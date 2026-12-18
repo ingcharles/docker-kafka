@@ -10,6 +10,8 @@ import { validarNuevaApiKey } from '../../dominio/formularios/formularios';
 import { REPOSITORIO_API_KEYS, REPOSITORIO_EMPRESAS, SHELL } from '../puertos';
 
 const ORDEN_EMPRESAS = 'ruc,asc';
+/** Empresas que se ofrecen al crear una api-key: todas las del usuario (son pocas), en una sola página. */
+const LIMITE_EMPRESAS_DE_API_KEY = 200;
 const ORDEN_API_KEYS = 'fechaCreacion,desc';
 const PERMISO_ESCRITURA = 'cuenta-usuario:write';
 const SEPARADOR_ERRORES = ' ';
@@ -38,6 +40,10 @@ export class FachadaCuenta {
     { orden: ORDEN_API_KEYS },
   );
 
+  /** Empresas del usuario entre las que elige para quién es la api-key. */
+  readonly empresasDeApiKey = signal<readonly EmpresaRol[]>([]);
+  /** RUC con el que empieza el alta: la empresa activa del shell si es una de las del usuario, si no la primera. */
+  readonly rucInicialDeApiKey = signal('');
   readonly puedeEscribir = signal(false);
   readonly ocupado = signal(false);
   readonly aviso = signal<string | undefined>(undefined);
@@ -48,6 +54,17 @@ export class FachadaCuenta {
   async cargarPermisos(): Promise<void> {
     const permisos = await this.shell.obtenerPermisos();
     this.puedeEscribir.set(permisos !== null && puede(permisos, PERMISO_ESCRITURA));
+  }
+
+  async cargarEmpresasDeApiKey(): Promise<void> {
+    try {
+      const pagina = await this.repositorioEmpresas.listar({ page: 0, limit: LIMITE_EMPRESAS_DE_API_KEY, sort: ORDEN_EMPRESAS });
+      const activa = await this.shell.obtenerEmpresaActiva();
+      this.empresasDeApiKey.set(pagina.items);
+      this.rucInicialDeApiKey.set(pagina.items.find((empresa) => empresa.ruc === activa)?.ruc ?? pagina.items[0]?.ruc ?? '');
+    } catch (error) {
+      this.errorAccion.set(obtenerMensajeDeError(error));
+    }
   }
 
   async crearApiKey(datos: NuevaApiKey): Promise<boolean> {

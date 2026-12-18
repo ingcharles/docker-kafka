@@ -1,0 +1,13 @@
+<fieldset id="sec-guia-transporte" class="seccion-factura">
+  <legend>Transporte</legend>
+  <div class="formulario formulario-rejilla" [formGroup]="formulario">
+    <ui-campo-texto identificador="guia-transportista-razon-social" columnas="12" etiqueta="Razón social o nombre del transportista" formControlName="razonSocial" />
+    <ui-selector identificador="guia-transportista-tipo" columnas="4" etiqueta="Tipo de identificación" [opciones]="opcionesTipo()" formControlName="tipoIdentificacion" />
+    <ui-campo-texto identificador="guia-transportista-identificacion" columnas="4" etiqueta="Identificación del transportista" formControlName="identificacion" />
+    <ui-campo-texto identificador="guia-placa" columnas="4" etiqueta="Placa del vehículo" [marcador]="marcadorPlaca" [maximoCaracteres]="20" formControlName="placa" />
+    <ui-campo-texto identificador="guia-direccion-partida" columnas="12" etiqueta="Dirección de partida" formControlName="direccionPartida" />
+    <ui-campo-texto identificador="guia-fecha-inicio" columnas="6" etiqueta="Inicio del traslado (hoy)" tipo="date" formControlName="fechaInicio" />
+    <ui-campo-texto identificador="guia-fecha-fin" columnas="6" etiqueta="Fin del traslado" tipo="date" formControlName="fechaFin" />
+  </div>
+  <p class="nota">Si el traslado no usa vehículo, la placa es {{ marcadorPlaca }}.</p>
+</fieldset>

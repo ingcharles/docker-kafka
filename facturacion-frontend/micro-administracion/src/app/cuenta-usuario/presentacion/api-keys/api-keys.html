@@ -25,7 +25,7 @@
 @if (mostrandoFormulario()) {
   <form class="formulario formulario-rejilla" id="frm-api-keys-formulario" aria-label="Nueva api-key" [formGroup]="formulario" uiValidar (uiEnviar)="crear()">
     <ui-campo-texto identificador="api-keys-nombre" etiqueta="Nombre" formControlName="nombre" />
-    <ui-campo-texto identificador="api-keys-ruc" etiqueta="RUC de la empresa" modoEntrada="numeric" [maximoCaracteres]="13" formControlName="ruc" />
+    <ui-selector identificador="api-keys-ruc" etiqueta="Empresa de la api-key" [opciones]="opcionesEmpresa()" formControlName="ruc" />
     <ui-campo-texto identificador="api-keys-expiracion" columnas="4" etiqueta="Expira en (días; 0 = no expira)" tipo="number" formControlName="expiracionEnDias" />
     <ui-campo-texto identificador="api-keys-establecimiento" columnas="4" etiqueta="Establecimiento (opcional)" modoEntrada="numeric" [maximoCaracteres]="3" marcador="001" formControlName="establecimiento" />
     <ui-campo-texto identificador="api-keys-punto-emision" columnas="4" etiqueta="Punto de emisión (opcional)" modoEntrada="numeric" [maximoCaracteres]="3" marcador="001" formControlName="puntoEmision" />

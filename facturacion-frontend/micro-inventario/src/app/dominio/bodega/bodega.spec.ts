@@ -1,8 +1,15 @@
-import { ERROR_CODIGO_BODEGA, ERROR_DESACTIVAR_PRINCIPAL, ERROR_NOMBRE_BODEGA, describirBodega, validarBodega } from './bodega';
+import { ERROR_CODIGO_BODEGA, ERROR_DESACTIVAR_PRINCIPAL, ERROR_NOMBRE_BODEGA, SIN_BODEGA, describirBodega, obtenerIdBodegaPrincipal, validarBodega } from './bodega';
 
 const DATOS = { codigo: '001', nombre: 'Matriz', direccion: '', activa: true, esPrincipal: false };
 
 describe('bodega', () => {
+  it('deberia elegir por omision la bodega principal activa y ninguna si no hay', () => {
+    const bodegas = [{ id: 'a', esPrincipal: false, activa: true }, { id: 'b', esPrincipal: true, activa: true }];
+    expect(obtenerIdBodegaPrincipal(bodegas)).toBe('b');
+    expect(obtenerIdBodegaPrincipal([bodegas[0]])).toBe(SIN_BODEGA);
+    expect(obtenerIdBodegaPrincipal([])).toBe(SIN_BODEGA);
+  });
+
   it('deberia aceptar una bodega con codigo y nombre', () => {
     expect(validarBodega(DATOS)).toEqual([]);
   });

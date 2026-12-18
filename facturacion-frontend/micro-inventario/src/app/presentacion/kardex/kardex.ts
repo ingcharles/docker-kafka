@@ -4,7 +4,7 @@ import { formatearDinero, formatearFechaHora } from '@facturacion-frontend/comun
 import {
   Boton, CampoTexto, obligatorio, Selector, TablaPaginada, ValidarEnvio, type ColumnaTabla, type OpcionSelector,
 } from '@facturacion-frontend/ui';
-import { describirBodega } from '../../dominio/bodega/bodega';
+import { SIN_BODEGA, describirBodega, obtenerIdBodegaPrincipal } from '../../dominio/bodega/bodega';
 import { FachadaKardex } from '../../aplicacion/fachada-kardex/fachada-kardex';
 import type { Item } from '../../dominio/item/interfaces/item';
 import { TIPOS_MOVIMIENTO, obtenerNombreMovimiento } from '../../dominio/kardex/kardex';
@@ -15,7 +15,6 @@ import type { Formulario } from './tipos/formulario';
 const TODOS = '';
 const SUMA = 'suma';
 const RESTA = 'resta';
-const PRINCIPAL = '';
 
 // Kárdex de un producto: lo que tiene en cada bodega, sus movimientos (costo promedio ponderado por bodega) y el registro de
 // entradas, ajustes y traspasos entre bodegas.
@@ -35,11 +34,10 @@ export class Kardex {
     { valor: TODOS, texto: 'Todas' },
     ...this.fachada.bodegas().map((bodega) => ({ valor: bodega.id, texto: describirBodega(bodega) })),
   ]);
-  /** Entradas y ajustes: sin elegir, va a la bodega principal. */
-  protected readonly opcionesBodegaMovimiento = computed<readonly OpcionSelector[]>(() => [
-    { valor: PRINCIPAL, texto: 'Bodega principal' },
-    ...this.fachada.bodegas().filter((bodega) => bodega.activa).map((bodega) => ({ valor: bodega.id, texto: describirBodega(bodega) })),
-  ]);
+  /** Entradas y ajustes: las bodegas activas; la principal queda elegida al abrir el formulario. */
+  protected readonly opcionesBodegaMovimiento = computed<readonly OpcionSelector[]>(() =>
+    this.fachada.bodegas().filter((bodega) => bodega.activa).map((bodega) => ({ valor: bodega.id, texto: describirBodega(bodega) })),
+  );
   protected readonly opcionesBodegaTraspaso = computed<readonly OpcionSelector[]>(() =>
     this.fachada.bodegas().filter((bodega) => bodega.activa).map((bodega) => ({ valor: bodega.id, texto: describirBodega(bodega) })),
   );
@@ -59,14 +57,14 @@ export class Kardex {
     hasta: new FormControl('', { nonNullable: true }),
   });
   protected readonly entrada = new FormGroup({
-    bodegaId: new FormControl(PRINCIPAL, { nonNullable: true }),
+    bodegaId: new FormControl(SIN_BODEGA, { nonNullable: true }),
     cantidad: new FormControl<number | null>(null, [obligatorio]),
     costoUnitario: new FormControl<number | null>(null, [obligatorio]),
     referenciaDocumento: new FormControl('', { nonNullable: true }),
     motivo: new FormControl('', { nonNullable: true }),
   });
   protected readonly ajuste = new FormGroup({
-    bodegaId: new FormControl(PRINCIPAL, { nonNullable: true }),
+    bodegaId: new FormControl(SIN_BODEGA, { nonNullable: true }),
     cantidad: new FormControl<number | null>(null, [obligatorio]),
     sentido: new FormControl(RESTA, { nonNullable: true, validators: [obligatorio] }),
     motivo: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
@@ -105,8 +103,9 @@ export class Kardex {
   }
 
   protected abrir(formulario: Formulario): void {
-    this.entrada.reset({ bodegaId: PRINCIPAL, referenciaDocumento: '', motivo: '' });
-    this.ajuste.reset({ bodegaId: PRINCIPAL, sentido: RESTA, motivo: '' });
+    const bodegaPrincipal = obtenerIdBodegaPrincipal(this.fachada.bodegas());
+    this.entrada.reset({ bodegaId: bodegaPrincipal, referenciaDocumento: '', motivo: '' });
+    this.ajuste.reset({ bodegaId: bodegaPrincipal, sentido: RESTA, motivo: '' });
     this.traspaso.reset({ bodegaOrigenId: '', bodegaDestinoId: '', motivo: '' });
     this.formularioAbierto.update((actual) => (actual === formulario ? null : formulario));
   }

@@ -20,6 +20,14 @@ export function validarBodega(datos: DatosBodega): string[] {
   return errores;
 }
 
+/** Sin bodega elegida: el servidor usa la principal de la empresa (o la crea con la primera compra). */
+export const SIN_BODEGA = '';
+
+/** El id de la bodega principal activa, para dejarla elegida por omisión; vacío si la empresa aún no tiene. */
+export function obtenerIdBodegaPrincipal(bodegas: readonly Pick<Bodega, 'id' | 'esPrincipal' | 'activa'>[]): string {
+  return bodegas.find((bodega) => bodega.esPrincipal && bodega.activa)?.id ?? SIN_BODEGA;
+}
+
 /** Cómo se nombra una bodega en listas y tablas: "001 · Bodega principal (principal)". */
 export function describirBodega(bodega: Pick<Bodega, 'codigo' | 'nombre' | 'esPrincipal'>): string {
   return `${bodega.codigo} · ${bodega.nombre}${bodega.esPrincipal ? ' (principal)' : ''}`;

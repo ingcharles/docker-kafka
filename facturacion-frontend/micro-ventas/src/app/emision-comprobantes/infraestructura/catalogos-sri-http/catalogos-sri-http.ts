@@ -54,6 +54,7 @@ export class CatalogosSriHttp implements CatalogosSri {
       codigo: fila.codigo,
       descripcion: fila.descripcion,
       porcentaje: Number(fila.porcentaje),
+      porcentajeMaximo: fila.porcentaje_maximo === null ? null : Number(fila.porcentaje_maximo),
     }));
   }
 

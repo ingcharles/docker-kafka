@@ -31,7 +31,7 @@
     <ui-campo-texto identificador="item-descripcion" columnas="12" etiqueta="Descripción" formControlName="descripcion" />
     <ui-campo-texto identificador="item-precio" etiqueta="Precio unitario (USD, sin IVA)" tipo="number" modoEntrada="decimal" formControlName="precioUnitario" />
     <ui-selector identificador="item-categoria" etiqueta="Categoría" [opciones]="opcionesCategoria()" formControlName="categoriaId" />
-    <ui-selector identificador="item-iva" etiqueta="Tarifa de IVA" [opciones]="opcionesIva()" marcador="Elige la tarifa…" formControlName="codigoPorcentajeIva" />
+    <ui-selector identificador="item-iva" etiqueta="Tarifa de IVA" [opciones]="opcionesIva()" formControlName="codigoPorcentajeIva" />
     <ui-selector identificador="item-ice" etiqueta="ICE" [opciones]="opcionesIce()" formControlName="codigoIce" />
     <ui-selector identificador="item-irbpnr" etiqueta="IRBPNR" [opciones]="opcionesIrbpnr()" formControlName="codigoIrbpnr" />
     @if (esProductoFormulario()) {

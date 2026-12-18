@@ -1,4 +1,4 @@
-import { Component, type OnInit, computed, inject, signal } from '@angular/core';
+import { Component, ElementRef, type OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { formatearDinero } from '@facturacion-frontend/comun';
@@ -7,7 +7,7 @@ import {
 } from '@facturacion-frontend/ui';
 import { FachadaItems } from '../../aplicacion/fachada-items/fachada-items';
 import { FachadaKardex } from '../../aplicacion/fachada-kardex/fachada-kardex';
-import { describirBodega } from '../../dominio/bodega/bodega';
+import { SIN_BODEGA, describirBodega, obtenerIdBodegaPrincipal } from '../../dominio/bodega/bodega';
 import { describirRutaCategoria } from '../../dominio/categoria/categoria';
 import { TIPOS_ITEM, esProducto, obtenerNombreTipoItem, tieneStockBajo } from '../../dominio/item/item';
 import type { CambiosItem } from '../../dominio/item/interfaces/cambios-item';
@@ -20,6 +20,7 @@ import { Kardex } from '../kardex/kardex';
 const TODOS = '';
 const SI = 'si';
 const NO = 'no';
+const IDENTIFICADOR_FORMULARIO = '#frm-items-datos';
 
 // Pantalla "Ítems": listado con filtros, alta y edición, y el kárdex del producto elegido.
 @Component({
@@ -29,6 +30,7 @@ const NO = 'no';
 })
 export class Items implements OnInit {
   protected readonly fachada = inject(FachadaItems);
+  private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly kardex = inject(FachadaKardex);
 
   protected readonly opcionesTipo: readonly OpcionSelector[] = TIPOS_ITEM.map((tipo) => ({ valor: tipo, texto: obtenerNombreTipoItem(tipo) }));
@@ -79,7 +81,7 @@ export class Items implements OnInit {
     codigoIce: new FormControl('', { nonNullable: true }),
     codigoIrbpnr: new FormControl('', { nonNullable: true }),
     stockMinimo: new FormControl<number | null>(null),
-    bodegaId: new FormControl('', { nonNullable: true }),
+    bodegaId: new FormControl(SIN_BODEGA, { nonNullable: true }),
     cantidadInicial: new FormControl<number | null>(null),
     costoInicial: new FormControl<number | null>(null),
     activo: new FormControl(SI, { nonNullable: true }),
@@ -103,10 +105,9 @@ export class Items implements OnInit {
     return propia === '' || unidades.some((unidad) => unidad.valor === propia) ? unidades : [...unidades, { valor: propia, texto: propia }];
   });
 
-  protected readonly opcionesBodega = computed<readonly OpcionSelector[]>(() => [
-    { valor: '', texto: 'Bodega principal' },
-    ...this.fachada.bodegasActivas().map((bodega) => ({ valor: bodega.id, texto: describirBodega(bodega) })),
-  ]);
+  protected readonly opcionesBodega = computed<readonly OpcionSelector[]>(() =>
+    this.fachada.bodegasActivas().map((bodega) => ({ valor: bodega.id, texto: describirBodega(bodega) })),
+  );
 
   protected readonly columnas = computed<readonly ColumnaTabla<Item>[]>(() => {
     const tarifas = this.fachada.tarifas();
@@ -158,7 +159,9 @@ export class Items implements OnInit {
   protected alternarFormulario(): void {
     this.editando.set(null);
     this.unidadPropia.set('');
-    this.formulario.reset({ tipo: 'PRODUCTO', activo: SI, codigoPorcentajeIva: this.opcionesIva()[0]?.valor ?? '' });
+    this.formulario.reset({
+      tipo: 'PRODUCTO', activo: SI, codigoPorcentajeIva: this.opcionesIva()[0]?.valor ?? '', bodegaId: obtenerIdBodegaPrincipal(this.fachada.bodegasActivas()),
+    });
     this.formulario.controls.tipo.enable();
     this.formulario.controls.codigoPrincipal.enable();
     this.formulario.controls.codigoAuxiliar.enable();
@@ -216,7 +219,7 @@ export class Items implements OnInit {
       codigoIce: item.codigoIce ?? '',
       codigoIrbpnr: item.codigoIrbpnr ?? '',
       stockMinimo: item.stockMinimo,
-      bodegaId: '',
+      bodegaId: SIN_BODEGA,
       cantidadInicial: null,
       costoInicial: null,
       activo: item.activo ? SI : NO,
@@ -225,5 +228,11 @@ export class Items implements OnInit {
     this.formulario.controls.codigoPrincipal.disable();
     this.formulario.controls.codigoAuxiliar.disable();
     this.mostrandoFormulario.set(true);
+    this.mostrarFormulario();
+  }
+
+  /** El formulario se abre arriba de la tabla: al editar una fila lejana se lleva la vista hasta él. */
+  private mostrarFormulario(): void {
+    setTimeout(() => this.elemento.nativeElement.querySelector(IDENTIFICADOR_FORMULARIO)?.scrollIntoView?.({ behavior: 'smooth', block: 'start' }));
   }
 }

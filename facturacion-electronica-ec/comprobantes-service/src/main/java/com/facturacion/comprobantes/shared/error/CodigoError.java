@@ -98,6 +98,7 @@ public enum CodigoError implements ErrorCatalogo {
     RANGO_FUERA_DE_LIMITES("COMP-400-716", 400, "campo.rango_fuera_de_limites"),
     VIGENCIA_INVERTIDA("COMP-400-717", 400, "campo.vigencia_invertida"),
     CAMPO_VALOR_NO_PERMITIDO("COMP-400-718", 400, "campo.valor_no_permitido"),
+    PORCENTAJE_MAXIMO_MENOR_QUE_MINIMO("COMP-400-719", 400, "campo.tope_menor_que_minimo"),
     XML_NO_CUMPLE_XSD("COMP-400-821", 400, "xml.no_cumple_xsd"),
     CAMPOS_ADICIONALES_NO_SERIALIZABLES("COMP-500-001", 500, "comprobante.campos_adicionales_no_serializables"),
     CAMPOS_ADICIONALES_NO_LEIBLES("COMP-500-002", 500, "comprobante.campos_adicionales_no_leibles"),

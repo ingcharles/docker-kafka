@@ -1,8 +1,8 @@
-import { Component, type OnInit, inject, signal } from '@angular/core';
+import { Component, type OnInit, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { formatearFecha } from '@facturacion-frontend/comun';
 import {
-  Boton, CampoTexto, conFormato, obligatorio, ServicioConfirmacion, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla,
+  Boton, CampoTexto, conFormato, obligatorio, Selector, ServicioConfirmacion, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector,
 } from '@facturacion-frontend/ui';
 import { FachadaCuenta } from '../../aplicacion/fachada-cuenta/fachada-cuenta';
 import { TEXTO_VIGENTE, describirAlcance, describirEstado } from '../../dominio/cuenta/cuenta';
@@ -16,7 +16,7 @@ const CONFIRMAR_REVOCAR = '¿Revocar esta api-key? Las integraciones que la usan
 // Pantalla contenedora: filtros, columnas, formulario de alta y acciones; la paginación, el orden y la exportación son comunes.
 @Component({
   selector: 'micro-cuenta-usuario-api-keys',
-  imports: [Boton, CampoTexto, TablaPaginada, ReactiveFormsModule, ValidarEnvio],
+  imports: [Boton, CampoTexto, Selector, TablaPaginada, ReactiveFormsModule, ValidarEnvio],
   templateUrl: './api-keys.html',
 })
 export class ApiKeys implements OnInit {
@@ -34,6 +34,10 @@ export class ApiKeys implements OnInit {
     puntoEmision: new FormControl('', { nonNullable: true, validators: [conFormato(PATRON_CODIGO, ERROR_PUNTO_EMISION)] }),
   });
 
+  protected readonly opcionesEmpresa = computed<readonly OpcionSelector[]>(() =>
+    this.fachada.empresasDeApiKey().map((empresa) => ({ valor: empresa.ruc, texto: empresa.razonSocial ? `${empresa.ruc} · ${empresa.razonSocial}` : empresa.ruc })),
+  );
+
   protected readonly columnas: readonly ColumnaTabla<ApiKey>[] = [
     { titulo: 'Nombre', valor: (apiKey) => apiKey.nombre, campoOrden: 'nombre' },
     { titulo: 'RUC', valor: (apiKey) => apiKey.ruc, campoOrden: 'ruc' },
@@ -50,6 +54,7 @@ export class ApiKeys implements OnInit {
     this.fachada.limpiarMensajes();
     this.fachada.mostrarMigas(null);
     void this.fachada.apiKeys.cargar();
+    void this.fachada.cargarEmpresasDeApiKey();
     void this.fachada.cargarPermisos().then(() => {
       this.acciones.set(this.fachada.puedeEscribir() ? [{ etiqueta: 'Revocar', icono: 'revocar', visible: (apiKey) => describirEstado(apiKey) === TEXTO_VIGENTE, ejecutar: (apiKey) => this.revocar(apiKey) }] : []);
     });
@@ -62,11 +67,14 @@ export class ApiKeys implements OnInit {
 
   protected alternarFormulario(): void {
     this.mostrandoFormulario.update((valor) => !valor);
+    if (this.mostrandoFormulario() && !this.formulario.controls.ruc.value) {
+      this.formulario.controls.ruc.setValue(this.fachada.rucInicialDeApiKey());
+    }
   }
 
   protected async crear(): Promise<void> {
     if (await this.fachada.crearApiKey(this.formulario.getRawValue())) {
-      this.formulario.reset({ expiracionEnDias: EXPIRACION_POR_DEFECTO_DIAS });
+      this.formulario.reset({ ruc: this.fachada.rucInicialDeApiKey(), expiracionEnDias: EXPIRACION_POR_DEFECTO_DIAS });
       this.mostrandoFormulario.set(false);
       this.copiada.set(false);
     }

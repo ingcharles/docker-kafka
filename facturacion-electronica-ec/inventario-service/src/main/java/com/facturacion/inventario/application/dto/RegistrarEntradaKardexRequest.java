@@ -8,11 +8,11 @@ import jakarta.validation.constraints.NotNull;
 
 public class RegistrarEntradaKardexRequest {
 
-    @NotNull
-    @DecimalMin(value = "0.0", inclusive = false)
     /** Bodega del movimiento; si no se indica, la bodega principal de la empresa. */
     private UUID bodegaId;
 
+    @NotNull
+    @DecimalMin(value = "0.0", inclusive = false)
     private BigDecimal cantidad;
 
     @NotNull

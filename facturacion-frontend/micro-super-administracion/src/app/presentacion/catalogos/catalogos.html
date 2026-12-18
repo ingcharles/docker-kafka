@@ -11,7 +11,7 @@
 <p class="nota">Los catálogos del SRI valen para toda la plataforma: lo que cambies rige desde la siguiente emisión de cualquier empresa. Cambiarlos solo lo puede hacer un super administrador.</p>
 
 <form class="filtros" id="frm-catalogos-eleccion" aria-label="Elegir un catálogo" (submit)="$event.preventDefault(); elegir()">
-  <ui-selector identificador="catalogos-eleccion" etiqueta="Catálogo" marcador="Elige un catálogo" [opciones]="opcionesCatalogo()" [formControl]="eleccion" />
+  <ui-selector identificador="catalogos-eleccion" etiqueta="Catálogo" [opciones]="opcionesCatalogo()" [formControl]="eleccion" />
   <ui-boton identificador="catalogos-ver" etiqueta="Ver las filas del catálogo" tipo="submit">Ver</ui-boton>
 </form>
 

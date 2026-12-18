@@ -64,8 +64,10 @@ export class EmisorEnMemoria implements LecturaEmisor {
 }
 
 export const CODIGOS_RETENCION: readonly CodigoRetencion[] = [
-  { impuestoCodigo: '2', codigo: '9', descripcion: 'Retención IVA 10%', porcentaje: 10 },
-  { impuestoCodigo: '2', codigo: '1', descripcion: 'Retención IVA 30%', porcentaje: 30 },
+  { impuestoCodigo: '2', codigo: '9', descripcion: 'Retención IVA 10%', porcentaje: 10, porcentajeMaximo: null },
+  { impuestoCodigo: '2', codigo: '1', descripcion: 'Retención IVA 30%', porcentaje: 30, porcentajeMaximo: null },
+  { impuestoCodigo: '1', codigo: '303', descripcion: 'Honorarios profesionales', porcentaje: 10, porcentajeMaximo: null },
+  { impuestoCodigo: '1', codigo: '338', descripcion: 'Banano', porcentaje: 1, porcentajeMaximo: 2 },
 ];
 
 export class CatalogosEnMemoria implements CatalogosSri {

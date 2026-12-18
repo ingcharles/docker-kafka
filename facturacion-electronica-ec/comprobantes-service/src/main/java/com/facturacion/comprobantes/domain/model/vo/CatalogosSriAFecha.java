@@ -46,7 +46,7 @@ public final class CatalogosSriAFecha {
     }
 
     public record RetencionRow(String impuestoCodigo, String codigo, LocalDate desde, String descripcion,
-            BigDecimal porcentaje, LocalDate hasta, boolean activo) {
+            BigDecimal porcentaje, BigDecimal porcentajeMaximo, LocalDate hasta, boolean activo) {
     }
 
     public record SustentoRow(String codigo, String descripcion, boolean activo) {

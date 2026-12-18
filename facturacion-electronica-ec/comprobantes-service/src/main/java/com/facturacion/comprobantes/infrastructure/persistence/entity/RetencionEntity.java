@@ -37,6 +37,9 @@ public class RetencionEntity extends PanacheEntityBase {
 
     public BigDecimal porcentaje;
 
+    @Column(name = "porcentaje_maximo")
+    public BigDecimal porcentajeMaximo;
+
     @Column(name = "vigente_hasta")
     public LocalDate vigenteHasta;
 

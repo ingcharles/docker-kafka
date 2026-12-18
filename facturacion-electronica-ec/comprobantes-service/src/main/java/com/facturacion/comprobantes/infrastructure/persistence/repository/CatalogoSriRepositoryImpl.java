@@ -75,6 +75,6 @@ public class CatalogoSriRepositoryImpl implements CatalogoSriRepository {
 
     private static RetencionRow convertirRetencion(RetencionEntity entidad) {
         return new RetencionRow(entidad.impuestoCodigo, entidad.codigo, entidad.vigenteDesde, entidad.descripcion, entidad.porcentaje,
-            entidad.vigenteHasta, entidad.activo);
+            entidad.porcentajeMaximo, entidad.vigenteHasta, entidad.activo);
     }
 }

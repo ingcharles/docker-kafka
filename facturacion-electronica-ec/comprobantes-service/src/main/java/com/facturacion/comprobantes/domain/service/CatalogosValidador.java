@@ -24,6 +24,9 @@ import com.facturacion.comprobantes.shared.error.CodigoError;
  */
 public final class CatalogosValidador {
 
+    /** Cómo se dice, en el mensaje de error, el rango de porcentajes que admite un código de retención. */
+    private static final String TEXTO_RANGO_DE_PORCENTAJE = "entre %s y %s";
+
     private CatalogosValidador() {
     }
 
@@ -97,7 +100,8 @@ public final class CatalogosValidador {
     /**
      * Línea de retención: {@code impuestoCodigo} es el impuesto a retener (Tabla 19: 1 Renta, 2 IVA, 6 ISD). Si el
      * catálogo tiene códigos para ese impuesto, el código debe existir y estar vigente, y el porcentaje debe ser el
-     * del catálogo; si no los tiene (Renta), solo se valida el formato.
+     * del catálogo (o, si la fila admite un rango, estar entre su mínimo y su máximo); si no los tiene, solo se
+     * valida el formato.
      */
     public static void validarRetencion(CatalogosSriAFecha catalogos, String impuestoCodigo, String codigoRetencion,
             BigDecimal porcentajeRetener) {
@@ -115,11 +119,23 @@ public final class CatalogosValidador {
             throw new ErrorNegocioException(motivo, codigoRetencion, impuestoCodigo,
                 catalogos.obtenerCodigosRetencionVigentes(impuestoCodigo), catalogos.obtenerFecha());
         }
-        if (porcentajeRetener != null && fila.get().porcentaje().compareTo(porcentajeRetener) != 0) {
+        if (porcentajeRetener != null && !admitePorcentaje(fila.get(), porcentajeRetener)) {
             throw new ErrorNegocioException(CodigoError.PORCENTAJE_RETENER_NO_COINCIDE,
-                porcentajeRetener.toPlainString(), fila.get().porcentaje().toPlainString(), codigoRetencion,
+                porcentajeRetener.toPlainString(), describirPorcentajeAdmitido(fila.get()), codigoRetencion,
                 impuestoCodigo);
         }
+    }
+
+    private static boolean admitePorcentaje(RetencionRow fila, BigDecimal porcentaje) {
+        if (fila.porcentajeMaximo() == null) {
+            return fila.porcentaje().compareTo(porcentaje) == 0;
+        }
+        return porcentaje.compareTo(fila.porcentaje()) >= 0 && porcentaje.compareTo(fila.porcentajeMaximo()) <= 0;
+    }
+
+    private static String describirPorcentajeAdmitido(RetencionRow fila) {
+        return fila.porcentajeMaximo() == null ? fila.porcentaje().toPlainString()
+            : String.format(TEXTO_RANGO_DE_PORCENTAJE, fila.porcentaje().toPlainString(), fila.porcentajeMaximo().toPlainString());
     }
 
     /** codSustento (catálogo ATS). Con el catálogo vacío solo rige el formato del XSD. */

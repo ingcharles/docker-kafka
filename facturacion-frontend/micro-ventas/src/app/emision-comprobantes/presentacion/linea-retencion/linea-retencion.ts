@@ -5,10 +5,11 @@ import { formatearDinero } from '@facturacion-frontend/comun';
 import { Boton, CampoTexto, Icono, obligatorio, Selector, type OpcionSelector } from '@facturacion-frontend/ui';
 import { FachadaRetencion } from '../../aplicacion/fachada-retencion/fachada-retencion';
 import type { LineaRetencion } from '../../dominio/retencion/interfaces/linea-retencion';
-import { calcularValorRetenido } from '../../dominio/retencion/retencion';
+import { admiteRango, buscarCodigoRetencion, calcularValorRetenido } from '../../dominio/retencion/retencion';
 
-// Una retención del documento: impuesto, código de retención, base y porcentaje. Con códigos en el catálogo (IVA, ISD) el porcentaje es
-// el del código y no se escribe; sin ellos (renta) se escribe el código y su porcentaje. El valor retenido siempre se calcula.
+// Una retención del documento: impuesto, código de retención, base y porcentaje. Con códigos en el catálogo el código se elige y su
+// porcentaje es el del catálogo y no se escribe; si el código admite un rango (el SRI publica varios porcentajes) o el impuesto no tiene
+// códigos cargados, el porcentaje lo escribe el usuario. El valor retenido siempre se calcula.
 @Component({
   selector: 'micro-emision-comprobantes-linea-retencion',
   imports: [Boton, CampoTexto, Icono, ReactiveFormsModule, Selector],
@@ -34,8 +35,18 @@ export class LineaDeRetencion implements OnInit {
   protected readonly opcionesCodigo = computed<readonly OpcionSelector[]>(() =>
     this.codigos().map((fila) => ({ valor: fila.codigo, texto: `${fila.codigo} · ${fila.descripcion}` })),
   );
-  /** Con códigos en el catálogo el porcentaje es el del código; sin ellos se escribe. */
-  protected readonly porcentajeDelCatalogo = computed(() => this.codigos().length > 0);
+  /** Con códigos en el catálogo el código se elige de la lista; sin ellos se escribe. */
+  protected readonly codigoDelCatalogo = computed(() => this.codigos().length > 0);
+  private readonly codigoElegido = computed(() => buscarCodigoRetencion(this.codigos(), this.linea().impuestoCodigo, this.linea().codigoRetencion));
+  /** El porcentaje es el del código elegido, salvo que el código admita un rango o no haya catálogo. */
+  protected readonly porcentajeDelCatalogo = computed(() => {
+    const fila = this.codigoElegido();
+    return this.codigoDelCatalogo() && (fila === undefined || !admiteRango(fila));
+  });
+  protected readonly etiquetaPorcentaje = computed(() => {
+    const fila = this.codigoElegido();
+    return fila !== undefined && admiteRango(fila) ? `Porcentaje a retener (de ${fila.porcentaje} a ${fila.porcentajeMaximo})` : 'Porcentaje a retener';
+  });
   protected readonly valorRetenido = computed(() => formatearDinero(calcularValorRetenido(this.linea().base, this.linea().porcentaje)));
   protected readonly prefijo = computed(() => `retencion-${this.documento()}-retenido-${this.linea().clave}`);
 

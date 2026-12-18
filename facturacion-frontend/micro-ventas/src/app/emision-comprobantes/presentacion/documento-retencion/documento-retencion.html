@@ -1,8 +1,8 @@
 <fieldset class="seccion-factura" [attr.aria-label]="'Documento sustento ' + numero()">
   <legend>Documento sustento {{ numero() }}</legend>
   <div class="formulario formulario-rejilla" [formGroup]="formulario">
-    <ui-selector [identificador]="prefijo() + '-sustento'" columnas="8" etiqueta="Sustento tributario" [opciones]="opcionesSustento()" marcador="Elige…" formControlName="codigoSustento" />
-    <ui-selector [identificador]="prefijo() + '-tipo'" columnas="4" etiqueta="Tipo de comprobante recibido" [opciones]="opcionesTipo()" marcador="Elige…" formControlName="tipoDocumento" />
+    <ui-selector [identificador]="prefijo() + '-sustento'" columnas="8" etiqueta="Sustento tributario" [opciones]="opcionesSustento()" formControlName="codigoSustento" />
+    <ui-selector [identificador]="prefijo() + '-tipo'" columnas="4" etiqueta="Tipo de comprobante recibido" [opciones]="opcionesTipo()" formControlName="tipoDocumento" />
     <ui-campo-texto [identificador]="prefijo() + '-numero'" columnas="4" etiqueta="Número del documento" marcador="001-001-000000123" formControlName="numero" />
     <ui-campo-texto [identificador]="prefijo() + '-fecha'" columnas="4" etiqueta="Fecha de emisión" tipo="date" formControlName="fecha" />
     <ui-campo-texto [identificador]="prefijo() + '-subtotal'" columnas="2" etiqueta="Total sin impuestos" tipo="number" modoEntrada="decimal" formControlName="totalSinImpuestos" />

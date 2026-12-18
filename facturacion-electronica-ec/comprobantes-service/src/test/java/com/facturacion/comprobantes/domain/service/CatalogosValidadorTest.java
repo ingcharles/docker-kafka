@@ -64,9 +64,9 @@ class CatalogosValidadorTest {
         new TarifaRow(IVA, "8", "IVA diferenciado", d("8.00"), SIN_INICIO, null, false));
 
     private static final List<RetencionRow> RETENCIONES = List.of(
-        new RetencionRow(RETENCION_IVA, "9", SIN_INICIO, "Retención IVA 10%", d("10.00"), null, true),
-        new RetencionRow(ISD, "4580", SIN_INICIO, "ISD 5%", d("5.00"), LocalDate.of(2021, 12, 31), true),
-        new RetencionRow(ISD, "4580", LocalDate.of(2024, 4, 1), "ISD 5%", d("5.00"), null, true));
+        new RetencionRow(RETENCION_IVA, "9", SIN_INICIO, "Retención IVA 10%", d("10.00"), null, null, true),
+        new RetencionRow(ISD, "4580", SIN_INICIO, "ISD 5%", d("5.00"), null, LocalDate.of(2021, 12, 31), true),
+        new RetencionRow(ISD, "4580", LocalDate.of(2024, 4, 1), "ISD 5%", d("5.00"), null, null, true));
 
     private final CatalogosSriAFecha completo = catalogos(HOY, TARIFAS_IVA, RETENCIONES, List.of());
 
@@ -168,6 +168,31 @@ class CatalogosValidadorTest {
             CodigoError.PORCENTAJE_RETENER_NO_COINCIDE);
         rechaza(() -> CatalogosValidador.validarRetencion(completo, RETENCION_IVA, "55", d("10")),
             CodigoError.CODIGO_RETENCION_NO_EXISTE);
+    }
+
+    @Test
+    void testDeberiaValidarElCodigoYElPorcentajeDeLaRetencionDeRentaCuandoHayCodigosCargados() {
+        CatalogosSriAFecha conRenta = catalogos(HOY, TARIFAS_IVA, List.of(
+            new RetencionRow(RENTA, "303", SIN_INICIO, "Honorarios profesionales", d("10.00"), null, null, true),
+            new RetencionRow(RENTA, "338", SIN_INICIO, "Banano", d("1.00"), d("2.00"), null, true)), List.of());
+        assertDoesNotThrow(() -> CatalogosValidador.validarRetencion(conRenta, RENTA, "303", d("10")));
+        rechaza(() -> CatalogosValidador.validarRetencion(conRenta, RENTA, "303", d("5")),
+            CodigoError.PORCENTAJE_RETENER_NO_COINCIDE);
+        rechaza(() -> CatalogosValidador.validarRetencion(conRenta, RENTA, "999", d("10")),
+            CodigoError.CODIGO_RETENCION_NO_EXISTE);
+    }
+
+    @Test
+    void testDeberiaAdmitirCualquierPorcentajeDentroDelRangoDeUnCodigoDeRenta() {
+        CatalogosSriAFecha conRenta = catalogos(HOY, TARIFAS_IVA, List.of(
+            new RetencionRow(RENTA, "338", SIN_INICIO, "Banano", d("1.00"), d("2.00"), null, true)), List.of());
+        assertDoesNotThrow(() -> CatalogosValidador.validarRetencion(conRenta, RENTA, "338", d("1")));
+        assertDoesNotThrow(() -> CatalogosValidador.validarRetencion(conRenta, RENTA, "338", d("1.5")));
+        assertDoesNotThrow(() -> CatalogosValidador.validarRetencion(conRenta, RENTA, "338", d("2")));
+        rechaza(() -> CatalogosValidador.validarRetencion(conRenta, RENTA, "338", d("2.5")),
+            CodigoError.PORCENTAJE_RETENER_NO_COINCIDE);
+        rechaza(() -> CatalogosValidador.validarRetencion(conRenta, RENTA, "338", d("0.5")),
+            CodigoError.PORCENTAJE_RETENER_NO_COINCIDE);
     }
 
     @Test

@@ -32,6 +32,7 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
     public static final String COL_VIGENTE_HASTA = "vigente_hasta";
     public static final String COL_TARIFA = "tarifa";
     public static final String COL_PORCENTAJE = "porcentaje";
+    public static final String COL_PORCENTAJE_MAXIMO = "porcentaje_maximo";
     public static final String COL_TIPO_TARIFA = "tipo_tarifa";
 
     /** "La ficha no publica fecha de inicio" — mismo valor por defecto que las tablas. */
@@ -54,6 +55,10 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
 
         static Columna decimal(String nombre) {
             return new Columna(nombre, Tipo.DECIMAL, false, true, 0, null);
+        }
+
+        static Columna decimalOpcional(String nombre) {
+            return new Columna(nombre, Tipo.DECIMAL, false, false, 0, null);
         }
 
         static Columna booleano(String nombre, boolean porDefecto) {
@@ -112,6 +117,7 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
             Columna.fechaDesde(true),
             Columna.texto("descripcion", 150, false),
             Columna.decimal(COL_PORCENTAJE),
+            Columna.decimalOpcional(COL_PORCENTAJE_MAXIMO),
             Columna.fechaHasta(),
             Columna.activo())),
         new CatalogoDef(Catalogo.SUSTENTO_TRIBUTARIO, List.of(
@@ -273,6 +279,8 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
     private void validarRangos(Map<String, Object> valores) {
         validarRango(valores, COL_TARIFA, MAXIMO_TARIFA);
         validarRango(valores, COL_PORCENTAJE, MAXIMO_PORCENTAJE);
+        validarRango(valores, COL_PORCENTAJE_MAXIMO, MAXIMO_PORCENTAJE);
+        validarTopeDelPorcentaje(valores);
         validarTipoTarifa(valores);
         if (valores.get(COL_VIGENTE_HASTA) != null) {
             LocalDate desde = LocalDate.parse((String) valores.get(COL_VIGENTE_DESDE));
@@ -281,6 +289,14 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
                 throw ErrorNegocioException.crearConDetalles(CodigoError.CAMPOS_INVALIDOS,
                     List.of(Mensajes.obtenerTexto(CodigoError.VIGENCIA_INVERTIDA)), nombre());
             }
+        }
+    }
+
+    private void validarTopeDelPorcentaje(Map<String, Object> valores) {
+        if (valores.get(COL_PORCENTAJE_MAXIMO) != null
+            && new BigDecimal((String) valores.get(COL_PORCENTAJE_MAXIMO)).compareTo(new BigDecimal((String) valores.get(COL_PORCENTAJE))) < 0) {
+            throw ErrorNegocioException.crearConDetalles(CodigoError.CAMPOS_INVALIDOS,
+                List.of(Mensajes.obtenerTexto(CodigoError.PORCENTAJE_MAXIMO_MENOR_QUE_MINIMO, COL_PORCENTAJE_MAXIMO, COL_PORCENTAJE)), nombre());
         }
     }
 

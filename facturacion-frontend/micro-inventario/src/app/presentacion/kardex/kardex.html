@@ -68,8 +68,8 @@
 
   @if (formularioAbierto() === 'traspaso') {
     <form class="formulario formulario-rejilla" id="frm-kardex-traspaso" aria-label="Traspaso entre bodegas" [formGroup]="traspaso" uiValidar (uiEnviar)="registrarTraspaso()">
-      <ui-selector identificador="traspaso-origen" columnas="5" etiqueta="Bodega de origen" marcador="Elige la bodega…" [opciones]="opcionesBodegaTraspaso()" formControlName="bodegaOrigenId" />
-      <ui-selector identificador="traspaso-destino" columnas="5" etiqueta="Bodega de destino" marcador="Elige la bodega…" [opciones]="opcionesBodegaTraspaso()" formControlName="bodegaDestinoId" />
+      <ui-selector identificador="traspaso-origen" columnas="5" etiqueta="Bodega de origen" [opciones]="opcionesBodegaTraspaso()" formControlName="bodegaOrigenId" />
+      <ui-selector identificador="traspaso-destino" columnas="5" etiqueta="Bodega de destino" [opciones]="opcionesBodegaTraspaso()" formControlName="bodegaDestinoId" />
       <ui-campo-texto identificador="traspaso-cantidad" columnas="2" etiqueta="Cantidad" tipo="number" modoEntrada="decimal" formControlName="cantidad" />
       <ui-campo-texto identificador="traspaso-motivo" columnas="12" etiqueta="Motivo (opcional)" formControlName="motivo" />
       <div class="acciones">

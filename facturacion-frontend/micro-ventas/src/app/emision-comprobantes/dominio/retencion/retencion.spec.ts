@@ -5,15 +5,19 @@ import type { CodigoRetencion } from './interfaces/codigo-retencion';
 import type { DocumentoSustento } from './interfaces/documento-sustento';
 import type { LineaRetencion } from './interfaces/linea-retencion';
 import {
-  ERROR_PERIODO_FISCAL, ERROR_SIN_DOCUMENTOS, ERROR_SUJETO_CONSUMIDOR_FINAL, IMPUESTO_RETENIDO_RENTA, ajustarImpuesto, ajustarLinea,
+  ERROR_PERIODO_FISCAL, ERROR_SIN_DOCUMENTOS, ERROR_SUJETO_CONSUMIDOR_FINAL, IMPUESTO_RETENIDO_RENTA, admiteRango, ajustarImpuesto, ajustarLinea,
   armarClaveTarifa, armarPeriodoFiscal, calcularTotalRetenido, calcularValorImpuesto, calcularValorRetenido, leerClaveTarifa, sugerirBase, validarRetencion,
 } from './retencion';
 
 const HOY = '2026-12-18';
 const IVA_15: TarifaImpuesto = { impuestoCodigo: '2', codigoPorcentaje: '4', descripcion: 'IVA 15%', tarifa: 15, tipoTarifa: 'PORCENTAJE' };
 const CODIGOS: readonly CodigoRetencion[] = [
-  { impuestoCodigo: '2', codigo: '9', descripcion: 'Retención IVA 10%', porcentaje: 10 },
-  { impuestoCodigo: '2', codigo: '1', descripcion: 'Retención IVA 30%', porcentaje: 30 },
+  { impuestoCodigo: '2', codigo: '9', descripcion: 'Retención IVA 10%', porcentaje: 10, porcentajeMaximo: null },
+  { impuestoCodigo: '2', codigo: '1', descripcion: 'Retención IVA 30%', porcentaje: 30, porcentajeMaximo: null },
+];
+const CODIGOS_RENTA: readonly CodigoRetencion[] = [
+  { impuestoCodigo: '1', codigo: '303', descripcion: 'Honorarios profesionales', porcentaje: 10, porcentajeMaximo: null },
+  { impuestoCodigo: '1', codigo: '338', descripcion: 'Banano', porcentaje: 1, porcentajeMaximo: 2 },
 ];
 const LINEA_RENTA: LineaRetencion = { clave: 1, impuestoCodigo: '1', codigoRetencion: '303', base: 100, porcentaje: 10 };
 const DOCUMENTO: DocumentoSustento = {
@@ -66,6 +70,24 @@ describe('retención', () => {
   it('deberia dejar escribir el porcentaje de la renta, que no tiene códigos cargados', () => {
     const ajustada = ajustarLinea(LINEA_RENTA, { ...LINEA_RENTA, codigoRetencion: '304', porcentaje: 8 }, CODIGOS, DOCUMENTO);
     expect(ajustada).toMatchObject({ codigoRetencion: '304', porcentaje: 8 });
+  });
+
+  it('deberia tomar el porcentaje de un código de renta y dejar escribir el de un código con rango', () => {
+    const sinCodigo: LineaRetencion = { clave: 1, impuestoCodigo: '1', codigoRetencion: '', base: 100, porcentaje: null };
+    expect(ajustarLinea(sinCodigo, { ...sinCodigo, codigoRetencion: '303' }, CODIGOS_RENTA, DOCUMENTO).porcentaje).toBe(10);
+    const conRango = ajustarLinea(sinCodigo, { ...sinCodigo, codigoRetencion: '338', porcentaje: 7 }, CODIGOS_RENTA, DOCUMENTO);
+    expect(conRango.porcentaje).toBeNull();
+    expect(ajustarLinea(conRango, { ...conRango, porcentaje: 1.5 }, CODIGOS_RENTA, DOCUMENTO).porcentaje).toBe(1.5);
+    expect(admiteRango(CODIGOS_RENTA[1])).toBe(true);
+    expect(admiteRango(CODIGOS_RENTA[0])).toBe(false);
+  });
+
+  it('deberia rechazar un porcentaje fuera del rango del código de renta', () => {
+    const retenciones: LineaRetencion[] = [{ clave: 1, impuestoCodigo: '1', codigoRetencion: '338', base: 100, porcentaje: 3 }];
+    const errores = validarRetencion({ ...VALIDA, documentos: [{ ...DOCUMENTO, retenciones }] }, HOY, CODIGOS_RENTA);
+    expect(errores).toContain('Documento 1, retención 1: el porcentaje del código 338 va de 1 a 2.');
+    const dentro = [{ ...retenciones[0], porcentaje: 1.5 }];
+    expect(validarRetencion({ ...VALIDA, documentos: [{ ...DOCUMENTO, retenciones: dentro }] }, HOY, CODIGOS_RENTA)).toEqual([]);
   });
 
   it('deberia vaciar código y porcentaje al cambiar de impuesto y sugerir la base', () => {

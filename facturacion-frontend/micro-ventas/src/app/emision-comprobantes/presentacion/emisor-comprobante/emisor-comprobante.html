@@ -4,7 +4,7 @@
     <p class="nota">{{ leyenda }}</p>
   }
   <div class="formulario formulario-rejilla">
-    <ui-selector identificador="comprobante-establecimiento" etiqueta="Establecimiento" [opciones]="opcionesEstablecimiento()" marcador="Elige…" [formControl]="establecimiento" />
-    <ui-selector identificador="comprobante-punto" etiqueta="Punto de emisión" [opciones]="opcionesPunto()" marcador="Elige…" [formControl]="puntoEmision" />
+    <ui-selector identificador="comprobante-establecimiento" etiqueta="Establecimiento" [opciones]="opcionesEstablecimiento()" [formControl]="establecimiento" />
+    <ui-selector identificador="comprobante-punto" etiqueta="Punto de emisión" [opciones]="opcionesPunto()" [formControl]="puntoEmision" />
   </div>
 </fieldset>

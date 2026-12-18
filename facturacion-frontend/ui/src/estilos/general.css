@@ -38,6 +38,10 @@ input, select, textarea {
 }
 /* Una opción muy larga no ensancha la lista: se recorta con puntos suspensivos dentro de su contenedor (el texto completo se ve al desplegar). */
 select { max-width: 100%; min-width: 0; text-overflow: ellipsis; }
+/* «Seleccione...»: el texto de indicación va atenuado; las opciones de la lista conservan su color. */
+select.sin-eleccion { color: var(--text-muted, #5a6180); }
+select.sin-eleccion option { color: var(--text, CanvasText); }
+select option:disabled { color: var(--text-muted, #5a6180); }
 .filtros label { flex: 1 1 12rem; }
 .filtros input { min-width: min(16rem, 100%); }
 

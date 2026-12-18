@@ -138,6 +138,7 @@ Toda respuesta de error de los microservicios tiene el mismo cuerpo (`ApiErrorRe
 | `COMP-400-716` | 400 | '{0}' debe estar entre 0 y {1} |
 | `COMP-400-717` | 400 | 'vigente_hasta' no puede ser anterior a 'vigente_desde' |
 | `COMP-400-718` | 400 | '{0}' debe ser uno de: {1} |
+| `COMP-400-719` | 400 | '{0}' no puede ser menor que '{1}' |
 
 ## inventario-service — `INV`
 

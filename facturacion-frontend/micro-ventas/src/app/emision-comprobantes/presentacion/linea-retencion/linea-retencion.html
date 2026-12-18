@@ -1,8 +1,8 @@
 <div class="fila-editable" role="group" [attr.aria-label]="'Retención ' + numero()" [formGroup]="formulario">
   <span class="numero-fila">{{ numero() }}</span>
-  <ui-selector [identificador]="prefijo() + '-impuesto'" etiqueta="Impuesto retenido" [opciones]="opcionesImpuesto()" marcador="Elige…" formControlName="impuestoCodigo" />
-  @if (porcentajeDelCatalogo()) {
-    <ui-selector [identificador]="prefijo() + '-codigo'" etiqueta="Código de retención" [opciones]="opcionesCodigo()" marcador="Elige…" formControlName="codigoRetencion" />
+  <ui-selector [identificador]="prefijo() + '-impuesto'" etiqueta="Impuesto retenido" [opciones]="opcionesImpuesto()" formControlName="impuestoCodigo" />
+  @if (codigoDelCatalogo()) {
+    <ui-selector [identificador]="prefijo() + '-codigo'" etiqueta="Código de retención" [opciones]="opcionesCodigo()" formControlName="codigoRetencion" />
   } @else {
     <ui-campo-texto [identificador]="prefijo() + '-codigo'" etiqueta="Código de retención" marcador="303" [maximoCaracteres]="5" formControlName="codigoRetencion" />
   }
@@ -10,7 +10,7 @@
   @if (porcentajeDelCatalogo()) {
     <output class="subtotal-fila" [attr.aria-label]="'Porcentaje a retener de la retención ' + numero()">{{ linea().porcentaje ?? '—' }} %</output>
   } @else {
-    <ui-campo-texto [identificador]="prefijo() + '-porcentaje'" etiqueta="Porcentaje a retener" tipo="number" modoEntrada="decimal" formControlName="porcentaje" />
+    <ui-campo-texto [identificador]="prefijo() + '-porcentaje'" [etiqueta]="etiquetaPorcentaje()" tipo="number" modoEntrada="decimal" formControlName="porcentaje" />
   }
   <output class="subtotal-fila" [attr.aria-label]="'Valor retenido de la retención ' + numero()">{{ valorRetenido() }}</output>
   <ui-boton [identificador]="prefijo() + '-quitar'" [etiqueta]="'Quitar la retención ' + numero()" variante="secundario" (pulsado)="fachada.quitarRetencion(documento(), linea().clave)">

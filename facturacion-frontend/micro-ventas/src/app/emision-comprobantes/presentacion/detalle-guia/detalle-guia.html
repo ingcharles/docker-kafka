@@ -1,0 +1,9 @@
+<div class="fila-editable" role="group" [attr.aria-label]="'Bien ' + numero() + ' del destinatario'" [formGroup]="formulario">
+  <span class="numero-fila">{{ numero() }}</span>
+  <ui-campo-texto [identificador]="prefijo() + '-codigo'" etiqueta="Código" formControlName="codigoPrincipal" />
+  <ui-campo-texto [identificador]="prefijo() + '-descripcion'" etiqueta="Descripción" formControlName="descripcion" />
+  <ui-campo-texto [identificador]="prefijo() + '-cantidad'" etiqueta="Cantidad" tipo="number" modoEntrada="decimal" formControlName="cantidad" />
+  <ui-boton [identificador]="prefijo() + '-quitar'" [etiqueta]="'Quitar el bien ' + numero()" variante="secundario" (pulsado)="fachada.quitarDetalle(destinatario(), detalle().clave)">
+    <ui-icono nombre="eliminar" />
+  </ui-boton>
+</div>
