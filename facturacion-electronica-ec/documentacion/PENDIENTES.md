@@ -34,7 +34,6 @@ Cubre los dos repositorios: `docker-kafka` (código, este) y `facturacion-despli
 
 - **Micro `operaciones` (sagas y correos fallidos):** lint, 22 pruebas y build en verde; sin abrir en un navegador con la empresa activa. El permiso `operaciones:write` lo tienen OPERADOR y ADMIN: el botón de reenvío masivo de `micro-ventas` sigue pidiendo `consulta-comprobantes:write`.
 - **Acceso a datos con Panache:** la API de accesos de identidad (roles, permisos, módulos, opciones y menú) se probó en vivo; faltan las excepciones por persona (guardar y eliminar), que necesitan una empresa asociada. Los catálogos de comprobantes (`CatalogoRepositoryImpl`: lectura, alta, cambio, estado, 409 por clave repetida, decimales y fechas) y el subselect de las colecciones del comprobante se probaron en vivo: listar 50 comprobantes hace 6 consultas (comprobante y su total, detalles, impuestos, destinatarios y pagos) sin importar cuántas filas haya.
-- **Imágenes:** identidad e inventario se reconstruyeron con cambios nuevos solo en parte; faltan por reconstruir `firma-electronica`, `sri-conector`, `notificacion` y `orquestador` con el código sin el puerto de transacciones, y recrear todo junto.
 
 ## 4. Qué no existe
 

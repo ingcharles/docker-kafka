@@ -41,11 +41,14 @@ export class Menu implements OnInit {
   protected readonly editandoOpcion = signal<OpcionMenu | null>(null);
   protected readonly mostrandoOpcion = signal(false);
   protected readonly opcion = new FormGroup({
-    ruta: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
+    codigo: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
+    padre: new FormControl('', { nonNullable: true }),
     etiqueta: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
     orden: new FormControl<number | null>(ORDEN_INICIAL, [obligatorio]),
-    permiso: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
     icono: new FormControl('', { nonNullable: true }),
+    modulo: new FormControl('', { nonNullable: true }),
+    ruta: new FormControl('', { nonNullable: true }),
+    permiso: new FormControl('', { nonNullable: true }),
   });
 
   protected readonly columnasModulos: readonly ColumnaTabla<ModuloMenu>[] = [
@@ -57,11 +60,15 @@ export class Menu implements OnInit {
   ];
 
   protected readonly columnasOpciones: readonly ColumnaTabla<OpcionMenu>[] = [
-    { titulo: 'Ruta', valor: (opcion) => opcion.ruta, campoOrden: 'ruta' },
+    { titulo: 'Código', valor: (opcion) => opcion.codigo, campoOrden: 'codigo' },
+    { titulo: 'Carpeta', valor: (opcion) => opcion.padre ?? SIN_ICONO },
+    { titulo: 'Tipo', valor: (opcion) => (opcion.modulo ? PANTALLA : CARPETA) },
     { titulo: 'Texto del menú', valor: (opcion) => opcion.etiqueta, campoOrden: 'etiqueta' },
     { titulo: 'Orden', valor: (opcion) => opcion.orden, campoOrden: 'orden' },
-    { titulo: 'Permiso', valor: (opcion) => opcion.permiso, campoOrden: 'permiso' },
+    { titulo: 'Módulo y ruta', valor: (opcion) => (opcion.modulo ? `${opcion.modulo}/${opcion.ruta}` : SIN_ICONO), campoOrden: 'ruta' },
+    { titulo: 'Permiso', valor: (opcion) => opcion.permiso ?? SIN_ICONO, campoOrden: 'permiso' },
     { titulo: 'Icono', valor: (opcion) => opcion.icono ?? SIN_ICONO },
+    { titulo: 'Contiene', valor: (opcion) => opcion.hijos, campoOrden: 'hijos' },
   ];
 
   protected readonly accionesModulos = computed<readonly AccionTabla<ModuloMenu>[]>(() => [
@@ -88,6 +95,7 @@ export class Menu implements OnInit {
     this.fachada.mostrarMigas(null);
     void this.fachada.cargarPermisos();
     void this.fachada.modulos.cargar();
+    void this.fachada.opciones.cargar();
   }
 
   protected buscar(): void {
@@ -123,14 +131,18 @@ export class Menu implements OnInit {
   }
 
   protected async guardarOpcion(): Promise<void> {
-    const { ruta, etiqueta, orden, permiso, icono } = this.opcion.getRawValue();
-    const datos = { etiqueta, orden: orden ?? Number.NaN, permiso, icono };
+    const { codigo, orden, ...resto } = this.opcion.getRawValue();
+    const datos = { ...resto, orden: orden ?? Number.NaN };
     const editando = this.editandoOpcion();
-    const guardada = editando ? await this.fachada.cambiarOpcion(editando.ruta, datos) : await this.fachada.crearOpcion({ ruta, ...datos });
+    const guardada = editando ? await this.fachada.cambiarOpcion(editando.codigo, datos) : await this.fachada.crearOpcion({ codigo, ...datos });
     if (guardada) {
       this.mostrandoOpcion.set(false);
       this.editandoOpcion.set(null);
     }
+  }
+
+  protected quitarFiltroModulo(): void {
+    void this.fachada.cerrarModulo();
   }
 
   private editarModulo(modulo: ModuloMenu): void {
@@ -143,9 +155,10 @@ export class Menu implements OnInit {
   private editarOpcion(opcion: OpcionMenu): void {
     this.editandoOpcion.set(opcion);
     this.opcion.setValue({
-      ruta: opcion.ruta, etiqueta: opcion.etiqueta, orden: opcion.orden, permiso: opcion.permiso, icono: opcion.icono ?? '',
+      codigo: opcion.codigo, padre: opcion.padre ?? '', etiqueta: opcion.etiqueta, orden: opcion.orden, icono: opcion.icono ?? '',
+      modulo: opcion.modulo ?? '', ruta: opcion.ruta ?? '', permiso: opcion.permiso ?? '',
     });
-    this.opcion.controls.ruta.disable();
+    this.opcion.controls.codigo.disable();
     this.mostrandoOpcion.set(true);
   }
 

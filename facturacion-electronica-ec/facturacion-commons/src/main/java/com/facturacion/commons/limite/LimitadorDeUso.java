@@ -8,6 +8,7 @@ import jakarta.inject.Inject;
 
 import org.jboss.logging.Logger;
 
+import io.quarkus.arc.properties.IfBuildProperty;
 import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.error.CodigoLogComun;
@@ -18,9 +19,14 @@ import com.facturacion.commons.exception.LimiteExcedidoException;
  * Límites por usuario y por empresa de las operaciones delicadas, según lo configurado para cada empresa. Si la base no
  * responde, la operación pasa y se registra: un límite caído no debe impedir facturar (la protección general sigue en el
  * gateway).
+ * Se registra solo con {@code limites.habilitado=true}: un servicio sin límites no necesita las tablas ni los puertos.
  */
+@IfBuildProperty(name = LimitadorDeUso.PROPIEDAD_HABILITADO, stringValue = "true")
 @ApplicationScoped
 public class LimitadorDeUso {
+
+    /** Propiedad de compilación que activa el limitador: solo los servicios que implementan sus puertos la ponen en true. */
+    public static final String PROPIEDAD_HABILITADO = "limites.habilitado";
 
     /** Valor de {@code ruc} para las empresas sin límite propio y para lo que no pertenece a ninguna. */
     public static final String CUALQUIER_EMPRESA = "*";
