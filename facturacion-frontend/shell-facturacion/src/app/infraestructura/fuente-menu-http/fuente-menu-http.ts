@@ -4,9 +4,8 @@ import { ALMACEN_TOKEN, CONFIGURACION_SHELL } from '../../aplicacion/puertos';
 import type { AlmacenToken } from '../../aplicacion/interfaces/almacen-token';
 import type { ConfiguracionShell } from '../../aplicacion/interfaces/configuracion-shell';
 import type { FuenteMenu } from '../../aplicacion/interfaces/fuente-menu';
-import { filtrarPorPermisos, leerItemsMenu, leerModulosDeApi } from '../../dominio/menu/menu';
-import type { GrupoMenu } from '../../dominio/menu/interfaces/grupo-menu';
-import type { ItemMenu } from '../../dominio/menu/interfaces/item-menu';
+import { filtrarPorPermisos, leerItemsMenu, leerOpcionesDeApi, podarMenu } from '../../dominio/menu/menu';
+import type { OpcionMenu } from '../../dominio/menu/interfaces/opcion-menu';
 import type { ResultadoMenu } from '../../dominio/menu/interfaces/resultado-menu';
 import { buscarMicroDelModulo, obtenerManifiesto } from '../cargador-micros/cargador-micros';
 import type { Manifiesto } from '../cargador-micros/tipos/manifiesto';
@@ -20,12 +19,12 @@ export class FuenteMenuHttp implements FuenteMenu {
   private readonly configuracion = inject<ConfiguracionShell>(CONFIGURACION_SHELL);
   private readonly almacen = inject<AlmacenToken>(ALMACEN_TOKEN);
 
-  async cargarGrupos(permisos: readonly string[], ruc?: string): Promise<ResultadoMenu> {
+  async cargarMenu(permisos: readonly string[], ruc?: string): Promise<ResultadoMenu> {
     const manifiesto = await obtenerManifiesto();
     if (this.configuracion.rutaMenu) {
       return this.cargarDesdeApi(manifiesto, this.configuracion.rutaMenu, ruc);
     }
-    return { grupos: await this.cargarDesdeArchivos(manifiesto, permisos) };
+    return { menu: await this.cargarDesdeArchivos(manifiesto, permisos) };
   }
 
   private async cargarDesdeApi(manifiesto: Manifiesto, ruta: string, ruc?: string): Promise<ResultadoMenu> {
@@ -39,23 +38,23 @@ export class FuenteMenuHttp implements FuenteMenu {
     }
     const datos = (await respuesta.json()) as { permisos?: unknown };
     const permisos = Array.isArray(datos.permisos) ? datos.permisos.map(String) : [];
-    // Un módulo de la base que ningún micro atiende no se muestra: no habría código que cargar.
-    const grupos = leerModulosDeApi(datos).filter((grupo) => buscarMicroDelModulo(manifiesto, grupo.nombre) !== undefined);
-    return { grupos, permisos };
+    // Una pantalla de un módulo que ningún micro atiende no se muestra (no habría código que cargar), ni las carpetas que quedan vacías.
+    const menu = podarMenu(leerOpcionesDeApi(datos), (modulo) => buscarMicroDelModulo(manifiesto, modulo) !== undefined);
+    return { menu, permisos };
   }
 
-  private async cargarDesdeArchivos(manifiesto: Manifiesto, permisos: readonly string[]): Promise<GrupoMenu[]> {
+  private async cargarDesdeArchivos(manifiesto: Manifiesto, permisos: readonly string[]): Promise<OpcionMenu[]> {
     const permitidos = Object.entries(manifiesto).filter(([, entrada]) => puede(permisos, entrada.permission));
     return Promise.all(
-      permitidos.map(async ([nombre, entrada]) => ({
-        nombre,
+      permitidos.map(async ([codigo, entrada]) => ({
+        codigo,
         etiqueta: entrada.label,
-        items: filtrarPorPermisos(await this.leerMenu(entrada.menu), permisos),
+        opciones: filtrarPorPermisos(await this.leerMenu(entrada.menu), permisos),
       })),
     );
   }
 
-  private async leerMenu(url?: string): Promise<ItemMenu[]> {
+  private async leerMenu(url?: string): Promise<OpcionMenu[]> {
     if (!url) {
       return [];
     }

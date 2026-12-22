@@ -5,7 +5,7 @@
   <p class="alerta" role="alert">{{ error }}</p>
 }
 
-<p class="nota">Lo que se ve en el menú de toda la plataforma sale de estos módulos y pantallas. Cambiarlo solo lo puede hacer un super administrador.</p>
+<p class="nota">Lo que se ve en el menú de toda la plataforma sale de estos módulos y del árbol de carpetas y pantallas de abajo. Cambiarlo solo lo puede hacer un super administrador.</p>
 
 @if (fachada.puedeEscribir()) {
   <div class="acciones">
@@ -40,40 +40,42 @@
   [acciones]="accionesModulos()"
 />
 
-@if (fachada.moduloElegido(); as elegido) {
-  <section id="sec-menu-opciones" aria-label="Pantallas del módulo">
-    <h2>Pantallas de {{ elegido.etiqueta }}</h2>
+<section id="sec-menu-opciones" aria-label="Árbol del menú">
+  <h2>Carpetas y pantallas del menú</h2>
+  @if (fachada.moduloElegido(); as elegido) {
+    <p class="nota">Solo las del módulo {{ elegido.etiqueta }}.
+      <ui-boton identificador="menu-ver-todas" etiqueta="Ver todas las opciones del menú" variante="secundario" (pulsado)="quitarFiltroModulo()">Ver todas</ui-boton></p>
+  }
 
-    @if (fachada.puedeEscribir()) {
-      <div class="acciones">
-        <ui-boton identificador="menu-nueva-opcion" [etiqueta]="mostrandoOpcion() ? 'Cancelar la pantalla' : 'Agregar una pantalla'" (pulsado)="alternarOpcion()">{{ mostrandoOpcion() ? 'Cancelar' : 'Agregar pantalla' }}</ui-boton>
-      </div>
-    }
-
-    @if (mostrandoOpcion()) {
-      <form class="formulario formulario-rejilla" id="frm-menu-opcion" aria-label="Datos de la pantalla" [formGroup]="opcion" uiValidar (uiEnviar)="guardarOpcion()">
-        <ui-campo-texto identificador="menu-opcion-ruta" columnas="6" etiqueta="Ruta dentro del micro" formControlName="ruta" />
-        <ui-campo-texto identificador="menu-opcion-etiqueta" columnas="6" etiqueta="Texto del menú" formControlName="etiqueta" />
-        <ui-campo-texto identificador="menu-opcion-orden" columnas="3" etiqueta="Orden" tipo="number" formControlName="orden" />
-        <ui-campo-texto identificador="menu-opcion-permiso" columnas="6" etiqueta="Permiso para verla (de este módulo)" marcador="modulo:read" formControlName="permiso" />
-        <ui-selector identificador="menu-opcion-icono" columnas="3" etiqueta="Icono" marcador="Usa el del módulo" [opciones]="opcionesIcono" formControlName="icono" />
-        <div class="acciones">
-          <ui-boton identificador="menu-opcion-guardar" etiqueta="Guardar la pantalla" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar pantalla</ui-boton>
-        </div>
-      </form>
-    }
-
-    <ui-tabla-paginada
-      identificador="menu-opciones-tabla"
-      titulo="Pantallas"
-      nombreArchivo="pantallas-del-modulo"
-      textoVacio="Este módulo no tiene pantallas."
-      [fachada]="fachada.opciones"
-      [columnas]="columnasOpciones"
-      [acciones]="accionesOpciones()"
-    />
+  @if (fachada.puedeEscribir()) {
     <div class="acciones">
-      <ui-boton identificador="menu-cerrar" etiqueta="Cerrar las pantallas del módulo" variante="secundario" (pulsado)="fachada.cerrarModulo()">Cerrar</ui-boton>
+      <ui-boton identificador="menu-nueva-opcion" [etiqueta]="mostrandoOpcion() ? 'Cancelar la opción' : 'Agregar una opción'" (pulsado)="alternarOpcion()">{{ mostrandoOpcion() ? 'Cancelar' : 'Agregar opción' }}</ui-boton>
     </div>
-  </section>
-}
+  }
+
+  @if (mostrandoOpcion()) {
+    <form class="formulario formulario-rejilla" id="frm-menu-opcion" aria-label="Datos de la opción" [formGroup]="opcion" uiValidar (uiEnviar)="guardarOpcion()">
+      <ui-campo-texto identificador="menu-opcion-codigo" columnas="6" etiqueta="Código" formControlName="codigo" />
+      <ui-campo-texto identificador="menu-opcion-padre" columnas="6" etiqueta="Dentro de la carpeta (código; vacío = primer nivel)" formControlName="padre" />
+      <ui-campo-texto identificador="menu-opcion-etiqueta" columnas="6" etiqueta="Texto del menú" formControlName="etiqueta" />
+      <ui-campo-texto identificador="menu-opcion-orden" columnas="3" etiqueta="Orden" tipo="number" formControlName="orden" />
+      <ui-selector identificador="menu-opcion-icono" columnas="3" etiqueta="Icono" marcador="Usa el de la carpeta" [opciones]="opcionesIcono" formControlName="icono" />
+      <ui-campo-texto identificador="menu-opcion-modulo" columnas="4" etiqueta="Módulo (vacío en una carpeta)" formControlName="modulo" />
+      <ui-campo-texto identificador="menu-opcion-ruta" columnas="4" etiqueta="Ruta dentro del micro (vacío en una carpeta)" formControlName="ruta" />
+      <ui-campo-texto identificador="menu-opcion-permiso" columnas="4" etiqueta="Permiso para verla (del módulo)" marcador="modulo:read" formControlName="permiso" />
+      <div class="acciones">
+        <ui-boton identificador="menu-opcion-guardar" etiqueta="Guardar la opción" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar opción</ui-boton>
+      </div>
+    </form>
+  }
+
+  <ui-tabla-paginada
+    identificador="menu-opciones-tabla"
+    titulo="Opciones del menú"
+    nombreArchivo="opciones-del-menu"
+    textoVacio="No hay opciones con ese criterio."
+    [fachada]="fachada.opciones"
+    [columnas]="columnasOpciones"
+    [acciones]="accionesOpciones()"
+  />
+</section>

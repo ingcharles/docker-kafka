@@ -16,7 +16,6 @@ import jakarta.validation.Valid;
 
 import io.quarkus.hibernate.reactive.panache.common.WithSession;
 import io.quarkus.hibernate.reactive.panache.common.WithTransaction;
-import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.exception.ConflictoException;
@@ -224,10 +223,10 @@ public class UsuarioService {
 
     /** Cada asociación con la razón social de su empresa, tomada de la copia local de identidad. */
     private Uni<List<EmpresaRolResponse>> convertirConRazonSocial(List<UsuarioEmpresaRol> asociaciones) {
-        return Multi.createFrom().iterable(asociaciones)
-            .onItem().transformToUniAndConcatenate(asociacion -> empresaLocalRepository.findByRuc(asociacion.getRuc())
-                .map(empresa -> empresaRolMapper.toResponse(asociacion, empresa)))
-            .collect().asList();
+        // Una sola consulta para todas las empresas de la página (no una por asociación).
+        Set<String> rucs = asociaciones.stream().map(UsuarioEmpresaRol::getRuc).collect(Collectors.toSet());
+        return empresaLocalRepository.findByRucs(rucs).map(empresas -> asociaciones.stream()
+            .map(asociacion -> empresaRolMapper.toResponse(asociacion, empresas.get(asociacion.getRuc()))).toList());
     }
 
     /**

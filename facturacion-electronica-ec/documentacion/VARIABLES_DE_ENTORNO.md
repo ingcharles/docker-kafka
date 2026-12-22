@@ -45,7 +45,6 @@ Una variable de entorno es un valor que se le pasa a un programa desde afuera, s
 | `IDENTIDAD_JWT_CLAVE_PRIVADA` | Llave Ed25519 con la que identidad firma las api-keys (solo identidad). |
 | `IDENTIDAD_JWT_CLAVE_PUBLICA` | Su par público; todos los servicios verifican las api-keys con ella. |
 | `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM` | Cuenta de correo saliente. |
-| `SUPER_ADMIN_EMAILS` | Correos (separados por coma) que pueden pedir el token de super administrador y editar los catálogos del SRI (`POST`, `PUT` y `PATCH /catalogos/...`). Vacío = nadie. |
 | `GRAFANA_ADMIN_PASSWORD` | Clave del administrador de Grafana (con la observabilidad activa). |
 | `OBSERVABILIDAD_DB_PASSWORD` | Clave del rol `observabilidad` de Postgres (solo lectura; `observabilidad/crear-rol-monitoreo.sql`). |
 | `REPLICACION_DB_PASSWORD` | Clave del usuario `replicador` (con `REPLICACION_HABILITADA=true`). |

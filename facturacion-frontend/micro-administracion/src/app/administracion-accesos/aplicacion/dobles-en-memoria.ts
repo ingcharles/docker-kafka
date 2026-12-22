@@ -9,6 +9,7 @@ import type { FiltroMiembros } from '../dominio/accesos/interfaces/filtro-miembr
 import type { Miembro } from '../dominio/accesos/interfaces/miembro';
 import type { NuevoMiembro } from '../dominio/accesos/interfaces/nuevo-miembro';
 import type { Permiso } from '../dominio/accesos/interfaces/permiso';
+import type { RolAsignable } from '../dominio/accesos/interfaces/rol-asignable';
 import type { PuntoEmisionEmpresa } from '../dominio/accesos/interfaces/punto-emision-empresa';
 import type { RepositorioCatalogo } from './interfaces/repositorio-catalogo';
 import type { RepositorioExcepciones } from './interfaces/repositorio-excepciones';
@@ -96,9 +97,12 @@ export class RepositorioExcepcionesEnMemoria implements RepositorioExcepciones {
 }
 
 export class RepositorioCatalogoEnMemoria implements RepositorioCatalogo {
-  constructor(private readonly permisos: readonly Permiso[] = []) {}
+  constructor(private readonly permisos: readonly Permiso[] = [], private readonly roles: readonly RolAsignable[] = []) {}
   async listarPermisos(consulta: ConsultaPagina): Promise<Pagina<Permiso>> {
     return cortar(this.permisos, consulta);
+  }
+  async listarRolesAsignables(consulta: ConsultaPagina): Promise<Pagina<RolAsignable>> {
+    return cortar(this.roles, consulta);
   }
 }
 

@@ -1,6 +1,14 @@
 package com.facturacion.identidad.domain.model.valueobject;
 
-/** Una pantalla del menú con los datos de su módulo, tal como está en el catálogo. */
-public record OpcionMenu(String modulo, String etiquetaModulo, int ordenModulo, String iconoModulo, String ruta,
-        String etiqueta, int orden, String permiso, String icono) {
+/**
+ * Un nodo del árbol del menú. Con módulo, ruta y permiso es una pantalla; sin ellos es una carpeta que agrupa otras
+ * opciones. {@code padre} es el código de la carpeta donde está (nulo en el primer nivel) y {@code hijos} cuántas
+ * opciones cuelgan de esta.
+ */
+public record OpcionMenu(String codigo, String padre, String modulo, String ruta, String etiqueta, int orden,
+        String permiso, String icono, long hijos) {
+
+    public boolean esPantalla() {
+        return modulo != null;
+    }
 }

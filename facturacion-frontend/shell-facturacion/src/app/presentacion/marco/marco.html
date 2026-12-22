@@ -21,6 +21,9 @@
       <span class="avatar" aria-hidden="true">{{ inicial() }}</span>
       <span class="user-name">{{ usuario().nombre }}</span>
     </div>
+    <button class="icon-btn size-btn" type="button" [attr.aria-label]="etiquetaTamano()" [title]="etiquetaTamano()" (click)="cambiarTamano()">
+      <span class="size-icon" aria-hidden="true" [attr.data-tamano]="tamano()">Aa</span>
+    </button>
     <button
       class="icon-btn theme-btn"
       type="button"
@@ -34,21 +37,21 @@
 
   <div class="scrim" aria-hidden="true" (click)="menuAbierto.set(false)"></div>
 
-  <aside id="sidebar" class="sidebar" aria-label="Módulos">
-    <p class="nav-title">Módulos</p>
+  <aside id="sidebar" class="sidebar" aria-label="Menú principal">
+    <p class="nav-title">Menú</p>
     <nav>
-      @if (estado.grupos() === null && !estado.errorMenu()) {
+      @if (estado.menu() === null && !estado.errorMenu()) {
         <p class="menu-note loading" role="status">Cargando menú…</p>
       }
       @if (estado.errorMenu()) {
         <p class="alert" role="alert">{{ estado.errorMenu() }}</p>
       }
-      @if (estado.grupos()?.length === 0) {
-        <p class="menu-note">No tienes módulos asignados.</p>
+      @if (estado.menu()?.length === 0) {
+        <p class="menu-note">No tienes accesos asignados.</p>
       }
-      @for (g of estado.grupos() ?? []; track g.nombre) {
-        @if (g.items.length === 0) {
-          <a class="nav-link" [routerLink]="'/' + g.nombre" routerLinkActive="active" (click)="menuAbierto.set(false)">
+      @for (g of estado.menu() ?? []; track g.codigo) {
+        @if (g.opciones.length === 0) {
+          <a class="nav-link" [routerLink]="'/' + g.codigo" routerLinkActive="active" (click)="menuAbierto.set(false)">
             @if (g.icono) {
               <ui-icono [nombre]="g.icono" />
             } @else {
@@ -57,14 +60,14 @@
             {{ g.etiqueta }}
           </a>
         } @else {
-          <div class="nav-group" [class.open]="estaExpandido(g.nombre)">
+          <div class="nav-group" [class.open]="estaExpandido(g.codigo)">
             <button
               type="button"
               class="nav-link nav-group-btn"
-              [class.active-group]="microActual() === g.nombre"
-              [attr.aria-expanded]="estaExpandido(g.nombre)"
-              [attr.aria-controls]="'grp-' + g.nombre"
-              (click)="alternarGrupo(g.nombre)"
+              [class.active-group]="carpetasActivas().has(g.codigo)"
+              [attr.aria-expanded]="estaExpandido(g.codigo)"
+              [attr.aria-controls]="'grp-' + g.codigo"
+              (click)="alternarGrupo(g.codigo)"
             >
               @if (g.icono) {
                 <ui-icono [nombre]="g.icono" />
@@ -74,23 +77,8 @@
               {{ g.etiqueta }}
               <span class="chev" aria-hidden="true"></span>
             </button>
-            <ul class="nav-sub" [id]="'grp-' + g.nombre" [hidden]="!estaExpandido(g.nombre)">
-              @for (i of g.items; track i.ruta) {
-                <li>
-                  <a
-                    class="nav-link nav-sub-link"
-                    [routerLink]="'/' + g.nombre + '/' + i.ruta"
-                    routerLinkActive="active"
-                    ariaCurrentWhenActive="page"
-                    (click)="menuAbierto.set(false)"
-                  >
-                    @if (i.icono) {
-                      <ui-icono [nombre]="i.icono" />
-                    }
-                    {{ i.etiqueta }}
-                  </a>
-                </li>
-              }
+            <ul class="nav-sub" [id]="'grp-' + g.codigo" [hidden]="!estaExpandido(g.codigo)">
+              <app-nodo-menu [carpeta]="g" [raiz]="g" [expandidos]="expandidos()" [activas]="carpetasActivas()" (alternar)="alternarGrupo($event)" (navegar)="menuAbierto.set(false)" />
             </ul>
           </div>
         }

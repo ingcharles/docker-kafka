@@ -7,7 +7,7 @@ public class MenuResponse {
 
     private String ruc;
     private List<String> permisos;
-    private List<ModuloMenuResponse> modulos;
+    private List<OpcionMenuResponse> opciones;
 
     public String getRuc() {
         return ruc;
@@ -25,11 +25,11 @@ public class MenuResponse {
         this.permisos = permisos;
     }
 
-    public List<ModuloMenuResponse> getModulos() {
-        return modulos;
+    public List<OpcionMenuResponse> getOpciones() {
+        return opciones;
     }
 
-    public void setModulos(List<ModuloMenuResponse> modulos) {
-        this.modulos = modulos;
+    public void setOpciones(List<OpcionMenuResponse> opciones) {
+        this.opciones = opciones;
     }
 }

@@ -7,18 +7,21 @@ import { filter } from 'rxjs';
 import { EstadoShell } from '../../aplicacion/estado-shell/estado-shell';
 import { CONFIGURACION_SHELL } from '../../aplicacion/puertos';
 import { ServicioSesion } from '../../aplicacion/servicio-sesion/servicio-sesion';
-import { obtenerRutaInicial } from '../../dominio/menu/menu';
+import { buscarUbicacion, obtenerRutaInicial } from '../../dominio/menu/menu';
 import { normalizarNombreUsuario, obtenerInicial } from '../../dominio/sesion/sesion';
 import type { Sesion } from '../../dominio/sesion/interfaces/sesion';
 import { iniciarPuente } from '../../infraestructura/puente-micros/puente-micros';
 import { alternarTema, obtenerTemaActual } from '../../infraestructura/tema/tema';
+import { alternarTamano, describirTamano, obtenerSiguienteTamano, obtenerTamanoActual } from '../../infraestructura/tamano/tamano';
+import type { TamanoTexto } from '../../infraestructura/tamano/tipos/tamano-texto';
 import type { Tema } from '../../infraestructura/tema/tipos/tema';
 import { MigasPan } from '../migas-pan/migas-pan';
+import { NodoMenu } from '../nodo-menu/nodo-menu';
 
 // Marco de la aplicación: barra superior, menú lateral (deslizable en móvil) y el contenido del micro.
 @Component({
   selector: 'app-marco',
-  imports: [Icono, MigasPan, ReactiveFormsModule, RouterLink, RouterLinkActive, RouterOutlet, Selector],
+  imports: [Icono, MigasPan, NodoMenu, ReactiveFormsModule, RouterLink, RouterLinkActive, RouterOutlet, Selector],
   host: { '(document:keydown.escape)': 'menuAbierto.set(false)' },
   templateUrl: './marco.html',
 })
@@ -39,20 +42,22 @@ export class Marco {
   protected readonly menuAbierto = signal(false);
   protected readonly expandidos = signal<ReadonlySet<string>>(new Set());
   protected readonly tema = signal<Tema>(obtenerTemaActual());
+  protected readonly tamano = signal<TamanoTexto>(obtenerTamanoActual());
+  protected readonly etiquetaTamano = computed(
+    () => `${describirTamano(this.tamano())}. Cambiar a ${describirTamano(obtenerSiguienteTamano(this.tamano())).toLowerCase()}`,
+  );
   protected readonly microActual = signal(this.obtenerMicro(this.router.url));
+  /** Ruta de la pantalla abierta sin el módulo, para saber en qué grupo del menú está. */
+  private readonly rutaActual = signal(this.obtenerRuta(this.router.url));
 
   constructor() {
     effect(() => this.empresaActiva.setValue(this.estado.rucActivo() ?? '', { emitEvent: false }));
     this.empresaActiva.valueChanges.pipe(takeUntilDestroyed()).subscribe((ruc) => void this.estado.elegirEmpresa(ruc));
-    if (this.microActual()) {
-      this.expandir(this.microActual());
-    }
+    effect(() => this.expandirGrupoActual());
     this.router.events.pipe(filter((e) => e instanceof NavigationEnd), takeUntilDestroyed()).subscribe(() => {
       const micro = this.obtenerMicro(this.router.url);
       this.microActual.set(micro);
-      if (micro) {
-        this.expandir(micro);
-      }
+      this.rutaActual.set(this.obtenerRuta(this.router.url));
     });
 
     const detenerPuente = iniciarPuente({
@@ -74,12 +79,16 @@ export class Marco {
       detenerVigilancia();
     });
 
-    void this.estado.cargarGrupos(this.sesion).then((grupos) => {
-      const primero = grupos[0];
+    void this.estado.cargarMenu(this.sesion).then((menu) => {
+      const primero = menu[0];
       if (this.router.url === '/' && primero && this.configuracion.pantallaInicial === 'primera') {
         void this.router.navigateByUrl(obtenerRutaInicial(primero), { replaceUrl: true });
       }
     });
+  }
+
+  protected cambiarTamano(): void {
+    this.tamano.set(alternarTamano());
   }
 
   protected cambiarTema(): void {
@@ -100,11 +109,27 @@ export class Marco {
     });
   }
 
-  private expandir(nombre: string): void {
-    this.expandidos.update((actuales) => (actuales.has(nombre) ? actuales : new Set(actuales).add(nombre)));
+  /** Códigos de las carpetas que contienen la pantalla abierta (la de primer nivel y las de dentro). */
+  protected readonly carpetasActivas = computed<ReadonlySet<string>>(() => {
+    const ubicacion = buscarUbicacion(this.estado.menu() ?? [], this.microActual(), this.rutaActual());
+    return new Set((ubicacion?.carpetas ?? []).map((carpeta) => carpeta.codigo));
+  });
+
+  /** Abre el grupo (y el submenú) de la pantalla en curso cuando el menú ya cargó o la URL cambió. */
+  private expandirGrupoActual(): void {
+    const ubicacion = buscarUbicacion(this.estado.menu() ?? [], this.microActual(), this.rutaActual());
+    if (!ubicacion) {
+      return;
+    }
+    const nombres = ubicacion.carpetas.map((carpeta) => carpeta.codigo);
+    this.expandidos.update((actuales) => (nombres.every((n) => actuales.has(n)) ? actuales : new Set([...actuales, ...nombres])));
   }
 
   private obtenerMicro(url: string): string {
     return url.split(/[?#]/)[0].split('/')[1] ?? '';
+  }
+
+  private obtenerRuta(url: string): string {
+    return url.split(/[?#]/)[0].split('/').slice(2).join('/');
   }
 }

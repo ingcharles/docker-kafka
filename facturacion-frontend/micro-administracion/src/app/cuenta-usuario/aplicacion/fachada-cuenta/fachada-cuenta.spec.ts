@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import type { ApiKey } from '../../dominio/cuenta/interfaces/api-key';
 import type { EmpresaRol } from '../../dominio/cuenta/interfaces/empresa-rol';
-import { RepositorioApiKeysEnMemoria, RepositorioEmpresasEnMemoria, ShellEnMemoria } from '../dobles-en-memoria';
+import { RepositorioApiKeysEnMemoria, RepositorioEmpresasEnMemoria, RepositorioRolesEnMemoria, ShellEnMemoria } from '../dobles-en-memoria';
 import { FachadaCuenta } from './fachada-cuenta';
-import { REPOSITORIO_API_KEYS, REPOSITORIO_EMPRESAS, SHELL } from '../puertos';
+import { REPOSITORIO_API_KEYS, REPOSITORIO_EMPRESAS, REPOSITORIO_ROLES, SHELL } from '../puertos';
 
 function crearEmpresas(cantidad: number): EmpresaRol[] {
   return Array.from({ length: cantidad }, (_, i) => ({ ruc: `17${String(i).padStart(11, '0')}`, rol: 'ADMIN' }));
@@ -27,6 +27,7 @@ function crearFachada(empresas = new RepositorioEmpresasEnMemoria(), apiKeys = n
       FachadaCuenta,
       { provide: REPOSITORIO_EMPRESAS, useValue: empresas },
       { provide: REPOSITORIO_API_KEYS, useValue: apiKeys },
+      { provide: REPOSITORIO_ROLES, useValue: new RepositorioRolesEnMemoria([{ codigo: 'ADMIN', nombre: 'Administrador', descripcion: 'x' }]) },
       { provide: SHELL, useValue: shell },
     ],
   });
@@ -34,6 +35,14 @@ function crearFachada(empresas = new RepositorioEmpresasEnMemoria(), apiKeys = n
 }
 
 describe('FachadaCuenta', () => {
+  it('deberia cargar los roles una vez y mostrar su nombre en vez del código', async () => {
+    const fachada = crearFachada();
+    expect(fachada.nombreDeRol('ADMIN')).toBe('ADMIN');
+    await fachada.cargarRoles();
+    expect(fachada.nombreDeRol('ADMIN')).toBe('Administrador');
+    expect(fachada.nombreDeRol('OTRO')).toBe('OTRO');
+  });
+
   it('deberia pedir la empresas pagina por pagina y ordenadas por ruc', async () => {
     const repositorio = new RepositorioEmpresasEnMemoria(crearEmpresas(45));
     const fachada = crearFachada(repositorio);

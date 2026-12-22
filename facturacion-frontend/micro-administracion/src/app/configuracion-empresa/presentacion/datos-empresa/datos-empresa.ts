@@ -1,22 +1,16 @@
-import { Component, type OnInit, effect, inject } from '@angular/core';
+import { Component, type OnInit, computed, effect, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import {
   Boton, CampoTexto, conFormato, obligatorio, obligatorioSi, Selector, ValidarEnvio, type OpcionSelector,
 } from '@facturacion-frontend/ui';
 import { FachadaEmpresa } from '../../aplicacion/fachada-empresa/fachada-empresa';
-import { AMBIENTES, COLOR_HEX, ERROR_AGENTE_RETENCION, ERROR_CODIGO_DEFECTO, ERROR_COLOR, REGIMENES_RIMPE, RESOLUCION_AGENTE, TRES_DIGITOS } from '../../dominio/empresa/empresa';
-import type { Ambiente } from '../../dominio/empresa/tipos/ambiente';
+import { COLOR_HEX, ERROR_AGENTE_RETENCION, ERROR_CODIGO_DEFECTO, ERROR_COLOR, RESOLUCION_AGENTE, TRES_DIGITOS } from '../../dominio/empresa/empresa';
 import type { Empresa } from '../../dominio/empresa/interfaces/empresa';
-import type { RegimenRimpe } from '../../dominio/empresa/tipos/regimen-rimpe';
 
 const SI = 'si';
 const NO = 'no';
 /** Valor del selector cuando la empresa no es RIMPE (la API recibe null). */
 const SIN_RIMPE = '';
-const TEXTO_REGIMEN: Readonly<Record<RegimenRimpe, string>> = {
-  RIMPE: 'RIMPE emprendedor',
-  NEGOCIO_POPULAR: 'RIMPE negocio popular',
-};
 
 // Pantalla "Datos de la empresa": lo que sale en cada comprobante (razón social, dirección, ambiente) y el color del RIDE.
 // El RUC es de la empresa y no se cambia. Escribir exige configuracion-empresa:write; la API lo valida igual.
@@ -28,19 +22,16 @@ const TEXTO_REGIMEN: Readonly<Record<RegimenRimpe, string>> = {
 export class DatosEmpresa implements OnInit {
   protected readonly fachada = inject(FachadaEmpresa);
 
-  protected readonly opcionesAmbiente: readonly OpcionSelector[] = AMBIENTES.map((valor) => ({
-    valor,
-    texto: valor === 'PRUEBAS' ? 'Pruebas' : 'Producción',
-  }));
+  protected readonly opcionesAmbiente = computed<readonly OpcionSelector[]>(() => this.fachada.ambientes.opciones());
   protected readonly opcionesSiNo: readonly OpcionSelector[] = [
     { valor: NO, texto: 'No' },
     { valor: SI, texto: 'Sí' },
   ];
 
-  protected readonly opcionesRegimen: readonly OpcionSelector[] = [
+  protected readonly opcionesRegimen = computed<readonly OpcionSelector[]>(() => [
     { valor: SIN_RIMPE, texto: 'No es RIMPE' },
-    ...REGIMENES_RIMPE.map((valor) => ({ valor, texto: TEXTO_REGIMEN[valor] })),
-  ];
+    ...this.fachada.regimenes.opciones(),
+  ]);
 
   // Los selectores Sí/No se crean antes del formulario: los validadores de los números se evalúan al construir cada control,
   // cuando `this.formulario` todavía no existe.
@@ -52,7 +43,7 @@ export class DatosEmpresa implements OnInit {
     razonSocial: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
     nombreComercial: new FormControl('', { nonNullable: true }),
     direccionMatriz: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
-    ambiente: new FormControl<string>('PRUEBAS', { nonNullable: true, validators: [obligatorio] }),
+    ambiente: new FormControl<string>('', { nonNullable: true, validators: [obligatorio] }),
     obligadoContabilidad: new FormControl(NO, { nonNullable: true }),
     contribuyenteEspecial: this.seleccionEspecial,
     numeroContribuyenteEspecial: new FormControl('', {
@@ -109,14 +100,14 @@ export class DatosEmpresa implements OnInit {
         razonSocial: valores.razonSocial.trim(),
         nombreComercial: valores.nombreComercial.trim() || null,
         direccionMatriz: valores.direccionMatriz.trim(),
-        ambiente: valores.ambiente as Ambiente,
+        ambiente: valores.ambiente,
         obligadoContabilidad: valores.obligadoContabilidad === SI,
         contribuyenteEspecial: valores.contribuyenteEspecial === SI,
         numeroContribuyenteEspecial: valores.contribuyenteEspecial === SI ? valores.numeroContribuyenteEspecial.trim() : null,
         esGranContribuyente: valores.esGranContribuyente === SI,
         numeroResolucionGranContribuyente: valores.esGranContribuyente === SI ? valores.numeroResolucionGranContribuyente.trim() : null,
         agenteRetencion: valores.esAgenteRetencion === SI ? valores.agenteRetencion.trim() : null,
-        regimenRimpe: valores.regimenRimpe === SIN_RIMPE ? null : (valores.regimenRimpe as RegimenRimpe),
+        regimenRimpe: valores.regimenRimpe === SIN_RIMPE ? null : valores.regimenRimpe,
         establecimientoDefecto: valores.establecimientoDefecto,
         puntoEmisionDefecto: valores.puntoEmisionDefecto,
         activo: this.fachada.empresa()?.activo ?? true,

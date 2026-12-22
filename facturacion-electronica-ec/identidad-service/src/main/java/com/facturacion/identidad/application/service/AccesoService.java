@@ -35,7 +35,7 @@ import com.facturacion.identidad.shared.error.IdentidadError;
 @ApplicationScoped
 public class AccesoService {
 
-    public static final Set<String> CAMPOS_ORDENABLES_ROLES = Set.of("codigo", "descripcion", "permisos");
+    public static final Set<String> CAMPOS_ORDENABLES_ROLES = Set.of("codigo", "nombre", "descripcion", "permisos");
     public static final Set<String> CAMPOS_ORDENABLES_PERMISOS = Set.of("codigo", "modulo", "accion", "descripcion");
     public static final Set<String> CAMPOS_ORDENABLES_PERMISOS_DE_ROL = Set.of("permiso", "modulo", "accion", "asignado");
     public static final Set<String> CAMPOS_ORDENABLES_EXCEPCIONES = Set.of("permiso", "efecto");
@@ -56,12 +56,14 @@ public class AccesoService {
         this.mapper = mapper;
     }
 
-    public Uni<PaginadoResponse<RolCatalogoResponse>> listarRoles(int page, int limit, List<Orden> orden) {
-        return accesoRepository.listarRoles(page, limit, orden)
+    @WithSession
+    public Uni<PaginadoResponse<RolCatalogoResponse>> listarRoles(int page, int limit, Boolean asignable, List<Orden> orden) {
+        return accesoRepository.listarRoles(page, limit, asignable, orden)
             .map(pagina -> PaginadoResponse.of(pagina.items().stream().map(mapper::convertirRol).toList(), page, limit,
                 pagina.total()));
     }
 
+    @WithSession
     public Uni<PaginadoResponse<PermisoCatalogoResponse>> listarPermisos(int page, int limit, String modulo, String texto,
             List<Orden> orden) {
         return accesoRepository.listarPermisos(page, limit, modulo, texto, orden)
@@ -69,6 +71,7 @@ public class AccesoService {
                 pagina.total()));
     }
 
+    @WithSession
     public Uni<PaginadoResponse<PermisoDeRolResponse>> listarPermisosDeRol(String rol, Boolean asignado, int page, int limit,
             List<Orden> orden) {
         return exigirRol(rol)
@@ -78,6 +81,7 @@ public class AccesoService {
     }
 
     /** Hace que el rol dé el permiso. Solo un super administrador. */
+    @WithTransaction
     public Uni<PermisoDeRolResponse> asignarPermisoARol(UUID solicitanteId, String rol, String permiso) {
         return superAdminService.exigirSuperAdmin(solicitanteId)
             .chain(() -> exigirRol(rol))
@@ -87,6 +91,7 @@ public class AccesoService {
     }
 
     /** Quita el permiso al rol. Solo un super administrador. */
+    @WithTransaction
     public Uni<Void> quitarPermisoDeRol(UUID solicitanteId, String rol, String permiso) {
         return superAdminService.exigirSuperAdmin(solicitanteId)
             .chain(() -> exigirRol(rol))
@@ -107,7 +112,7 @@ public class AccesoService {
     }
 
     /** Crea o cambia la excepción de un usuario. Un ADMIN de la empresa, y nunca sobre sí mismo. */
-    @WithSession
+    @WithTransaction
     public Uni<ExcepcionPermisoResponse> guardarExcepcion(UUID solicitanteId, String ruc, UUID usuarioId, String permiso,
             EfectoPermiso efecto) {
         return usuarioService.exigirAdmin(solicitanteId, ruc)
@@ -120,7 +125,7 @@ public class AccesoService {
     }
 
     /** Quita la excepción de un usuario. Un ADMIN de la empresa, y nunca sobre sí mismo. */
-    @WithSession
+    @WithTransaction
     public Uni<Void> eliminarExcepcion(UUID solicitanteId, String ruc, UUID usuarioId, String permiso) {
         return usuarioService.exigirAdmin(solicitanteId, ruc)
             .chain(() -> solicitanteId.equals(usuarioId)

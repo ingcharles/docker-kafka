@@ -6,13 +6,16 @@ import type { ApiKeyCreada } from '../../dominio/cuenta/interfaces/api-key-cread
 import type { EmpresaRol } from '../../dominio/cuenta/interfaces/empresa-rol';
 import type { FiltroApiKeys } from '../../dominio/cuenta/interfaces/filtro-api-keys';
 import type { NuevaApiKey } from '../../dominio/cuenta/interfaces/nueva-api-key';
+import type { RolAsignable } from '../../dominio/cuenta/interfaces/rol-asignable';
 import { validarNuevaApiKey } from '../../dominio/formularios/formularios';
-import { REPOSITORIO_API_KEYS, REPOSITORIO_EMPRESAS, SHELL } from '../puertos';
+import { REPOSITORIO_API_KEYS, REPOSITORIO_EMPRESAS, REPOSITORIO_ROLES, SHELL } from '../puertos';
 
 const ORDEN_EMPRESAS = 'ruc,asc';
 /** Empresas que se ofrecen al crear una api-key: todas las del usuario (son pocas), en una sola página. */
 const LIMITE_EMPRESAS_DE_API_KEY = 200;
+const LIMITE_ROLES = 200;
 const ORDEN_API_KEYS = 'fechaCreacion,desc';
+const ORDEN_ROLES = 'nombre,asc';
 const PERMISO_ESCRITURA = 'cuenta-usuario:write';
 const SEPARADOR_ERRORES = ' ';
 
@@ -27,6 +30,7 @@ export class FachadaCuenta {
   private readonly shell = inject(SHELL);
   private readonly repositorioEmpresas = inject(REPOSITORIO_EMPRESAS);
   private readonly repositorioApiKeys = inject(REPOSITORIO_API_KEYS);
+  private readonly repositorioRoles = inject(REPOSITORIO_ROLES);
 
   readonly empresas = new FachadaListadoPaginado<EmpresaRol>(
     (consulta) => this.repositorioEmpresas.listar(consulta),
@@ -44,12 +48,31 @@ export class FachadaCuenta {
   readonly empresasDeApiKey = signal<readonly EmpresaRol[]>([]);
   /** RUC con el que empieza el alta: la empresa activa del shell si es una de las del usuario, si no la primera. */
   readonly rucInicialDeApiKey = signal('');
+  /** Roles que se pueden dar en una empresa, con el nombre que se muestra (vienen de la base). */
+  readonly roles = signal<readonly RolAsignable[]>([]);
   readonly puedeEscribir = signal(false);
   readonly ocupado = signal(false);
   readonly aviso = signal<string | undefined>(undefined);
   readonly errorAccion = signal<string | undefined>(undefined);
   /** La api-key recién creada, con su valor: se muestra una sola vez y se descarta con `descartarClave`. */
   readonly apiKeyCreada = signal<ApiKeyCreada | null>(null);
+
+  /** El nombre para mostrar de un rol; si no se conoce (o aún no cargó la lista) se muestra su código. */
+  nombreDeRol(codigo: string): string {
+    return this.roles().find((rol) => rol.codigo === codigo)?.nombre ?? codigo;
+  }
+
+  async cargarRoles(): Promise<void> {
+    if (this.roles().length > 0) {
+      return;
+    }
+    try {
+      const pagina = await this.repositorioRoles.listarAsignables({ page: 0, limit: LIMITE_ROLES, sort: ORDEN_ROLES });
+      this.roles.set(pagina.items);
+    } catch (error) {
+      this.errorAccion.set(obtenerMensajeDeError(error));
+    }
+  }
 
   async cargarPermisos(): Promise<void> {
     const permisos = await this.shell.obtenerPermisos();

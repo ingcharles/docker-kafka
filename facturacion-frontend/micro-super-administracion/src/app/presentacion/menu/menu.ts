@@ -11,10 +11,12 @@ const SIN_ICONO = '—';
 const ORDEN_INICIAL = 10;
 const CONFIRMAR_BORRAR_MODULO =
   'Se borra el módulo con sus permisos y lo que los roles y los usuarios tenían de ellos. Esto aplica a toda la plataforma.';
-const CONFIRMAR_BORRAR_OPCION = 'La pantalla deja de aparecer en el menú de toda la plataforma.';
+const CONFIRMAR_BORRAR_OPCION = 'La opción deja de aparecer en el menú de toda la plataforma.';
+const CARPETA = 'Carpeta';
+const PANTALLA = 'Pantalla';
 
-// Pantalla contenedora: módulos del menú y, al elegir uno, sus pantallas, con el icono de cada una. Cambiarlos solo lo permite
-// la API a un super administrador.
+// Pantalla contenedora: módulos del menú y el árbol de carpetas y pantallas (con el icono de cada una); "Ver pantallas" deja en la
+// lista solo las de un módulo. Cambiarlos solo lo permite la API a un super administrador.
 @Component({
   selector: 'micro-super-administracion-menu',
   imports: [Boton, CampoTexto, Selector, TablaPaginada, ReactiveFormsModule, ValidarEnvio],
@@ -75,8 +77,8 @@ export class Menu implements OnInit {
   protected readonly accionesOpciones = computed<readonly AccionTabla<OpcionMenu>[]>(() =>
     this.fachada.puedeEscribir()
       ? [
-          { etiqueta: 'Editar la pantalla', icono: 'editar', ejecutar: (opcion) => this.editarOpcion(opcion) },
-          { etiqueta: 'Quitar la pantalla', icono: 'eliminar', ejecutar: (opcion) => this.borrarOpcion(opcion) },
+          { etiqueta: 'Editar la opción', icono: 'editar', ejecutar: (opcion) => this.editarOpcion(opcion) },
+          { etiqueta: 'Quitar la opción', icono: 'eliminar', ejecutar: (opcion) => this.borrarOpcion(opcion) },
         ]
       : [],
   );
@@ -116,7 +118,7 @@ export class Menu implements OnInit {
   protected alternarOpcion(): void {
     this.editandoOpcion.set(null);
     this.opcion.reset({ orden: ORDEN_INICIAL });
-    this.opcion.controls.ruta.enable();
+    this.opcion.controls.codigo.enable();
     this.mostrandoOpcion.update((visible) => !visible);
   }
 

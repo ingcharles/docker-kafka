@@ -9,7 +9,7 @@ Este documento describe lo que existe, cómo se conecta con el backend y lo que 
 | Carpeta | Qué es |
 |---|---|
 | `shell-facturacion/` (4200) | Sesión, menú, empresa activa, tema, migas, carga de los micros y entrega de credenciales |
-| `micro-administracion/` (4201), `micro-inventario/` (4205), `micro-ventas/` (4206), `micro-super-administracion/` (4210) | Un micro por área de negocio, desplegable por separado; cada uno atiende los módulos del menú que declara `mfes.json` |
+| `micro-administracion/` (4201), `micro-inventario/` (4205), `micro-ventas/` (4206), `micro-super-administracion/` (4210), `micro-operaciones/` (4211) | Un micro por área de negocio, desplegable por separado; cada uno atiende los módulos del menú que declara `mfes.json` |
 | `comun/` | TypeScript sin framework: errores de API, `traceparent`, permisos, paginación, formato Ecuador (USD, fechas), validación de identificación, catálogos |
 | `ui/` | Componentes Angular comunes, validación de formularios y núcleo de los micros (interceptores, manejador de errores, puente `mfe:*`); cada app recibe una copia en `src/app/compartido/ui` (`npm run sincronizar-ui`, que no se versiona) |
 | `tools/` | `mfe.mjs` (agregar micro, ejecutar scripts en todas las apps) y `dev.mjs` (levanta todo) |
@@ -20,7 +20,7 @@ Comandos: `npm run install:all`, `npm start`, `npm run lint`, `npm test` (cobert
 
 ## 2. Micros
 
-Hay cuatro micros que agrupan once módulos del menú (`modulo.codigo` en la base). **Qué micro dibuja cada módulo está solo en `mfes.json` del shell** (`modulos`); la base de datos (`modulo`, `opcion_menu`, permisos) no guarda ningún micro, así que mover una pantalla de un micro a otro no toca la base ni los permisos de nadie. El menú y los permisos salen siempre de `GET /usuarios/me/menu`: un módulo que ningún micro declara no se muestra.
+Hay cinco micros que agrupan doce módulos del menú (`modulo.codigo` en la base). **Qué micro dibuja cada módulo está solo en `mfes.json` del shell** (`modulos`); la base de datos (`modulo`, `opcion_menu`, permisos) no guarda ningún micro, así que mover una pantalla de un micro a otro no toca la base ni los permisos de nadie. El menú y los permisos salen siempre de `GET /usuarios/me/menu`: un módulo que ningún micro declara no se muestra.
 
 | Micro (puerto) | Módulos del menú que atiende |
 |---|---|
@@ -28,6 +28,12 @@ Hay cuatro micros que agrupan once módulos del menú (`modulo.codigo` en la bas
 | `inventario` (4205) | `inventario` |
 | `ventas` (4206) | `clientes`, `emision-comprobantes`, `consulta-comprobantes`, `reportes` |
 | `super-administracion` (4210) | `super-administracion` |
+| `operaciones` (4211) | `operaciones`: sagas de emisión y correos fallidos de la empresa activa |
+
+**Micro `operaciones`** (módulo `operaciones`, migración V34 de identidad con sus permisos `operaciones:access|read|write`; los roles LECTURA tienen `access` y `read`, OPERADOR y ADMIN los tres). Trabaja con la empresa activa (token de empresa), porque las sagas son de cada empresa y por eso no caben en `super-administracion`. Tiene tres pantallas, cada una con su fachada, su puerto y su adaptador HTTP contra el orquestador (`/sagas/api/v1`):
+- **Sagas de emisión** (`sagas`): listado paginado con filtros que aplica la API (estado, rango de fechas de creación, clave de acceso); el estado se muestra con el nombre del catálogo `estado_saga`.
+- **Detalle de una saga** (`sagas/<comprobanteId>`): datos, línea de tiempo de los pasos y **Reintentar** (con confirmación) cuando la saga quedó en un estado en proceso; el botón exige `operaciones:write` y el orquestador vuelve a validar `@PermisoDeModulo("operaciones")` en `POST /{id}/retry`.
+- **Correos fallidos** (`correos-fallidos`): las sagas con el correo fallido y el reenvío en masa (1 a 500 por vez, con confirmación porque envía correos reales); también exige `operaciones:write`.
 
 En un micro con varios módulos cada módulo es un corte `src/app/<modulo>/` con sus cuatro capas, y `src/app/raiz` elige la raíz del módulo según el atributo `modulo` que le pasa el shell. Lo que sigue se organiza por módulo (la ruta es `/<modulo>/<pantalla>`).
 
@@ -58,21 +64,37 @@ Reportes: comprobantes (`ventas`, `ventas-netas`, `ventas-por-cliente`, `ventas-
 
 ## 4. Permisos por rol
 
-`permisosPorRol` (configuración del shell) se usa solo cuando la API no envía permisos; el menú y el token web traen los efectivos (rol más excepciones). Cada permiso `<modulo>:*` incluye `<modulo>:access`.
+`permisosPorRol` (configuración del shell) se usa solo cuando la API no envía permisos; el menú y el token web traen los efectivos (rol más excepciones). Cada permiso `<modulo>:*` incluye `<modulo>:access`. Los roles, sus permisos y su nombre para mostrar (`identidad.rol.nombre`) están en la base y se ajustan desde la pantalla de roles de `super-administracion`; esta tabla es lo que siembran las migraciones.
 
-| Permiso | LECTURA | OPERADOR | ADMIN |
-|---|:-:|:-:|:-:|
-| `consulta-comprobantes:read` | ✔ | ✔ | ✔ |
-| `consulta-comprobantes:write` | | ✔ | ✔ |
-| `emision-comprobantes:*` | | ✔ | ✔ |
-| `inventario:read` / `inventario:write` | ✔ / | ✔ / ✔ | ✔ / ✔ |
-| `clientes:read` / `clientes:write` | ✔ / | ✔ / ✔ | ✔ / ✔ |
-| `reportes:read` | ✔ | ✔ | ✔ |
-| `configuracion-empresa:read` / `:write` | ✔ / | ✔ / | ✔ / ✔ |
-| `plantillas-correo:*`, `administracion-accesos:*` | | | ✔ |
-| `cuenta-usuario:*` | ✔ | ✔ | ✔ |
+**Roles**
 
-`super-administracion:*` no es de ningún rol de empresa: lo da el rol de sistema `SUPER_ADMIN`, que identidad suma al menú de las cuentas cuyo correo está en `SUPER_ADMIN_EMAILS`. Las llamadas que cambian catálogos del SRI llevan además el token de plataforma (`POST /usuarios/me/token-plataforma`, sin ruc ni rol; el micro lo pide con su token de sesión y lo renueva antes de vencer). Leer los catálogos usa el token de la empresa activa, así que la pantalla pide tener una empresa elegida.
+| Rol | Nombre | Se asigna a una empresa | Para qué sirve |
+|---|---|:-:|---|
+| `LECTURA` | Solo lectura | ✔ | Consulta comprobantes, inventario, clientes, reportes y operaciones; no cambia nada |
+| `OPERADOR` | Operador | ✔ | Emite comprobantes y maneja inventario y clientes; reintenta sagas y reenvía correos |
+| `ADMIN` | Administrador | ✔ | Todo lo de la empresa, incluida la gestión de usuarios, roles por persona, api-keys y plantillas de correo |
+| `USUARIO` | Usuario | | Base de toda cuenta autenticada: solo su propia cuenta (`cuenta-usuario`); se suma sola al rol de la empresa |
+| `SUPER_ADMIN` | Super administrador | | Administra la plataforma (catálogos del SRI, roles y permisos, menú); no se asigna a una empresa |
+
+**Permisos de cada rol** (✔ = `access` y `read`; W = además `write`)
+
+| Módulo del menú | LECTURA | OPERADOR | ADMIN | USUARIO | SUPER_ADMIN |
+|---|:-:|:-:|:-:|:-:|:-:|
+| `consulta-comprobantes` | ✔ | W | W | | |
+| `emision-comprobantes` | | W | W | | |
+| `inventario` | ✔ | W | W | | |
+| `clientes` | ✔ | W | W | | |
+| `reportes` | ✔ | ✔ | ✔ | | |
+| `operaciones` (sagas y correos fallidos) | ✔ | W | W | | |
+| `configuracion-empresa` | ✔ | ✔ | W | | |
+| `plantillas-correo` | | | W | | |
+| `administracion-accesos` | | | W | | |
+| `cuenta-usuario` | | | | W | |
+| `super-administracion` | | | | | W |
+
+`super-administracion:*` no es de ningún rol de empresa: lo da el rol de sistema `SUPER_ADMIN`, que identidad suma al menú de las cuentas con fila en `identidad.usuario_super_admin` (se otorga con `scripts/super-admin.sh otorgar <correo>`). Las llamadas que cambian catálogos del SRI llevan además el token de plataforma (`POST /usuarios/me/token-plataforma`, sin ruc ni rol; el micro lo pide con su token de sesión y lo renueva antes de vencer). Leer los catálogos también usa el token de plataforma: no pertenecen a una empresa, así que la pantalla no pide tener una elegida (el resto de los micros los leen con el token de la empresa activa).
+
+**Excepciones por persona:** `ADMIN` puede, en la pantalla de usuarios de la empresa, **otorgar** o **denegar** un permiso suelto a una persona (`usuario_empresa_rol_permiso`, efecto `PERMITIR` o `DENEGAR`). El permiso efectivo es el del rol más las excepciones, y una denegación gana sobre el rol.
 
 El backend vuelve a validar siempre: los servicios exigen `<modulo>:write` al escribir con un token web (403 `GEN-403-007`) y el rol para las operaciones de gestión. Una api-key no lleva `perms` y se rige por su rol.
 
@@ -108,16 +130,20 @@ Un combo muestra un nombre legible en `texto` y el código del servicio en `valo
 | Tipo de identificación | `tipo_identificacion` | clientes, emisión |
 | Formas de pago, tarifas e impuestos | `forma_pago`, `tarifa_impuesto`, `impuesto` | emisión, inventario |
 | Unidad de medida | `unidad_medida` | inventario (formulario de ítems) |
+| Ambiente y régimen RIMPE | `ambiente`, `regimen_rimpe` | configuración de la empresa (datos de la empresa) |
+| Estado de la saga | `estado_saga` | operaciones (filtro y nombre del estado de cada saga) |
 
-Siguen escritos en el código porque no tienen tabla: rol (`ADMIN`, `OPERADOR`, `LECTURA`; `identidad.rol` no tiene nombre para mostrar), ambiente, estados del comprobante, tipo de establecimiento, tipo de ítem, tipo de movimiento del kárdex y régimen RIMPE.
+Siguen escritos en el código porque no tienen tabla: estados del comprobante, tipo de establecimiento, tipo de ítem, tipo de movimiento del kárdex, efecto de un permiso, agrupación y lista de reportes y sentido de un ajuste. Los combos Sí/No, Activo/Inactivo y «Todos» son de interfaz y no son catálogo.
+
+La primera fila de un combo la decide `ui` (`calcularMarcador`): «Seleccione...» en gris y sin poder volver a elegirla cuando no hay nada elegido, ninguna cuando la lista ya trae su fila vacía («Todos») y el texto de `marcador` como fila elegible cuando dejar el campo vacío es una respuesta válida («Sin unidad»). Los combos de bodega (ítem y kárdex) listan solo las bodegas activas de la empresa y dejan elegida la principal.
 
 ## 9. Configuración y despliegue
 
 - `public/config.json` en desarrollo; en el contenedor se genera al arrancar desde variables de entorno (`despliegue/config.json.template`, valores por defecto en `despliegue/05-valores-por-defecto.envsh`). Una imagen sirve para todos los ambientes.
-- Variables por micro (claves de su `config.json`): `administracion` usa `API_IDENTIDAD_URL`, `API_EMPRESAS_URL`, `API_NOTIFICACIONES_URL` y `API_CATALOGOS_URL`; `ventas` usa `API_URL` (comprobantes), `API_EMPRESAS_URL`, `API_INVENTARIO_URL`, `API_SAGAS_URL`, `API_SRI_URL` y `API_NOTIFICACIONES_URL`; `inventario` y `super-administracion` conservan las suyas.
+- Variables por micro (claves de su `config.json`): `administracion` usa `API_IDENTIDAD_URL`, `API_EMPRESAS_URL`, `API_NOTIFICACIONES_URL` y `API_CATALOGOS_URL`; `ventas` usa `API_URL` (comprobantes), `API_EMPRESAS_URL`, `API_INVENTARIO_URL`, `API_SAGAS_URL`, `API_SRI_URL` y `API_NOTIFICACIONES_URL`; `operaciones` usa `API_SAGAS_URL` y `API_CATALOGOS_URL`; `inventario` y `super-administracion` conservan las suyas.
 - Puertos de los servicios en desarrollo: firma-electronica 8091, inventario 8092, comprobantes 8093, sri-conector 8094, notificacion 8095, orquestador 8096, identidad 8097.
 - Desarrollo local: el navegador llama directo a cada servicio (CORS con `http://localhost:4200`; `CORS_ORIGINS` solo admite 4200, 3000 y 5173, así que un micro abierto solo en su puerto da 403).
-- Kubernetes (`facturacion-despliegue`): cinco imágenes (`shell-facturacion` y los 4 micros), cada una con su Deployment, Service, HPA, PDB y NetworkPolicy en `base/frontend/<app>`. El shell y cada micro tienen su propio host en `overlays/<ambiente>/ingress-frontend.yaml` (el shell carga cada micro desde su origen); las URL del API (`https://<host del API>/<servicio>/api/v1`), los orígenes que permiten la CSP del shell y el CORS de los micros (`ORIGEN_SHELL`) salen de los ConfigMaps `<app>-config` de cada overlay, y `CORS_ORIGINS` de los servicios lleva el origen del shell. El CI (GitHub y GitLab) corre lint, pruebas y build del frontend y publica las 5 imágenes junto con las de los servicios.
+- Kubernetes (`facturacion-despliegue`): seis imágenes (`shell-facturacion` y los 5 micros), cada una con su Deployment, Service, HPA, PDB y NetworkPolicy en `base/frontend/<app>`. El shell y cada micro tienen su propio host en `overlays/<ambiente>/ingress-frontend.yaml` (el shell carga cada micro desde su origen); las URL del API (`https://<host del API>/<servicio>/api/v1`), los orígenes que permiten la CSP del shell y el CORS de los micros (`ORIGEN_SHELL`) salen de los ConfigMaps `<app>-config` de cada overlay, y `CORS_ORIGINS` de los servicios lleva el origen del shell. El CI (GitHub y GitLab) corre lint, pruebas y build del frontend y publica las 5 imágenes junto con las de los servicios.
 - Imagen: nginx sin root en 8080, `/salud`, CSP y cabeceras de seguridad, logs JSON por stdout con `traceparent`.
 - Telemetría: Grafana Faro (errores y Web Vitals, sin datos personales) hacia Alloy.
 - `npm start` no recompila `comun`: tras cambiar `comun/src` se corre `npm run build` en `comun`.
@@ -125,7 +151,9 @@ Siguen escritos en el código porque no tienen tabla: rol (`ADMIN`, `OPERADOR`, 
 
 ## 10. Estado
 
-**Implementado, con lint, pruebas y build en verde:** shell, los 4 micros de la sección 2 (11 módulos), `comun`, `ui`.
+**Implementado, con lint, pruebas y build en verde:** shell, los 5 micros de la sección 2 (12 módulos), `comun`, `ui`.
+
+**`operaciones`:** lint, 22 pruebas y build en verde; sin recorrer en el navegador con una empresa activa (listado y detalle de sagas, reintento y reenvío masivo de correos fallidos).
 
 **Probado en un navegador con datos reales:** el shell cargando micros por Native Federation (Angular compartido una sola vez, token de la empresa activa) con los módulos `cuenta-usuario`, `administracion-accesos` y `configuracion-empresa`. Con los micros ya agrupados (`administracion`, `ventas`) y con `inventario` y `super-administracion` solo hay lint, pruebas, build y respuesta de los servidores de desarrollo; falta recorrerlos en el navegador, en especial el cambio de módulo dentro de un mismo micro y qué token lleva cada petición en `administracion` (sesión para identidad, empresa para las demás).
 
@@ -136,18 +164,16 @@ Siguen escritos en el código porque no tienen tabla: rol (`ADMIN`, `OPERADOR`, 
 - Los combos de catálogo contra la API real y los formularios en rejilla de 12 columnas y los estilos responsivos en teléfono y tableta.
 - Native Federation en producción (imagen nginx, CSP frente al import map, `NG_BUILD_OPTIMIZE_CHUNKS=0`), renovación del token de empresa en una sesión larga, `dev:solo`, menú vacío, avisos tipo toast, `init` completo del generador.
 - Con servicios levantados: un usuario con DENEGAR `inventario:write` debe recibir 403 `GEN-403-007` al crear un ítem y la emisión por api-key no debe cambiar.
+- Pantallas con pruebas de componente y de fachada pero sin recorrer en el navegador (falta la contraseña de un usuario de desarrollo): guía de remisión, retención con los códigos de renta (porcentaje escrito dentro del rango del código), selector de empresa de las api-keys, entrada, ajuste y traspaso del kárdex con la bodega principal elegida, el marcador «Seleccione...» en gris y el botón Editar de categorías e ítems (desplaza la vista al formulario).
+- El combo de categorías del formulario de ítems no se pudo reproducir vacío: con la empresa activa distinta de la dueña de las categorías no hay opciones; comprobarlo con la empresa de las categorías cargadas.
 
 Todos los tipos de comprobante del backend tienen pantalla de emisión. Cada tipo nuevo es una pantalla con su puerto de emisión y su adaptador; los que llevan comprador y detalle extienden `FachadaFactura`, y la opción de menú se siembra en `identidad` (`opcion_menu`).
 
 **No existe:**
-- Un micro de operaciones aparte: el estado de las sagas (`GET /sagas`) se ve por comprobante en el detalle; el listado filtra por estado del comprobante.
-- Nombre para mostrar de los roles en el selector de empresa y en las pantallas.
+- Nombre para mostrar de los roles en el selector de empresa del shell: `identidad.rol.nombre` (V32) viaja en `GET /accesos/roles` (con `?asignable=true` solo los de empresa) y ya lo usan la pantalla de roles, el combo y la tabla de usuarios, mis empresas y las api-keys; el selector del shell sigue mostrando el código.
+- Catálogos en la base para las listas de la sección 8 que siguen escritas en el código.
 - Pruebas de punta a punta (Playwright), clientes generados del OpenAPI y prueba de contrato.
 
 ## 11. Decisiones abiertas
 
-- **Quién es super administrador.** `SUPER_ADMIN_EMAILS` (variable de identidad, en `env/<ambiente>.secretos.env`) lista los correos; vacía, nadie ve el módulo `super-administracion` ni obtiene el token de plataforma.
-- **Leer catálogos sin empresa.** Los `GET /catalogos/...` piden api-key o token web, así que la pantalla de catálogos exige una empresa activa aunque el cambio use el token de plataforma. Alternativa: aceptar también el token de plataforma en las lecturas.
-- **Sustento tributario.** Las descripciones de los códigos 11 a 15 se contrastan con la tabla 5 del ATS oficial.
-- **Nombre de los roles.** `identidad.rol` no tiene columna con el nombre para mostrar; la pantalla de roles muestra el código.
-- **Registro de empresa.** `POST /empresas` solo valida el formato del RUC (13 dígitos); el primer usuario en registrarlo queda como su ADMIN. No hay verificación contra el SRI ni dígito verificador en el backend.
+- **Quién es super administrador.** La tabla `identidad.usuario_super_admin` (V33); se otorga con `./scripts/super-admin.sh otorgar <correo>`. Sin filas, nadie ve el módulo `super-administracion` ni obtiene el token de plataforma.

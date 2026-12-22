@@ -35,7 +35,9 @@
         "clientes",
         "emision-comprobantes",
         "consulta-comprobantes",
-        "reportes"
+        "reportes-ventas",
+        "reportes-tributarios",
+        "reportes-inventario"
       ]
     },
     {
@@ -49,6 +51,12 @@
       "dir": "micro-super-administracion",
       "tag": "micro-super-administracion",
       "port": 4210
+    },
+    {
+      "name": "operaciones",
+      "dir": "micro-operaciones",
+      "tag": "micro-operaciones",
+      "port": 4211
     }
   ]
 }

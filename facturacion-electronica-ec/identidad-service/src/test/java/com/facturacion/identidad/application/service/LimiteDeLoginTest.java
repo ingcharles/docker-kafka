@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -42,6 +43,11 @@ class LimiteDeLoginTest {
         public Uni<Void> reiniciar(String clave) {
             usos.remove(clave);
             return Uni.createFrom().voidItem();
+        }
+
+        @Override
+        public Uni<Long> purgarAnterioresA(Instant limite) {
+            return Uni.createFrom().item(0L);
         }
     }, (operacion, ruc) -> Uni.createFrom().item(Optional.of(new Limite(MAXIMO, 0, Duration.ofMinutes(15))))));
 

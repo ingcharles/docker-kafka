@@ -1,14 +1,13 @@
 package com.facturacion.identidad.application.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.lang.reflect.Proxy;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -17,23 +16,18 @@ import org.junit.jupiter.api.Test;
 import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.exception.SinPermisoException;
-import com.facturacion.identidad.domain.model.entity.Usuario;
 import com.facturacion.identidad.domain.model.enums.Rol;
 import com.facturacion.identidad.domain.port.EmisorTokens;
-import com.facturacion.identidad.domain.repository.UsuarioRepository;
+import com.facturacion.identidad.domain.repository.SuperAdminRepository;
 import com.facturacion.identidad.shared.error.IdentidadError;
 
-/** Solo los correos configurados reciben el token de super admin; el resto, 403. */
+/** Solo la cuenta que tiene fila de super administrador en la base recibe el token; el resto, 403. */
 class TokenSuperAdminServiceTest {
 
     private final UUID usuarioId = UUID.randomUUID();
 
-    private TokenSuperAdminService crear(String correoDelUsuario, String configurados) {
-        Usuario usuario = new Usuario();
-        usuario.setId(usuarioId);
-        usuario.setEmail(correoDelUsuario);
-        UsuarioRepository repositorio = (UsuarioRepository) Proxy.newProxyInstance(getClass().getClassLoader(),
-            new Class<?>[] { UsuarioRepository.class }, (proxy, metodo, args) -> Uni.createFrom().item(usuario));
+    private TokenSuperAdminService crear(boolean tienePermisoEnLaBase) {
+        SuperAdminRepository repositorio = id -> Uni.createFrom().item(tienePermisoEnLaBase && usuarioId.equals(id));
         EmisorTokens emisor = new EmisorTokens() {
             @Override
             public String generarTokenSesion(UUID id, String email) {
@@ -57,12 +51,12 @@ class TokenSuperAdminServiceTest {
                 return null;
             }
         };
-        return new TokenSuperAdminService(repositorio, emisor, Optional.ofNullable(configurados), 30);
+        return new TokenSuperAdminService(repositorio, emisor, 30);
     }
 
     @Test
-    void testDeberiaEmitirElTokenAUnCorreoConfiguradoSinImportarMayusculasNiEspacios() {
-        TokenSuperAdminService servicio = crear("Admin@Plataforma.com", " otro@x.com , admin@plataforma.com ");
+    void testDeberiaEmitirElTokenAUnaCuentaConPermisoEnLaBase() {
+        TokenSuperAdminService servicio = crear(true);
 
         var respuesta = servicio.emitir(usuarioId).await().atMost(Duration.ofSeconds(5));
 
@@ -72,8 +66,8 @@ class TokenSuperAdminServiceTest {
     }
 
     @Test
-    void testDeberiaRechazarUnCorreoQueNoEstaConfigurado() {
-        TokenSuperAdminService servicio = crear("operador@x.com", "admin@plataforma.com");
+    void testDeberiaRechazarUnaCuentaSinPermisoEnLaBase() {
+        TokenSuperAdminService servicio = crear(false);
 
         SinPermisoException falla = assertThrows(SinPermisoException.class,
             () -> servicio.emitir(usuarioId).await().atMost(Duration.ofSeconds(5)));
@@ -82,9 +76,11 @@ class TokenSuperAdminServiceTest {
     }
 
     @Test
-    void testDeberiaRechazarATodosSiNoHayCorreosConfigurados() {
-        TokenSuperAdminService servicio = crear("admin@plataforma.com", null);
+    void testDeberiaRechazarOtraCuentaAunqueExistaUnSuperAdmin() {
+        TokenSuperAdminService servicio = crear(true);
 
-        assertThrows(Exception.class, () -> servicio.emitir(usuarioId).await().atMost(Duration.ofSeconds(5)));
+        assertThrows(SinPermisoException.class,
+            () -> servicio.exigirSuperAdmin(UUID.randomUUID()).await().atMost(Duration.ofSeconds(5)));
+        assertFalse(servicio.esSuperAdmin(UUID.randomUUID()).await().atMost(Duration.ofSeconds(5)));
     }
 }

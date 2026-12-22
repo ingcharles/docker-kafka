@@ -22,6 +22,8 @@ public enum ErrorComun implements ErrorCatalogo {
     TOKEN_EXPIRADO_O_INVALIDO("GEN-401-007", 401, "comun.token_expirado_o_invalido"),
     API_KEY_REVOCADA("GEN-401-008", 401, "comun.api_key_revocada"),
     TOKEN_NO_ES_SUPER_ADMIN("GEN-401-009", 401, "comun.token_no_es_super_admin"),
+    TOKEN_FALTANTE_API_KEY_O_SUPER_ADMIN("GEN-401-010", 401, "comun.token_faltante_api_key_o_super_admin"),
+    TOKEN_NO_ES_API_KEY_NI_SUPER_ADMIN("GEN-401-011", 401, "comun.token_no_es_api_key_ni_super_admin"),
     SIN_PERMISO("GEN-403-001", 403, "comun.sin_permiso"),
     API_KEY_OTRO_RUC("GEN-403-002", 403, "comun.api_key_otro_ruc"),
     API_KEY_OTRO_ESTABLECIMIENTO("GEN-403-003", 403, "comun.api_key_otro_establecimiento"),

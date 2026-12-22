@@ -2,6 +2,7 @@
 export { crearErrorApi, ErrorApi, ESTADO_SIN_CONEXION, ESTADO_NO_AUTORIZADO, obtenerMensajeDeError } from './error-api';
 export { crearTraceparent } from './trazas';
 export { puede, PERMISO_TOTAL } from './permisos';
+export { describirPaso } from './nombres-saga';
 export { convertirAElementosCatalogo, obtenerTextoCatalogo } from './catalogo';
 export type { ElementoCatalogo } from './interfaces/elemento-catalogo';
 export type { FilaCatalogo } from './tipos/fila-catalogo';

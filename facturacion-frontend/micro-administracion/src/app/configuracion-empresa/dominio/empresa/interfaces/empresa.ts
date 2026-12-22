@@ -1,5 +1,3 @@
-import type { RegimenRimpe } from '../tipos/regimen-rimpe';
-import type { Ambiente } from '../tipos/ambiente';
 
 export interface Empresa {
   readonly id: string;
@@ -14,8 +12,10 @@ export interface Empresa {
   readonly numeroResolucionGranContribuyente: string | null;
   /** Anexo 21: número de resolución de agente de retención, sin ceros a la izquierda; null si no lo es. */
   readonly agenteRetencion: string | null;
-  readonly regimenRimpe: RegimenRimpe | null;
-  readonly ambiente: Ambiente;
+  /** Código del catálogo `regimen_rimpe`; null si no es RIMPE. */
+  readonly regimenRimpe: string | null;
+  /** Código del catálogo `ambiente`. */
+  readonly ambiente: string;
   readonly establecimientoDefecto: string;
   readonly puntoEmisionDefecto: string;
   readonly activo: boolean;

@@ -1,7 +1,7 @@
-import type { GrupoMenu } from './grupo-menu';
+import type { OpcionMenu } from './opcion-menu';
 
-/** Lo que entrega la fuente del menú: los grupos y, si la API los calcula, los permisos efectivos del usuario. */
+/** Lo que entrega la fuente del menú: las opciones de primer nivel y, si la API los calcula, los permisos efectivos del usuario. */
 export interface ResultadoMenu {
-  grupos: GrupoMenu[];
+  menu: OpcionMenu[];
   permisos?: string[];
 }

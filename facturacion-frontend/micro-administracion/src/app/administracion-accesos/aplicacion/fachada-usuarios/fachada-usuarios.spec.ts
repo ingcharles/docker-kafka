@@ -14,7 +14,7 @@ const SIN_ALCANCE = { establecimiento: '', puntoEmision: '' };
 function crear(permisos: readonly string[] | null = ['administracion-accesos:*'], rucActivo: string | null = RUC) {
   const miembros = new RepositorioMiembrosEnMemoria([ANA]);
   const excepciones = new RepositorioExcepcionesEnMemoria([{ permiso: 'inventario:write', descripcion: 'x', efecto: 'DENEGAR' }]);
-  const catalogo = new RepositorioCatalogoEnMemoria([{ codigo: 'inventario:write', modulo: 'inventario', accion: 'write', descripcion: 'x' }]);
+  const catalogo = new RepositorioCatalogoEnMemoria([{ codigo: 'inventario:write', modulo: 'inventario', accion: 'write', descripcion: 'x' }], [{ codigo: 'OPERADOR', nombre: 'Operador', descripcion: 'Emite comprobantes' }]);
   const sedes = new RepositorioSedesEnMemoria(
     [{ id: 'e1', codigo: '001', direccion: 'Matriz' }, { id: 'e2', codigo: '002', direccion: 'Sucursal' }],
     { e1: [{ id: 'p1', codigo: '001', descripcion: null }, { id: 'p2', codigo: '002', descripcion: 'Caja 2' }] },
@@ -33,6 +33,15 @@ function crear(permisos: readonly string[] | null = ['administracion-accesos:*']
 }
 
 describe('FachadaUsuarios', () => {
+  it('deberia cargar los roles asignables una vez y mostrar su nombre en vez del código', async () => {
+    const { fachada } = crear();
+    expect(fachada.nombreDeRol('OPERADOR')).toBe('OPERADOR');
+    await fachada.cargarRoles();
+    expect(fachada.roles()).toEqual([{ codigo: 'OPERADOR', nombre: 'Operador', descripcion: 'Emite comprobantes' }]);
+    expect(fachada.nombreDeRol('OPERADOR')).toBe('Operador');
+    expect(fachada.nombreDeRol('OTRO')).toBe('OTRO');
+  });
+
   it('deberia trabajar con la empresa activa del shell sin pedir el RUC', async () => {
     const { fachada } = crear();
     expect(await fachada.usarEmpresaDelShell()).toBe(true);

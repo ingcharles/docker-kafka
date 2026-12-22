@@ -1,0 +1,29 @@
+@for (o of carpeta().opciones; track o.codigo) {
+  @if (esPantalla(o)) {
+    <li>
+      <a class="nav-link nav-sub-link" [routerLink]="obtenerRuta(o)" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="navegar.emit()">
+        @if (o.icono) {
+          <ui-icono [nombre]="o.icono" />
+        }
+        {{ o.etiqueta }}
+      </a>
+    </li>
+  } @else {
+    <li class="nav-submenu" [class.open]="expandidos().has(o.codigo)">
+      <button
+        type="button"
+        class="nav-link nav-sub-link nav-submenu-btn"
+        [class.active-group]="activas().has(o.codigo)"
+        [attr.aria-expanded]="expandidos().has(o.codigo)"
+        [attr.aria-controls]="'grp-' + o.codigo"
+        (click)="alternar.emit(o.codigo)"
+      >
+        {{ o.etiqueta }}
+        <span class="chev" aria-hidden="true"></span>
+      </button>
+      <ul class="nav-sub nav-sub-nivel2" [id]="'grp-' + o.codigo" [hidden]="!expandidos().has(o.codigo)">
+        <app-nodo-menu [carpeta]="o" [raiz]="raiz()" [expandidos]="expandidos()" [activas]="activas()" (alternar)="alternar.emit($event)" (navegar)="navegar.emit()" />
+      </ul>
+    </li>
+  }
+}

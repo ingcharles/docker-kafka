@@ -4,7 +4,7 @@ import { RepositorioRolesEnMemoria, ShellEnMemoria } from '../dobles-en-memoria'
 import { REPOSITORIO_ROLES, SHELL } from '../puertos';
 import { AVISO_PERMISO_ASIGNADO, AVISO_PERMISO_QUITADO, FachadaRoles } from './fachada-roles';
 
-const LECTURA: Rol = { codigo: 'LECTURA', descripcion: 'Solo consulta', sistema: true, permisos: 1 };
+const LECTURA: Rol = { codigo: 'LECTURA', nombre: 'Solo lectura', descripcion: 'Solo consulta', sistema: true, permisos: 1 };
 const PERMISOS = [
   { codigo: 'inventario:read', modulo: 'inventario', accion: 'read', descripcion: 'Consultar' },
   { codigo: 'inventario:write', modulo: 'inventario', accion: 'write', descripcion: 'Cambiar' },

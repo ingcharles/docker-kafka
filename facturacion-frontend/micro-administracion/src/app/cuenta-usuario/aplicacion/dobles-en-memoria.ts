@@ -9,9 +9,11 @@ import type { FiltroApiKeys } from '../dominio/cuenta/interfaces/filtro-api-keys
 import type { NuevaApiKey } from '../dominio/cuenta/interfaces/nueva-api-key';
 import type { Perfil } from '../dominio/cuenta/interfaces/perfil';
 import type { PerfilEditable } from '../dominio/cuenta/interfaces/perfil-editable';
+import type { RolAsignable } from '../dominio/cuenta/interfaces/rol-asignable';
 import type { RepositorioApiKeys } from './interfaces/repositorio-api-keys';
 import type { RepositorioEmpresas } from './interfaces/repositorio-empresas';
 import type { RepositorioPerfil } from './interfaces/repositorio-perfil';
+import type { RepositorioRoles } from './interfaces/repositorio-roles';
 import type { Shell } from './interfaces/shell';
 
 function cortar<T>(todas: readonly T[], consulta: ConsultaPagina): Pagina<T> {
@@ -95,6 +97,13 @@ export class RepositorioPerfilEnMemoria implements RepositorioPerfil {
       throw crearErrorApi(ESTADO_NO_AUTORIZADO, { codigo: 'IDN-401-002', mensaje: 'La contraseña actual no es correcta.' });
     }
     this.cambiosDeContrasena.push(datos);
+  }
+}
+
+export class RepositorioRolesEnMemoria implements RepositorioRoles {
+  constructor(private readonly roles: readonly RolAsignable[] = []) {}
+  async listarAsignables(consulta: ConsultaPagina): Promise<Pagina<RolAsignable>> {
+    return cortar(this.roles, consulta);
   }
 }
 

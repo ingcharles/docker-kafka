@@ -65,9 +65,10 @@ public class MenuService {
         Uni<Map<String, EfectoPermiso>> excepciones = miembro == null
             ? Uni.createFrom().item(Map.of())
             : accesoRepository.listarExcepcionesDeMiembro(miembro.getId());
-        return Uni.combine().all()
-            .unis(accesoRepository.listarPermisosDeRoles(roles), excepciones, accesoRepository.listarOpcionesMenu())
-            .with((deLosRoles, deLaPersona, opciones) ->
-                mapper.convertir(ruc, PermisosEfectivos.calcular(deLosRoles, deLaPersona), opciones));
+        // Una sesión reactiva no admite consultas en paralelo: una tras otra.
+        return accesoRepository.listarPermisosDeRoles(roles)
+            .chain(deLosRoles -> excepciones
+                .chain(deLaPersona -> accesoRepository.listarOpcionesMenu()
+                    .map(opciones -> mapper.convertir(ruc, PermisosEfectivos.calcular(deLosRoles, deLaPersona), opciones))));
     }
 }

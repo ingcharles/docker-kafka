@@ -87,6 +87,24 @@ public class JwtVerificador {
     }
 
     /**
+     * Solo para endpoints {@link PermiteSuperAdmin}: acepta una api-key o el token de super admin (sin ruc ni rol).
+     */
+    public TokenPrincipal verificarApiKeyOSuperAdmin(String token) {
+        Claims claims = parsear(token);
+        String tipo = leerTipo(claims);
+        if (TIPO_API_KEY.equals(tipo)) {
+            return crearPrincipalDeApiKey(claims);
+        }
+        if (TIPO_SUPER_ADMIN.equals(tipo)) {
+            TokenPrincipal principal = new TokenPrincipal();
+            principal.setUsuarioId(leerUsuarioId(claims));
+            principal.setSuperAdmin(true);
+            return principal;
+        }
+        throw new TokenInvalidoException(ErrorComun.TOKEN_NO_ES_API_KEY_NI_SUPER_ADMIN);
+    }
+
+    /**
      * Solo para endpoints {@link PermiteSesion}: acepta también un token de sesión de identidad-service, con
      * {@code ruc}/{@code rol}/{@code establecimiento}/{@code puntoEmision} en {@code null}.
      */

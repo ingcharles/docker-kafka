@@ -19,8 +19,8 @@ describe('validarNuevoMiembro', () => {
     expect(validarNuevoMiembro({ email: 'ana@example.com', rol: 'OPERADOR', alcance: { establecimiento: '001', puntoEmision: '002' } })).toEqual([]);
   });
 
-  it('deberia rechazar un correo sin arroba y un rol que no se puede dar', () => {
-    expect(validarNuevoMiembro({ email: 'ana', rol: 'USUARIO', alcance: { establecimiento: '', puntoEmision: '' } })).toEqual([ERROR_CORREO, ERROR_ROL]);
+  it('deberia rechazar un correo sin arroba y un rol vacío', () => {
+    expect(validarNuevoMiembro({ email: 'ana', rol: '', alcance: { establecimiento: '', puntoEmision: '' } })).toEqual([ERROR_CORREO, ERROR_ROL]);
   });
 
   it('deberia rechazar un punto de emisión sin su establecimiento', () => {
@@ -42,8 +42,8 @@ describe('validarAcceso', () => {
     expect(validarAcceso('LECTURA', { establecimiento: '001', puntoEmision: '002' })).toEqual([]);
   });
 
-  it('deberia rechazar un rol desconocido', () => {
-    expect(validarAcceso('DUENO', { establecimiento: '', puntoEmision: '' })).toEqual([ERROR_ROL]);
+  it('deberia exigir un rol', () => {
+    expect(validarAcceso('', { establecimiento: '', puntoEmision: '' })).toEqual([ERROR_ROL]);
   });
 
   it('deberia exigir codigos de 3 digitos', () => {

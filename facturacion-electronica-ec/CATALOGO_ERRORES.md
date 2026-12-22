@@ -30,6 +30,8 @@ Toda respuesta de error de los microservicios tiene el mismo cuerpo (`ApiErrorRe
 | `GEN-401-007` | 401 | Token inválido o expirado |
 | `GEN-401-008` | 401 | La api-key fue revocada |
 | `GEN-401-009` | 401 | El token no es de super administrador de la plataforma |
+| `GEN-401-010` | 401 | Falta el header Authorization: Bearer <api-key o token de super administrador> |
+| `GEN-401-011` | 401 | El token no es una api-key ni un token de super administrador de la plataforma |
 | `GEN-403-001` | 403 | {0} |
 | `GEN-403-002` | 403 | La api-key usada es para el ruc {0}, no para {1} |
 | `GEN-403-003` | 403 | La api-key usada es solo para el establecimiento {0}, no para {1} |
@@ -205,6 +207,8 @@ Toda respuesta de error de los microservicios tiene el mismo cuerpo (`ApiErrorRe
 | `IDE-400-002` | 400 | El rol {0} no es válido; los aceptados son: {1} |
 | `IDE-400-003` | 400 | El enlace de recuperación no es válido o ya venció. Pide uno nuevo. |
 | `IDE-400-004` | 400 | El permiso {0} no es del módulo {1}: una pantalla solo pide permisos de su propio módulo |
+| `IDE-400-005` | 400 | La opción {0} no puede quedar dentro de {1}: el padre debe ser una carpeta (sin módulo, ruta ni permiso) y una opción no puede estar dentro de sí misma ni de una de las suyas |
+| `IDE-400-006` | 400 | La opción {0} no es válida: una pantalla lleva módulo, ruta, permiso y carpeta padre, y una carpeta no lleva módulo, ruta ni permiso |
 | `IDE-401-001` | 401 | Email o contraseña incorrectos |
 | `IDE-401-002` | 401 | La contraseña actual no es correcta |
 | `IDE-429-001` | 429 | Hay demasiadas autenticaciones en curso: reintenta en unos segundos |
@@ -225,14 +229,15 @@ Toda respuesta de error de los microservicios tiene el mismo cuerpo (`ApiErrorRe
 | `IDE-404-010` | 404 | El usuario no tiene una excepción para el permiso {0} |
 | `IDE-404-011` | 404 | El rol {0} no da el permiso {1} |
 | `IDE-404-012` | 404 | No existe el módulo {0} |
-| `IDE-404-013` | 404 | El módulo {0} no tiene la pantalla {1} |
+| `IDE-404-013` | 404 | No existe la opción del menú {0} |
 | `IDE-409-001` | 409 | Ya existe un usuario registrado con el email {0} |
 | `IDE-409-002` | 409 | Ya existe una api-key llamada '{0}' para este usuario |
 | `IDE-409-003` | 409 | El usuario {0} ya tiene acceso al ruc {1} (para cambiarle el rol: PATCH /empresas/{1}/usuarios/{2}) |
 | `IDE-409-004` | 409 | No se puede dejar al ruc {0} sin ningún ADMIN |
 | `IDE-409-005` | 409 | Ya existe el módulo {0} |
-| `IDE-409-006` | 409 | El módulo {0} ya tiene la pantalla {1} |
+| `IDE-409-006` | 409 | Ya existe la opción del menú {0} |
 | `IDE-409-007` | 409 | El módulo {0} todavía tiene {1} pantalla(s): bórralas primero |
+| `IDE-409-008` | 409 | La opción del menú {0} todavía tiene {1} opción(es) dentro: muévelas o bórralas primero |
 
 ## notificacion-service — `NOT`
 

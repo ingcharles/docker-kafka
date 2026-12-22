@@ -2,26 +2,19 @@ package com.facturacion.comprobantes.infrastructure.persistence.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-import org.hibernate.annotations.Immutable;
-
-import io.quarkus.hibernate.reactive.panache.PanacheEntityBase;
-
-/** Tabla 6 (tipos de identificación). Solo lectura: {@code PUT /catalogos/tipo_identificacion}. */
+/** Tabla 6: tipos de identificación; {@code soloFactura} los limita a la factura. */
 @Entity
-@Immutable
 @Table(name = "tipo_identificacion")
-public class TipoIdentificacionEntity extends PanacheEntityBase {
+public class TipoIdentificacionEntity extends CatalogoEntity {
 
-    @Id
+    @Column
     public String codigo;
 
+    @Column
     public String descripcion;
 
     @Column(name = "solo_factura")
     public boolean soloFactura;
-
-    public boolean activo;
 }

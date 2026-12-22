@@ -1,0 +1,4 @@
+{
+  "apiSagasUrl": "http://localhost:8096/sagas/api/v1",
+  "apiCatalogosUrl": "http://localhost:8093/comprobantes/api/v1"
+}

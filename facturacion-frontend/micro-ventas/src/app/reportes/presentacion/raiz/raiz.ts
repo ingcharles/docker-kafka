@@ -2,8 +2,7 @@ import { Component, ViewEncapsulation, input } from '@angular/core';
 import { FachadaReportes } from '../../aplicacion/fachada-reportes/fachada-reportes';
 import { Reportes } from '../reportes/reportes';
 
-// Raíz del Web Component: elige la pantalla según el atributo "path" que pone el shell (/reportes/<pantalla>).
-// Hoy hay una sola pantalla; `path` queda para las que se agreguen.
+// Raíz del Web Component: el atributo "path" que pone el shell (/<modulo>/<reporte>) es el id del reporte que se abre.
 @Component({
   selector: 'micro-reportes-raiz',
   imports: [Reportes],

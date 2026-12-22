@@ -1,0 +1,55 @@
+<div class="acciones">
+  <ui-boton identificador="saga-volver" etiqueta="Volver al listado de sagas" variante="secundario" (pulsado)="fachada.volverAlListado()">Volver</ui-boton>
+</div>
+
+@if (fachada.cargando()) {
+  <p class="nota" role="status">Cargando…</p>
+}
+@if (fachada.errorCarga(); as error) {
+  <p class="alerta" role="alert">{{ error }}</p>
+}
+@if (fachada.aviso(); as aviso) {
+  <p class="exito" role="status">{{ aviso }}</p>
+}
+@if (fachada.errorAccion(); as error) {
+  <p class="alerta" role="alert">{{ error }}</p>
+}
+
+@if (fachada.saga(); as saga) {
+  <section id="sec-saga-datos" aria-label="Datos de la saga">
+    <h2>{{ fachada.estados.obtenerTexto(saga.state) }}</h2>
+    <dl class="datos-saga">
+      <dt>Comprobante</dt><dd class="clave">{{ saga.comprobanteId }}</dd>
+      @if (saga.claveAcceso) {
+        <dt>Clave de acceso</dt><dd class="clave">{{ saga.claveAcceso }}</dd>
+      }
+      <dt>Empresa</dt><dd>{{ saga.empresaRuc }}@if (saga.ambiente) { · ambiente {{ saga.ambiente }}}</dd>
+      <dt>Creada</dt><dd>{{ fecha(saga.createdAt) }}</dd>
+      <dt>Actualizada</dt><dd>{{ fecha(saga.updatedAt) }}</dd>
+      <dt>Reintentos</dt><dd>{{ saga.reintentos }} del proceso · {{ saga.reintentosNotificacion }} del correo</dd>
+      @if (saga.failureReason) {
+        <dt>Motivo del fallo</dt><dd>{{ saga.failureReason }}</dd>
+      }
+    </dl>
+
+    @if (fachada.reintentable()) {
+      <div class="acciones" role="group" aria-label="Acciones de la saga">
+        <ui-boton identificador="saga-reintentar" etiqueta="Reintentar el último paso de la saga" variante="secundario" [deshabilitado]="fachada.ocupado()" (pulsado)="reintentar()">Reintentar</ui-boton>
+      </div>
+    }
+  </section>
+
+  <section id="sec-saga-linea" aria-label="Línea de tiempo de la saga">
+    <h2>Línea de tiempo</h2>
+    <ol class="linea-tiempo">
+      @for (evento of fachada.lineaDeTiempo(); track $index) {
+        <li>
+          <time [attr.datetime]="evento.fecha">{{ fecha(evento.fecha) }}</time>
+          <span>{{ evento.texto }}</span>
+        </li>
+      } @empty {
+        <li class="nota">Todavía no hay pasos registrados.</li>
+      }
+    </ol>
+  </section>
+}

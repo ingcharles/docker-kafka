@@ -8,7 +8,9 @@
   @case ('consulta-comprobantes') {
     <micro-consulta-comprobantes-raiz [path]="path()" />
   }
-  @case ('reportes') {
-    <micro-reportes-raiz [path]="path()" />
+  @default {
+    @if (esReportes()) {
+      <micro-reportes-raiz [path]="path()" />
+    }
   }
 }

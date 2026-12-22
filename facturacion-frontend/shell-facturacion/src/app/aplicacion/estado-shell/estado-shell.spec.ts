@@ -8,10 +8,10 @@ import { ALMACEN_TOKEN, CLIENTE_AUTENTICACION, CONFIGURACION_SHELL, FUENTE_MENU,
 import type { FuenteTokenEmpresa } from '../interfaces/fuente-token-empresa';
 
 const TOKEN = crearToken({ sub: 'ana' });
-const GRUPOS = [{ nombre: 'ventas', etiqueta: 'Ventas', items: [] }];
+const MENU = [{ codigo: 'ventas', etiqueta: 'Ventas', opciones: [] }];
 
 function crearEstado(
-  fuente = new FuenteMenuEnMemoria(GRUPOS),
+  fuente = new FuenteMenuEnMemoria(MENU),
   almacen = new AlmacenTokenEnMemoria(),
   tokens: FuenteTokenEmpresa = new FuenteTokenEmpresaEnMemoria(),
 ): EstadoShell {
@@ -39,43 +39,43 @@ describe('EstadoShell', () => {
     const estado = crearEstado();
     await estado.iniciarSesion('ana', 'clave');
     const sesion = estado.sesion()!;
-    expect(await estado.cargarGrupos(sesion)).toEqual(GRUPOS);
-    expect(estado.grupos()).toEqual(GRUPOS);
+    expect(await estado.cargarMenu(sesion)).toEqual(MENU);
+    expect(estado.menu()).toEqual(MENU);
   });
 
   it('deberia guardar el error del menu sin romper el shell', async () => {
     const estado = crearEstado(new FuenteMenuEnMemoria(new Error('No se pudo leer /mfes.json')));
     await estado.iniciarSesion('ana', 'clave');
-    expect(await estado.cargarGrupos(estado.sesion()!)).toEqual([]);
+    expect(await estado.cargarMenu(estado.sesion()!)).toEqual([]);
     expect(estado.errorMenu()).toBe('No se pudo leer /mfes.json');
   });
 
   it('deberia limpiar todo al cerrar sesion', async () => {
     const almacen = new AlmacenTokenEnMemoria();
-    const estado = crearEstado(new FuenteMenuEnMemoria(GRUPOS), almacen);
+    const estado = crearEstado(new FuenteMenuEnMemoria(MENU), almacen);
     await estado.iniciarSesion('ana', 'clave');
-    await estado.cargarGrupos(estado.sesion()!);
+    await estado.cargarMenu(estado.sesion()!);
     estado.cerrarSesion();
     expect(estado.sesion()).toBeNull();
-    expect(estado.grupos()).toBeNull();
+    expect(estado.menu()).toBeNull();
     expect(almacen.leer()).toBeNull();
   });
 
   it('deberia pedir el menu con la primera empresa y cambiarlo al elegir otra', async () => {
-    const fuente = new FuenteMenuEnMemoria(GRUPOS);
+    const fuente = new FuenteMenuEnMemoria(MENU);
     const estado = crearEstado(fuente);
     await estado.iniciarSesion('ana', 'clave');
     estado.sesion.update((s) => ({ ...s!, empresas: [{ ruc: '1710034065001', rol: 'ADMIN' }, { ruc: '1722039953001', rol: 'LECTURA' }] }));
-    await estado.cargarGrupos(estado.sesion()!);
+    await estado.cargarMenu(estado.sesion()!);
     await estado.elegirEmpresa('1722039953001');
     expect(fuente.rucsPedidos).toEqual(['1710034065001', '1722039953001']);
     expect(estado.rucActivo()).toBe('1722039953001');
   });
 
   it('deberia tomar los permisos que calcula la API para la empresa activa', async () => {
-    const estado = crearEstado(new FuenteMenuEnMemoria(GRUPOS, ['administracion-accesos:read']));
+    const estado = crearEstado(new FuenteMenuEnMemoria(MENU, ['administracion-accesos:read']));
     await estado.iniciarSesion('ana', 'clave');
-    await estado.cargarGrupos(estado.sesion()!);
+    await estado.cargarMenu(estado.sesion()!);
     expect(estado.sesion()!.permisos).toEqual(['administracion-accesos:read']);
   });
 
@@ -87,7 +87,7 @@ describe('EstadoShell', () => {
 
   it('deberia pedir el token de la empresa activa una sola vez mientras siga vigente', async () => {
     const tokens = new FuenteTokenEmpresaEnMemoria();
-    const estado = crearEstado(new FuenteMenuEnMemoria(GRUPOS), new AlmacenTokenEnMemoria(), tokens);
+    const estado = crearEstado(new FuenteMenuEnMemoria(MENU), new AlmacenTokenEnMemoria(), tokens);
     await estado.iniciarSesion('ana', 'clave');
     estado.rucActivo.set('1710034065001');
 
@@ -101,7 +101,7 @@ describe('EstadoShell', () => {
 
   it('deberia compartir una sola llamada entre peticiones simultaneas', async () => {
     const tokens = new FuenteTokenEmpresaEnMemoria();
-    const estado = crearEstado(new FuenteMenuEnMemoria(GRUPOS), new AlmacenTokenEnMemoria(), tokens);
+    const estado = crearEstado(new FuenteMenuEnMemoria(MENU), new AlmacenTokenEnMemoria(), tokens);
     await estado.iniciarSesion('ana', 'clave');
     estado.rucActivo.set('1710034065001');
 
@@ -112,10 +112,10 @@ describe('EstadoShell', () => {
 
   it('deberia pedir otro token al cambiar de empresa y cuando el anterior esta por vencer', async () => {
     const tokens = new FuenteTokenEmpresaEnMemoria();
-    const estado = crearEstado(new FuenteMenuEnMemoria(GRUPOS), new AlmacenTokenEnMemoria(), tokens);
+    const estado = crearEstado(new FuenteMenuEnMemoria(MENU), new AlmacenTokenEnMemoria(), tokens);
     await estado.iniciarSesion('ana', 'clave');
     estado.sesion.update((s) => ({ ...s!, empresas: [{ ruc: '1710034065001', rol: 'ADMIN' }, { ruc: '1722039953001', rol: 'LECTURA' }] }));
-    await estado.cargarGrupos(estado.sesion()!);
+    await estado.cargarMenu(estado.sesion()!);
     await estado.obtenerCredencialEmpresa();
 
     await estado.elegirEmpresa('1722039953001');
@@ -130,7 +130,7 @@ describe('EstadoShell', () => {
     const tokens: FuenteTokenEmpresa = {
       obtener: (ruc) => new Promise<TokenEmpresa>((resolver) => pendientes.set(ruc, resolver)),
     };
-    const estado = crearEstado(new FuenteMenuEnMemoria(GRUPOS), new AlmacenTokenEnMemoria(), tokens);
+    const estado = crearEstado(new FuenteMenuEnMemoria(MENU), new AlmacenTokenEnMemoria(), tokens);
     await estado.iniciarSesion('ana', 'clave');
     estado.rucActivo.set('1710034065001');
     const credencialDeLaAnterior = estado.obtenerCredencialEmpresa();
@@ -146,7 +146,7 @@ describe('EstadoShell', () => {
 
   it('deberia pedir uno nuevo si el token ya esta dentro del margen de renovacion', async () => {
     const tokens = new FuenteTokenEmpresaEnMemoria(1_000);
-    const estado = crearEstado(new FuenteMenuEnMemoria(GRUPOS), new AlmacenTokenEnMemoria(), tokens);
+    const estado = crearEstado(new FuenteMenuEnMemoria(MENU), new AlmacenTokenEnMemoria(), tokens);
     await estado.iniciarSesion('ana', 'clave');
     estado.rucActivo.set('1710034065001');
 

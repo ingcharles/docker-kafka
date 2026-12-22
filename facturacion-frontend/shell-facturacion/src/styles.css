@@ -62,7 +62,10 @@
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; }
+/* Tamaño de fuente y campos: todo va en rem, así que basta escalar la raíz (también dentro de los micros). `normal` es el tamaño de siempre. */
+html { -webkit-text-size-adjust: 100%; font-size: 100%; }
+html[data-tamano='mediano'] { font-size: 93.75%; }
+html[data-tamano='pequeno'] { font-size: 87.5%; }
 
 body {
   margin: 0;
@@ -282,6 +285,12 @@ body:has(.app.nav-open) { overflow: hidden; }
   border-radius: 50%;
   background: linear-gradient(90deg, currentColor 50%, transparent 50%);
 }
+
+.size-icon { display: block; font-size: 0.95rem; font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+
+.size-icon[data-tamano='mediano'] { font-size: 0.8rem; }
+
+.size-icon[data-tamano='pequeno'] { font-size: 0.65rem; }
 
 .sidebar {
   grid-area: side;
@@ -514,3 +523,9 @@ ui-selector { display: contents; }
 .card-title { font-size: 1.05rem; font-weight: 600; }
 
 .card-tag { color: var(--text-muted); font-size: 0.85rem; }
+
+/* Submenú dentro de un grupo del menú lateral (un solo nivel). */
+.nav-submenu > .nav-submenu-btn { width: 100%; font: inherit; text-align: left; background: transparent; border: 0; cursor: pointer; display: flex; align-items: center; }
+.nav-submenu > .nav-submenu-btn.active-group { color: var(--text); font-weight: 600; }
+.nav-submenu.open > .nav-submenu-btn .chev { transform: rotate(45deg); }
+.nav-sub-nivel2 { margin: 0.1rem 0 0.35rem 0.5rem; }

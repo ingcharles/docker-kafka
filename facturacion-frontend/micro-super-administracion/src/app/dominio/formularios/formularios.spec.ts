@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ERROR_CODIGO_MODULO, ERROR_ETIQUETA, ERROR_ORDEN, ERROR_PERMISO_DEL_MODULO, ERROR_RUTA,
+  ERROR_CODIGO_MODULO, ERROR_CODIGO_OPCION, ERROR_ETIQUETA, ERROR_FORMA_OPCION, ERROR_ORDEN, ERROR_PERMISO_DEL_MODULO, ERROR_RUTA,
   validarModulo, validarOpcion,
 } from './formularios';
 
@@ -25,18 +25,29 @@ describe('validarModulo', () => {
 });
 
 describe('validarOpcion', () => {
-  const valida = { ruta: 'listado/detalle', etiqueta: 'Listado', orden: 1, permiso: 'inventario:read', icono: '' };
+  const pantalla = { codigo: 'inventario.listado', padre: 'inventario', etiqueta: 'Listado', orden: 1, icono: '', modulo: 'inventario', ruta: 'listado/detalle', permiso: 'inventario:read' };
+  const carpeta = { ...pantalla, codigo: 'inventario', padre: '', modulo: '', ruta: '', permiso: '' };
 
-  it('deberia aceptar una pantalla con ruta de varios niveles y permiso de su modulo', () => {
-    expect(validarOpcion('inventario', valida)).toEqual([]);
+  it('deberia aceptar una pantalla con ruta de varios niveles y permiso de su modulo, y una carpeta sin modulo ni ruta', () => {
+    expect(validarOpcion(pantalla)).toEqual([]);
+    expect(validarOpcion(carpeta)).toEqual([]);
   });
 
-  it('deberia rechazar una ruta mal formada, pero no al editar', () => {
-    expect(validarOpcion('inventario', { ...valida, ruta: '/malo' })).toEqual([ERROR_RUTA]);
-    expect(validarOpcion('inventario', { ...valida, ruta: '/malo' }, true)).toEqual([]);
+  it('deberia rechazar un codigo mal formado, pero no al editar', () => {
+    expect(validarOpcion({ ...pantalla, codigo: 'Mal Codigo' })).toEqual([ERROR_CODIGO_OPCION]);
+    expect(validarOpcion({ ...pantalla, codigo: 'Mal Codigo' }, true)).toEqual([]);
+  });
+
+  it('deberia rechazar una ruta mal formada', () => {
+    expect(validarOpcion({ ...pantalla, ruta: '/malo' })).toEqual([ERROR_RUTA]);
   });
 
   it('deberia rechazar un permiso de otro modulo', () => {
-    expect(validarOpcion('contabilidad', valida)).toEqual([ERROR_PERMISO_DEL_MODULO]);
+    expect(validarOpcion({ ...pantalla, modulo: 'contabilidad' })).toEqual([ERROR_PERMISO_DEL_MODULO]);
+  });
+
+  it('deberia rechazar una opcion con solo algunos de modulo, ruta y permiso', () => {
+    expect(validarOpcion({ ...pantalla, ruta: '' })).toEqual([ERROR_FORMA_OPCION]);
+    expect(validarOpcion({ ...carpeta, modulo: 'inventario' })).toEqual([ERROR_FORMA_OPCION]);
   });
 });

@@ -1,0 +1,23 @@
+/* Hoja de estilos general del micro: una sola para todos sus componentes (ninguno lleva .css propio).
+   Lo común (botones, avisos, formularios, tabla paginada) viene de la librería ui, que npm run sincronizar-ui copia
+   a src/app/compartido/ui; las reglas propias de este micro van debajo. */
+@import '../app/compartido/ui/estilos/general.css';
+
+/* Datos de una saga */
+.datos-saga { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.25rem 1rem; margin: 0 0 1rem; }
+.datos-saga dd { margin: 0; overflow-wrap: anywhere; }
+.datos-saga .clave { font-family: ui-monospace, monospace; word-break: break-all; }
+
+/* Línea de tiempo de los pasos */
+.linea-tiempo { list-style: none; padding: 0; margin: 0; border-left: 2px solid var(--border); }
+.linea-tiempo li { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 0.5rem; padding: 0.35rem 0 0.35rem 0.75rem; }
+.linea-tiempo time { font-variant-numeric: tabular-nums; }
+
+#sec-saga-linea { margin-top: 1.5rem; }
+
+/* Pantallas angostas: el rótulo va sobre su valor y cada paso se apila */
+@media (max-width: 40rem) {
+  .datos-saga { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .datos-saga dt { margin-top: 0.5rem; color: var(--text-muted); font-size: 0.85rem; }
+  .linea-tiempo li { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}

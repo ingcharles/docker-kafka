@@ -10,6 +10,7 @@ import type { Miembro } from '../../dominio/accesos/interfaces/miembro';
 import type { NuevoMiembro } from '../../dominio/accesos/interfaces/nuevo-miembro';
 import type { Permiso } from '../../dominio/accesos/interfaces/permiso';
 import type { PuntoEmisionEmpresa } from '../../dominio/accesos/interfaces/punto-emision-empresa';
+import type { RolAsignable } from '../../dominio/accesos/interfaces/rol-asignable';
 import { validarAcceso, validarNuevoMiembro, validarPermiso, validarRuc } from '../../dominio/formularios/formularios';
 import { EstadoAcciones } from '../estado-acciones/estado-acciones';
 import { REPOSITORIO_CATALOGO, REPOSITORIO_EXCEPCIONES, REPOSITORIO_MIEMBROS, REPOSITORIO_SEDES } from '../puertos';
@@ -17,6 +18,7 @@ import { REPOSITORIO_CATALOGO, REPOSITORIO_EXCEPCIONES, REPOSITORIO_MIEMBROS, RE
 const ORDEN_MIEMBROS = 'email,asc';
 const ORDEN_EXCEPCIONES = 'permiso,asc';
 const ORDEN_PERMISOS = 'codigo,asc';
+const ORDEN_ROLES = 'nombre,asc';
 
 export const AVISO_MIEMBRO_AGREGADO = 'Usuario agregado a la empresa.';
 export const AVISO_ACCESO_CAMBIADO = 'Rol y alcance actualizados; sus api-keys vigentes se revocaron.';
@@ -39,6 +41,8 @@ export class FachadaUsuarios extends EstadoAcciones {
   readonly seleccionada = signal<Miembro | null>(null);
   /** Permisos que se pueden elegir al crear una excepción (el catálogo, ordenado por código). */
   readonly permisosDisponibles = signal<readonly Permiso[]>([]);
+  /** Roles que se pueden dar a una persona de la empresa, con el nombre que se muestra (vienen de la base). */
+  readonly roles = signal<readonly RolAsignable[]>([]);
   /** Establecimientos y puntos de emisión que se pueden elegir como alcance de un usuario. */
   readonly establecimientos = signal<readonly EstablecimientoEmpresa[]>([]);
   readonly puntos = signal<readonly PuntoEmisionEmpresa[]>([]);
@@ -167,6 +171,23 @@ export class FachadaUsuarios extends EstadoAcciones {
       await this.repositorioExcepciones.quitar(this.ruc(), miembro.usuarioId, excepcion.permiso);
       await this.excepciones.cargar(this.excepciones.pagina()?.page);
     });
+  }
+
+  /** El nombre para mostrar de un rol; si no se conoce (o aún no cargó la lista) se muestra su código. */
+  nombreDeRol(codigo: string): string {
+    return this.roles().find((rol) => rol.codigo === codigo)?.nombre ?? codigo;
+  }
+
+  async cargarRoles(): Promise<void> {
+    if (this.roles().length > 0) {
+      return;
+    }
+    try {
+      const pagina = await this.repositorioCatalogo.listarRolesAsignables({ page: 0, limit: LIMITE_MAXIMO, sort: ORDEN_ROLES });
+      this.roles.set(pagina.items);
+    } catch (error) {
+      this.errorAccion.set(obtenerMensajeDeError(error));
+    }
   }
 
   private async cargarPermisosDisponibles(): Promise<void> {

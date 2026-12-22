@@ -1,5 +1,5 @@
 // Dobles en memoria de los puertos, SOLO para pruebas (no los importa la app). Cumplen el mismo contrato que las implementaciones reales.
-import type { GrupoMenu } from '../dominio/menu/interfaces/grupo-menu';
+import type { OpcionMenu } from '../dominio/menu/interfaces/opcion-menu';
 import type { ResultadoMenu } from '../dominio/menu/interfaces/resultado-menu';
 import type { PerfilRemoto } from '../dominio/sesion/interfaces/perfil-remoto';
 import type { TokenEmpresa } from '../dominio/sesion/interfaces/token-empresa';
@@ -49,17 +49,17 @@ export class ClienteAutenticacionEnMemoria implements ClienteAutenticacion {
 
 export class FuenteMenuEnMemoria implements FuenteMenu {
   constructor(
-    private readonly resultado: GrupoMenu[] | Error,
+    private readonly resultado: OpcionMenu[] | Error,
     private readonly permisos?: string[],
   ) {}
   rucsPedidos: (string | undefined)[] = [];
 
-  async cargarGrupos(_permisos?: readonly string[], ruc?: string): Promise<ResultadoMenu> {
+  async cargarMenu(_permisos?: readonly string[], ruc?: string): Promise<ResultadoMenu> {
     this.rucsPedidos.push(ruc);
     if (this.resultado instanceof Error) {
       throw this.resultado;
     }
-    return { grupos: this.resultado, permisos: this.permisos };
+    return { menu: this.resultado, permisos: this.permisos };
   }
 }
 

@@ -1,0 +1,21 @@
+@if (fachada.errorAccion(); as error) {
+  <p class="alerta" role="alert">{{ error }}</p>
+}
+
+<form class="filtros" id="frm-sagas-filtros" aria-label="Filtros de sagas" [formGroup]="filtros" (submit)="$event.preventDefault(); filtrar()">
+  <ui-selector identificador="sagas-estado" etiqueta="Estado" [opciones]="opcionesEstado()" formControlName="state" />
+  <ui-campo-texto identificador="sagas-desde" etiqueta="Creadas desde" tipo="date" formControlName="desde" />
+  <ui-campo-texto identificador="sagas-hasta" etiqueta="Hasta" tipo="date" formControlName="hasta" />
+  <ui-campo-texto identificador="sagas-clave" etiqueta="Clave de acceso" tipo="search" formControlName="claveAcceso" />
+  <ui-boton identificador="sagas-filtrar" etiqueta="Aplicar los filtros" tipo="submit">Filtrar</ui-boton>
+</form>
+
+<ui-tabla-paginada
+  identificador="sagas-tabla"
+  titulo="Sagas de emisión"
+  nombreArchivo="sagas"
+  textoVacio="No hay sagas con estos filtros."
+  [fachada]="fachada.sagas"
+  [columnas]="columnas"
+  [acciones]="acciones"
+/>

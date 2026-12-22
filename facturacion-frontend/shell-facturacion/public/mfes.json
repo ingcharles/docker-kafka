@@ -17,7 +17,9 @@
       "clientes",
       "emision-comprobantes",
       "consulta-comprobantes",
-      "reportes"
+      "reportes-ventas",
+      "reportes-tributarios",
+      "reportes-inventario"
     ],
     "remoteEntry": "http://localhost:4206/remoteEntry.json"
   },
@@ -34,5 +36,12 @@
     "permission": "super-administracion:access",
     "menu": "http://localhost:4210/menu.json",
     "remoteEntry": "http://localhost:4210/remoteEntry.json"
+  },
+  "operaciones": {
+    "label": "Operaciones",
+    "tag": "micro-operaciones",
+    "permission": "operaciones:access",
+    "menu": "http://localhost:4211/menu.json",
+    "remoteEntry": "http://localhost:4211/remoteEntry.json"
   }
 }

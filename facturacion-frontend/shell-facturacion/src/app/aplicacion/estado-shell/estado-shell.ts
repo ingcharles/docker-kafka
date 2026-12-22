@@ -1,5 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
-import type { GrupoMenu } from '../../dominio/menu/interfaces/grupo-menu';
+import type { OpcionMenu } from '../../dominio/menu/interfaces/opcion-menu';
 import { estaVigente } from '../../dominio/sesion/sesion';
 import type { Sesion } from '../../dominio/sesion/interfaces/sesion';
 import type { TokenEmpresa } from '../../dominio/sesion/interfaces/token-empresa';
@@ -18,7 +18,7 @@ export class EstadoShell {
 
   /** undefined = comprobando la sesión · null = sin sesión (login) · Sesion = dentro */
   readonly sesion = signal<Sesion | null | undefined>(undefined);
-  readonly grupos = signal<GrupoMenu[] | null>(null);
+  readonly menu = signal<OpcionMenu[] | null>(null);
   readonly errorMenu = signal<string | undefined>(undefined);
   /** Empresa con la que se calcula el menú; por defecto, la primera del usuario. */
   readonly rucActivo = signal<string | undefined>(undefined);
@@ -38,7 +38,7 @@ export class EstadoShell {
 
   cerrarSesion(): void {
     this.servicioSesion.cerrarSesion();
-    this.grupos.set(null);
+    this.menu.set(null);
     this.errorMenu.set(undefined);
     this.rucActivo.set(undefined);
     this.tokenEmpresa = null;
@@ -86,22 +86,22 @@ export class EstadoShell {
     if (sesion) {
       this.rucActivo.set(ruc);
       this.tokenEmpresa = null;
-      await this.cargarGrupos(sesion);
+      await this.cargarMenu(sesion);
     }
   }
 
-  /** Menú = módulos permitidos (con sus iconos) + submenú. Si falla, deja el error para mostrarlo. */
-  async cargarGrupos(sesion: Sesion): Promise<GrupoMenu[]> {
+  /** Menú = árbol de carpetas y pantallas permitidas (con sus iconos). Si falla, deja el error para mostrarlo. */
+  async cargarMenu(sesion: Sesion): Promise<OpcionMenu[]> {
     try {
       const ruc = this.rucActivo() ?? sesion.empresas?.[0]?.ruc;
       this.rucActivo.set(ruc);
-      const { grupos, permisos } = await this.fuenteMenu.cargarGrupos(sesion.permisos, ruc);
+      const { menu, permisos } = await this.fuenteMenu.cargarMenu(sesion.permisos, ruc);
       this.errorMenu.set(undefined);
-      this.grupos.set(grupos);
+      this.menu.set(menu);
       if (permisos) {
         this.sesion.update((actual) => (actual ? { ...actual, permisos } : actual));
       }
-      return grupos;
+      return menu;
     } catch (error) {
       this.errorMenu.set(error instanceof Error ? error.message : String(error));
       return [];

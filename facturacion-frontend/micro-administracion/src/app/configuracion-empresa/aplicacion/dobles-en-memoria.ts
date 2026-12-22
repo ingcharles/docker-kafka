@@ -1,6 +1,6 @@
 // Dobles en memoria de los puertos, SOLO para pruebas (no los importa la app). Cumplen el mismo contrato:
 // cortan por página y límite como lo hace el servidor.
-import type { ConsultaPagina, Pagina } from '@facturacion-frontend/comun';
+import type { ConsultaPagina, ElementoCatalogo, Pagina } from '@facturacion-frontend/comun';
 import type { Certificado } from '../dominio/certificado/interfaces/certificado';
 import type { DatosEmpresa } from '../dominio/empresa/tipos/datos-empresa';
 import type { Empresa } from '../dominio/empresa/interfaces/empresa';
@@ -8,6 +8,8 @@ import type { DatosEstablecimiento } from '../dominio/establecimiento/interfaces
 import type { DatosPuntoEmision } from '../dominio/establecimiento/interfaces/datos-punto-emision';
 import type { Establecimiento } from '../dominio/establecimiento/interfaces/establecimiento';
 import type { PuntoEmision } from '../dominio/establecimiento/interfaces/punto-emision';
+import type { CatalogoAmbientes } from './interfaces/catalogo-ambientes';
+import type { CatalogoRegimenesRimpe } from './interfaces/catalogo-regimenes-rimpe';
 import type { InfoLogo } from './interfaces/info-logo';
 import type { RepositorioCertificado } from './interfaces/repositorio-certificado';
 import type { RepositorioEmpresa } from './interfaces/repositorio-empresa';
@@ -121,5 +123,13 @@ export class ShellEnMemoria implements Shell {
   }
   ponerMigas(migas: readonly { label: string }[]): void {
     this.migas.push(migas);
+  }
+}
+
+// Un catálogo de la base de datos con las filas que se le indiquen (sirve para ambientes y regímenes RIMPE).
+export class CatalogoEnMemoria implements CatalogoAmbientes, CatalogoRegimenesRimpe {
+  constructor(private readonly elementos: readonly ElementoCatalogo[] = []) {}
+  async listar(): Promise<readonly ElementoCatalogo[]> {
+    return this.elementos;
   }
 }

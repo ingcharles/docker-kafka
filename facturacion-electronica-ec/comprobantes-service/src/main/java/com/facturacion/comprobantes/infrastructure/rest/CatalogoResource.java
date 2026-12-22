@@ -31,6 +31,7 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.rest.Respuestas;
+import com.facturacion.commons.security.PermiteSuperAdmin;
 import com.facturacion.commons.security.RequisitoSeguridadOpenApiFilter;
 import com.facturacion.commons.security.SoloSuperAdmin;
 import com.facturacion.commons.exception.ErrorNegocioException;
@@ -44,7 +45,8 @@ import com.facturacion.comprobantes.domain.model.enums.Catalogo;
 import com.facturacion.comprobantes.shared.error.CodigoError;
 
 /**
- * Catálogos del SRI de este servicio. Lectura: cualquier api-key válida (filtro global). Escritura (registrar, actualizar, cambiar estado): solo el token de super
+ * Catálogos del SRI de este servicio. Lectura: cualquier api-key válida o el token de super admin (los catálogos no
+ * pertenecen a una empresa, así que leerlos no exige tener una activa). Escritura (registrar, actualizar, cambiar estado): solo el token de super
  * admin de la plataforma; los catálogos son globales y una api-key de empresa no debe poder cambiarlos para todas las demás.
  */
 @Tag(name = "Catálogos del SRI", description = "Tarifas de IVA e ICE, retenciones, formas de pago y demás tablas de la ficha técnica; globales a la plataforma")
@@ -63,6 +65,7 @@ public class CatalogoResource {
     }
 
     @GET
+    @PermiteSuperAdmin
     @Operation(summary = "Listar los nombres de los catálogos")
     public List<String> listarCatalogos() {
         return Catalogo.nombres();
@@ -71,6 +74,7 @@ public class CatalogoResource {
     /** Describe las columnas de un catálogo para construir su formulario sin listas escritas en el cliente. */
     @GET
     @Path("/{catalogo}/columnas")
+    @PermiteSuperAdmin
     @Operation(summary = "Describir las columnas de un catálogo",
         description = "Nombre, tipo (`TEXTO`, `DECIMAL`, `FECHA`, `BOOLEANO`), si es clave, si es obligatoria, longitud máxima y valor por defecto de cada columna.")
     @APIResponse(responseCode = "200", description = "Columnas del catálogo",
@@ -84,6 +88,7 @@ public class CatalogoResource {
     /** {@code vigentes=true}: solo activos y vigentes en {@code fecha} (yyyy-MM-dd, hoy por defecto). */
     @GET
     @Path("/{catalogo}")
+    @PermiteSuperAdmin
     @Operation(summary = "Listar las filas de un catálogo",
         description = "Con `vigentes=true` solo las activas y vigentes en `fecha` (yyyy-MM-dd, hoy por defecto); con `activo=true|false` filtra por estado. Las columnas dependen del catálogo. Paginado (`page`, `limit`); el orden es el de la clave del catálogo.")
     @APIResponse(responseCode = "200", description = "Página de filas del catálogo")

@@ -1,23 +1,17 @@
 package com.facturacion.comprobantes.infrastructure.persistence.entity;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-import org.hibernate.annotations.Immutable;
-
-import io.quarkus.hibernate.reactive.panache.PanacheEntityBase;
-
-/** Tabla 19 (impuestos a retener: Renta, IVA, ISD). Solo lectura: {@code PUT /catalogos/impuesto_retencion}. */
+/** Tabla 20: impuestos sobre los que se retiene (renta, IVA, ISD). */
 @Entity
-@Immutable
 @Table(name = "impuesto_retencion")
-public class ImpuestoRetencionEntity extends PanacheEntityBase {
+public class ImpuestoRetencionEntity extends CatalogoEntity {
 
-    @Id
+    @Column
     public String codigo;
 
+    @Column
     public String descripcion;
-
-    public boolean activo;
 }

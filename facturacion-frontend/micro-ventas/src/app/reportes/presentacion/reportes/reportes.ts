@@ -1,6 +1,5 @@
-import { Component, type OnInit, computed, inject } from '@angular/core';
+import { Component, type OnInit, computed, effect, inject, input } from '@angular/core';
 import { formatearDinero } from '@facturacion-frontend/comun';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Boton, CampoTexto, Selector, TablaPaginada, type ColumnaTabla, type OpcionSelector } from '@facturacion-frontend/ui';
 import { FachadaReportes } from '../../aplicacion/fachada-reportes/fachada-reportes';
@@ -12,7 +11,7 @@ import type { Agrupacion } from '../../dominio/reporte/tipos/agrupacion';
 
 const ETIQUETAS_AGRUPACION: Readonly<Record<Agrupacion, string>> = { DIA: 'Por día', MES: 'Por mes' };
 
-// Pantalla única de reportes: elegir uno, indicar sus filtros y ver la tabla (paginada y exportable por el componente común).
+// Pantalla de un reporte (el que indica el menú): indicar sus filtros y ver la tabla (paginada y exportable por el componente común).
 @Component({
   selector: 'micro-reportes-reportes',
   imports: [Boton, CampoTexto, ReactiveFormsModule, Selector, TablaPaginada],
@@ -20,10 +19,11 @@ const ETIQUETAS_AGRUPACION: Readonly<Record<Agrupacion, string>> = { DIA: 'Por d
 })
 export class Reportes implements OnInit {
   protected readonly fachada = inject(FachadaReportes);
+  /** Id del reporte que se abre; cambia cuando la persona elige otro reporte del menú. */
+  readonly reporte = input.required<string>();
 
   protected readonly textoTodos = TEXTO_TODOS;
   protected readonly dinero = formatearDinero;
-  protected readonly opcionesReporte: readonly OpcionSelector[] = this.fachada.reportes.map((reporte) => ({ valor: reporte.id, texto: reporte.etiqueta }));
   protected readonly opcionesAgrupacion: readonly OpcionSelector[] = AGRUPACIONES.map((agrupacion) => ({ valor: agrupacion, texto: ETIQUETAS_AGRUPACION[agrupacion] }));
   protected readonly opcionesTipo = this.fachada.tiposComprobante.opciones;
   protected readonly opcionesEstablecimiento = computed<readonly OpcionSelector[]>(() =>
@@ -33,7 +33,6 @@ export class Reportes implements OnInit {
     this.fachada.puntos().map((punto) => ({ valor: punto.codigo, texto: describirPuntoEmision(punto) })),
   );
 
-  protected readonly reporte = new FormControl(this.fachada.definicion().id, { nonNullable: true });
   protected readonly filtros = new FormGroup({
     desde: new FormControl(this.fachada.listado.filtros().desde, { nonNullable: true }),
     hasta: new FormControl(this.fachada.listado.filtros().hasta, { nonNullable: true }),
@@ -48,7 +47,7 @@ export class Reportes implements OnInit {
   );
 
   constructor() {
-    this.reporte.valueChanges.pipe(takeUntilDestroyed()).subscribe((id) => this.fachada.elegir(id));
+    effect(() => this.fachada.elegir(this.reporte()));
     // Al cambiar de establecimiento se cargan sus puntos y se limpia el punto elegido antes.
     this.filtros.controls.establecimiento.valueChanges.pipe(takeUntilDestroyed()).subscribe((codigo) => {
       this.filtros.controls.puntoEmision.setValue('');

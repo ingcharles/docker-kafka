@@ -3,7 +3,8 @@ import type { Notificacion } from './interfaces/notificacion';
 import type { Historial } from './interfaces/historial';
 import type { OrigenEvento } from './tipos/origen-evento';
 import type { EventoHistorial } from './interfaces/evento-historial';
-import { describirEstadoCorreo, describirEstadoEnvio, describirPaso } from './nombres-historial';
+import { describirPaso } from '@facturacion-frontend/comun';
+import { describirEstadoCorreo, describirEstadoEnvio } from './nombres-historial';
 // Lo que pasó con un comprobante después de emitirlo, según cada servicio: la saga (orquestador), el envío al SRI
 // (sri-conector) y el correo (notificación). Se junta en una sola línea de tiempo ordenada por fecha.
 

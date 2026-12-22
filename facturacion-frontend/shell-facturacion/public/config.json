@@ -12,7 +12,7 @@
   "ayudaLogin": "",
   "permisosPorRol": {
     "USUARIO": ["cuenta-usuario:*"],
-    "LECTURA": ["consulta-comprobantes:read", "inventario:read", "clientes:read", "reportes:read", "configuracion-empresa:read"],
+    "LECTURA": ["consulta-comprobantes:read", "inventario:read", "clientes:read", "reportes-ventas:read", "reportes-tributarios:read", "reportes-inventario:read", "configuracion-empresa:read"],
     "OPERADOR": [
       "consulta-comprobantes:read",
       "consulta-comprobantes:write",
@@ -21,7 +21,9 @@
       "inventario:write",
       "clientes:read",
       "clientes:write",
-      "reportes:read",
+      "reportes-ventas:read",
+      "reportes-tributarios:read",
+      "reportes-inventario:read",
       "configuracion-empresa:read"
     ],
     "ADMIN": [
@@ -29,7 +31,9 @@
       "emision-comprobantes:*",
       "inventario:*",
       "clientes:*",
-      "reportes:read",
+      "reportes-ventas:read",
+      "reportes-tributarios:read",
+      "reportes-inventario:read",
       "configuracion-empresa:*",
       "plantillas-correo:*",
       "administracion-accesos:*"

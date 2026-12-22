@@ -41,7 +41,7 @@ export class ApiKeys implements OnInit {
   protected readonly columnas: readonly ColumnaTabla<ApiKey>[] = [
     { titulo: 'Nombre', valor: (apiKey) => apiKey.nombre, campoOrden: 'nombre' },
     { titulo: 'RUC', valor: (apiKey) => apiKey.ruc, campoOrden: 'ruc' },
-    { titulo: 'Rol', valor: (apiKey) => apiKey.rol },
+    { titulo: 'Rol', valor: (apiKey) => this.fachada.nombreDeRol(apiKey.rol) },
     { titulo: 'Alcance', valor: (apiKey) => describirAlcance(apiKey.establecimiento, apiKey.puntoEmision) },
     { titulo: 'Creada', valor: (apiKey) => formatearFecha(apiKey.fechaCreacion), campoOrden: 'fechaCreacion' },
     { titulo: 'Vence', valor: (apiKey) => formatearFecha(apiKey.fechaExpiracion), campoOrden: 'fechaExpiracion' },
@@ -55,6 +55,7 @@ export class ApiKeys implements OnInit {
     this.fachada.mostrarMigas(null);
     void this.fachada.apiKeys.cargar();
     void this.fachada.cargarEmpresasDeApiKey();
+    void this.fachada.cargarRoles();
     void this.fachada.cargarPermisos().then(() => {
       this.acciones.set(this.fachada.puedeEscribir() ? [{ etiqueta: 'Revocar', icono: 'revocar', visible: (apiKey) => describirEstado(apiKey) === TEXTO_VIGENTE, ejecutar: (apiKey) => this.revocar(apiKey) }] : []);
     });

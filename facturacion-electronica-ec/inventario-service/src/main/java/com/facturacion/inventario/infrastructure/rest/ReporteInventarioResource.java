@@ -21,6 +21,7 @@ import io.smallrye.mutiny.Uni;
 import com.facturacion.commons.exception.ErrorNegocioException;
 import com.facturacion.commons.paging.PaginaRequest;
 import com.facturacion.commons.paging.PaginadoResponse;
+import com.facturacion.commons.security.PermisoDeLectura;
 import com.facturacion.commons.security.TokenPrincipal;
 import com.facturacion.commons.time.FechasSri;
 import com.facturacion.inventario.application.dto.MovimientoResumenResponse;
@@ -38,6 +39,9 @@ import com.facturacion.inventario.shared.error.CodigoError;
 @Tag(name = "Reportes", description = "Valoración del inventario, movimientos de kardex y productos con más salidas")
 public class ReporteInventarioResource {
 
+    /** Módulo de permisos de los reportes de inventario (V35 de identidad). */
+    public static final String MODULO_INVENTARIO = "reportes-inventario";
+
     /** Rango máximo de un reporte, en días. */
     static final int DIAS_MAXIMOS = 366;
 
@@ -52,6 +56,7 @@ public class ReporteInventarioResource {
 
     @GET
     @Path("/valoracion")
+    @PermisoDeLectura(MODULO_INVENTARIO)
     @Operation(summary = "Valoración del inventario",
         description = "Valor de los productos activos (existencia por el costo promedio vigente del kardex): el total de la empresa y una página de productos de mayor a menor valor (`page`, `limit`).")
     @APIResponse(responseCode = "200", description = "Valoración")
@@ -61,6 +66,7 @@ public class ReporteInventarioResource {
 
     @GET
     @Path("/movimientos")
+    @PermisoDeLectura(MODULO_INVENTARIO)
     @Operation(summary = "Movimientos de kardex por tipo",
         description = "Cuántos movimientos hubo en el período por tipo (ENTRADA, SALIDA, AJUSTE_POSITIVO, AJUSTE_NEGATIVO), con unidades y valor. `desde` y `hasta` (yyyy-MM-dd) obligatorios, máximo 366 días. Paginado (`page`, `limit`).")
     @APIResponse(responseCode = "200", description = "Resumen por tipo")
@@ -74,6 +80,7 @@ public class ReporteInventarioResource {
 
     @GET
     @Path("/salidas")
+    @PermisoDeLectura(MODULO_INVENTARIO)
     @Operation(summary = "Productos con más salidas",
         description = "Los productos que más salieron de bodega en el período (ventas), de mayor a menor cantidad: los de más rotación. Paginado (`page`, `limit`).")
     @APIResponse(responseCode = "200", description = "Ranking")

@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
 import { EstadoShell } from '../../aplicacion/estado-shell/estado-shell';
+import { buscarUbicacion, obtenerRutaInicial, obtenerRutaPantalla } from '../../dominio/menu/menu';
 import { escucharMigas, pedirVolverALaRaiz } from '../../infraestructura/migas/migas';
 import type { Miga } from '../../infraestructura/migas/interfaces/miga';
 import type { Nivel } from './interfaces/nivel';
@@ -24,18 +25,17 @@ export class MigasPan {
   private readonly micro = computed(() => this.partes()[0] ?? '');
 
   protected readonly niveles = computed<Nivel[]>(() => {
-    const grupo = this.estado.grupos()?.find((g) => g.nombre === this.micro());
-    if (!grupo) {
+    const subruta = this.partes().slice(1).join('/');
+    const ubicacion = buscarUbicacion(this.estado.menu() ?? [], this.micro(), subruta);
+    if (!ubicacion) {
       return [];
     }
-    const subruta = this.partes().slice(1).join('/');
-    const pantalla = grupo.items.find((i) => i.ruta === subruta);
     const niveles: Nivel[] = [
       { etiqueta: 'Inicio', ruta: '/' },
-      { etiqueta: grupo.etiqueta, ruta: `/${grupo.nombre}` },
+      ...ubicacion.carpetas.map((carpeta) => ({ etiqueta: carpeta.etiqueta, ruta: obtenerRutaInicial(carpeta) })),
     ];
-    if (pantalla) {
-      niveles.push({ etiqueta: pantalla.etiqueta, ruta: `/${grupo.nombre}/${pantalla.ruta}` });
+    if (ubicacion.pantalla.ruta === subruta) {
+      niveles.push({ etiqueta: ubicacion.pantalla.etiqueta, ruta: obtenerRutaPantalla(ubicacion.carpetas[0], ubicacion.pantalla) });
     }
     niveles[niveles.length - 1].esRaiz = true; // último nivel que conoce el shell
     const delMicro = this.delMicro();

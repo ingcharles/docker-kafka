@@ -20,6 +20,8 @@ public class EmpresaResponse {
     private String ambiente;
     private String establecimientoDefecto;
     private String puntoEmisionDefecto;
+    /** Si la empresa tiene un logo cargado (el logo en sí se descarga aparte). */
+    private boolean tieneLogo;
     private boolean activo;
     private Instant creadoEn;
     private Instant actualizadoEn;

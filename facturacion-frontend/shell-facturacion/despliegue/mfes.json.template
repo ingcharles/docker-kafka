@@ -29,10 +29,17 @@
     "remoteEntry": "${URL_MICRO_INVENTARIO}/remoteEntry.json"
   },
   "super-administracion": {
-    "label": "Super administración",
+    "label": "Super Administracion",
     "tag": "micro-super-administracion",
     "permission": "super-administracion:access",
     "menu": "${URL_MICRO_SUPER_ADMINISTRACION}/menu.json",
     "remoteEntry": "${URL_MICRO_SUPER_ADMINISTRACION}/remoteEntry.json"
+  },
+  "operaciones": {
+    "label": "Operaciones",
+    "tag": "micro-operaciones",
+    "permission": "operaciones:access",
+    "menu": "${URL_MICRO_OPERACIONES}/menu.json",
+    "remoteEntry": "${URL_MICRO_OPERACIONES}/remoteEntry.json"
   }
 }

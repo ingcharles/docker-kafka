@@ -5,10 +5,12 @@ import { crearConfiguracionApp } from './app/app.config';
 import { cargarConfiguracion } from './app/infraestructura/configuracion/configuracion';
 import { iniciarTelemetria } from './app/infraestructura/telemetria/telemetria';
 import { aplicarColorMarca, iniciarTema } from './app/infraestructura/tema/tema';
+import { iniciarTamano } from './app/infraestructura/tamano/tamano';
 import { Raiz } from './app/presentacion/raiz/raiz';
 
 registerLocaleData(localeIdioma);
 iniciarTema();
+iniciarTamano();
 
 // La configuración se lee antes de arrancar: así cada servicio la recibe inyectada (factor III).
 cargarConfiguracion()

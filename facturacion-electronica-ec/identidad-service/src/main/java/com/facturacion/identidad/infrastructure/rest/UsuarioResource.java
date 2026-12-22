@@ -186,7 +186,7 @@ public Uni<Response> actualizarPerfil(@NotNull @Valid ActualizarPerfilRequest re
     @Autenticado
     @SecurityRequirement(name = "token")
     @Operation(summary = "Obtener el token de super administrador de la plataforma",
-        description = "Solo para las cuentas listadas en SUPER_ADMIN_EMAILS. El token no pertenece a ninguna empresa y solo sirve para editar los catálogos del SRI (PUT /catalogos/{catalogo}).")
+        description = "Solo para las cuentas con permiso de super administrador en la base (tabla usuario_super_admin). El token no pertenece a ninguna empresa y solo sirve para editar los catálogos del SRI (PUT /catalogos/{catalogo}).")
     @APIResponse(responseCode = "200", description = "Token de super administrador",
         content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = TokenSuperAdminResponse.class)))
     @APIResponse(responseCode = "403", description = "La cuenta no es super administrador")

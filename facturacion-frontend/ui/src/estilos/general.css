@@ -88,6 +88,8 @@ ui-acciones-fila { display: inline-flex; gap: 0.25rem; align-items: center; }
 .menu-acciones-item:hover { background: var(--brand-soft, #e7e8fb); }
 .formulario { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; max-width: 30rem; margin-bottom: 1.25rem; padding: 1rem; background: var(--surface, #fff); border: 1px solid var(--border, #d9dcec); border-radius: var(--radius, 12px); }
 .formulario label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.25rem; min-width: 0; font-size: 0.875rem; }
+/* Etiqueta siempre arriba y campo debajo: lo decide el componente, no el contenedor, así una fila de campos (formas de pago, adicionales, líneas) se ve igual que un formulario. */
+:is(ui-campo-texto, ui-selector, ui-area-texto, ui-campo-archivo) > label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.25rem; min-width: 0; font-size: 0.875rem; }
 /* Validación: campo obligatorio y campo inválido (en rojo, con su mensaje debajo) */
 .marca-requerido { color: var(--danger, #b42318); font-weight: 600; }
 .campo-error { color: var(--danger, #b42318); font-size: 0.8rem; }

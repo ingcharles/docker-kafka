@@ -1,0 +1,6 @@
+{
+  "items": [
+    { "label": "Listado", "path": "listado", "permission": "operaciones:read" },
+    { "label": "Nuevo", "path": "nuevo", "permission": "operaciones:write" }
+  ]
+}

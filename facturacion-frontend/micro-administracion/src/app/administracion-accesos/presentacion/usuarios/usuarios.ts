@@ -5,7 +5,7 @@ import {
   Boton, CampoTexto, obligatorio, Selector, ServicioConfirmacion, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector,
 } from '@facturacion-frontend/ui';
 import { FachadaUsuarios } from '../../aplicacion/fachada-usuarios/fachada-usuarios';
-import { EFECTOS_PERMISO, ROLES_EMPRESA, TEXTO_SIN_RESTRICCION, describirAlcance, describirEfecto, obtenerAlcance } from '../../dominio/accesos/accesos';
+import { EFECTOS_PERMISO, TEXTO_SIN_RESTRICCION, describirAlcance, describirEfecto, obtenerAlcance } from '../../dominio/accesos/accesos';
 import type { Excepcion } from '../../dominio/accesos/interfaces/excepcion';
 import type { Miembro } from '../../dominio/accesos/interfaces/miembro';
 
@@ -23,7 +23,7 @@ const CONFIRMAR_QUITAR_EXCEPCION = '¿Quitar esta excepción? El usuario vuelve 
 export class Usuarios implements OnInit {
   protected readonly fachada = inject(FachadaUsuarios);
   private readonly confirmacion = inject(ServicioConfirmacion);
-  protected readonly opcionesRol: readonly OpcionSelector[] = ROLES_EMPRESA.map((rol) => ({ valor: rol, texto: rol }));
+  protected readonly opcionesRol = computed<readonly OpcionSelector[]>(() => this.fachada.roles().map((rol) => ({ valor: rol.codigo, texto: rol.nombre })));
   protected readonly opcionesEfecto: readonly OpcionSelector[] = EFECTOS_PERMISO.map((efecto) => ({ valor: efecto, texto: describirEfecto(efecto) }));
   protected readonly textoSinRestriccion = TEXTO_SIN_RESTRICCION;
   protected readonly textoTodosLosPuntos = TEXTO_TODOS_LOS_PUNTOS;
@@ -60,7 +60,7 @@ export class Usuarios implements OnInit {
   protected readonly columnas: readonly ColumnaTabla<Miembro>[] = [
     { titulo: 'Correo', valor: (miembro) => miembro.email, campoOrden: 'email' },
     { titulo: 'Nombres', valor: (miembro) => `${miembro.nombres} ${miembro.apellidos}`.trim(), campoOrden: 'nombres' },
-    { titulo: 'Rol', valor: (miembro) => miembro.rol, campoOrden: 'rol' },
+    { titulo: 'Rol', valor: (miembro) => this.fachada.nombreDeRol(miembro.rol), campoOrden: 'rol' },
     { titulo: 'Alcance', valor: (miembro) => describirAlcance(miembro) },
   ];
 
@@ -90,6 +90,7 @@ export class Usuarios implements OnInit {
     this.fachada.limpiarMensajes();
     this.fachada.mostrarMigas(null);
     void this.fachada.usarEmpresaDelShell();
+    void this.fachada.cargarRoles();
     void this.fachada.cargarPermisos().then(() => {
       const verExcepciones: AccionTabla<Miembro> = { etiqueta: 'Permisos del usuario', icono: 'permisos', ejecutar: (miembro) => void this.fachada.verExcepciones(miembro) };
       this.acciones.set(this.fachada.puedeEscribir()

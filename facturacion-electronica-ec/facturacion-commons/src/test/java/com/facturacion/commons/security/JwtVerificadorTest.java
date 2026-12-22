@@ -204,6 +204,22 @@ class JwtVerificadorTest {
         assertThrows(TokenInvalidoException.class, () -> verificador.verificar(superAdmin()));
     }
     @Test
+    void testDeberiaAceptarUnaApiKeyOElTokenDeSuperAdminDondeSePermiteSuperAdmin() {
+        TokenPrincipal conApiKey = verificador.verificarApiKeyOSuperAdmin(apiKey(Instant.now().plusSeconds(60)));
+        TokenPrincipal conSuperAdmin = verificador.verificarApiKeyOSuperAdmin(superAdmin());
+
+        assertEquals("1722039953001", conApiKey.getRuc());
+        assertEquals(true, conSuperAdmin.isSuperAdmin());
+        assertNull(conSuperAdmin.getRuc());
+        assertNull(conSuperAdmin.getRol());
+    }
+
+    @Test
+    void testDeberiaRechazarUnTokenDeSesionDondeSePermiteApiKeyOSuperAdmin() {
+        assertThrows(TokenInvalidoException.class, () -> verificador.verificarApiKeyOSuperAdmin(sesion()));
+    }
+
+    @Test
     void testDeberiaDejarSinPermisosAUnaApiKeyParaQueSigaLasReglasDeSuRol() {
         assertNull(verificador.verificar(apiKey(Instant.now().plusSeconds(60))).getPermisos());
     }

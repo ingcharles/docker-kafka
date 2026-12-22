@@ -7,9 +7,9 @@ import io.smallrye.mutiny.Uni;
 import com.facturacion.commons.paging.Orden;
 import com.facturacion.commons.paging.ResultadoPagina;
 import com.facturacion.identidad.domain.model.valueobject.ModuloCatalogo;
-import com.facturacion.identidad.domain.model.valueobject.OpcionCatalogo;
+import com.facturacion.identidad.domain.model.valueobject.OpcionMenu;
 
-/** Puerto del catálogo del menú: módulos y pantallas con sus iconos. Las páginas se cortan en la base de datos. */
+/** Puerto del catálogo del menú: módulos y el árbol de opciones (carpetas y pantallas). Las páginas se cortan en la base de datos. */
 public interface CatalogoMenuRepository {
 
     Uni<ResultadoPagina<ModuloCatalogo>> listarModulos(int page, int limit, String texto, List<Orden> orden);
@@ -26,18 +26,23 @@ public interface CatalogoMenuRepository {
     /** Borra el módulo con sus permisos, y con ellos lo que los roles y los usuarios tenían asignado. */
     Uni<Void> eliminarModulo(String codigo);
 
-    Uni<ResultadoPagina<OpcionCatalogo>> listarOpciones(int page, int limit, String modulo, List<Orden> orden);
+    /** Las opciones que cuelgan de {@code padre} (todas si es nulo), de {@code modulo} (todas si es nulo) y que contienen el texto. */
+    Uni<ResultadoPagina<OpcionMenu>> listarOpciones(int page, int limit, String padre, String modulo, String texto,
+            List<Orden> orden);
 
     /** La opción, o {@code null} si no existe. */
-    Uni<OpcionCatalogo> buscarOpcion(String modulo, String ruta);
+    Uni<OpcionMenu> buscarOpcion(String codigo);
 
-    Uni<Void> crearOpcion(OpcionCatalogo opcion);
+    /** La pantalla de ese módulo y esa ruta, o {@code null} si no existe. */
+    Uni<OpcionMenu> buscarPantalla(String modulo, String ruta);
+
+    Uni<Void> crearOpcion(OpcionMenu opcion);
 
     /** {@code false} si la opción no existe. */
-    Uni<Boolean> actualizarOpcion(OpcionCatalogo opcion);
+    Uni<Boolean> actualizarOpcion(OpcionMenu opcion);
 
-    /** {@code false} si la opción no existe. */
-    Uni<Boolean> eliminarOpcion(String modulo, String ruta);
+    /** Borra una opción sin nada dentro. */
+    Uni<Void> eliminarOpcion(String codigo);
 
     Uni<Boolean> existePermiso(String permiso);
 }

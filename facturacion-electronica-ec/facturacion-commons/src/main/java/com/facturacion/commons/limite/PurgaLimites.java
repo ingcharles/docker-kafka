@@ -2,8 +2,6 @@ package com.facturacion.commons.limite;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Instance;
@@ -14,14 +12,12 @@ import org.jboss.logging.Logger;
 
 import io.quarkus.scheduler.Scheduled;
 import io.smallrye.mutiny.Uni;
-import io.vertx.mutiny.sqlclient.Pool;
-import io.vertx.mutiny.sqlclient.Tuple;
 
 import com.facturacion.commons.error.CodigoLogComun;
 import com.facturacion.commons.error.LogCodificado;
 
 /**
- * Borra de {@code limite_uso} los contadores cuya ventana ya venció. Ninguna ventana dura más de un día (el CHECK de
+ * Borra de la tabla {@code limite_uso} (por medio de {@link ContadorDeUso}) los contadores cuya ventana ya venció. Ninguna ventana dura más de un día (el CHECK de
  * {@code limite_configuracion.ventana_segundos} llega a 86400), así que una fila que empezó hace más de un día ya no
  * cuenta: la próxima vez que se use su clave arranca de cero igual. Sin esta purga la tabla guarda una fila por cada
  * usuario y empresa que alguna vez usó una operación limitada. Cada servicio con límites la enciende con
@@ -42,13 +38,13 @@ public class PurgaLimites {
     public static final String PERIODICIDAD = "${limites.purga.cada:1h}";
     public static final String INICIO_DIFERIDO = "${limites.purga.inicio-diferido:30s}";
 
-    private final Instance<Pool> pool;
+    private final Instance<ContadorDeUso> contador;
     private final boolean habilitada;
 
     @Inject
-    public PurgaLimites(Instance<Pool> pool,
+    public PurgaLimites(Instance<ContadorDeUso> contador,
             @ConfigProperty(name = CLAVE_HABILITADA, defaultValue = HABILITADA_POR_DEFECTO) boolean habilitada) {
-        this.pool = pool;
+        this.contador = contador;
         this.habilitada = habilitada;
     }
 
@@ -77,8 +73,6 @@ public class PurgaLimites {
 
     /** Aparte para que las pruebas no necesiten base de datos. */
     protected Uni<Long> borrarAnterioresA(Instant limite) {
-        OffsetDateTime limiteConZona = limite.atOffset(ZoneOffset.UTC);
-        return pool.get().preparedQuery(PURGAR).execute(Tuple.of(limiteConZona))
-            .map(resultado -> (long) resultado.rowCount());
+        return contador.get().purgarAnterioresA(limite);
     }
 }

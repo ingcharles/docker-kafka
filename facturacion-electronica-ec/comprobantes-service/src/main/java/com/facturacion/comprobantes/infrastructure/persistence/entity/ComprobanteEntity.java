@@ -15,6 +15,9 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 
+import org.hibernate.annotations.Fetch;
+import org.hibernate.annotations.FetchMode;
+
 import io.quarkus.hibernate.reactive.panache.PanacheEntityBase;
 
 @Entity
@@ -191,14 +194,17 @@ public class ComprobanteEntity extends PanacheEntityBase {
 
     /** Solo Factura/Nota de Débito/Liquidación de Compra; vacío en los otros 3 tipos. */
     @OneToMany(mappedBy = "comprobante", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @Fetch(FetchMode.SUBSELECT)
     @OrderBy("orden")
     public List<ComprobantePagoEntity> pagos = new ArrayList<>();
 
     @OneToMany(mappedBy = "comprobante", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @Fetch(FetchMode.SUBSELECT)
     @OrderBy("id")
     public List<DestinatarioGuiaRemisionEntity> destinatarios = new ArrayList<>();
 
     @OneToMany(mappedBy = "comprobante", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @Fetch(FetchMode.SUBSELECT)
     @OrderBy("id")
     public List<DetalleComprobanteEntity> detalles = new ArrayList<>();
 

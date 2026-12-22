@@ -1,5 +1,6 @@
 import { Component, type ElementRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { EstadoShell } from '../../aplicacion/estado-shell/estado-shell';
+import { tieneModulo } from '../../dominio/menu/menu';
 import { buscarMicroDelModulo, cargarMicro, obtenerManifiesto } from '../../infraestructura/cargador-micros/cargador-micros';
 
 // Abre la pantalla de la URL (/:modulo/<pantalla>) si el usuario tiene permiso: busca en mfes.json el micro que atiende al módulo
@@ -17,8 +18,8 @@ export class ContenedorMicro {
   protected readonly error = signal<string | undefined>(undefined);
   /** undefined mientras carga el menú. */
   protected readonly permitido = computed(() => {
-    const grupos = this.estado.grupos();
-    return grupos === null ? undefined : grupos.some((g) => g.nombre === this.modulo());
+    const menu = this.estado.menu();
+    return menu === null ? undefined : menu.some((opcion) => tieneModulo(opcion, this.modulo()));
   });
 
   constructor() {

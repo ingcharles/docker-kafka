@@ -1,7 +1,9 @@
 package com.facturacion.inventario.domain.repository;
 
 import java.math.BigDecimal;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import io.smallrye.mutiny.Uni;
@@ -18,6 +20,9 @@ public interface ItemRepository {
     Uni<Item> update(Item item);
 
     Uni<Item> findById(UUID id);
+
+    /** Los ítems con esos ids en una sola consulta, por id; los que no existen no aparecen. */
+    Uni<Map<UUID, Item>> findAllById(Collection<UUID> ids);
 
     Uni<ResultadoPagina<Item>> findPaged(int page, int limit, FiltroItems filtro, List<Orden> orden);
 

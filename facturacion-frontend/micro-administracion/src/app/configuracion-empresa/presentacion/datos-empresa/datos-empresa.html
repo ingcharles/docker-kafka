@@ -15,9 +15,9 @@
     <ui-campo-texto identificador="empresa-razon-social" etiqueta="Razón social" formControlName="razonSocial" />
     <ui-campo-texto identificador="empresa-nombre-comercial" etiqueta="Nombre comercial" formControlName="nombreComercial" />
     <ui-campo-texto identificador="empresa-direccion-matriz" columnas="12" etiqueta="Dirección de la matriz" formControlName="direccionMatriz" />
-    <ui-selector identificador="empresa-ambiente" columnas="4" etiqueta="Ambiente del SRI" [opciones]="opcionesAmbiente" formControlName="ambiente" />
+    <ui-selector identificador="empresa-ambiente" columnas="4" etiqueta="Ambiente del SRI" [opciones]="opcionesAmbiente()" formControlName="ambiente" />
     <ui-selector identificador="empresa-obligado" columnas="4" etiqueta="Obligado a llevar contabilidad" [opciones]="opcionesSiNo" formControlName="obligadoContabilidad" />
-    <ui-selector identificador="empresa-rimpe" columnas="4" etiqueta="Régimen RIMPE" [opciones]="opcionesRegimen" formControlName="regimenRimpe" />
+    <ui-selector identificador="empresa-rimpe" columnas="4" etiqueta="Régimen RIMPE" [opciones]="opcionesRegimen()" formControlName="regimenRimpe" />
     <ui-selector identificador="empresa-especial" columnas="4" etiqueta="Contribuyente especial" [opciones]="opcionesSiNo" formControlName="contribuyenteEspecial" />
     @if (esContribuyenteEspecial) {
       <ui-campo-texto identificador="empresa-numero-especial" columnas="8" etiqueta="Número de resolución de contribuyente especial" formControlName="numeroContribuyenteEspecial" />

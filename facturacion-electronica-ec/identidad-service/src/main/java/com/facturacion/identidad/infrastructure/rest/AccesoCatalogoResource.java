@@ -55,10 +55,12 @@ public class AccesoCatalogoResource {
 
     @GET
     @Path("/roles")
-    @Operation(summary = "Listar los roles", description = "Paginado y ordenable (`sort`: codigo, descripcion, permisos).")
+    @Operation(summary = "Listar los roles",
+        description = "Paginado y ordenable (`sort`: codigo, nombre, descripcion, permisos). Con `asignable=true` solo los que se pueden dar a una persona dentro de una empresa; con `false`, los que da el sistema.")
     @APIResponse(responseCode = "200", description = "Listado")
-    public Uni<PaginadoResponse<RolCatalogoResponse>> listarRoles(@Valid @BeanParam PaginaRequest paginaRequest) {
-        return accesoService.listarRoles(paginaRequest.getPage(), paginaRequest.getLimit(),
+    public Uni<PaginadoResponse<RolCatalogoResponse>> listarRoles(@QueryParam("asignable") Boolean asignable,
+            @Valid @BeanParam PaginaRequest paginaRequest) {
+        return accesoService.listarRoles(paginaRequest.getPage(), paginaRequest.getLimit(), asignable,
             paginaRequest.ordenar(AccesoService.CAMPOS_ORDENABLES_ROLES, ORDEN_ROLES));
     }
 

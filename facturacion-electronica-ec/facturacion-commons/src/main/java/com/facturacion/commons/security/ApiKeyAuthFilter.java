@@ -38,6 +38,7 @@ public class ApiKeyAuthFilter implements ContainerRequestFilter {
         Set.of(HttpMethod.POST, HttpMethod.PUT, HttpMethod.PATCH, HttpMethod.DELETE);
     private static final String SEPARADOR_PERMISO = ":";
     private static final String ACCION_ESCRITURA = "write";
+    private static final String ACCION_LECTURA = "read";
 
     private final JwtVerificador jwtVerificador;
     private final TokenPrincipal tokenPrincipal;
@@ -66,13 +67,15 @@ public class ApiKeyAuthFilter implements ContainerRequestFilter {
         }
         boolean soloSuperAdmin = esMetodoAnotado(SoloSuperAdmin.class);
         boolean permiteSesion = esMetodoAnotado(PermiteSesion.class);
+        boolean permiteSuperAdmin = esMetodoAnotado(PermiteSuperAdmin.class);
         String header = requestContext.getHeaderString(HttpHeaders.AUTHORIZATION);
         if (header == null || !header.startsWith(PREFIJO)) {
-            throw new TokenInvalidoException(permiteSesion
-                ? ErrorComun.TOKEN_FALTANTE_API_KEY_O_SESION : ErrorComun.TOKEN_FALTANTE_API_KEY);
+            throw new TokenInvalidoException(permiteSuperAdmin ? ErrorComun.TOKEN_FALTANTE_API_KEY_O_SUPER_ADMIN
+                : permiteSesion ? ErrorComun.TOKEN_FALTANTE_API_KEY_O_SESION : ErrorComun.TOKEN_FALTANTE_API_KEY);
         }
         String token = header.substring(PREFIJO.length());
         TokenPrincipal verificado = soloSuperAdmin ? jwtVerificador.verificarSuperAdmin(token)
+            : permiteSuperAdmin ? jwtVerificador.verificarApiKeyOSuperAdmin(token)
             : permiteSesion ? jwtVerificador.verificarApiKeyOSesion(token) : jwtVerificador.verificar(token);
         tokenPrincipal.setUsuarioId(verificado.getUsuarioId());
         tokenPrincipal.setRuc(verificado.getRuc());
@@ -82,6 +85,7 @@ public class ApiKeyAuthFilter implements ContainerRequestFilter {
         tokenPrincipal.setSuperAdmin(verificado.isSuperAdmin());
         tokenPrincipal.setPermisos(verificado.getPermisos());
         exigirPermisoDeEscritura(requestContext.getMethod());
+        exigirPermisoDeLectura(requestContext.getMethod());
     }
 
     /**
@@ -95,6 +99,17 @@ public class ApiKeyAuthFilter implements ContainerRequestFilter {
         PermisoDeModulo modulo = obtenerModulo();
         if (modulo != null) {
             tokenPrincipal.exigirPermiso(modulo.value() + SEPARADOR_PERMISO + ACCION_ESCRITURA);
+        }
+    }
+
+    /** Una consulta con {@link PermisoDeLectura} exige {@code <modulo>:read} si el token trae permisos. */
+    private void exigirPermisoDeLectura(String metodoHttp) {
+        if (METODOS_DE_ESCRITURA.contains(metodoHttp) || resourceInfo == null || resourceInfo.getResourceMethod() == null) {
+            return;
+        }
+        PermisoDeLectura lectura = resourceInfo.getResourceMethod().getAnnotation(PermisoDeLectura.class);
+        if (lectura != null) {
+            tokenPrincipal.exigirPermiso(lectura.value() + SEPARADOR_PERMISO + ACCION_LECTURA);
         }
     }
 

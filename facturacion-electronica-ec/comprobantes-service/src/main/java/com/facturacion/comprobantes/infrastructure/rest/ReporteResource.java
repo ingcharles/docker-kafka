@@ -22,6 +22,7 @@ import io.smallrye.mutiny.Uni;
 import com.facturacion.commons.exception.ErrorNegocioException;
 import com.facturacion.commons.paging.PaginaRequest;
 import com.facturacion.commons.paging.PaginadoResponse;
+import com.facturacion.commons.security.PermisoDeLectura;
 import com.facturacion.commons.security.TokenPrincipal;
 import com.facturacion.commons.time.FechasSri;
 import com.facturacion.comprobantes.application.dto.ComprobanteObservadoResponse;
@@ -53,6 +54,10 @@ import com.facturacion.comprobantes.shared.error.CodigoError;
 @Tag(name = "Reportes", description = "Ventas (por período, netas, por cliente, producto, forma de pago y establecimiento), impuestos por tarifa, retenciones emitidas, comprobantes observados y el resumen del panel de inicio; todos paginados")
 public class ReporteResource {
 
+    /** Módulos de permisos de los reportes: cada familia se concede por separado (V35 de identidad). */
+    public static final String MODULO_VENTAS = "reportes-ventas";
+    public static final String MODULO_TRIBUTARIOS = "reportes-tributarios";
+
     /** Rango máximo de un reporte, en días (un año calendario con bisiesto). */
     static final int DIAS_MAXIMOS = 366;
 
@@ -69,6 +74,7 @@ public class ReporteResource {
 
     @GET
     @Path("/ventas")
+    @PermisoDeLectura(MODULO_VENTAS)
     @Operation(summary = "Ventas por día o mes",
         description = "Cantidad, subtotal, descuento e importe de lo autorizado, agrupado por `agrupar` (DIA o MES). Por defecto solo facturas; con `tipo` otro comprobante. `desde` y `hasta` (yyyy-MM-dd) son obligatorios, ambos incluidos, máximo 366 días. Paginado (`page`, `limit`).")
     @APIResponse(responseCode = "200", description = "Página del reporte")
@@ -84,6 +90,7 @@ public class ReporteResource {
 
     @GET
     @Path("/ventas-netas")
+    @PermisoDeLectura(MODULO_VENTAS)
     @Operation(summary = "Ventas netas por día o mes",
         description = "Facturas y notas de débito menos notas de crédito autorizadas, por `agrupar` (DIA o MES). `desde` y `hasta` obligatorios. Paginado.")
     @APIResponse(responseCode = "200", description = "Página del reporte")
@@ -98,6 +105,7 @@ public class ReporteResource {
 
     @GET
     @Path("/ventas-por-cliente")
+    @PermisoDeLectura(MODULO_VENTAS)
     @Operation(summary = "Ventas por cliente",
         description = "Los compradores con más ventas autorizadas (facturas por defecto; con `tipo` otro comprobante), de mayor a menor importe. Paginado.")
     @APIResponse(responseCode = "200", description = "Página del reporte")
@@ -112,6 +120,7 @@ public class ReporteResource {
 
     @GET
     @Path("/ventas-por-item")
+    @PermisoDeLectura(MODULO_VENTAS)
     @Operation(summary = "Ventas por producto o servicio",
         description = "Los productos y servicios más vendidos (por código principal de la línea): unidades y valor sin impuestos. Facturas por defecto. Paginado.")
     @APIResponse(responseCode = "200", description = "Página del reporte")
@@ -126,6 +135,7 @@ public class ReporteResource {
 
     @GET
     @Path("/ventas-por-forma-pago")
+    @PermisoDeLectura(MODULO_VENTAS)
     @Operation(summary = "Ventas por forma de pago",
         description = "Cuánto se cobró con cada forma de pago (Tabla 24 del SRI) en lo autorizado. Facturas por defecto. Paginado.")
     @APIResponse(responseCode = "200", description = "Página del reporte")
@@ -140,6 +150,7 @@ public class ReporteResource {
 
     @GET
     @Path("/ventas-por-establecimiento")
+    @PermisoDeLectura(MODULO_VENTAS)
     @Operation(summary = "Ventas por establecimiento y punto de emisión",
         description = "Cantidad, subtotal e importe de lo autorizado por establecimiento y punto de emisión. Facturas por defecto. Paginado.")
     @APIResponse(responseCode = "200", description = "Página del reporte")
@@ -154,6 +165,7 @@ public class ReporteResource {
 
     @GET
     @Path("/observados")
+    @PermisoDeLectura(MODULO_TRIBUTARIOS)
     @Operation(summary = "Comprobantes rechazados o sin autorizar",
         description = "Los comprobantes del período en NO_AUTORIZADO, FIRMA_FALLIDA o STOCK_INSUFICIENTE, con su motivo, el más reciente primero, para corregirlos o reemitirlos. Paginado.")
     @APIResponse(responseCode = "200", description = "Página del reporte")
@@ -168,6 +180,7 @@ public class ReporteResource {
 
     @GET
     @Path("/impuestos")
+    @PermisoDeLectura(MODULO_TRIBUTARIOS)
     @Operation(summary = "Impuestos por tarifa",
         description = "Base imponible y valor por tipo de impuesto y tarifa (IVA, ICE, IRBPNR) de lo autorizado: facturas y notas de débito suman, notas de crédito restan. `desde` y `hasta` obligatorios. Paginado.")
     @APIResponse(responseCode = "200", description = "Página del reporte")
@@ -181,6 +194,7 @@ public class ReporteResource {
 
     @GET
     @Path("/retenciones")
+    @PermisoDeLectura(MODULO_TRIBUTARIOS)
     @Operation(summary = "Retenciones emitidas",
         description = "Lo retenido por tipo de impuesto y código de retención en los comprobantes de retención autorizados. `desde` y `hasta` obligatorios. Paginado.")
     @APIResponse(responseCode = "200", description = "Página del reporte")

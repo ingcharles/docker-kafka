@@ -28,7 +28,8 @@ export class Roles implements OnInit {
   ];
 
   protected readonly columnasRoles: readonly ColumnaTabla<Rol>[] = [
-    { titulo: 'Rol', valor: (rol) => rol.codigo, campoOrden: 'codigo' },
+    { titulo: 'Rol', valor: (rol) => rol.nombre, campoOrden: 'nombre' },
+    { titulo: 'Código', valor: (rol) => rol.codigo, campoOrden: 'codigo' },
     { titulo: 'Qué puede hacer', valor: (rol) => rol.descripcion, campoOrden: 'descripcion' },
     { titulo: 'Permisos', valor: (rol) => rol.permisos, campoOrden: 'permisos' },
   ];

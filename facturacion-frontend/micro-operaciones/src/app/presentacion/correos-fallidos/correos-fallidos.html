@@ -1,0 +1,23 @@
+@if (fachada.aviso(); as aviso) {
+  <p class="exito" role="status">{{ aviso }}</p>
+}
+@if (fachada.errorAccion(); as error) {
+  <p class="alerta" role="alert">{{ error }}</p>
+}
+
+@if (fachada.puedeEscribir()) {
+  <form class="filtros" id="frm-correos-reenvio" aria-label="Reenviar los correos fallidos" (submit)="$event.preventDefault(); reenviar()">
+    <ui-campo-texto identificador="correos-limite" etiqueta="Correos por vez" tipo="number" [formControl]="limite" />
+    <ui-boton identificador="correos-reenviar" etiqueta="Reenviar los correos fallidos de la empresa" tipo="submit" [deshabilitado]="fachada.ocupado()">Reenviar los correos fallidos</ui-boton>
+  </form>
+}
+
+<ui-tabla-paginada
+  identificador="correos-tabla"
+  titulo="Correos fallidos"
+  nombreArchivo="correos-fallidos"
+  textoVacio="No hay correos fallidos."
+  [fachada]="fachada.correos"
+  [columnas]="columnas"
+  [acciones]="acciones"
+/>

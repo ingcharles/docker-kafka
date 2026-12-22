@@ -1,4 +1,4 @@
-import { ERROR_AGENTE_RETENCION, ERROR_AMBIENTE, ERROR_CODIGO_DEFECTO, ERROR_COLOR, ERROR_CONTRIBUYENTE_ESPECIAL, ERROR_DIRECCION_MATRIZ, ERROR_GRAN_CONTRIBUYENTE, ERROR_RAZON_SOCIAL, ERROR_REGIMEN_RIMPE, validarColor, validarEmpresa } from './empresa';
+import { ERROR_AGENTE_RETENCION, ERROR_AMBIENTE, ERROR_CODIGO_DEFECTO, ERROR_COLOR, ERROR_CONTRIBUYENTE_ESPECIAL, ERROR_DIRECCION_MATRIZ, ERROR_GRAN_CONTRIBUYENTE, ERROR_RAZON_SOCIAL, validarColor, validarEmpresa } from './empresa';
 import type { DatosEmpresa } from './tipos/datos-empresa';
 
 const VALIDA: DatosEmpresa = {
@@ -16,8 +16,8 @@ describe('validarEmpresa', () => {
     expect(validarEmpresa({ ...VALIDA, razonSocial: ' ', direccionMatriz: '' })).toEqual([ERROR_RAZON_SOCIAL, ERROR_DIRECCION_MATRIZ]);
   });
 
-  it('deberia rechazar un ambiente desconocido', () => {
-    expect(validarEmpresa({ ...VALIDA, ambiente: 'OTRO' as never })).toEqual([ERROR_AMBIENTE]);
+  it('deberia exigir el ambiente', () => {
+    expect(validarEmpresa({ ...VALIDA, ambiente: ' ' })).toEqual([ERROR_AMBIENTE]);
   });
 
   it('deberia pedir la resolucion cuando es contribuyente especial o gran contribuyente', () => {
@@ -35,10 +35,6 @@ describe('validarEmpresa', () => {
     expect(validarEmpresa({ ...VALIDA, agenteRetencion: '0123' })).toEqual([ERROR_AGENTE_RETENCION]);
     expect(validarEmpresa({ ...VALIDA, agenteRetencion: 'NAC-1' })).toEqual([ERROR_AGENTE_RETENCION]);
     expect(validarEmpresa({ ...VALIDA, agenteRetencion: '123456789' })).toEqual([ERROR_AGENTE_RETENCION]);
-  });
-
-  it('deberia rechazar un regimen RIMPE desconocido', () => {
-    expect(validarEmpresa({ ...VALIDA, regimenRimpe: 'GENERAL' as never })).toEqual([ERROR_REGIMEN_RIMPE]);
   });
 
   it('deberia exigir codigos por defecto de tres digitos', () => {

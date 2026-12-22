@@ -3,4 +3,6 @@
 // En el contenedor se genera desde variables de entorno al arrancar (despliegue/40-configuracion.sh).
 export interface ConfiguracionMicro {
   apiEmpresasUrl: string;
+  /** comprobantes-service: de ahí salen los catálogos (ambiente, régimen RIMPE). */
+  apiCatalogosUrl: string;
 }

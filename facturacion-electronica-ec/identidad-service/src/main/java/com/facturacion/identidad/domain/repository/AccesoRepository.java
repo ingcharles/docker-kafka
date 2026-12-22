@@ -26,11 +26,12 @@ public interface AccesoRepository {
     /** Las excepciones de un usuario en una empresa, por permiso. */
     Uni<Map<String, EfectoPermiso>> listarExcepcionesDeMiembro(UUID miembroId);
 
-    /** Todas las opciones del menú, ordenadas por módulo y por posición. */
+    /** Todas las opciones del menú (carpetas y pantallas): el árbol se arma con su {@code padre}. */
     Uni<List<OpcionMenu>> listarOpcionesMenu();
 
-    /** Una página de roles; el corte y el orden los hace la base. Campos de orden: codigo, descripcion, permisos. */
-    Uni<ResultadoPagina<RolCatalogo>> listarRoles(int page, int limit, List<Orden> orden);
+
+    /** Una página de roles; el corte y el orden los hace la base. Campos de orden: codigo, nombre, descripcion, permisos. {@code asignable} filtra los que se pueden dar a una persona de una empresa (null = todos). */
+    Uni<ResultadoPagina<RolCatalogo>> listarRoles(int page, int limit, Boolean asignable, List<Orden> orden);
 
     /** Una página del catálogo de permisos, con filtro por módulo y por texto (código o descripción). */
     Uni<ResultadoPagina<PermisoCatalogo>> listarPermisos(int page, int limit, String modulo, String texto, List<Orden> orden);

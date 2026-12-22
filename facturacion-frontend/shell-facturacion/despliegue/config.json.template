@@ -2,15 +2,12 @@
   "apiUrl": "${API_URL}",
   "rutaLogin": "${RUTA_LOGIN}",
   "rutaPerfil": "${RUTA_PERFIL}",
-  "rutaMenu": "${RUTA_MENU}",
-  "rutaTokenEmpresa": "${RUTA_TOKEN_EMPRESA}",
   "pantallaInicial": "${PANTALLA_INICIAL}",
   "camposLogin": {
     "usuario": "${CAMPO_USUARIO}",
     "clave": "${CAMPO_CLAVE}"
   },
   "permisosPorRol": ${PERMISOS_POR_ROL},
-  "ayudaLogin": "${AYUDA_LOGIN}",
   "colorMarca": "${COLOR_MARCA}",
   "telemetria": {
     "url": "${TELEMETRIA_URL}",

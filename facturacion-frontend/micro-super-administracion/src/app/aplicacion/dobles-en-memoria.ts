@@ -7,6 +7,7 @@ import type { FiltroFilasCatalogo } from '../dominio/catalogos/interfaces/filtro
 import type { DatosModulo } from '../dominio/plataforma/interfaces/datos-modulo';
 import type { DatosOpcion } from '../dominio/plataforma/interfaces/datos-opcion';
 import type { FiltroModulos } from '../dominio/plataforma/interfaces/filtro-modulos';
+import type { FiltroOpciones } from '../dominio/plataforma/interfaces/filtro-opciones';
 import type { FiltroPermisosDeRol } from '../dominio/plataforma/interfaces/filtro-permisos-de-rol';
 import type { ModuloMenu } from '../dominio/plataforma/interfaces/modulo-menu';
 import type { OpcionMenu } from '../dominio/plataforma/interfaces/opcion-menu';
@@ -87,7 +88,7 @@ export class ShellEnMemoria implements Shell {
 
 export class RepositorioMenuEnMemoria implements RepositorioMenu {
   readonly modulosCreados: DatosModulo[] = [];
-  readonly opcionesCreadas: { modulo: string; datos: DatosOpcion }[] = [];
+  readonly opcionesCreadas: DatosOpcion[] = [];
   readonly eliminados: string[] = [];
   private modulos: ModuloMenu[];
   private opciones: OpcionMenu[];
@@ -113,19 +114,35 @@ export class RepositorioMenuEnMemoria implements RepositorioMenu {
     this.eliminados.push(codigo);
     this.modulos = this.modulos.filter((modulo) => modulo.codigo !== codigo);
   }
-  async listarOpciones(modulo: string, consulta: ConsultaPagina): Promise<Pagina<OpcionMenu>> {
-    return cortar(this.opciones.filter((opcion) => opcion.modulo === modulo), consulta);
+  async listarOpciones(consulta: ConsultaPagina, filtros: FiltroOpciones): Promise<Pagina<OpcionMenu>> {
+    const texto = filtros.q?.toLowerCase();
+    return cortar(
+      this.opciones.filter(
+        (opcion) => (!filtros.modulo || opcion.modulo === filtros.modulo) && (!filtros.padre || opcion.padre === filtros.padre) && (!texto || opcion.codigo.includes(texto)),
+      ),
+      consulta,
+    );
   }
-  async crearOpcion(modulo: string, datos: DatosOpcion): Promise<void> {
-    this.opcionesCreadas.push({ modulo, datos });
-    this.opciones.push({ modulo, ...datos, icono: datos.icono || null });
+  async crearOpcion(datos: DatosOpcion): Promise<void> {
+    this.opcionesCreadas.push(datos);
+    this.opciones.push(this.armarOpcion(datos));
   }
-  async actualizarOpcion(modulo: string, ruta: string, datos: Omit<DatosOpcion, 'ruta'>): Promise<void> {
-    this.opciones = this.opciones.map((opcion) => (opcion.modulo === modulo && opcion.ruta === ruta ? { ...opcion, ...datos, icono: datos.icono || null } : opcion));
+  async actualizarOpcion(codigo: string, datos: Omit<DatosOpcion, 'codigo'>): Promise<void> {
+    this.opciones = this.opciones.map((opcion) => (opcion.codigo === codigo ? this.armarOpcion({ codigo, ...datos }, opcion.hijos) : opcion));
   }
-  async eliminarOpcion(modulo: string, ruta: string): Promise<void> {
-    this.eliminados.push(`${modulo}/${ruta}`);
-    this.opciones = this.opciones.filter((opcion) => !(opcion.modulo === modulo && opcion.ruta === ruta));
+  async eliminarOpcion(codigo: string): Promise<void> {
+    if (this.opciones.some((opcion) => opcion.padre === codigo)) {
+      throw crearErrorApi(409, { codigo: 'IDE-409-008', mensaje: `La opción ${codigo} todavía tiene opciones dentro` });
+    }
+    this.eliminados.push(codigo);
+    this.opciones = this.opciones.filter((opcion) => opcion.codigo !== codigo);
+  }
+
+  private armarOpcion(datos: DatosOpcion, hijos = 0): OpcionMenu {
+    return {
+      codigo: datos.codigo, padre: datos.padre || null, modulo: datos.modulo || null, ruta: datos.ruta || null, etiqueta: datos.etiqueta,
+      orden: datos.orden, permiso: datos.permiso || null, icono: datos.icono || null, hijos,
+    };
   }
 }
 

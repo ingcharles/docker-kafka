@@ -2,8 +2,6 @@ package com.facturacion.commons.mensajeria;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Instance;
@@ -14,8 +12,6 @@ import org.jboss.logging.Logger;
 
 import io.quarkus.scheduler.Scheduled;
 import io.smallrye.mutiny.Uni;
-import io.vertx.mutiny.sqlclient.Pool;
-import io.vertx.mutiny.sqlclient.Tuple;
 
 import com.facturacion.commons.error.CodigoLogComun;
 import com.facturacion.commons.error.LogCodificado;
@@ -29,19 +25,15 @@ import com.facturacion.commons.error.LogCodificado;
  *   lo que Kafka conserva un mensaje (las DLQ se conservan 30 días): si un mensaje se vuelve a entregar después de
  *   purgada su marca, se procesaría dos veces.</li>
  * </ul>
- * Nunca toca un evento sin publicar. Todos los servicios con outbox usan las mismas tablas, por eso la purga es de
- * commons; cada uno la enciende con {@code mensajeria.purga.habilitada=true} (identidad no tiene esas tablas). Cada
- * sentencia se confirma sola, fuera de la sesión de Hibernate, y varias réplicas a la vez no se estorban: borrar lo ya
+ * Nunca toca un evento sin publicar. La purga es de commons y cada servicio pone su
+ * {@link LimpiezaDeMensajeria} sobre sus tablas; cada uno la enciende con {@code mensajeria.purga.habilitada=true} (identidad no tiene esas tablas). Cada
+ * borrado se confirma solo y varias réplicas a la vez no se estorban: borrar lo ya
  * borrado no hace nada.
  */
 @ApplicationScoped
 public class PurgaMensajeria {
 
     private static final Logger LOG = Logger.getLogger(PurgaMensajeria.class);
-
-    private static final String PURGAR_OUTBOX =
-        "DELETE FROM outbox_event WHERE published_at IS NOT NULL AND published_at < $1";
-    private static final String PURGAR_INBOX = "DELETE FROM processed_message WHERE processed_at < $1";
 
     /** Claves de configuración. */
     public static final String CLAVE_HABILITADA = "mensajeria.purga.habilitada";
@@ -55,17 +47,17 @@ public class PurgaMensajeria {
     public static final String PERIODICIDAD = "${mensajeria.purga.cada:1h}";
     public static final String INICIO_DIFERIDO = "${outbox.relay.inicio-diferido:15s}";
 
-    private final Instance<Pool> pool;
+    private final Instance<LimpiezaDeMensajeria> limpieza;
     private final boolean habilitada;
     private final Duration retencionOutbox;
     private final Duration retencionInbox;
 
     @Inject
-    public PurgaMensajeria(Instance<Pool> pool,
+    public PurgaMensajeria(Instance<LimpiezaDeMensajeria> limpieza,
             @ConfigProperty(name = CLAVE_HABILITADA, defaultValue = HABILITADA_POR_DEFECTO) boolean habilitada,
             @ConfigProperty(name = CLAVE_RETENCION_OUTBOX, defaultValue = RETENCION_OUTBOX_POR_DEFECTO) Duration retencionOutbox,
             @ConfigProperty(name = CLAVE_RETENCION_INBOX, defaultValue = RETENCION_INBOX_POR_DEFECTO) Duration retencionInbox) {
-        this.pool = pool;
+        this.limpieza = limpieza;
         this.habilitada = habilitada;
         this.retencionOutbox = retencionOutbox;
         this.retencionInbox = retencionInbox;
@@ -89,8 +81,8 @@ public class PurgaMensajeria {
      * filas borró en total. Registra el resultado solo si borró algo.
      */
     public Uni<Long> purgarAnterioresA(Instant ahora) {
-        return borrarAnterioresA(PURGAR_OUTBOX, ahora.minus(retencionOutbox))
-            .chain(publicados -> borrarAnterioresA(PURGAR_INBOX, ahora.minus(retencionInbox))
+        return borrarPublicadosAnterioresA(ahora.minus(retencionOutbox))
+            .chain(publicados -> borrarProcesadosAnterioresA(ahora.minus(retencionInbox))
                 .invoke(procesados -> {
                     if (publicados + procesados > 0) {
                         LogCodificado.info(LOG, CodigoLogComun.MENSAJERIA_PURGADA, null, publicados, procesados);
@@ -99,10 +91,12 @@ public class PurgaMensajeria {
                 .map(procesados -> publicados + procesados));
     }
 
-    /** Ejecuta un {@code DELETE ... < $1} y devuelve las filas borradas. Aparte para que las pruebas no necesiten base. */
-    protected Uni<Long> borrarAnterioresA(String sentencia, Instant limite) {
-        OffsetDateTime limiteConZona = limite.atOffset(ZoneOffset.UTC);
-        return pool.get().preparedQuery(sentencia).execute(Tuple.of(limiteConZona))
-            .map(resultado -> (long) resultado.rowCount());
+    /** Aparte para que las pruebas no necesiten base de datos. */
+    protected Uni<Long> borrarPublicadosAnterioresA(Instant limite) {
+        return limpieza.get().borrarPublicadosAnterioresA(limite);
+    }
+
+    protected Uni<Long> borrarProcesadosAnterioresA(Instant limite) {
+        return limpieza.get().borrarProcesadosAnterioresA(limite);
     }
 }

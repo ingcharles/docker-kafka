@@ -1,0 +1,9 @@
+@if (idDetalle(); as id) {
+  <micro-operaciones-detalle-saga [id]="id" />
+} @else if (enCorreosFallidos()) {
+  <micro-operaciones-correos-fallidos />
+} @else {
+  <micro-operaciones-sagas />
+}
+
+<ui-confirmacion />

@@ -31,25 +31,20 @@ import com.facturacion.commons.paging.PaginaRequest;
 import com.facturacion.commons.paging.PaginadoResponse;
 import com.facturacion.commons.rest.Respuestas;
 import com.facturacion.identidad.application.dto.ActualizarModuloRequest;
-import com.facturacion.identidad.application.dto.ActualizarOpcionRequest;
 import com.facturacion.identidad.application.dto.CrearModuloRequest;
-import com.facturacion.identidad.application.dto.CrearOpcionRequest;
 import com.facturacion.identidad.application.dto.ModuloCatalogoResponse;
-import com.facturacion.identidad.application.dto.OpcionCatalogoResponse;
 import com.facturacion.identidad.application.service.CatalogoMenuService;
 
-/** Módulos del menú y sus pantallas: lo puede leer cualquier sesión y solo un super administrador lo cambia. */
+/** Módulos del menú: lo puede leer cualquier sesión y solo un super administrador lo cambia. */
 @Path("/accesos/modulos")
 @Produces(MediaType.APPLICATION_JSON)
 @Autenticado
 @SecurityRequirement(name = "token")
-@Tag(name = "Catálogo del menú", description = "Módulos del frontend, sus pantallas y los iconos que muestra el menú")
+@Tag(name = "Catálogo del menú", description = "Módulos del frontend y el árbol de opciones (carpetas y pantallas) que muestra el menú")
 public class CatalogoMenuResource {
 
     private static final String RUTA_MODULO = "/accesos/modulos/";
-    private static final String RUTA_OPCIONES = "/opciones/";
     private static final Orden ORDEN_MODULOS = new Orden("orden", true);
-    private static final Orden ORDEN_OPCIONES = new Orden("orden", true);
 
     private final CatalogoMenuService servicio;
     private final SesionActual sesionActual;
@@ -104,58 +99,5 @@ public class CatalogoMenuResource {
     @APIResponse(responseCode = "409", description = "El módulo todavía tiene pantallas")
     public Uni<Response> eliminarModulo(@Parameter(description = "Código del módulo", required = true) @PathParam("codigo") String codigo) {
         return servicio.eliminarModulo(sesionActual.getUsuarioId(), codigo).map(ignorado -> Respuestas.sinContenido());
-    }
-
-    @GET
-    @Path("/{codigo}/opciones")
-    @Operation(summary = "Listar las pantallas de un módulo",
-        description = "Paginado y ordenable (`sort`: ruta, etiqueta, orden, permiso).")
-    @APIResponse(responseCode = "200", description = "Listado")
-    @APIResponse(responseCode = "404", description = "No existe el módulo")
-    public Uni<PaginadoResponse<OpcionCatalogoResponse>> listarOpciones(
-            @Parameter(description = "Código del módulo", required = true) @PathParam("codigo") String codigo,
-            @Valid @BeanParam PaginaRequest paginaRequest) {
-        return servicio.listarOpciones(codigo, paginaRequest.getPage(), paginaRequest.getLimit(),
-            paginaRequest.ordenar(CatalogoMenuService.CAMPOS_ORDENABLES_OPCIONES, ORDEN_OPCIONES));
-    }
-
-    @POST
-    @Path("/{codigo}/opciones")
-    @Operation(summary = "Agregar una pantalla a un módulo",
-        description = "Solo un super administrador. El permiso debe existir y ser del mismo módulo.")
-    @APIResponse(responseCode = "201", description = "Creada",
-        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = OpcionCatalogoResponse.class)))
-    @APIResponse(responseCode = "400", description = "El permiso es de otro módulo")
-    @APIResponse(responseCode = "403", description = "No es super administrador")
-    @APIResponse(responseCode = "404", description = "No existe el módulo o el permiso")
-    @APIResponse(responseCode = "409", description = "El módulo ya tiene esa pantalla")
-    public Uni<Response> crearOpcion(@Parameter(description = "Código del módulo", required = true) @PathParam("codigo") String codigo,
-            @Valid CrearOpcionRequest request) {
-        return servicio.crearOpcion(sesionActual.getUsuarioId(), codigo, request)
-            .map(opcion -> Respuestas.creado(URI.create(RUTA_MODULO + codigo + RUTA_OPCIONES + opcion.ruta()), opcion));
-    }
-
-    @PUT
-    @Path("/{codigo}/opciones/{ruta: .+}")
-    @Operation(summary = "Cambiar el texto, el orden, el permiso o el icono de una pantalla", description = "Solo un super administrador.")
-    @APIResponse(responseCode = "200", description = "Actualizada",
-        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = OpcionCatalogoResponse.class)))
-    @APIResponse(responseCode = "403", description = "No es super administrador")
-    @APIResponse(responseCode = "404", description = "No existe la pantalla")
-    public Uni<Response> actualizarOpcion(@Parameter(description = "Código del módulo", required = true) @PathParam("codigo") String codigo,
-            @Parameter(description = "Ruta de la pantalla dentro del micro", required = true) @PathParam("ruta") String ruta,
-            @Valid ActualizarOpcionRequest request) {
-        return servicio.actualizarOpcion(sesionActual.getUsuarioId(), codigo, ruta, request).map(Respuestas::actualizado);
-    }
-
-    @DELETE
-    @Path("/{codigo}/opciones/{ruta: .+}")
-    @Operation(summary = "Quitar una pantalla de un módulo", description = "Solo un super administrador.")
-    @APIResponse(responseCode = "204", description = "Quitada")
-    @APIResponse(responseCode = "403", description = "No es super administrador")
-    @APIResponse(responseCode = "404", description = "No existe la pantalla")
-    public Uni<Response> eliminarOpcion(@Parameter(description = "Código del módulo", required = true) @PathParam("codigo") String codigo,
-            @Parameter(description = "Ruta de la pantalla", required = true) @PathParam("ruta") String ruta) {
-        return servicio.eliminarOpcion(sesionActual.getUsuarioId(), codigo, ruta).map(ignorado -> Respuestas.sinContenido());
     }
 }

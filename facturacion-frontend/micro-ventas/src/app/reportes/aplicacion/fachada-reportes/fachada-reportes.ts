@@ -20,7 +20,6 @@ export class FachadaReportes {
   private readonly catalogoTipos = inject(CATALOGO_TIPOS_COMPROBANTE);
   private readonly sedes = inject(LECTURA_SEDES);
 
-  readonly reportes = REPORTES;
   /** Los tipos de comprobante salen del catálogo de la base de datos, no de una lista en el código. */
   readonly tiposComprobante = new ListaCatalogo(() => this.catalogoTipos.listar());
   /** Establecimientos y puntos de emisión de la empresa: los filtros de sede se eligen de esta lista, no se escriben. */

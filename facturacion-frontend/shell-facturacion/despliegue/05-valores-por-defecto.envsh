@@ -4,10 +4,6 @@
 export API_URL="${API_URL:-}"
 export RUTA_LOGIN="${RUTA_LOGIN:-/auth/login}"
 export RUTA_PERFIL="${RUTA_PERFIL:-/auth/me}"
-# Sin RUTA_MENU el menú sale de mfes.json y menu.json; con ella, de la API (módulos, opciones e iconos en la base).
-export RUTA_MENU="${RUTA_MENU:-}"
-export RUTA_TOKEN_EMPRESA="${RUTA_TOKEN_EMPRESA:-}"
-export AYUDA_LOGIN="${AYUDA_LOGIN:-}"
 export PANTALLA_INICIAL="${PANTALLA_INICIAL:-portada}"
 export CAMPO_USUARIO="${CAMPO_USUARIO:-username}"
 export CAMPO_CLAVE="${CAMPO_CLAVE:-password}"
@@ -24,3 +20,4 @@ export URL_MICRO_ADMINISTRACION="${URL_MICRO_ADMINISTRACION:-http://localhost:42
 export URL_MICRO_VENTAS="${URL_MICRO_VENTAS:-http://localhost:4206}"
 export URL_MICRO_INVENTARIO="${URL_MICRO_INVENTARIO:-http://localhost:4205}"
 export URL_MICRO_SUPER_ADMINISTRACION="${URL_MICRO_SUPER_ADMINISTRACION:-http://localhost:4210}"
+export URL_MICRO_OPERACIONES="${URL_MICRO_OPERACIONES:-http://localhost:4211}"

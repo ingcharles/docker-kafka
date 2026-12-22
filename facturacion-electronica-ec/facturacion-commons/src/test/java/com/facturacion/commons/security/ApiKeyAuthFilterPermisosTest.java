@@ -45,6 +45,12 @@ class ApiKeyAuthFilterPermisosTest {
         }
     }
 
+    static class RecursoReportes {
+        @PermisoDeLectura("reportes-ventas")
+        public void consultar() {
+        }
+    }
+
     static class RecursoSinModulo {
         public void crear() {
         }
@@ -126,6 +132,31 @@ class ApiKeyAuthFilterPermisosTest {
         ApiKeyAuthFilter filtro = crearFiltro(RecursoInventario.class, "crear");
 
         assertDoesNotThrow(() -> filtro.filter(armarPeticion(HttpMethod.GET, token)));
+    }
+
+    @Test
+    void testDeberiaExigirElPermisoDeLecturaDelReporteAlTokenWeb() throws Exception {
+        String token = firmar(armarApiKey().claim("perms", List.of("reportes-inventario:read")));
+        ApiKeyAuthFilter filtro = crearFiltro(RecursoReportes.class, "consultar");
+
+        SinPermisoException excepcion = assertThrows(SinPermisoException.class,
+            () -> filtro.filter(armarPeticion(HttpMethod.GET, token)));
+        assertEquals(ErrorComun.TOKEN_SIN_PERMISO_DEL_MODULO, excepcion.getError());
+    }
+
+    @Test
+    void testDeberiaDejarConsultarElReporteAlTokenWebConSuPermisoDeLectura() throws Exception {
+        String token = firmar(armarApiKey().claim("perms", List.of("reportes-ventas:read")));
+        ApiKeyAuthFilter filtro = crearFiltro(RecursoReportes.class, "consultar");
+
+        assertDoesNotThrow(() -> filtro.filter(armarPeticion(HttpMethod.GET, token)));
+    }
+
+    @Test
+    void testDeberiaDejarConsultarElReporteAUnaApiKeySinPermisos() throws Exception {
+        ApiKeyAuthFilter filtro = crearFiltro(RecursoReportes.class, "consultar");
+
+        assertDoesNotThrow(() -> filtro.filter(armarPeticion(HttpMethod.GET, firmar(armarApiKey()))));
     }
 
     @Test

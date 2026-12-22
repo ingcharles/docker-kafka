@@ -8,8 +8,10 @@ import java.lang.reflect.Proxy;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
 
@@ -181,6 +183,11 @@ class ReservaStockServiceTest {
     private ReservaStockService crearServicio(List<Item> existentes) {
         ItemRepository itemRepository = (ItemRepository) Proxy.newProxyInstance(getClass().getClassLoader(),
             new Class<?>[] {ItemRepository.class}, (proxy, metodo, argumentos) -> {
+                if ("findAllById".equals(metodo.getName())) {
+                    Collection<?> pedidos = (Collection<?>) argumentos[0];
+                    return Uni.createFrom().item(existentes.stream().filter(item -> pedidos.contains(item.getId()))
+                        .collect(Collectors.toMap(Item::getId, item -> item)));
+                }
                 if ("findById".equals(metodo.getName())) {
                     return Uni.createFrom().item(existentes.stream()
                         .filter(item -> item.getId().equals(argumentos[0])).findFirst().orElse(null));

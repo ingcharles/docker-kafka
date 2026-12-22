@@ -3,8 +3,8 @@ import { ERROR_COLOR, ERROR_RAZON_SOCIAL } from '../../dominio/empresa/empresa';
 import type { DatosEmpresa } from '../../dominio/empresa/tipos/datos-empresa';
 import type { Empresa } from '../../dominio/empresa/interfaces/empresa';
 import { EmpresaActiva } from '../empresa-activa/empresa-activa';
-import { RepositorioEmpresaEnMemoria, ShellEnMemoria } from '../dobles-en-memoria';
-import { REPOSITORIO_EMPRESA, SHELL } from '../puertos';
+import { CatalogoEnMemoria, RepositorioEmpresaEnMemoria, ShellEnMemoria } from '../dobles-en-memoria';
+import { CATALOGO_AMBIENTES, CATALOGO_REGIMENES_RIMPE, REPOSITORIO_EMPRESA, SHELL } from '../puertos';
 import { AVISO_EMPRESA_GUARDADA, ERROR_SIN_EMPRESA, FachadaEmpresa } from './fachada-empresa';
 
 const DATOS: DatosEmpresa = {
@@ -13,6 +13,8 @@ const DATOS: DatosEmpresa = {
   numeroResolucionGranContribuyente: null, agenteRetencion: null, regimenRimpe: null, ambiente: 'PRUEBAS', establecimientoDefecto: '001', puntoEmisionDefecto: '001', activo: true,
 };
 const EMPRESA: Empresa = { id: 'emp-1', ruc: '1710034065001', tieneLogo: false, ...DATOS };
+const AMBIENTES = [{ valor: 'PRUEBAS', texto: 'Pruebas' }, { valor: 'PRODUCCION', texto: 'Producción' }];
+const REGIMENES = [{ valor: 'RIMPE', texto: 'RIMPE emprendedor' }];
 
 function crear(empresa: Empresa | null = EMPRESA, permisos: readonly string[] = ['configuracion-empresa:write']) {
   const repositorio = new RepositorioEmpresaEnMemoria(empresa);
@@ -21,6 +23,8 @@ function crear(empresa: Empresa | null = EMPRESA, permisos: readonly string[] = 
       FachadaEmpresa,
       EmpresaActiva,
       { provide: REPOSITORIO_EMPRESA, useValue: repositorio },
+      { provide: CATALOGO_AMBIENTES, useValue: new CatalogoEnMemoria(AMBIENTES) },
+      { provide: CATALOGO_REGIMENES_RIMPE, useValue: new CatalogoEnMemoria(REGIMENES) },
       { provide: SHELL, useValue: new ShellEnMemoria(permisos) },
     ],
   });
@@ -28,6 +32,16 @@ function crear(empresa: Empresa | null = EMPRESA, permisos: readonly string[] = 
 }
 
 describe('FachadaEmpresa', () => {
+  it('deberia cargar los ambientes y regimenes RIMPE del catalogo', async () => {
+    const { fachada } = crear();
+
+    await fachada.cargar();
+    await Promise.resolve();
+
+    expect(fachada.ambientes.opciones()).toEqual(AMBIENTES);
+    expect(fachada.regimenes.opciones()).toEqual(REGIMENES);
+  });
+
   it('deberia cargar la empresa activa y su color', async () => {
     const { fachada, repositorio } = crear();
     repositorio.color = '#1a73e8';

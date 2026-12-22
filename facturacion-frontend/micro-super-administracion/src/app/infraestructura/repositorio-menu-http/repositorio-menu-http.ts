@@ -6,6 +6,7 @@ import type { RepositorioMenu } from '../../aplicacion/interfaces/repositorio-me
 import type { DatosModulo } from '../../dominio/plataforma/interfaces/datos-modulo';
 import type { DatosOpcion } from '../../dominio/plataforma/interfaces/datos-opcion';
 import type { FiltroModulos } from '../../dominio/plataforma/interfaces/filtro-modulos';
+import type { FiltroOpciones } from '../../dominio/plataforma/interfaces/filtro-opciones';
 import type { ModuloMenu } from '../../dominio/plataforma/interfaces/modulo-menu';
 import type { OpcionMenu } from '../../dominio/plataforma/interfaces/opcion-menu';
 import { obtenerConfiguracion } from '../configuracion/configuracion';
@@ -32,21 +33,21 @@ export class RepositorioMenuHttp implements RepositorioMenu {
     await firstValueFrom(this.http.delete<void>(await this.rutaModulo(codigo)));
   }
 
-  async listarOpciones(modulo: string, consulta: ConsultaPagina): Promise<Pagina<OpcionMenu>> {
-    const params = Object.fromEntries(armarParametros(consulta));
-    return firstValueFrom(this.http.get<Pagina<OpcionMenu>>(`${await this.rutaModulo(modulo)}/opciones`, { params }));
+  async listarOpciones(consulta: ConsultaPagina, filtros: FiltroOpciones): Promise<Pagina<OpcionMenu>> {
+    const params = Object.fromEntries(armarParametros(consulta, { ...filtros }));
+    return firstValueFrom(this.http.get<Pagina<OpcionMenu>>(await this.rutaOpciones(), { params }));
   }
 
-  async crearOpcion(modulo: string, datos: DatosOpcion): Promise<void> {
-    await firstValueFrom(this.http.post<unknown>(`${await this.rutaModulo(modulo)}/opciones`, vaciosANulos(datos)));
+  async crearOpcion(datos: DatosOpcion): Promise<void> {
+    await firstValueFrom(this.http.post<unknown>(await this.rutaOpciones(), vaciosANulos(datos)));
   }
 
-  async actualizarOpcion(modulo: string, ruta: string, datos: Omit<DatosOpcion, 'ruta'>): Promise<void> {
-    await firstValueFrom(this.http.put<unknown>(await this.rutaOpcion(modulo, ruta), vaciosANulos(datos)));
+  async actualizarOpcion(codigo: string, datos: Omit<DatosOpcion, 'codigo'>): Promise<void> {
+    await firstValueFrom(this.http.put<unknown>(await this.rutaOpcion(codigo), vaciosANulos(datos)));
   }
 
-  async eliminarOpcion(modulo: string, ruta: string): Promise<void> {
-    await firstValueFrom(this.http.delete<void>(await this.rutaOpcion(modulo, ruta)));
+  async eliminarOpcion(codigo: string): Promise<void> {
+    await firstValueFrom(this.http.delete<void>(await this.rutaOpcion(codigo)));
   }
 
   private async base(): Promise<string> {
@@ -58,9 +59,13 @@ export class RepositorioMenuHttp implements RepositorioMenu {
     return `${await this.base()}/${encodeURIComponent(modulo)}`;
   }
 
-  /** La ruta lleva `/` entre niveles y el servidor la espera así: se codifica cada tramo, no el separador. */
-  private async rutaOpcion(modulo: string, ruta: string): Promise<string> {
-    return `${await this.rutaModulo(modulo)}/opciones/${ruta.split('/').map(encodeURIComponent).join('/')}`;
+  private async rutaOpciones(): Promise<string> {
+    const { apiUrl } = await obtenerConfiguracion();
+    return `${apiUrl}/accesos/opciones-menu`;
+  }
+
+  private async rutaOpcion(codigo: string): Promise<string> {
+    return `${await this.rutaOpciones()}/${encodeURIComponent(codigo)}`;
   }
 }
 

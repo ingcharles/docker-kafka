@@ -8,7 +8,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -25,11 +24,12 @@ import com.facturacion.commons.exception.SinPermisoException;
 import com.facturacion.commons.paging.Orden;
 import com.facturacion.commons.paging.ResultadoPagina;
 import com.facturacion.identidad.application.dto.ActualizarModuloRequest;
+import com.facturacion.identidad.application.dto.ActualizarOpcionMenuRequest;
 import com.facturacion.identidad.application.dto.CrearModuloRequest;
-import com.facturacion.identidad.application.dto.CrearOpcionRequest;
+import com.facturacion.identidad.application.dto.CrearOpcionMenuRequest;
 import com.facturacion.identidad.application.mapper.AccesoResponseMapper;
 import com.facturacion.identidad.domain.model.valueobject.ModuloCatalogo;
-import com.facturacion.identidad.domain.model.valueobject.OpcionCatalogo;
+import com.facturacion.identidad.domain.model.valueobject.OpcionMenu;
 import com.facturacion.identidad.domain.repository.CatalogoMenuRepository;
 import com.facturacion.identidad.shared.error.IdentidadError;
 
@@ -38,6 +38,7 @@ class CatalogoMenuServiceTest {
 
     private static final UUID SUPER = UUID.randomUUID();
     private static final UUID COMUN = UUID.randomUUID();
+    private static final String CARPETA = "mi-empresa";
 
     private RepositorioEnMemoria repositorio;
     private CatalogoMenuService servicio;
@@ -96,9 +97,7 @@ class CatalogoMenuServiceTest {
 
     @Test
     void testDeberiaNoBorrarUnModuloQueTodaviaTienePantallas() {
-        servicio.crearModulo(SUPER, new CrearModuloRequest("contabilidad", "Contabilidad", 90, null)).await().indefinitely();
-        servicio.crearOpcion(SUPER, "contabilidad", new CrearOpcionRequest("asientos", "Asientos", 1, "contabilidad:read", "factura"))
-            .await().indefinitely();
+        crearModuloConPantalla();
 
         ApiException error = assertThrows(ConflictoException.class,
             () -> servicio.eliminarModulo(SUPER, "contabilidad").await().indefinitely());
@@ -120,19 +119,20 @@ class CatalogoMenuServiceTest {
     void testDeberiaCrearUnaPantallaConSuIcono() {
         servicio.crearModulo(SUPER, new CrearModuloRequest("contabilidad", "Contabilidad", 90, null)).await().indefinitely();
 
-        var opcion = servicio.crearOpcion(SUPER, "contabilidad",
-            new CrearOpcionRequest("asientos", "Asientos", 1, "contabilidad:read", "factura")).await().indefinitely();
+        var opcion = servicio.crearOpcion(SUPER, pantalla("contabilidad.asientos", CARPETA, "contabilidad:read", "factura"))
+            .await().indefinitely();
 
         assertEquals("asientos", opcion.ruta());
         assertEquals("factura", opcion.icono());
+        assertEquals(CARPETA, opcion.padre());
     }
 
     @Test
     void testDeberiaRechazarUnPermisoDeOtroModulo() {
         servicio.crearModulo(SUPER, new CrearModuloRequest("contabilidad", "Contabilidad", 90, null)).await().indefinitely();
 
-        ApiException error = assertThrows(ErrorNegocioException.class, () -> servicio.crearOpcion(SUPER, "contabilidad",
-            new CrearOpcionRequest("asientos", "Asientos", 1, "inventario:read", null)).await().indefinitely());
+        ApiException error = assertThrows(ErrorNegocioException.class, () -> servicio
+            .crearOpcion(SUPER, pantalla("contabilidad.asientos", CARPETA, "inventario:read", null)).await().indefinitely());
 
         assertEquals(IdentidadError.PERMISO_DE_OTRO_MODULO.codigo(), error.getError().codigo());
     }
@@ -141,34 +141,148 @@ class CatalogoMenuServiceTest {
     void testDeberiaRechazarUnPermisoQueNoExiste() {
         servicio.crearModulo(SUPER, new CrearModuloRequest("contabilidad", "Contabilidad", 90, null)).await().indefinitely();
 
-        assertThrows(NoEncontradoException.class, () -> servicio.crearOpcion(SUPER, "contabilidad",
-            new CrearOpcionRequest("asientos", "Asientos", 1, "contabilidad:admin", null)).await().indefinitely());
+        assertThrows(NoEncontradoException.class, () -> servicio
+            .crearOpcion(SUPER, pantalla("contabilidad.asientos", CARPETA, "contabilidad:admin", null)).await().indefinitely());
     }
 
     @Test
-    void testDeberiaRechazarUnaPantallaRepetida() {
-        servicio.crearModulo(SUPER, new CrearModuloRequest("contabilidad", "Contabilidad", 90, null)).await().indefinitely();
-        servicio.crearOpcion(SUPER, "contabilidad", new CrearOpcionRequest("asientos", "Asientos", 1, "contabilidad:read", null))
-            .await().indefinitely();
+    void testDeberiaRechazarUnCodigoRepetido() {
+        crearModuloConPantalla();
 
-        ApiException error = assertThrows(ConflictoException.class, () -> servicio.crearOpcion(SUPER, "contabilidad",
-            new CrearOpcionRequest("asientos", "Otra", 2, "contabilidad:read", null)).await().indefinitely());
+        ApiException error = assertThrows(ConflictoException.class, () -> servicio
+            .crearOpcion(SUPER, pantalla("contabilidad.asientos", CARPETA, "contabilidad:read", null)).await().indefinitely());
 
         assertEquals(IdentidadError.OPCION_YA_EXISTE.codigo(), error.getError().codigo());
     }
 
     @Test
-    void testDeberiaFallarAlQuitarUnaPantallaQueNoExiste() {
+    void testDeberiaRechazarUnaRutaDeModuloQueYaTieneOtraPantalla() {
+        crearModuloConPantalla();
+
+        assertThrows(ConflictoException.class, () -> servicio.crearOpcion(SUPER,
+            new CrearOpcionMenuRequest("contabilidad.otra", CARPETA, "Otra", 2, null, "contabilidad", "asientos", "contabilidad:read"))
+            .await().indefinitely());
+    }
+
+    @Test
+    void testDeberiaRechazarUnaPantallaIncompletaOSinCarpeta() {
         servicio.crearModulo(SUPER, new CrearModuloRequest("contabilidad", "Contabilidad", 90, null)).await().indefinitely();
 
-        assertThrows(NoEncontradoException.class, () -> servicio.eliminarOpcion(SUPER, "contabilidad", "nada").await().indefinitely());
+        ApiException sinPermiso = assertThrows(ErrorNegocioException.class, () -> servicio.crearOpcion(SUPER,
+            new CrearOpcionMenuRequest("a", CARPETA, "A", 1, null, "contabilidad", "asientos", null)).await().indefinitely());
+        assertThrows(ErrorNegocioException.class, () -> servicio.crearOpcion(SUPER,
+            new CrearOpcionMenuRequest("b", null, "B", 1, null, "contabilidad", "asientos", "contabilidad:read")).await().indefinitely());
+
+        assertEquals(IdentidadError.OPCION_INVALIDA.codigo(), sinPermiso.getError().codigo());
+    }
+
+    @Test
+    void testDeberiaCrearCarpetasDeVariosNiveles() {
+        servicio.crearOpcion(SUPER, carpeta("reportes", null)).await().indefinitely();
+        servicio.crearOpcion(SUPER, carpeta("reportes-ventas", "reportes")).await().indefinitely();
+
+        var nieta = servicio.crearOpcion(SUPER, carpeta("reportes-ventas-detalle", "reportes-ventas")).await().indefinitely();
+
+        assertEquals("reportes-ventas", nieta.padre());
+        assertEquals(null, nieta.modulo());
+    }
+
+    @Test
+    void testDeberiaRechazarUnPadreQueEsUnaPantalla() {
+        crearModuloConPantalla();
+
+        ApiException error = assertThrows(ErrorNegocioException.class, () -> servicio
+            .crearOpcion(SUPER, carpeta("dentro", "contabilidad.asientos")).await().indefinitely());
+
+        assertEquals(IdentidadError.OPCION_PADRE_INVALIDO.codigo(), error.getError().codigo());
+    }
+
+    @Test
+    void testDeberiaRechazarUnPadreQueEsDescendienteDeLaOpcion() {
+        servicio.crearOpcion(SUPER, carpeta("reportes", null)).await().indefinitely();
+        servicio.crearOpcion(SUPER, carpeta("reportes-ventas", "reportes")).await().indefinitely();
+        servicio.crearOpcion(SUPER, carpeta("detalle", "reportes-ventas")).await().indefinitely();
+
+        ApiException error = assertThrows(ErrorNegocioException.class, () -> servicio
+            .actualizarOpcion(SUPER, "reportes", new ActualizarOpcionMenuRequest("detalle", "Reportes", 30, null, null, null, null))
+            .await().indefinitely());
+
+        assertEquals(IdentidadError.OPCION_PADRE_INVALIDO.codigo(), error.getError().codigo());
+    }
+
+    @Test
+    void testDeberiaRechazarUnaOpcionQueEsPadreDeSiMisma() {
+        assertThrows(ErrorNegocioException.class, () -> servicio
+            .actualizarOpcion(SUPER, CARPETA, new ActualizarOpcionMenuRequest(CARPETA, "Mi empresa", 10, null, null, null, null))
+            .await().indefinitely());
+    }
+
+    @Test
+    void testDeberiaFallarAlUsarUnPadreQueNoExiste() {
+        assertThrows(NoEncontradoException.class,
+            () -> servicio.crearOpcion(SUPER, carpeta("hijo", "no-existe")).await().indefinitely());
+    }
+
+    @Test
+    void testDeberiaMoverUnaPantallaAOtraCarpeta() {
+        crearModuloConPantalla();
+        servicio.crearOpcion(SUPER, carpeta("contabilidad-carpeta", null)).await().indefinitely();
+
+        var movida = servicio.actualizarOpcion(SUPER, "contabilidad.asientos", new ActualizarOpcionMenuRequest(
+            "contabilidad-carpeta", "Asientos", 2, null, "contabilidad", "asientos", "contabilidad:read")).await().indefinitely();
+
+        assertEquals("contabilidad-carpeta", movida.padre());
+    }
+
+    @Test
+    void testDeberiaNoBorrarUnaCarpetaQueTodaviaTieneOpciones() {
+        crearModuloConPantalla();
+
+        ApiException error = assertThrows(ConflictoException.class,
+            () -> servicio.eliminarOpcion(SUPER, CARPETA).await().indefinitely());
+
+        assertEquals(IdentidadError.OPCION_CON_HIJOS.codigo(), error.getError().codigo());
+    }
+
+    @Test
+    void testDeberiaBorrarUnaCarpetaVacia() {
+        servicio.crearOpcion(SUPER, carpeta("vacia", null)).await().indefinitely();
+
+        servicio.eliminarOpcion(SUPER, "vacia").await().indefinitely();
+
+        assertTrue(repositorio.opciones.stream().noneMatch(o -> "vacia".equals(o.codigo())));
+    }
+
+    @Test
+    void testDeberiaFallarAlQuitarUnaOpcionQueNoExiste() {
+        assertThrows(NoEncontradoException.class, () -> servicio.eliminarOpcion(SUPER, "nada").await().indefinitely());
+    }
+
+    @Test
+    void testDeberiaExigirSerSuperAdministradorParaCambiarLasOpciones() {
+        assertThrows(SinPermisoException.class,
+            () -> servicio.crearOpcion(COMUN, carpeta("x", null)).await().indefinitely());
+        assertThrows(SinPermisoException.class, () -> servicio.eliminarOpcion(COMUN, CARPETA).await().indefinitely());
+    }
+
+    private void crearModuloConPantalla() {
+        servicio.crearModulo(SUPER, new CrearModuloRequest("contabilidad", "Contabilidad", 90, null)).await().indefinitely();
+        servicio.crearOpcion(SUPER, pantalla("contabilidad.asientos", CARPETA, "contabilidad:read", null)).await().indefinitely();
+    }
+
+    private static CrearOpcionMenuRequest carpeta(String codigo, String padre) {
+        return new CrearOpcionMenuRequest(codigo, padre, "Carpeta " + codigo, 1, null, null, null, null);
+    }
+
+    private static CrearOpcionMenuRequest pantalla(String codigo, String padre, String permiso, String icono) {
+        return new CrearOpcionMenuRequest(codigo, padre, "Asientos", 1, icono, "contabilidad", "asientos", permiso);
     }
 
     /** Solo {@link #SUPER} es super administrador. */
     private static final class SuperAdminSoloSuper extends TokenSuperAdminService {
 
         SuperAdminSoloSuper() {
-            super(null, null, Optional.empty(), 1);
+            super(null, null, 1);
         }
 
         @Override
@@ -183,7 +297,11 @@ class CatalogoMenuServiceTest {
 
         final Map<String, ModuloCatalogo> modulos = new LinkedHashMap<>();
         final Set<String> permisos = new java.util.TreeSet<>();
-        final List<OpcionCatalogo> opciones = new ArrayList<>();
+        final List<OpcionMenu> opciones = new ArrayList<>();
+
+        RepositorioEnMemoria() {
+            opciones.add(new OpcionMenu(CARPETA, null, null, null, "Mi empresa", 10, null, "empresa", 0));
+        }
 
         @Override
         public Uni<ResultadoPagina<ModuloCatalogo>> listarModulos(int page, int limit, String texto, List<Orden> orden) {
@@ -196,7 +314,7 @@ class CatalogoMenuServiceTest {
             if (modulo == null) {
                 return Uni.createFrom().nullItem();
             }
-            long cuantas = opciones.stream().filter(o -> o.modulo().equals(codigo)).count();
+            long cuantas = opciones.stream().filter(o -> codigo.equals(o.modulo())).count();
             return Uni.createFrom().item(new ModuloCatalogo(codigo, modulo.etiqueta(), modulo.orden(), modulo.icono(), cuantas));
         }
 
@@ -224,25 +342,32 @@ class CatalogoMenuServiceTest {
         }
 
         @Override
-        public Uni<ResultadoPagina<OpcionCatalogo>> listarOpciones(int page, int limit, String modulo, List<Orden> orden) {
+        public Uni<ResultadoPagina<OpcionMenu>> listarOpciones(int page, int limit, String padre, String modulo, String texto,
+                List<Orden> orden) {
             return Uni.createFrom().item(new ResultadoPagina<>(List.copyOf(opciones), opciones.size()));
         }
 
         @Override
-        public Uni<OpcionCatalogo> buscarOpcion(String modulo, String ruta) {
-            return Uni.createFrom().item(opciones.stream()
-                .filter(o -> o.modulo().equals(modulo) && o.ruta().equals(ruta)).findFirst().orElse(null));
+        public Uni<OpcionMenu> buscarOpcion(String codigo) {
+            return Uni.createFrom().item(opciones.stream().filter(o -> o.codigo().equals(codigo)).findFirst()
+                .map(o -> conHijos(o)).orElse(null));
         }
 
         @Override
-        public Uni<Void> crearOpcion(OpcionCatalogo opcion) {
+        public Uni<OpcionMenu> buscarPantalla(String modulo, String ruta) {
+            return Uni.createFrom().item(opciones.stream()
+                .filter(o -> modulo.equals(o.modulo()) && ruta.equals(o.ruta())).findFirst().orElse(null));
+        }
+
+        @Override
+        public Uni<Void> crearOpcion(OpcionMenu opcion) {
             opciones.add(opcion);
             return Uni.createFrom().voidItem();
         }
 
         @Override
-        public Uni<Boolean> actualizarOpcion(OpcionCatalogo opcion) {
-            boolean quitada = opciones.removeIf(o -> o.modulo().equals(opcion.modulo()) && o.ruta().equals(opcion.ruta()));
+        public Uni<Boolean> actualizarOpcion(OpcionMenu opcion) {
+            boolean quitada = opciones.removeIf(o -> o.codigo().equals(opcion.codigo()));
             if (quitada) {
                 opciones.add(opcion);
             }
@@ -250,13 +375,19 @@ class CatalogoMenuServiceTest {
         }
 
         @Override
-        public Uni<Boolean> eliminarOpcion(String modulo, String ruta) {
-            return Uni.createFrom().item(opciones.removeIf(o -> o.modulo().equals(modulo) && o.ruta().equals(ruta)));
+        public Uni<Void> eliminarOpcion(String codigo) {
+            opciones.removeIf(o -> o.codigo().equals(codigo));
+            return Uni.createFrom().voidItem();
         }
 
         @Override
         public Uni<Boolean> existePermiso(String permiso) {
             return Uni.createFrom().item(permisos.contains(permiso));
+        }
+
+        private OpcionMenu conHijos(OpcionMenu o) {
+            long hijos = opciones.stream().filter(h -> o.codigo().equals(h.padre())).count();
+            return new OpcionMenu(o.codigo(), o.padre(), o.modulo(), o.ruta(), o.etiqueta(), o.orden(), o.permiso(), o.icono(), hijos);
         }
     }
 }

@@ -3,8 +3,6 @@ import type { Miembro } from './interfaces/miembro';
 import type { AlcanceMiembro } from './interfaces/alcance-miembro';
 // Modelos y reglas puras de la administración de accesos (sin Angular ni HTTP).
 
-/** Roles que se pueden dar dentro de una empresa. */
-export const ROLES_EMPRESA = ['ADMIN', 'OPERADOR', 'LECTURA'] as const;
 export const EFECTOS_PERMISO: readonly EfectoPermiso[] = ['CONCEDER', 'DENEGAR'];
 
 export const ALCANCE_SIN_RESTRICCION: AlcanceMiembro = { establecimiento: '', puntoEmision: '' };

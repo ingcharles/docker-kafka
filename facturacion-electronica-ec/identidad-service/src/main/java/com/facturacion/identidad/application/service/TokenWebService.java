@@ -69,10 +69,10 @@ public class TokenWebService {
     }
 
     private Uni<Set<String>> calcularPermisos(UsuarioEmpresaRol asociacion) {
-        return Uni.combine().all()
-            .unis(accesoRepository.listarPermisosDeRoles(List.of(MenuService.ROL_BASE, asociacion.getRol().name())),
-                accesoRepository.listarExcepcionesDeMiembro(asociacion.getId()))
-            .with(PermisosEfectivos::calcular);
+        // Una sesión reactiva no admite consultas en paralelo: una tras otra.
+        return accesoRepository.listarPermisosDeRoles(List.of(MenuService.ROL_BASE, asociacion.getRol().name()))
+            .chain(deLosRoles -> accesoRepository.listarExcepcionesDeMiembro(asociacion.getId())
+                .map(deLaPersona -> PermisosEfectivos.calcular(deLosRoles, deLaPersona)));
     }
 
     private TokenWebResponse armarRespuesta(UUID usuarioId, String ruc, UsuarioEmpresaRol asociacion,

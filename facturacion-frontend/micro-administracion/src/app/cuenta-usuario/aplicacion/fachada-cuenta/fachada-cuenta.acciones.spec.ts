@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import type { ApiKey } from '../../dominio/cuenta/interfaces/api-key';
 import { ERROR_RUC } from '../../dominio/formularios/formularios';
-import { RepositorioApiKeysEnMemoria, RepositorioEmpresasEnMemoria, ShellEnMemoria } from '../dobles-en-memoria';
-import { REPOSITORIO_API_KEYS, REPOSITORIO_EMPRESAS, SHELL } from '../puertos';
+import { RepositorioApiKeysEnMemoria, RepositorioEmpresasEnMemoria, RepositorioRolesEnMemoria, ShellEnMemoria } from '../dobles-en-memoria';
+import { REPOSITORIO_API_KEYS, REPOSITORIO_EMPRESAS, REPOSITORIO_ROLES, SHELL } from '../puertos';
 import { AVISO_API_KEY_CREADA, AVISO_API_KEY_REVOCADA, AVISO_EMPRESA_ABANDONADA, FachadaCuenta } from './fachada-cuenta';
 
 const RUC = '1722039953001';
@@ -17,6 +17,7 @@ function crear(permisos: readonly string[] | null = ['cuenta-usuario:*']) {
     providers: [
       FachadaCuenta,
       { provide: REPOSITORIO_API_KEYS, useValue: apiKeys },
+      { provide: REPOSITORIO_ROLES, useValue: new RepositorioRolesEnMemoria([{ codigo: 'ADMIN', nombre: 'Administrador', descripcion: 'x' }]) },
       { provide: REPOSITORIO_EMPRESAS, useValue: empresas },
       { provide: SHELL, useValue: new ShellEnMemoria(permisos) },
     ],

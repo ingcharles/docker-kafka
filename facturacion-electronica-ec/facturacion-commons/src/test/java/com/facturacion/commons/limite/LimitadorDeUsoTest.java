@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.time.Duration;
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -39,6 +40,11 @@ class LimitadorDeUsoTest {
             usos.remove(clave);
             return Uni.createFrom().voidItem();
         }
+
+        @Override
+        public Uni<Long> purgarAnterioresA(Instant limite) {
+            return Uni.createFrom().item(0L);
+        }
     }
 
     /** Contador caído: toda llamada falla. */
@@ -51,6 +57,11 @@ class LimitadorDeUsoTest {
 
         @Override
         public Uni<Void> reiniciar(String clave) {
+            return Uni.createFrom().failure(new IllegalStateException("sin base de datos"));
+        }
+
+        @Override
+        public Uni<Long> purgarAnterioresA(Instant limite) {
             return Uni.createFrom().failure(new IllegalStateException("sin base de datos"));
         }
     }

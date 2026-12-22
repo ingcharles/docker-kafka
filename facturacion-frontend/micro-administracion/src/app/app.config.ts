@@ -8,8 +8,10 @@ import {
   ManejadorErrores,
   NOMBRE_MICRO,
 } from '@facturacion-frontend/ui';
-import { REPOSITORIO_CERTIFICADO, REPOSITORIO_EMPRESA, REPOSITORIO_ESTABLECIMIENTOS, SHELL as SHELL_CONFIGURACION_EMPRESA } from './configuracion-empresa/aplicacion/puertos';
+import { CATALOGO_AMBIENTES, CATALOGO_REGIMENES_RIMPE, REPOSITORIO_CERTIFICADO, REPOSITORIO_EMPRESA, REPOSITORIO_ESTABLECIMIENTOS, SHELL as SHELL_CONFIGURACION_EMPRESA } from './configuracion-empresa/aplicacion/puertos';
 import { ShellNavegador as ShellNavegadorConfiguracionEmpresa } from './configuracion-empresa/infraestructura/puente-shell/puente-shell';
+import { CatalogoAmbientesHttp } from './configuracion-empresa/infraestructura/catalogo-ambientes-http/catalogo-ambientes-http';
+import { CatalogoRegimenesRimpeHttp } from './configuracion-empresa/infraestructura/catalogo-regimenes-rimpe-http/catalogo-regimenes-rimpe-http';
 import { RepositorioCertificadoHttp } from './configuracion-empresa/infraestructura/repositorio-certificado-http/repositorio-certificado-http';
 import { RepositorioEmpresaHttp } from './configuracion-empresa/infraestructura/repositorio-empresa-http/repositorio-empresa-http';
 import { RepositorioEstablecimientosHttp } from './configuracion-empresa/infraestructura/repositorio-establecimientos-http/repositorio-establecimientos-http';
@@ -23,9 +25,10 @@ import { RepositorioCatalogoHttp } from './administracion-accesos/infraestructur
 import { RepositorioExcepcionesHttp } from './administracion-accesos/infraestructura/repositorio-excepciones-http/repositorio-excepciones-http';
 import { RepositorioMiembrosHttp } from './administracion-accesos/infraestructura/repositorio-miembros-http/repositorio-miembros-http';
 import { RepositorioSedesHttp } from './administracion-accesos/infraestructura/repositorio-sedes-http/repositorio-sedes-http';
-import { REPOSITORIO_API_KEYS, REPOSITORIO_EMPRESAS, REPOSITORIO_PERFIL, SHELL as SHELL_CUENTA_USUARIO } from './cuenta-usuario/aplicacion/puertos';
+import { REPOSITORIO_API_KEYS, REPOSITORIO_EMPRESAS, REPOSITORIO_PERFIL, REPOSITORIO_ROLES, SHELL as SHELL_CUENTA_USUARIO } from './cuenta-usuario/aplicacion/puertos';
 import { ShellNavegador as ShellNavegadorCuentaUsuario } from './cuenta-usuario/infraestructura/puente-shell/puente-shell';
 import { RepositorioApiKeysHttp } from './cuenta-usuario/infraestructura/repositorio-api-keys-http/repositorio-api-keys-http';
+import { RepositorioRolesHttp } from './cuenta-usuario/infraestructura/repositorio-roles-http/repositorio-roles-http';
 import { RepositorioEmpresasHttp } from './cuenta-usuario/infraestructura/repositorio-empresas-http/repositorio-empresas-http';
 import { RepositorioPerfilHttp } from './cuenta-usuario/infraestructura/repositorio-perfil-http/repositorio-perfil-http';
 import { obtenerConfiguracion } from './administracion-accesos/infraestructura/configuracion/configuracion';
@@ -49,6 +52,8 @@ export const configuracionMicro: ApplicationConfig = {
     { provide: LOCALE_ID, useValue: 'es-EC' },
     // configuracion-empresa
     { provide: REPOSITORIO_EMPRESA, useClass: RepositorioEmpresaHttp },
+    { provide: CATALOGO_AMBIENTES, useClass: CatalogoAmbientesHttp },
+    { provide: CATALOGO_REGIMENES_RIMPE, useClass: CatalogoRegimenesRimpeHttp },
     { provide: REPOSITORIO_ESTABLECIMIENTOS, useClass: RepositorioEstablecimientosHttp },
     { provide: REPOSITORIO_CERTIFICADO, useClass: RepositorioCertificadoHttp },
     { provide: SHELL_CONFIGURACION_EMPRESA, useClass: ShellNavegadorConfiguracionEmpresa },
@@ -67,6 +72,7 @@ export const configuracionMicro: ApplicationConfig = {
     // cuenta-usuario
     { provide: REPOSITORIO_EMPRESAS, useClass: RepositorioEmpresasHttp },
     { provide: REPOSITORIO_API_KEYS, useClass: RepositorioApiKeysHttp },
+    { provide: REPOSITORIO_ROLES, useClass: RepositorioRolesHttp },
     { provide: REPOSITORIO_PERFIL, useClass: RepositorioPerfilHttp },
     { provide: SHELL_CUENTA_USUARIO, useClass: ShellNavegadorCuentaUsuario },
   ],

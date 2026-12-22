@@ -1,6 +1,6 @@
 {
   "info" : {
-    "description" : "Complemento de las otras colecciones; mismo entorno Local. 1.x usa la sesión y el token web de la empresa (variable apikey). 3.x exige que el correo esté en SUPER_ADMIN_EMAILS. 4.x exige ADMIN y un segundo usuario en la empresa (usuario_id) para ver el 403 de un permiso denegado.",
+    "description" : "Complemento de las otras colecciones; mismo entorno Local. 1.x usa la sesión y el token web de la empresa (variable apikey). 3.x exige una cuenta con permiso en identidad.usuario_super_admin (scripts/super-admin.sh). 4.x exige ADMIN y un segundo usuario en la empresa (usuario_id) para ver el 403 de un permiso denegado.",
     "name" : "Accesos, menú y permisos del token web",
     "schema" : "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
@@ -27,7 +27,7 @@
             },
             "body" : {
               "mode" : "raw",
-              "raw" : "{\n  \"email\": \"{{email_cuenta}}\",\n  \"password\": \"{{password_cuenta}}\"\n}"
+              "raw" : "{\n  \"email\" : \"{{email_cuenta}}\",\n  \"password\" : \"{{password_cuenta}}\"\n}"
             },
             "header" : [
               {
@@ -374,7 +374,7 @@
             },
             "body" : {
               "mode" : "raw",
-              "raw" : "{\n  \"codigo\": \"modulo-prueba\",\n  \"etiqueta\": \"Módulo de prueba\",\n  \"orden\": 900,\n  \"icono\": \"permisos\"\n}"
+              "raw" : "{\n  \"codigo\" : \"modulo-prueba\",\n  \"etiqueta\" : \"Módulo de prueba\",\n  \"orden\" : 900,\n  \"icono\" : \"permisos\"\n}"
             },
             "header" : [
               {
@@ -421,7 +421,7 @@
             },
             "body" : {
               "mode" : "raw",
-              "raw" : "{\n  \"etiqueta\": \"Módulo de prueba (editado)\",\n  \"orden\": 901,\n  \"icono\": \"permisos\"\n}"
+              "raw" : "{\n  \"etiqueta\" : \"Módulo de prueba (editado)\",\n  \"orden\" : 901,\n  \"icono\" : \"permisos\"\n}"
             },
             "header" : [
               {
@@ -455,7 +455,7 @@
               }
             }
           ],
-          "name" : "3.4 Crear una opción del módulo",
+          "name" : "3.4 Crear la pantalla (dentro de una carpeta)",
           "request" : {
             "auth" : {
               "bearer" : [
@@ -469,7 +469,7 @@
             },
             "body" : {
               "mode" : "raw",
-              "raw" : "{\n  \"ruta\": \"listado\",\n  \"etiqueta\": \"Listado\",\n  \"orden\": 10,\n  \"permiso\": \"modulo-prueba:read\",\n  \"icono\": \"permisos\"\n}"
+              "raw" : "{\n  \"codigo\" : \"modulo-prueba.listado\",\n  \"padre\" : \"mi-empresa\",\n  \"etiqueta\" : \"Listado\",\n  \"orden\" : 10,\n  \"icono\" : \"permisos\",\n  \"modulo\" : \"modulo-prueba\",\n  \"ruta\" : \"listado\",\n  \"permiso\" : \"modulo-prueba:read\"\n}"
             },
             "header" : [
               {
@@ -479,16 +479,14 @@
             ],
             "method" : "POST",
             "url" : {
-              "host" : [
-                "{{identidad_url}}"
-              ],
+              "raw" : "{{identidad_url}}/accesos/opciones-menu",
               "path" : [
                 "accesos",
-                "modulos",
-                "modulo-prueba",
-                "opciones"
+                "opciones-menu"
               ],
-              "raw" : "{{identidad_url}}/accesos/modulos/modulo-prueba/opciones"
+              "host" : [
+                "{{identidad_url}}"
+              ]
             }
           }
         },
@@ -504,7 +502,7 @@
               }
             }
           ],
-          "name" : "3.5 Opciones del módulo",
+          "name" : "3.5 Opciones del menú del módulo",
           "request" : {
             "auth" : {
               "bearer" : [
@@ -519,16 +517,16 @@
             "header" : [],
             "method" : "GET",
             "url" : {
-              "host" : [
-                "{{identidad_url}}"
-              ],
+              "raw" : "{{identidad_url}}/accesos/opciones-menu?modulo=modulo-prueba&page=0&limit=20",
               "path" : [
                 "accesos",
-                "modulos",
-                "modulo-prueba",
-                "opciones"
+                "opciones-menu"
               ],
               "query" : [
+                {
+                  "key" : "modulo",
+                  "value" : "modulo-prueba"
+                },
                 {
                   "key" : "page",
                   "value" : "0"
@@ -538,7 +536,9 @@
                   "value" : "20"
                 }
               ],
-              "raw" : "{{identidad_url}}/accesos/modulos/modulo-prueba/opciones?page=0&limit=20"
+              "host" : [
+                "{{identidad_url}}"
+              ]
             }
           }
         },
@@ -568,7 +568,7 @@
             },
             "body" : {
               "mode" : "raw",
-              "raw" : "{\n  \"etiqueta\": \"Listado (editado)\",\n  \"orden\": 20,\n  \"permiso\": \"modulo-prueba:read\",\n  \"icono\": \"permisos\"\n}"
+              "raw" : "{\n  \"padre\" : \"mi-empresa\",\n  \"etiqueta\" : \"Listado (editado)\",\n  \"orden\" : 20,\n  \"icono\" : \"permisos\",\n  \"modulo\" : \"modulo-prueba\",\n  \"ruta\" : \"listado\",\n  \"permiso\" : \"modulo-prueba:read\"\n}"
             },
             "header" : [
               {
@@ -578,17 +578,15 @@
             ],
             "method" : "PUT",
             "url" : {
-              "host" : [
-                "{{identidad_url}}"
-              ],
+              "raw" : "{{identidad_url}}/accesos/opciones-menu/modulo-prueba.listado",
               "path" : [
                 "accesos",
-                "modulos",
-                "modulo-prueba",
-                "opciones",
-                "listado"
+                "opciones-menu",
+                "modulo-prueba.listado"
               ],
-              "raw" : "{{identidad_url}}/accesos/modulos/modulo-prueba/opciones/listado"
+              "host" : [
+                "{{identidad_url}}"
+              ]
             }
           }
         },
@@ -619,17 +617,15 @@
             "header" : [],
             "method" : "DELETE",
             "url" : {
-              "host" : [
-                "{{identidad_url}}"
-              ],
+              "raw" : "{{identidad_url}}/accesos/opciones-menu/modulo-prueba.listado",
               "path" : [
                 "accesos",
-                "modulos",
-                "modulo-prueba",
-                "opciones",
-                "listado"
+                "opciones-menu",
+                "modulo-prueba.listado"
               ],
-              "raw" : "{{identidad_url}}/accesos/modulos/modulo-prueba/opciones/listado"
+              "host" : [
+                "{{identidad_url}}"
+              ]
             }
           }
         },
@@ -752,7 +748,7 @@
             },
             "body" : {
               "mode" : "raw",
-              "raw" : "{\n  \"efecto\": \"DENEGAR\"\n}"
+              "raw" : "{\n  \"efecto\" : \"DENEGAR\"\n}"
             },
             "header" : [
               {
@@ -855,7 +851,7 @@
             },
             "body" : {
               "mode" : "raw",
-              "raw" : "{\n  \"ruc\": \"{{ruc}}\",\n  \"tipo\": \"SERVICIO\",\n  \"codigoPrincipal\": \"PRUEBA-PERMISO\",\n  \"descripcion\": \"Prueba de permiso\",\n  \"precioUnitario\": 1.00,\n  \"codigoPorcentajeIva\": \"4\"\n}"
+              "raw" : "{\n  \"ruc\" : \"{{ruc}}\",\n  \"tipo\" : \"SERVICIO\",\n  \"codigoPrincipal\" : \"PRUEBA-PERMISO\",\n  \"descripcion\" : \"Prueba de permiso\",\n  \"precioUnitario\" : 1.00,\n  \"codigoPorcentajeIva\" : \"4\"\n}"
             },
             "description" : "Solo el token web lleva perms. Con una api-key del mismo usuario la creación sigue permitida por su rol: así las integraciones que emiten no cambian.",
             "header" : [

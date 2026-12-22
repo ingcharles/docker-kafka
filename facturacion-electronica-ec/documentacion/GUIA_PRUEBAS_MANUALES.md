@@ -968,7 +968,7 @@ GET http://localhost:8093/comprobantes/api/v1/catalogos/tarifa_impuesto?vigentes
 GET http://localhost:8093/comprobantes/api/v1/catalogos/retencion?vigentes=true&fecha=2023-03-01
 ```
 Cada `GET /catalogos/{catalogo}` es paginado (`page`, `limit`; responde `{items, page, limit, total, totalPages}`).
-Catálogos: `impuesto`, `tarifa_impuesto`, `forma_pago`, `tipo_identificacion`, `impuesto_retencion`, `retencion`, `sustento_tributario`, `tipo_comprobante`, `unidad_medida`.
+Catálogos: `impuesto`, `tarifa_impuesto`, `forma_pago`, `tipo_identificacion`, `impuesto_retencion`, `retencion`, `sustento_tributario`, `tipo_comprobante`, `unidad_medida`, `ambiente`, `regimen_rimpe`.
 
 ### 9.2 Cambiar una tarifa (una sola vez, sin tocar ítems ni código)
 Por ejemplo, cerrar la vigencia del IVA 14% (código `3`):
@@ -1154,30 +1154,38 @@ POST http://localhost:8097/identidad/api/v1/usuarios/restablecer-password   {"to
 
 ## 16. Menú administrable (identidad-service)
 
-Requiere un super administrador (correo en `SUPER_ADMIN_EMAILS`). `$TOKEN` es el de su sesión (`POST /usuarios/login`).
+Requiere un super administrador (`./scripts/super-admin.sh otorgar <correo>`). `$TOKEN` es el de su sesión (`POST /usuarios/login`).
 
 ```bash
 I=http://localhost:8097/identidad/api/v1
-# 1) Listar los módulos (paginado) y las pantallas de uno
+# 1) Listar los módulos (paginado) y las opciones del menú (todas, las de una carpeta o las de un módulo)
 curl -s "$I/accesos/modulos?limit=5&sort=orden,asc" -H "Authorization: Bearer $TOKEN"
-curl -s "$I/accesos/modulos/administracion-accesos/opciones" -H "Authorization: Bearer $TOKEN"
+curl -s "$I/accesos/opciones-menu?padre=reportes&sort=orden,asc" -H "Authorization: Bearer $TOKEN"
+curl -s "$I/accesos/opciones-menu?modulo=administracion-accesos" -H "Authorization: Bearer $TOKEN"
 
-# 2) Crear un módulo (crea sus permisos prueba-menu:access|read|write) y una pantalla con icono
+# 2) Crear un módulo (crea sus permisos prueba-menu:access|read|write), una carpeta y una pantalla dentro de ella
 curl -s -X POST "$I/accesos/modulos" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"codigo":"prueba-menu","etiqueta":"Prueba de menú","orden":900,"icono":"catalogo"}'
-curl -s -X POST "$I/accesos/modulos/prueba-menu/opciones" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
-  -d '{"ruta":"listado/detalle","etiqueta":"Listado","orden":1,"permiso":"prueba-menu:read","icono":"buscar"}'
+curl -s -X POST "$I/accesos/opciones-menu" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"codigo":"prueba","etiqueta":"Prueba","orden":900,"icono":"catalogo"}'
+curl -s -X POST "$I/accesos/opciones-menu" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"codigo":"prueba-menu.listado","padre":"prueba","etiqueta":"Listado","orden":1,"icono":"buscar","modulo":"prueba-menu","ruta":"listado/detalle","permiso":"prueba-menu:read"}'
 
-# 3) Cambiar icono o texto
+# 3) Cambiar texto o icono, o mover la pantalla a otra carpeta (cambiando "padre")
 curl -s -X PUT "$I/accesos/modulos/prueba-menu" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"etiqueta":"Prueba de menú","orden":905,"icono":"reportes"}'
 
-# 4) Borrar: primero las pantallas (409 si el módulo todavía tiene), luego el módulo
-curl -s -X DELETE "$I/accesos/modulos/prueba-menu/opciones/listado/detalle" -H "Authorization: Bearer $TOKEN"
+# 4) El menú de quien llama, ya anidado en "opciones"
+curl -s "$I/usuarios/me/menu" -H "Authorization: Bearer $TOKEN"
+
+# 5) Borrar: primero la pantalla y la carpeta (409 si una carpeta no está vacía o el módulo tiene pantallas), luego el módulo
+curl -s -X DELETE "$I/accesos/opciones-menu/prueba-menu.listado" -H "Authorization: Bearer $TOKEN"
+curl -s -X DELETE "$I/accesos/opciones-menu/prueba" -H "Authorization: Bearer $TOKEN"
 curl -s -X DELETE "$I/accesos/modulos/prueba-menu" -H "Authorization: Bearer $TOKEN"
 ```
 
-Esperado: `201` al crear, `200` al cambiar, `204` al borrar; `409 IDE-409-005/006/007` si el módulo o la pantalla ya existen o el módulo tiene pantallas; `400 IDE-400-004` si el permiso es de otro módulo; `404 IDE-404-012/013` si no existen; `403 IDE-403-005` si quien llama no es super administrador; `400 GEN-400-005` con un JSON mal formado. El shell muestra el cambio al volver a cargar (menú del icono y del texto).
+Esperado: `201` al crear, `200` al cambiar, `204` al borrar; `409 IDE-409-005/006/007/008` si el módulo o la opción ya existen, el módulo tiene pantallas o la carpeta no está vacía; `400 IDE-400-004` si el permiso es de otro módulo; `400 IDE-400-005/006` si el padre no es una carpeta, la opción quedaría dentro de sí misma o mezcla la forma de pantalla y de carpeta; `404 IDE-404-012/013` si no existen; `403 IDE-403-005` si quien llama no es super administrador; `400 GEN-400-005` con un JSON mal formado. El shell muestra el cambio al volver a cargar (menú del icono y del texto).
+
 
 Token por empresa (el que usa el shell para operar la empresa activa):
 

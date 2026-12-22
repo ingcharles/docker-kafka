@@ -2,7 +2,9 @@ package com.facturacion.inventario.infrastructure.persistence.repository;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -60,6 +62,15 @@ public class ItemRepositoryImpl implements ItemRepository {
     public Uni<Item> findById(UUID id) {
         return repository.<ItemEntity>findById(id)
             .map(entity -> entity == null ? null : mapper.toDomain(entity));
+    }
+
+    @Override
+    public Uni<Map<UUID, Item>> findAllById(Collection<UUID> ids) {
+        if (ids.isEmpty()) {
+            return Uni.createFrom().item(Map.of());
+        }
+        return repository.<ItemEntity>find("id in ?1", ids).list().map(entidades -> entidades.stream()
+            .map(mapper::toDomain).collect(Collectors.toMap(Item::getId, item -> item, (primero, segundo) -> primero)));
     }
 
     @Override

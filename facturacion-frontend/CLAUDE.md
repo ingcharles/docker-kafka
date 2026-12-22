@@ -1,6 +1,6 @@
 # Frontend de facturación electrónica (Angular 22, shell + micros)
 
-`shell-facturacion` (sesión, menú, tema) y cuatro micros por área (`micro-administracion`, `micro-inventario`, `micro-ventas`, `micro-super-administracion`; Web Components) que agrupan los módulos del menú. `comun/` (TypeScript sin
+`shell-facturacion` (sesión, menú, tema) y cinco micros por área (`micro-administracion`, `micro-inventario`, `micro-ventas`, `micro-super-administracion`, `micro-operaciones`; Web Components) que agrupan los módulos del menú. `comun/` (TypeScript sin
 framework) y `ui/` (componentes comunes de Angular) los comparten. Generado y ampliado con el skill
 `.claude/skills/microfrontend-scaffold-mejorado`; las pantallas y el estado están en
 `facturacion-electronica-ec/documentacion/FRONTEND.md`. El código va en español, con verbo en infinitivo.

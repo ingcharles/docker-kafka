@@ -12,6 +12,8 @@ public enum IdentidadError implements ErrorCatalogo {
     ROL_INVALIDO("IDE-400-002", 400, "membresia.rol_invalido"),
     RECUPERACION_TOKEN_INVALIDO("IDE-400-003", 400, "recuperacion.token_invalido"),
     PERMISO_DE_OTRO_MODULO("IDE-400-004", 400, "accesos.permiso_de_otro_modulo"),
+    OPCION_PADRE_INVALIDO("IDE-400-005", 400, "accesos.opcion_padre_invalido"),
+    OPCION_INVALIDA("IDE-400-006", 400, "accesos.opcion_invalida"),
     CREDENCIALES_INVALIDAS("IDE-401-001", 401, "credenciales.invalidas"),
     PASSWORD_ACTUAL_INCORRECTA("IDE-401-002", 401, "credenciales.password_actual_incorrecta"),
     AUTENTICACION_SATURADA("IDE-429-001", 429, "autenticacion.saturada"),
@@ -39,7 +41,8 @@ public enum IdentidadError implements ErrorCatalogo {
     ULTIMO_ADMIN("IDE-409-004", 409, "membresia.ultimo_admin"),
     MODULO_YA_EXISTE("IDE-409-005", 409, "accesos.modulo_ya_existe"),
     OPCION_YA_EXISTE("IDE-409-006", 409, "accesos.opcion_ya_existe"),
-    MODULO_CON_OPCIONES("IDE-409-007", 409, "accesos.modulo_con_opciones");
+    MODULO_CON_OPCIONES("IDE-409-007", 409, "accesos.modulo_con_opciones"),
+    OPCION_CON_HIJOS("IDE-409-008", 409, "accesos.opcion_con_hijos");
 
     private final String codigo;
     private final int estadoHttp;

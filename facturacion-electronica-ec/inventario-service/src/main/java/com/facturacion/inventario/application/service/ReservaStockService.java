@@ -4,8 +4,13 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -17,6 +22,7 @@ import com.facturacion.commons.id.UuidV7;
 import com.facturacion.inventario.application.event.ItemCantidadPayload;
 import com.facturacion.inventario.domain.model.entity.ReservaStock;
 import com.facturacion.inventario.domain.model.enums.EstadoReserva;
+import com.facturacion.inventario.domain.model.entity.Item;
 import com.facturacion.inventario.domain.model.enums.TipoItem;
 import com.facturacion.inventario.domain.repository.ExistenciaBodegaRepository;
 import com.facturacion.inventario.domain.repository.ItemRepository;
@@ -77,12 +83,13 @@ public class ReservaStockService {
 
     /** Cada ítem con dos datos: si es de la empresa del comprobante (existe y su RUC coincide) y si es un servicio. */
     private Uni<List<Revisado>> revisarItems(String empresaRuc, List<ItemCantidadPayload> items) {
-        return Multi.createFrom().iterable(items)
-            .onItem().transformToUniAndConcatenate(item -> itemRepository.findById(item.itemId())
-                .map(encontrado -> new Revisado(item,
-                    encontrado != null && empresaRuc != null && empresaRuc.equals(encontrado.getRuc()),
-                    encontrado != null && !TipoItem.PRODUCTO.equals(encontrado.getTipo()))))
-            .collect().asList();
+        // Una sola consulta para todos los ítems del comprobante (no una por línea).
+        return itemRepository.findAllById(items.stream().map(ItemCantidadPayload::itemId).collect(Collectors.toSet()))
+            .map(encontrados -> items.stream().map(item -> {
+                Item encontrado = encontrados.get(item.itemId());
+                return new Revisado(item, encontrado != null && empresaRuc != null && empresaRuc.equals(encontrado.getRuc()),
+                    encontrado != null && !TipoItem.PRODUCTO.equals(encontrado.getTipo()));
+            }).toList());
     }
 
     /**
@@ -90,11 +97,18 @@ public class ReservaStockService {
      * de otra empresa o está inactiva deja esa línea sin bodega ({@code null}) y cuenta como stock insuficiente.
      */
     private Uni<List<Linea>> resolverBodegas(String empresaRuc, List<ItemCantidadPayload> productos) {
-        return Multi.createFrom().iterable(productos)
-            .onItem().transformToUniAndConcatenate(item -> bodegaService.resolver(empresaRuc, item.bodegaId())
-                .map(bodega -> new Linea(item.itemId(), bodega.getId(), item.cantidad()))
-                .onFailure().recoverWithItem(new Linea(item.itemId(), null, item.cantidad())))
-            .collect().asList();
+        // Cada bodega distinta se resuelve una sola vez (no una por producto).
+        // Optional: Multi no admite nulos y "sin bodega indicada" (null) es la bodega principal.
+        Map<Optional<UUID>, UUID> resueltas = new HashMap<>();
+        return Multi.createFrom().iterable(new LinkedHashSet<>(productos.stream()
+                .map(item -> Optional.ofNullable(item.bodegaId())).toList()))
+            .onItem().transformToUniAndConcatenate(pedida -> bodegaService.resolver(empresaRuc, pedida.orElse(null))
+                .map(bodega -> Optional.of(bodega.getId()))
+                .onFailure().recoverWithItem(Optional.<UUID>empty())
+                .invoke(real -> resueltas.put(pedida, real.orElse(null))))
+            .collect().asList()
+            .map(ignorado -> productos.stream()
+                .map(item -> new Linea(item.itemId(), resueltas.get(Optional.ofNullable(item.bodegaId())), item.cantidad())).toList());
     }
 
     private Uni<ResultadoReserva> reservarProductos(UUID comprobanteId, List<Linea> lineas) {

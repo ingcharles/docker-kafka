@@ -99,6 +99,8 @@ public class SagaResource {
                 paginaRequest.ordenar(CAMPOS_ORDENABLES, ORDEN_POR_DEFECTO));
     }
 
+    // Escribir en las sagas (reintentar, reenviar correos) es del módulo operaciones; consultarlas sigue siendo de consulta-comprobantes.
+    @PermisoDeModulo("operaciones")
     @POST
     @Path("/{comprobanteId}/retry")
     @Operation(summary = "Reenviar el último comando de una saga atascada",
@@ -115,6 +117,7 @@ public class SagaResource {
             .map(resultadoVacio -> Respuestas.aceptado());
     }
 
+    @PermisoDeModulo("operaciones")
     @POST
     @Path("/reenviar-notificaciones")
     @Operation(summary = "Reenviar en masa los correos fallidos",

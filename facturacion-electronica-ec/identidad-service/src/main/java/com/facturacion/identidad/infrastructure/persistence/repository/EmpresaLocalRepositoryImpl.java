@@ -1,5 +1,9 @@
 package com.facturacion.identidad.infrastructure.persistence.repository;
 
+import java.util.Collection;
+import java.util.Map;
+import java.util.stream.Collectors;
+
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
@@ -41,5 +45,14 @@ public class EmpresaLocalRepositoryImpl implements EmpresaLocalRepository {
     public Uni<EmpresaLocal> findByRuc(String ruc) {
         return repository.find("ruc", ruc).firstResult()
             .map(entity -> entity == null ? null : mapper.toDomain(entity));
+    }
+
+    @Override
+    public Uni<Map<String, EmpresaLocal>> findByRucs(Collection<String> rucs) {
+        if (rucs.isEmpty()) {
+            return Uni.createFrom().item(Map.of());
+        }
+        return repository.<EmpresaLocalEntity>find("ruc in ?1", rucs).list().map(entidades -> entidades.stream()
+            .collect(Collectors.toMap(entidad -> entidad.ruc, mapper::toDomain, (primera, segunda) -> primera)));
     }
 }

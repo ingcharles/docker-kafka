@@ -17,7 +17,7 @@
   @if (mostrandoAlta()) {
     <form class="formulario formulario-rejilla" id="frm-usuarios-alta" aria-label="Agregar un usuario" [formGroup]="nuevo" uiValidar (uiEnviar)="agregar()">
       <ui-campo-texto identificador="usuarios-alta-correo" columnas="8" etiqueta="Correo (el usuario ya debe tener cuenta)" tipo="email" formControlName="email" />
-      <ui-selector identificador="usuarios-alta-rol" columnas="4" etiqueta="Rol" [opciones]="opcionesRol" formControlName="rol" />
+      <ui-selector identificador="usuarios-alta-rol" columnas="4" etiqueta="Rol" [opciones]="opcionesRol()" formControlName="rol" />
       <p class="nota ancho-completo">El alcance limita en qué establecimiento y punto de emisión puede emitir; sin elegir, puede en todos.</p>
       <ui-selector identificador="usuarios-alta-establecimiento" columnas="6" etiqueta="Establecimiento" [marcador]="textoSinRestriccion" [opciones]="opcionesEstablecimiento()" formControlName="establecimiento" />
       <ui-selector identificador="usuarios-alta-punto" columnas="6" etiqueta="Punto de emisión" [marcador]="textoTodosLosPuntos" [opciones]="opcionesPunto()" formControlName="puntoEmision" />
@@ -30,7 +30,7 @@
   @if (cambiando(); as miembro) {
     <form class="formulario formulario-rejilla columnas-3" id="frm-usuarios-cambio-acceso" aria-label="Cambiar el rol y el alcance" [formGroup]="cambioAcceso" uiValidar (uiEnviar)="confirmarCambioAcceso()">
       <p>Rol y alcance de <strong>{{ miembro.email }}</strong>. El alcance limita en qué establecimiento y punto de emisión puede emitir; sin elegir, puede en todos. Sus api-keys vigentes se revocarán.</p>
-      <ui-selector identificador="usuarios-cambio-rol-selector" etiqueta="Rol" [opciones]="opcionesRol" formControlName="rol" />
+      <ui-selector identificador="usuarios-cambio-rol-selector" etiqueta="Rol" [opciones]="opcionesRol()" formControlName="rol" />
       <ui-selector identificador="usuarios-cambio-establecimiento" etiqueta="Establecimiento" [marcador]="textoSinRestriccion" [opciones]="opcionesEstablecimiento()" formControlName="establecimiento" />
       <ui-selector identificador="usuarios-cambio-punto" etiqueta="Punto de emisión" [marcador]="textoTodosLosPuntos" [opciones]="opcionesPunto()" formControlName="puntoEmision" />
       <div class="acciones">
@@ -58,7 +58,7 @@
   @if (fachada.seleccionada(); as usuario) {
     <section id="sec-usuarios-excepciones" aria-label="Excepciones de permisos">
       <h2>Permisos de {{ usuario.email }}</h2>
-      <p class="nota">Lo que da su rol ({{ usuario.rol }}) más o menos lo que se indique aquí.</p>
+      <p class="nota">Lo que da su rol ({{ fachada.nombreDeRol(usuario.rol) }}) más o menos lo que se indique aquí.</p>
 
       @if (fachada.puedeEscribir()) {
         <form class="formulario formulario-rejilla" id="frm-usuarios-excepcion-formulario" aria-label="Nueva excepción" [formGroup]="excepcion" uiValidar (uiEnviar)="guardarExcepcion()">

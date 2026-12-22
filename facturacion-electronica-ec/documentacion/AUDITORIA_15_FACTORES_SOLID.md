@@ -52,7 +52,6 @@ garantizado, presupuesto de conexiones que no cierra en producción y revocacion
 
 | Fuga | Dónde |
 |---|---|
-| SQL y cliente de Postgres en la aplicación (`PgPool`, `Row`, `PgException`) | `comprobantes` · `application/service/CatalogoAdminService` |
 | Tipos REST en DTO (`@RestForm`, `FileUpload`, `MediaType`) | `firma` · `SubirCertificadoRequest`, `SubirLogoRequest`; `inventario` · `SubirImagenRequest` |
 | `Vertx` / `Context` en un caso de uso | `notificacion` · `NotificacionService` |
 | `Panache`, `@WithTransaction`, `@WithSession` de `io.quarkus` | Casi todos los `application/service` (39 imports). Falta un puerto de transacción |
