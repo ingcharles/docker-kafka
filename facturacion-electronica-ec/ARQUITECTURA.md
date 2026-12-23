@@ -264,7 +264,7 @@ El reintento vuelve a publicar el **payload exacto** del último comando (mismo 
 - **La saga no reintenta la notificación sola, salvo que se encienda el job** (apagado por defecto): tras `NOTIFICACION_FALLIDA` el correo se reenvía a mano con `POST /comprobantes/{id}/reenviar-correo` o `POST /sagas/reenviar-notificaciones` (ver 13.5), o automáticamente con `ReenvioNotificacionesJob` (ver 4.2).
 
 
-`SriRecibido` queda registrado en la bitácora de pasos (`saga_step`) pero **no** cambia `InstanciaSaga.state` — es un checkpoint informativo entre Recepción y Autorización, no un estado de negocio nuevo. La validación de transición es atómica: `UPDATE saga_instance SET state = ? WHERE id = ? AND state IN (...)` atómico — una redelivery duplicada de Kafka simplemente no afecta ninguna fila.
+El estado de cada paso de la bitácora (`saga_step.status`) es `RECIBIDO`, `ENVIADO` o `NOTA` (`EstadoPasoSaga`) y su `step_name` se guarda en `UPPER_SNAKE` (`NombrePasoSaga.normalizar`: `COMPROBANTE_CREADO`, `FIRMAR_COMPROBANTE`); los tipos de evento de Kafka no cambian. `SriRecibido` queda registrado en la bitácora de pasos (`saga_step`) pero **no** cambia `InstanciaSaga.state` — es un checkpoint informativo entre Recepción y Autorización, no un estado de negocio nuevo. La validación de transición es atómica: `UPDATE saga_instance SET state = ? WHERE id = ? AND state IN (...)` atómico — una redelivery duplicada de Kafka simplemente no afecta ninguna fila.
 
 ### 4.2 Reenvío automático de correos (`ReenvioNotificacionesJob`)
 
@@ -1010,6 +1010,10 @@ Cada empresa tiene **bodegas** (`bodega`: `codigo` único por empresa, `nombre`,
 - `GET /items/{id}/existencias` da el disponible y el reservado por bodega; `GET /items/{id}/kardex` acepta el filtro `bodegaId`.
 - Las reservas de la saga: `ItemCantidadPayload.bodegaId` es opcional y el orquestador no lo envía, así que hoy una venta sale siempre de la bodega principal; la reserva guarda su `bodega_id` y `CONFIRMAR`/`LIBERAR` actúan sobre esa bodega. Una línea no se reparte entre bodegas: si la bodega no tiene suficiente, es stock insuficiente aunque otra bodega tenga.
 - El reporte de valoración suma, por ítem, la existencia de cada bodega a su último costo promedio en esa bodega.
+
+**Kárdex de una venta.** El comando `CONFIRMAR` lleva el número del comprobante (sacado de la clave de acceso) y el movimiento queda con `referencia_documento = "001-001-000000128 · comprobante:<id>"` (solo `comprobante:<id>` si no hay número).
+
+**Existencias concurrentes.** Toda entrada o traspaso toma primero la fila del ítem (`UPDATE` del total) y recién después suma o crea la existencia de la bodega: dos primeras entradas simultáneas del mismo ítem y bodega se turnan y la segunda encuentra la fila creada.
 
 ### 13.2 Logo de la empresa en el RIDE
 

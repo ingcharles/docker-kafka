@@ -37,6 +37,11 @@ Cubre los dos repositorios: `docker-kafka` (código, este) y `facturacion-despli
 
 ## 4. Qué no existe
 
+- **Tabla con diálogo** en retención (documentos, impuestos, retenciones), guía de remisión (destinatarios, bienes) y las líneas manuales de factura: siguen con filas editables en línea.
+- **Dashboard de decisiones** (propuesta: módulo `dashboard` en `micro-ventas`, permiso `reportes-ventas`, rol ADMIN, con `/reportes/resumen`, `ventas-netas`, `ventas-por-cliente`, `ventas-por-item`, `ventas-por-forma-pago` y `observados`).
+- **Mensajes de validación en español:** `quarkus.default-locale=es` está en los 7 servicios; solo inventario e identidad se reconstruyeron con él.
+- **Sin recorrer en el navegador:** Ver RIDE (se corrigió el import del worker de PDF.js), impresión del RIDE y del ticket, alta de empresas, submenú de catálogos, columnas IVA y Total del detalle, el diálogo con el error propio.
+
 - **Frontend:** el nombre de los roles en el selector del shell y pruebas de punta a punta (`FRONTEND.md`, secciones 10 y 11).
 - **Listas que siguen escritas en el código** por no tener tabla (la regla del frontend pide que vengan de la base): tipo de establecimiento, estados del comprobante, tipo de movimiento del kárdex, tipo de ítem, efecto de un permiso, agrupación y lista de reportes y sentido de un ajuste. Cada una es un catálogo nuevo en el servicio dueño del dato (`identidad`, `comprobantes`, `inventario`) con su migración, su `GET` y el adaptador del micro. Los roles ya salen de la base con su `nombre` y la marca `asignable` (`identidad.rol`, V32; `GET /accesos/roles?asignable=true`) y los usan el combo y la tabla de usuarios, mis empresas y las api-keys; el selector de empresa del shell muestra razón social y RUC (no el rol). El ambiente y el régimen RIMPE ya salen de la base (`comprobantes.ambiente` y `comprobantes.regimen_rimpe`, V36; `GET /catalogos/ambiente`). Siguen: estados, tipos de movimiento y tipo de ítem, en ese orden.
 - **Contabilidad Fase 1 en adelante:** `contabilidad-service` (plan de cuentas, periodos, asientos y reversos, reglas, libros y estados, conciliación), `compras-service`, `impuestos-service`, `cartera-service`, `tesoreria-service`, `activos-fijos-service`, `nomina-service`. Contabilidad no entra a la saga: consume eventos con inbox. Antes de la Fase 1 hay preguntas abiertas para el dueño del producto (sección 7 del diseño) y una validación de las reglas de cuentas con un contador.
@@ -71,9 +76,9 @@ Detalle en `AUDITORIA_15_FACTORES_SOLID.md`.
 
 - **Correo de la guía:** el correo de cada destinatario se guarda en su fila y el conjunto (máx. 3, sin repetir) va a `comprador_correo`, que es lo único que lee la notificación. Un correo distinto a cada destinatario exige cambiar el evento `ComprobanteAutorizado` y `notificacion-service`.
 - **Super administración:** ver `FRONTEND.md`, sección 11. Quién es super administrador sale de la base (`identidad.usuario_super_admin`, V33); en desarrollo no hay ninguno: `./scripts/super-admin.sh otorgar <correo>` para ver el módulo.
-- **Registro de empresa:** sin verificación de propiedad del RUC (solo formato de 13 dígitos).
 - **Códigos de renta (`comprobantes.retencion`, migración V35):** los 127 códigos son los de la tabla de porcentajes del SRI que entregó el dueño del producto y no hay que contrastarlos. Donde el SRI publica varios porcentajes (lista por convenio, «varios porcentajes», rangos) la fila lleva un mínimo y un máximo (`porcentaje_maximo`, V34) y se admite cualquier valor entre ambos, más permisivo que el SRI; exigir solo los valores publicados pide una fila por cada uno.
-- **Descartados:** verificar la propiedad del RUC al registrar una empresa (basta el formato de 13 dígitos), webhooks de Harbor, tags inmutables, Argo Rollouts y réplicas o balanceador en Compose (la alta disponibilidad ya está en Kafka y Postgres). El proyecto `library` de Harbor viene por defecto y está vacío; se borra solo con confirmación.
+- **Alta de empresas:** solo la hace el super administrador (`POST /empresas` es `@SoloSuperAdmin`); no se verifica la propiedad del RUC porque nadie más puede registrarlo. Después da acceso al administrador del cliente.
+- **Descartados:** webhooks de Harbor, tags inmutables, Argo Rollouts y réplicas o balanceador en Compose (la alta disponibilidad ya está en Kafka y Postgres). El proyecto `library` de Harbor viene por defecto y está vacío; se borra solo con confirmación.
 
 ## 8. Levantar y probar en otra computadora
 
