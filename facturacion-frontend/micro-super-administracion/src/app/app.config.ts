@@ -1,10 +1,11 @@
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { type ApplicationConfig, ErrorHandler, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { REPOSITORIO_CATALOGOS_SRI, REPOSITORIO_MENU, REPOSITORIO_ROLES, SHELL } from './aplicacion/puertos';
+import { REPOSITORIO_CATALOGOS_SRI, REPOSITORIO_EMPRESAS, REPOSITORIO_MENU, REPOSITORIO_ROLES, SHELL } from './aplicacion/puertos';
 import { interceptorAutenticacion, interceptorErrores, interceptorTrazas } from './infraestructura/interceptores/interceptores';
 import { ManejadorErrores } from './infraestructura/manejador-errores/manejador-errores';
 import { ShellNavegador } from './infraestructura/puente-shell/puente-shell';
 import { RepositorioCatalogosSriHttp } from './infraestructura/repositorio-catalogos-sri-http/repositorio-catalogos-sri-http';
+import { RepositorioEmpresasHttp } from './infraestructura/repositorio-empresas-http/repositorio-empresas-http';
 import { RepositorioMenuHttp } from './infraestructura/repositorio-menu-http/repositorio-menu-http';
 import { RepositorioRolesHttp } from './infraestructura/repositorio-roles-http/repositorio-roles-http';
 
@@ -16,6 +17,7 @@ export const configuracionMicro: ApplicationConfig = {
     { provide: ErrorHandler, useClass: ManejadorErrores },
     { provide: LOCALE_ID, useValue: 'es-EC' },
     { provide: REPOSITORIO_CATALOGOS_SRI, useClass: RepositorioCatalogosSriHttp },
+    { provide: REPOSITORIO_EMPRESAS, useClass: RepositorioEmpresasHttp },
     { provide: REPOSITORIO_ROLES, useClass: RepositorioRolesHttp },
     { provide: REPOSITORIO_MENU, useClass: RepositorioMenuHttp },
     { provide: SHELL, useClass: ShellNavegador },

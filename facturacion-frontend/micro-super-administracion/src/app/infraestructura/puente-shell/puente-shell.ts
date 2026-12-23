@@ -59,4 +59,8 @@ export class ShellNavegador implements Shell {
   ponerMigas(migas: readonly { label: string; href?: string }[]): void {
     emitir('mfe:breadcrumb', { mfe: MICRO, items: migas });
   }
+
+  avisarEmpresaCreada(ruc: string): void {
+    emitir('mfe:company-created', { ruc });
+  }
 }

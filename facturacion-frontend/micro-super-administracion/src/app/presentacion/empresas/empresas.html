@@ -1,0 +1,40 @@
+@if (fachada.aviso(); as aviso) {
+  <p class="exito" role="status">{{ aviso }}</p>
+}
+@if (!mostrandoFormulario() && fachada.errorAccion(); as error) {
+  <p class="alerta" role="alert">{{ error }}</p>
+}
+
+<p class="nota">Solo el super administrador da de alta empresas: así nadie registra el RUC de un contribuyente que no es suyo. Quien la crea queda como su administrador; después da acceso al administrador del cliente, que completa los datos y sube su certificado.</p>
+
+@if (fachada.puedeEscribir()) {
+  <div class="acciones">
+    <ui-boton identificador="empresas-agregar" etiqueta="Agregar una empresa" (pulsado)="alternarFormulario()">Agregar empresa</ui-boton>
+  </div>
+}
+
+<ui-dialogo-formulario identificador="empresas-datos" titulo="Datos de la empresa" [abierto]="mostrandoFormulario()" (cerrado)="alternarFormulario()">
+    <form class="formulario formulario-rejilla" id="frm-empresas-datos" aria-label="Datos de la empresa" [formGroup]="formulario" uiValidar (uiEnviar)="crear()">
+      <ui-campo-texto identificador="empresas-ruc" columnas="4" etiqueta="RUC" modoEntrada="numeric" [maximoCaracteres]="13" formControlName="ruc" />
+      <ui-campo-texto identificador="empresas-razon-social" columnas="8" etiqueta="Razón social" formControlName="razonSocial" />
+      <ui-campo-texto identificador="empresas-nombre-comercial" columnas="6" etiqueta="Nombre comercial (opcional)" formControlName="nombreComercial" />
+      <ui-campo-texto identificador="empresas-direccion" columnas="6" etiqueta="Dirección de la matriz" formControlName="direccionMatriz" />
+      <ui-selector identificador="empresas-ambiente" columnas="6" etiqueta="Ambiente del SRI" [opciones]="opcionesAmbiente()" formControlName="ambiente" />
+      <ui-selector identificador="empresas-contabilidad" columnas="6" etiqueta="Obligado a llevar contabilidad" [opciones]="opcionesSiNo" formControlName="obligadoContabilidad" />
+      @if (fachada.errorAccion(); as errorDialogo) {
+        <p class="alerta ancho-completo" role="alert">{{ errorDialogo }}</p>
+      }
+      <div class="acciones">
+        <ui-boton identificador="empresas-crear" etiqueta="Crear la empresa" tipo="submit" [deshabilitado]="fachada.ocupado()">Crear empresa</ui-boton>
+      </div>
+    </form>
+</ui-dialogo-formulario>
+
+<ui-tabla-paginada
+  identificador="empresas-creadas"
+  titulo="Creadas en esta visita"
+  nombreArchivo="empresas-creadas"
+  textoVacio="Todavía no creaste ninguna empresa en esta visita."
+  [fachada]="fachada.listado"
+  [columnas]="columnas"
+/>

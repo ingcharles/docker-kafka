@@ -1,4 +1,5 @@
 {
   "apiUrl": "http://localhost:8097/identidad/api/v1",
-  "apiCatalogosUrl": "http://localhost:8093/comprobantes/api/v1/catalogos"
+  "apiCatalogosUrl": "http://localhost:8093/comprobantes/api/v1/catalogos",
+  "apiEmpresasUrl": "http://localhost:8091/empresas/api/v1"
 }

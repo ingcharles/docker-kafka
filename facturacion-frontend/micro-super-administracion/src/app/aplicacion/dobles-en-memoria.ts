@@ -14,6 +14,8 @@ import type { OpcionMenu } from '../dominio/plataforma/interfaces/opcion-menu';
 import type { Permiso } from '../dominio/plataforma/interfaces/permiso';
 import type { PermisoDeRol } from '../dominio/plataforma/interfaces/permiso-de-rol';
 import type { Rol } from '../dominio/plataforma/interfaces/rol';
+import type { NuevaEmpresa } from '../dominio/empresas/interfaces/nueva-empresa';
+import type { RepositorioEmpresas } from './interfaces/repositorio-empresas';
 import type { RepositorioCatalogosSri } from './interfaces/repositorio-catalogos-sri';
 import type { RepositorioMenu } from './interfaces/repositorio-menu';
 import type { RepositorioRoles } from './interfaces/repositorio-roles';
@@ -83,6 +85,20 @@ export class ShellEnMemoria implements Shell {
   }
   ponerMigas(migas: readonly { label: string; href?: string }[]): void {
     this.migas = migas;
+  }
+  readonly empresasCreadas: string[] = [];
+  avisarEmpresaCreada(ruc: string): void {
+    this.empresasCreadas.push(ruc);
+  }
+}
+
+export class RepositorioEmpresasEnMemoria implements RepositorioEmpresas {
+  readonly creadas: NuevaEmpresa[] = [];
+  async crear(datos: NuevaEmpresa): Promise<void> {
+    if (this.creadas.some((empresa) => empresa.ruc === datos.ruc)) {
+      throw crearErrorApi(ESTADO_CONFLICTO, { codigo: 'FIR-409', message: 'Ya existe una empresa con ese RUC' });
+    }
+    this.creadas.push(datos);
   }
 }
 

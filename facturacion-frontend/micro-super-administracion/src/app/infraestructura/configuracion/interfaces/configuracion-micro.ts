@@ -6,4 +6,6 @@ export interface ConfiguracionMicro {
   apiUrl: string;
   /** comprobantes-service: catálogos del SRI (`.../catalogos`). */
   apiCatalogosUrl: string;
+  /** firma-electronica-service: ahí se da de alta la empresa. */
+  apiEmpresasUrl: string;
 }

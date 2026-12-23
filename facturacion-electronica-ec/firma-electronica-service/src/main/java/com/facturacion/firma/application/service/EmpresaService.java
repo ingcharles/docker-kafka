@@ -70,8 +70,8 @@ public class EmpresaService {
      * filas en vez de una.
      */
     /**
-     * @param usuarioCreadorId quien la crea (de {@code TokenPrincipal}, api-key o token de
-     *                         sesión — ver {@code EmpresaResource.crear}).
+     * @param usuarioCreadorId quien la crea (de {@code TokenPrincipal}: el token del
+     *                         super administrador — ver {@code EmpresaResource.crear}).
      *                         Viaja en el evento {@code EmpresaRegistrada} para que
      *                         identidad-service lo registre automáticamente como
      *                         {@code ADMIN} de esta empresa — sin esto, una empresa
