@@ -1,4 +1,4 @@
-import { computed, signal } from '@angular/core';
+import { computed, DestroyRef, inject, signal } from '@angular/core';
 import {
   convertirACsv,
   LIMITE_POR_DEFECTO,
@@ -10,6 +10,7 @@ import {
   type ConsultaPagina,
   type Pagina,
 } from '@facturacion-frontend/comun';
+import { EVENTO_EMPRESA_CAMBIADA } from '../nucleo/puente-navegador';
 import type { CargarPagina } from './tipos/cargar-pagina';
 import type { OpcionesListado } from './interfaces/opciones-listado';
 import type { AvanceExportacion } from './interfaces/avance-exportacion';
@@ -51,6 +52,7 @@ export class FachadaListadoPaginado<T, F = Record<string, never>> {
     }
     this.limite.set(opciones.limite ?? LIMITE_POR_DEFECTO);
     this.orden.set(opciones.orden);
+    this.recargarAlCambiarDeEmpresa();
   }
 
   async cargar(page: number = PRIMERA_PAGINA): Promise<void> {
@@ -138,6 +140,24 @@ export class FachadaListadoPaginado<T, F = Record<string, never>> {
 
   cancelarExportacion(): void {
     this.cancelacion?.abort();
+  }
+
+  /** Si cambia la empresa activa, lo que se ve es de la anterior: se vuelve a pedir desde la primera página. */
+  private recargarAlCambiarDeEmpresa(): void {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    const alCambiar = (): void => {
+      if (this.pagina() !== null) {
+        void this.cargar(PRIMERA_PAGINA);
+      }
+    };
+    window.addEventListener(EVENTO_EMPRESA_CAMBIADA, alCambiar);
+    try {
+      inject(DestroyRef).onDestroy(() => window.removeEventListener(EVENTO_EMPRESA_CAMBIADA, alCambiar));
+    } catch {
+      // Fuera de un contexto de inyección (pruebas): no hay quién lo destruya.
+    }
   }
 
   private armarConsulta(page: number): ConsultaPagina {

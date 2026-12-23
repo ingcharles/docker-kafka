@@ -1,4 +1,4 @@
-import { crearErrorApi, crearTraceparent, ESTADO_SIN_CONEXION } from '@facturacion-frontend/comun';
+import { crearErrorApi, crearTraceparent, ESTADO_SIN_CONEXION, ROL } from '@facturacion-frontend/comun';
 import { ErrorAutenticacion } from '../../aplicacion/puertos';
 import type { ClienteAutenticacion } from '../../aplicacion/interfaces/cliente-autenticacion';
 import type { ConfiguracionShell } from '../../aplicacion/interfaces/configuracion-shell';
@@ -9,7 +9,6 @@ import type { PerfilRemoto } from '../../dominio/sesion/interfaces/perfil-remoto
 const ESTADOS_CREDENCIALES_RECHAZADAS = [400, 401, 403];
 const ESTADOS_SESION_INVALIDA = [401, 403];
 const NOMBRE_POR_DEFECTO = 'Usuario';
-const ROL_USUARIO = 'USUARIO';
 const LIMITE_EMPRESAS = 200;
 
 // Adaptador HTTP del puerto ClienteAutenticacion. Si tu API usa otros nombres de campos, se ajustan aquí
@@ -51,7 +50,7 @@ export class ClienteAutenticacionHttp implements ClienteAutenticacion {
     const perfil = convertirAPerfil(datos, decodificarJwt(token) ?? {});
     const empresas = await this.obtenerEmpresas(token);
     const rolesEnEmpresas = empresas.map((empresa) => empresa.rol);
-    return { ...perfil, roles: [...new Set([ROL_USUARIO, ...perfil.roles, ...rolesEnEmpresas])], empresas };
+    return { ...perfil, roles: [...new Set([ROL.USUARIO, ...perfil.roles, ...rolesEnEmpresas])], empresas };
   }
 
   /** Las empresas del usuario y su rol en cada una (una página de hasta 200). */

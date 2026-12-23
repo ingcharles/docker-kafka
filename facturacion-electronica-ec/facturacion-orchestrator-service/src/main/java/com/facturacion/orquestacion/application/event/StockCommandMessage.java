@@ -14,5 +14,7 @@ public record StockCommandMessage(
     UUID comprobanteId,
     String empresaRuc,
     List<ItemCantidad> items,
+    /** Número visible del comprobante (001-001-000000128), para dejarlo en el kárdex; null si no se conoce. */
+    String numeroDocumento,
     Instant occurredAt) {
 }

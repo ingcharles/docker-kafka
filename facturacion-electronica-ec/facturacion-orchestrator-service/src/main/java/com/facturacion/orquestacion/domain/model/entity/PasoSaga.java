@@ -4,6 +4,8 @@ import java.time.Instant;
 import java.util.UUID;
 
 import com.facturacion.commons.id.UuidV7;
+import com.facturacion.orquestacion.domain.model.enums.EstadoPasoSaga;
+import com.facturacion.orquestacion.domain.service.NombrePasoSaga;
 
 /**
  * Una fila por cada evento recibido o comando enviado — la línea de tiempo
@@ -31,8 +33,8 @@ public class PasoSaga {
         PasoSaga step = new PasoSaga();
         step.id = UuidV7.generar();
         step.sagaId = sagaId;
-        step.stepName = stepName;
-        step.status = "RECEIVED";
+        step.stepName = NombrePasoSaga.normalizar(stepName);
+        step.status = EstadoPasoSaga.RECIBIDO.name();
         step.createdAt = Instant.now();
         return step;
     }
@@ -47,7 +49,7 @@ public class PasoSaga {
         step.id = UuidV7.generar();
         step.sagaId = sagaId;
         step.stepName = codigo;
-        step.status = "NOTA";
+        step.status = EstadoPasoSaga.NOTA.name();
         step.payload = detalle;
         step.createdAt = Instant.now();
         return step;
@@ -57,8 +59,8 @@ public class PasoSaga {
         PasoSaga step = new PasoSaga();
         step.id = UuidV7.generar();
         step.sagaId = sagaId;
-        step.stepName = stepName;
-        step.status = "SENT";
+        step.stepName = NombrePasoSaga.normalizar(stepName);
+        step.status = EstadoPasoSaga.ENVIADO.name();
         step.topic = topic;
         step.payload = payload;
         step.createdAt = Instant.now();

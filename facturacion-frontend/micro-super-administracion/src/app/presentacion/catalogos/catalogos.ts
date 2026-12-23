@@ -1,7 +1,7 @@
-import { Component, type OnInit, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, type OnInit, signal, untracked } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators, type ValidatorFn } from '@angular/forms';
 import {
-  Boton, CampoTexto, obligatorio, Selector, ServicioConfirmacion, TablaPaginada, ValidarEnvio,
+  DialogoFormulario, Boton, CampoTexto, obligatorio, Selector, ServicioConfirmacion, TablaPaginada, ValidarEnvio,
   type AccionTabla, type ColumnaTabla, type OpcionSelector,
 } from '@facturacion-frontend/ui';
 import { FachadaCatalogos } from '../../aplicacion/fachada-catalogos/fachada-catalogos';
@@ -23,23 +23,29 @@ function armarValidadores(columna: ColumnaCatalogo): ValidatorFn[] {
 
 const CONFIRMAR_BAJA = 'La fila deja de aceptarse al emitir en toda la plataforma. El histórico se conserva.';
 
-// Pantalla contenedora: elegir un catálogo del SRI, ver sus filas y registrar, cambiar o dar de baja una. Los campos del
+// Pantalla de un catálogo del SRI (una opción del menú por catálogo): ver sus filas y registrar, cambiar o dar de baja una. Los campos del
 // formulario salen de las columnas que describe la API; cambiarlos solo lo permite la API a un super administrador.
 @Component({
   selector: 'micro-super-administracion-catalogos',
-  imports: [Boton, CampoTexto, Selector, TablaPaginada, ReactiveFormsModule, ValidarEnvio],
+  imports: [DialogoFormulario, Boton, CampoTexto, Selector, TablaPaginada, ReactiveFormsModule, ValidarEnvio],
   templateUrl: './catalogos.html',
 })
 export class Catalogos implements OnInit {
   protected readonly fachada = inject(FachadaCatalogos);
   private readonly confirmacion = inject(ServicioConfirmacion);
 
-  protected readonly eleccion = new FormControl('', { nonNullable: true });
-  protected readonly opcionesCatalogo = computed<readonly OpcionSelector[]>(() =>
-    this.fachada.catalogos().map((nombre) => ({ valor: nombre, texto: describirNombre(nombre) })));
+  /** El catálogo que abre la opción del menú (su ruta es el nombre del catálogo). */
+  readonly catalogo = input.required<string>();
+  protected readonly nombreCatalogo = computed(() => describirNombre(this.catalogo()));
   protected readonly opcionesBooleano: readonly OpcionSelector[] = OPCIONES_BOOLEANO;
 
   protected readonly mostrandoFormulario = signal(false);
+  // Al abrir el diálogo no se arrastra el error o el aviso de lo último que se hizo en la pantalla.
+  private readonly limpiarAlAbrirMostrandoFormulario = effect(() => {
+    if (this.mostrandoFormulario()) {
+      untracked(() => this.fachada.limpiarMensajes());
+    }
+  });
   protected readonly editando = signal<FilaCatalogo | null>(null);
   protected readonly formulario = signal(new FormGroup<Record<string, FormControl<string>>>({}));
 
@@ -51,6 +57,11 @@ export class Catalogos implements OnInit {
   protected readonly acciones = signal<readonly AccionTabla<FilaCatalogo>[]>([]);
 
   constructor() {
+    // Cada opción del menú es un catálogo: al cambiar de opción se piden sus columnas y sus filas.
+    effect(() => {
+      const catalogo = this.catalogo();
+      untracked(() => void this.fachada.elegir(catalogo));
+    });
     // Si cambia el catálogo elegido, el formulario abierto ya no corresponde.
     effect(() => {
       this.fachada.columnas();
@@ -61,7 +72,6 @@ export class Catalogos implements OnInit {
   ngOnInit(): void {
     this.fachada.limpiarMensajes();
     this.fachada.mostrarMigas(null);
-    void this.fachada.cargarCatalogos();
     void this.fachada.cargarPermisos().then(() => {
       this.acciones.set(this.fachada.puedeEscribir()
         ? [
@@ -71,10 +81,6 @@ export class Catalogos implements OnInit {
           ]
         : []);
     });
-  }
-
-  protected elegir(): void {
-    void this.fachada.elegir(this.eleccion.value);
   }
 
   protected abrirNuevo(): void {

@@ -1,0 +1,45 @@
+<fieldset id="sec-pagos-comprobante" class="seccion-factura">
+  <legend>Formas de pago</legend>
+
+  <div class="acciones">
+    <ui-boton identificador="pagos-agregar" etiqueta="Agregar una forma de pago" variante="secundario" (pulsado)="abrirNuevo()">Agregar forma de pago</ui-boton>
+  </div>
+
+  <div class="contenedor">
+    <table id="tbl-pagos-datos" aria-label="Formas de pago del comprobante">
+      <thead>
+        <tr>
+          <th scope="col">Forma de pago</th>
+          <th scope="col">Valor</th>
+          <th scope="col">Plazo</th>
+          <th scope="col">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (pago of fachada.pagosEfectivos(); track pago.clave) {
+          <tr>
+            <td>{{ describirForma(pago) }}</td>
+            <td>{{ dinero(pago.total ?? 0) }}</td>
+            <td>{{ describirPlazo(pago) }}</td>
+            <td><ui-acciones-fila [identificador]="'pago-' + pago.clave" [fila]="pago" [acciones]="acciones()" /></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  @if (fachada.pagosEfectivos().length > 1) {
+    <p class="nota" aria-live="polite">Por asignar: {{ dinero(fachada.porAsignar()) }}</p>
+  }
+
+  <ui-dialogo-formulario identificador="pagos-datos" [titulo]="editando() === null ? 'Agregar una forma de pago' : 'Cambiar la forma de pago'" [abierto]="mostrando()" (cerrado)="cerrar()">
+    <form class="formulario formulario-rejilla" id="frm-pagos-datos" aria-label="Datos de la forma de pago" [formGroup]="formulario" uiValidar (uiEnviar)="guardar()">
+      <ui-selector identificador="pago-forma" columnas="6" etiqueta="Forma de pago" [opciones]="opcionesForma()" formControlName="formaPago" />
+      <ui-campo-texto identificador="pago-valor" columnas="6" etiqueta="Valor (USD)" tipo="number" modoEntrada="decimal" formControlName="total" />
+      <ui-campo-texto identificador="pago-plazo" columnas="6" etiqueta="Plazo (si es a crédito)" modoEntrada="decimal" formControlName="plazo" />
+      <ui-campo-texto identificador="pago-unidad" columnas="6" etiqueta="Unidad del plazo" marcador="dias, meses" formControlName="unidadTiempo" />
+      <div class="acciones">
+        <ui-boton identificador="pago-guardar" etiqueta="Guardar la forma de pago" tipo="submit">Guardar forma de pago</ui-boton>
+      </div>
+    </form>
+  </ui-dialogo-formulario>
+</fieldset>

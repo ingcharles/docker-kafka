@@ -34,6 +34,11 @@ describe('crearErrorApi', () => {
 });
 
 describe('obtenerMensajeDeError', () => {
+  it('deberia mostrar el campo y el motivo de cada detalle de la validacion', () => {
+    const error = new ErrorApi(400, 'GEN-400-001', 'Falló la validación', ['registrarEntrada.request.costoUnitario: must be greater than 0.0']);
+    expect(obtenerMensajeDeError(error)).toBe('Falló la validación: costoUnitario: must be greater than 0.0 (GEN-400-001)');
+  });
+
   it('deberia incluir el codigo para soporte', () => {
     expect(obtenerMensajeDeError(new ErrorApi(409, 'COM-409', 'Ya existe'))).toBe('Ya existe (COM-409)');
   });

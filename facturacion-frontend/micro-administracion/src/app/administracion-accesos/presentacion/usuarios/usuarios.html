@@ -1,7 +1,7 @@
 @if (fachada.aviso(); as aviso) {
   <p class="exito" role="status">{{ aviso }}</p>
 }
-@if (fachada.errorAccion(); as error) {
+@if (!mostrandoAlta() && fachada.errorAccion(); as error) {
   <p class="alerta" role="alert">{{ error }}</p>
 }
 
@@ -10,22 +10,25 @@
 @if (fachada.ruc()) {
   @if (fachada.puedeEscribir()) {
     <div class="acciones">
-      <ui-boton identificador="usuarios-agregar" [etiqueta]="mostrandoAlta() ? 'Cancelar el alta de un usuario' : 'Agregar un usuario'" (pulsado)="alternarAlta()">{{ mostrandoAlta() ? 'Cancelar' : 'Agregar usuario' }}</ui-boton>
+      <ui-boton identificador="usuarios-agregar" etiqueta="Agregar un usuario" (pulsado)="alternarAlta()">Agregar usuario</ui-boton>
     </div>
   }
 
-  @if (mostrandoAlta()) {
-    <form class="formulario formulario-rejilla" id="frm-usuarios-alta" aria-label="Agregar un usuario" [formGroup]="nuevo" uiValidar (uiEnviar)="agregar()">
-      <ui-campo-texto identificador="usuarios-alta-correo" columnas="8" etiqueta="Correo (el usuario ya debe tener cuenta)" tipo="email" formControlName="email" />
-      <ui-selector identificador="usuarios-alta-rol" columnas="4" etiqueta="Rol" [opciones]="opcionesRol()" formControlName="rol" />
-      <p class="nota ancho-completo">El alcance limita en qué establecimiento y punto de emisión puede emitir; sin elegir, puede en todos.</p>
-      <ui-selector identificador="usuarios-alta-establecimiento" columnas="6" etiqueta="Establecimiento" [marcador]="textoSinRestriccion" [opciones]="opcionesEstablecimiento()" formControlName="establecimiento" />
-      <ui-selector identificador="usuarios-alta-punto" columnas="6" etiqueta="Punto de emisión" [marcador]="textoTodosLosPuntos" [opciones]="opcionesPunto()" formControlName="puntoEmision" />
-      <div class="acciones">
-        <ui-boton identificador="usuarios-alta-guardar" etiqueta="Agregar el usuario" tipo="submit" [deshabilitado]="fachada.ocupado()">Agregar</ui-boton>
-      </div>
-    </form>
-  }
+  <ui-dialogo-formulario identificador="usuarios-alta" titulo="Agregar un usuario" [abierto]="mostrandoAlta()" (cerrado)="alternarAlta()">
+      <form class="formulario formulario-rejilla" id="frm-usuarios-alta" aria-label="Agregar un usuario" [formGroup]="nuevo" uiValidar (uiEnviar)="agregar()">
+        <ui-campo-texto identificador="usuarios-alta-correo" columnas="8" etiqueta="Correo (el usuario ya debe tener cuenta)" tipo="email" formControlName="email" />
+        <ui-selector identificador="usuarios-alta-rol" columnas="4" etiqueta="Rol" [opciones]="opcionesRol()" formControlName="rol" />
+        <p class="nota ancho-completo">El alcance limita en qué establecimiento y punto de emisión puede emitir; sin elegir, puede en todos.</p>
+        <ui-selector identificador="usuarios-alta-establecimiento" columnas="6" etiqueta="Establecimiento" [marcador]="textoSinRestriccion" [opciones]="opcionesEstablecimiento()" formControlName="establecimiento" />
+        <ui-selector identificador="usuarios-alta-punto" columnas="6" etiqueta="Punto de emisión" [marcador]="textoTodosLosPuntos" [opciones]="opcionesPunto()" formControlName="puntoEmision" />
+        @if (fachada.errorAccion(); as errorDialogo) {
+          <p class="alerta ancho-completo" role="alert">{{ errorDialogo }}</p>
+        }
+        <div class="acciones">
+          <ui-boton identificador="usuarios-alta-guardar" etiqueta="Agregar el usuario" tipo="submit" [deshabilitado]="fachada.ocupado()">Agregar</ui-boton>
+        </div>
+      </form>
+  </ui-dialogo-formulario>
 
   @if (cambiando(); as miembro) {
     <form class="formulario formulario-rejilla columnas-3" id="frm-usuarios-cambio-acceso" aria-label="Cambiar el rol y el alcance" [formGroup]="cambioAcceso" uiValidar (uiEnviar)="confirmarCambioAcceso()">

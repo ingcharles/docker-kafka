@@ -5,8 +5,8 @@ const SAGA: Saga = {
   comprobanteId: 'c-1', state: 'FIRMADO', empresaRuc: '1710034065001', claveAcceso: null, ambiente: 'PRUEBAS', failureReason: null,
   createdAt: '2026-12-22T10:00:00Z', updatedAt: '2026-12-22T10:05:00Z', reintentos: 0, reintentosNotificacion: 0,
   steps: [
-    { stepName: 'FirmarComprobante', status: 'SENT', createdAt: '2026-12-22T10:00:02Z' },
-    { stepName: 'ComprobanteCreado', status: 'RECEIVED', createdAt: '2026-12-22T10:00:00Z' },
+    { stepName: 'FIRMAR_COMPROBANTE', status: 'ENVIADO', createdAt: '2026-12-22T10:00:02Z' },
+    { stepName: 'COMPROBANTE_CREADO', status: 'RECIBIDO', createdAt: '2026-12-22T10:00:00Z' },
   ],
 };
 

@@ -1,7 +1,7 @@
 @if (fachada.aviso(); as aviso) {
   <p class="exito" role="status">{{ aviso }}</p>
 }
-@if (fachada.errorAccion(); as error) {
+@if (!mostrandoFormulario() && fachada.errorAccion(); as error) {
   <p class="alerta" role="alert">{{ error }}</p>
 }
 
@@ -16,35 +16,38 @@
   <div class="acciones">
     <ui-boton
       identificador="clientes-nuevo"
-      [etiqueta]="mostrandoFormulario() && !editando() ? 'Cancelar el cliente' : 'Agregar un cliente'"
+      etiqueta="Agregar un cliente"
       (pulsado)="alternarFormulario()"
-      >{{ mostrandoFormulario() && !editando() ? 'Cancelar' : 'Agregar cliente' }}</ui-boton
+      >Agregar cliente</ui-boton
     >
   </div>
 }
 
-@if (mostrandoFormulario()) {
-  <form
-    class="formulario formulario-rejilla"
-    id="frm-clientes-datos"
-    [attr.aria-label]="editando() ? 'Editar el cliente' : 'Datos del cliente nuevo'"
-    [formGroup]="formulario"
-    uiValidar (uiEnviar)="guardar()"
-  >
-    <ui-selector identificador="cliente-tipo" columnas="4" etiqueta="Tipo de identificación" [opciones]="opcionesTipo()" formControlName="tipoIdentificacion" />
-    <ui-campo-texto identificador="cliente-identificacion" columnas="8" etiqueta="Identificación" formControlName="identificacion" />
-    <ui-campo-texto identificador="cliente-razon-social" columnas="12" etiqueta="Razón social o nombre" formControlName="razonSocial" />
-    <ui-campo-texto identificador="cliente-correo" columnas="6" etiqueta="Correo (opcional)" tipo="email" formControlName="correo" />
-    <ui-campo-texto identificador="cliente-telefono" columnas="6" etiqueta="Teléfono (opcional)" tipo="tel" formControlName="telefono" />
-    <ui-campo-texto identificador="cliente-direccion" columnas="12" etiqueta="Dirección (opcional)" formControlName="direccion" />
-    <div class="acciones">
-      <ui-boton identificador="cliente-guardar" etiqueta="Guardar el cliente" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar cliente</ui-boton>
-      @if (editando()) {
-        <ui-boton identificador="cliente-cancelar" etiqueta="Cancelar la edición" variante="secundario" (pulsado)="cancelar()">Cancelar</ui-boton>
+<ui-dialogo-formulario identificador="clientes-datos" titulo="Datos del cliente" [abierto]="mostrandoFormulario()" (cerrado)="alternarFormulario()">
+    <form
+      class="formulario formulario-rejilla"
+      id="frm-clientes-datos"
+      [attr.aria-label]="editando() ? 'Editar el cliente' : 'Datos del cliente nuevo'"
+      [formGroup]="formulario"
+      uiValidar (uiEnviar)="guardar()"
+    >
+      <ui-selector identificador="cliente-tipo" columnas="4" etiqueta="Tipo de identificación" [opciones]="opcionesTipo()" formControlName="tipoIdentificacion" />
+      <ui-campo-texto identificador="cliente-identificacion" columnas="8" etiqueta="Identificación" formControlName="identificacion" />
+      <ui-campo-texto identificador="cliente-razon-social" columnas="12" etiqueta="Razón social o nombre" formControlName="razonSocial" />
+      <ui-campo-texto identificador="cliente-correo" columnas="6" etiqueta="Correo (opcional)" tipo="email" formControlName="correo" />
+      <ui-campo-texto identificador="cliente-telefono" columnas="6" etiqueta="Teléfono (opcional)" tipo="tel" formControlName="telefono" />
+      <ui-campo-texto identificador="cliente-direccion" columnas="12" etiqueta="Dirección (opcional)" formControlName="direccion" />
+      @if (fachada.errorAccion(); as errorDialogo) {
+        <p class="alerta ancho-completo" role="alert">{{ errorDialogo }}</p>
       }
-    </div>
-  </form>
-}
+      <div class="acciones">
+        <ui-boton identificador="cliente-guardar" etiqueta="Guardar el cliente" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar cliente</ui-boton>
+        @if (editando()) {
+          <ui-boton identificador="cliente-cancelar" etiqueta="Cancelar la edición" variante="secundario" (pulsado)="cancelar()">Cancelar</ui-boton>
+        }
+      </div>
+    </form>
+</ui-dialogo-formulario>
 
 <ui-tabla-paginada
   identificador="clientes-tabla"

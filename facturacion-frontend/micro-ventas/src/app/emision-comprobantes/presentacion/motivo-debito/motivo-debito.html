@@ -1,8 +1,0 @@
-<div class="fila-editable" role="group" [attr.aria-label]="'Motivo ' + numero()" [formGroup]="formulario">
-  <span class="numero-fila">{{ numero() }}</span>
-  <ui-campo-texto [identificador]="prefijo() + '-razon'" etiqueta="Razón del cobro" marcador="Intereses por mora, gastos de cobranza…" formControlName="razon" />
-  <ui-campo-texto [identificador]="prefijo() + '-valor'" etiqueta="Valor (USD, sin impuestos)" tipo="number" modoEntrada="decimal" formControlName="valor" />
-  <ui-boton [identificador]="prefijo() + '-quitar'" [etiqueta]="'Quitar el motivo ' + numero()" variante="secundario" (pulsado)="fachada.quitarMotivo(motivo().clave)">
-    <ui-icono nombre="eliminar" />
-  </ui-boton>
-</div>

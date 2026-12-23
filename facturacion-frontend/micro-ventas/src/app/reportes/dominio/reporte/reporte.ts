@@ -3,7 +3,8 @@ import type { FiltrosReporte } from './interfaces/filtros-reporte';
 // Qué es un reporte y qué filtros admite. Dominio puro: sin Angular ni acceso a la API. Cada reporte es una definición
 // (ver catalogo-reportes): una sola pantalla sirve a todos, que se distinguen por sus datos y no por un `if`.
 
-export const AGRUPACIONES = ['DIA', 'MES'] as const;
+export const AGRUPACION = { DIA: 'DIA', MES: 'MES' } as const;
+export const AGRUPACIONES = [AGRUPACION.DIA, AGRUPACION.MES] as const;
 /** Con qué tipo abre el reporte: el que la API toma por defecto cuando no se indica ninguno. */
 export const TIPO_COMPROBANTE_POR_DEFECTO = 'FACTURA';
 
@@ -26,7 +27,7 @@ export function armarFiltrosIniciales(hoy: string): FiltrosReporte {
   return {
     desde: `${hoy.slice(0, LARGO_FECHA_MES)}${DIA_PRIMERO}`,
     hasta: hoy,
-    agrupar: 'DIA',
+    agrupar: AGRUPACION.DIA,
     tipo: TIPO_COMPROBANTE_POR_DEFECTO,
     establecimiento: '',
     puntoEmision: '',

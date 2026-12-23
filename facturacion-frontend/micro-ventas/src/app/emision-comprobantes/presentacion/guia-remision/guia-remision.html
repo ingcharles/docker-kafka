@@ -26,13 +26,7 @@
   }
   <ui-boton identificador="guia-agregar-destinatario" etiqueta="Agregar un destinatario" variante="secundario" (pulsado)="fachada.agregarDestinatario()">Agregar destinatario</ui-boton>
 
-  <fieldset id="sec-guia-adicionales" class="seccion-factura">
-    <legend>Información adicional (opcional)</legend>
-    @for (campo of fachada.adicionales(); track campo.clave; let indice = $index) {
-      <micro-emision-comprobantes-adicional-factura [campo]="campo" [numero]="indice + 1" />
-    }
-    <ui-boton identificador="guia-agregar-adicional" etiqueta="Agregar información adicional" variante="secundario" (pulsado)="fachada.agregarAdicional()">Agregar dato</ui-boton>
-  </fieldset>
+  <micro-emision-comprobantes-adicionales-comprobante prefijo="guia" />
 
   <dl id="sec-guia-totales" class="totales-factura" aria-label="Resumen de la guía">
     <dt class="total">Destinatarios</dt><dd class="total">{{ fachada.destinatarios().length }}</dd>

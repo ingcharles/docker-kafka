@@ -1,8 +1,8 @@
-import { Component, type OnInit, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, type OnInit, signal, untracked } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TIPO_CEDULA, formatearFecha } from '@facturacion-frontend/comun';
 import {
-  Boton, CampoTexto, obligatorio, Selector, ServicioConfirmacion, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector,
+  DialogoFormulario, Boton, CampoTexto, obligatorio, Selector, ServicioConfirmacion, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector,
 } from '@facturacion-frontend/ui';
 import { FachadaClientes } from '../../aplicacion/fachada-clientes/fachada-clientes';
 import { convertirADatos } from '../../dominio/cliente/cliente';
@@ -20,7 +20,7 @@ const CONFIRMAR_DESACTIVAR = 'El cliente dejará de aparecer al emitir comproban
 // Pantalla "Clientes": compradores frecuentes de la empresa activa, para elegirlos al emitir.
 @Component({
   selector: 'micro-clientes-clientes',
-  imports: [Boton, CampoTexto, ReactiveFormsModule, Selector, TablaPaginada, ValidarEnvio],
+  imports: [DialogoFormulario, Boton, CampoTexto, ReactiveFormsModule, Selector, TablaPaginada, ValidarEnvio],
   templateUrl: './clientes.html',
 })
 export class Clientes implements OnInit {
@@ -43,6 +43,12 @@ export class Clientes implements OnInit {
 
   protected readonly editando = signal<Cliente | null>(null);
   protected readonly mostrandoFormulario = signal(false);
+  // Al abrir el diálogo no se arrastra el error o el aviso de lo último que se hizo en la pantalla.
+  private readonly limpiarAlAbrirMostrandoFormulario = effect(() => {
+    if (this.mostrandoFormulario()) {
+      untracked(() => this.fachada.limpiarMensajes());
+    }
+  });
   protected readonly formulario = new FormGroup({
     tipoIdentificacion: new FormControl<string>(TIPO_INICIAL, { nonNullable: true, validators: [obligatorio] }),
     identificacion: new FormControl('', { nonNullable: true, validators: [obligatorio] }),

@@ -7,6 +7,7 @@
     <p class="exito" role="status">{{ fachada.aviso() }}</p>
     <p>Nota de crédito <strong>{{ emitido.numero }}</strong> por <strong>{{ dinero(emitido.importeTotal) }}</strong> · estado {{ emitido.estado }}.</p>
     <div class="acciones">
+      <micro-emision-comprobantes-impresion-ticket [comprobanteId]="emitido.id" />
       <ui-boton identificador="nota-ver-consulta" etiqueta="Ver la nota de crédito en la consulta de comprobantes" (pulsado)="fachada.verEnConsulta()">Ver en la consulta</ui-boton>
       <ui-boton identificador="nota-nueva" etiqueta="Empezar otra nota de crédito" variante="secundario" (pulsado)="fachada.nuevoComprobante()">Otra nota de crédito</ui-boton>
     </div>
@@ -21,13 +22,7 @@
   <micro-emision-comprobantes-comprador-factura />
   <micro-emision-comprobantes-lineas-factura />
 
-  <fieldset id="sec-nota-adicionales" class="seccion-factura">
-    <legend>Información adicional (opcional)</legend>
-    @for (campo of fachada.adicionales(); track campo.clave; let indice = $index) {
-      <micro-emision-comprobantes-adicional-factura [campo]="campo" [numero]="indice + 1" />
-    }
-    <ui-boton identificador="nota-agregar-adicional" etiqueta="Agregar información adicional" variante="secundario" (pulsado)="fachada.agregarAdicional()">Agregar dato</ui-boton>
-  </fieldset>
+  <micro-emision-comprobantes-adicionales-comprobante prefijo="nota" />
 
   <dl id="sec-nota-totales" class="totales-factura" aria-label="Totales de la nota de crédito">
     <dt>Subtotal sin impuestos</dt><dd>{{ dinero(fachada.totales().subtotalSinImpuestos) }}</dd>

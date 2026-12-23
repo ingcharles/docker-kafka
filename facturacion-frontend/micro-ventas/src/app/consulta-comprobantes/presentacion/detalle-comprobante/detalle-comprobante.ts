@@ -1,12 +1,12 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { formatearDinero, formatearFechaHora } from '@facturacion-frontend/comun';
+import { ANCHOS_TICKET_MM, formatearDinero, formatearFechaHora, tieneTicket } from '@facturacion-frontend/comun';
 import {
-  AreaTexto, Boton, CampoTexto, descargarArchivo, obligatorio, ServicioConfirmacion, TablaPaginada, ValidarEnvio, type ColumnaTabla,
+  AreaTexto, Boton, CampoTexto, descargarArchivo, imprimirPdf, imprimirTexto, obligatorio, ServicioConfirmacion, TablaPaginada, ValidarEnvio, VisorPdf, type ColumnaTabla,
 } from '@facturacion-frontend/ui';
 import { FachadaDetalle } from '../../aplicacion/fachada-detalle/fachada-detalle';
 import type { Archivo } from '../../aplicacion/interfaces/archivo';
-import { MOTIVO_ANULACION_MAXIMO, armarNumero, obtenerNombreEstado, puedeAnular, puedeReenviarCorreo, puedeReintentar, tieneRide } from '../../dominio/comprobante/comprobante';
+import { MOTIVO_ANULACION_MAXIMO, armarNumero, calcularIvaLinea, calcularTotalLinea, obtenerNombreEstado, puedeAnular, puedeReenviarCorreo, puedeReintentar, tieneRide } from '../../dominio/comprobante/comprobante';
 import type { DetalleComprobante as Comprobante } from '../../dominio/comprobante/interfaces/detalle-comprobante';
 import type { LineaComprobante } from '../../dominio/comprobante/interfaces/linea-comprobante';
 import { obtenerNombreOrigen, puedeReabrirConsulta } from '../../dominio/historial/historial';
@@ -17,7 +17,7 @@ const FILAS_MOTIVO = 3;
 // Pantalla "Detalle del comprobante": datos, líneas, línea de tiempo (proceso, SRI, correo) y acciones de recuperación.
 @Component({
   selector: 'micro-consulta-comprobantes-detalle-comprobante',
-  imports: [AreaTexto, Boton, CampoTexto, ReactiveFormsModule, TablaPaginada, ValidarEnvio],
+  imports: [AreaTexto, Boton, CampoTexto, ReactiveFormsModule, TablaPaginada, ValidarEnvio, VisorPdf],
   templateUrl: './detalle-comprobante.html',
 })
 export class DetalleComprobante {
@@ -56,6 +56,8 @@ export class DetalleComprobante {
     { titulo: 'Precio unitario', valor: (linea) => formatearDinero(linea.precioUnitario) },
     { titulo: 'Descuento', valor: (linea) => formatearDinero(linea.descuento) },
     { titulo: 'Subtotal', valor: (linea) => formatearDinero(linea.precioTotalSinImpuesto) },
+    { titulo: 'IVA', valor: (linea) => formatearDinero(calcularIvaLinea(linea)) },
+    { titulo: 'Total', valor: (linea) => formatearDinero(calcularTotalLinea(linea)) },
   ];
 
   constructor() {
@@ -65,6 +67,39 @@ export class DetalleComprobante {
       this.anulando.set(false);
       void this.cargar(id);
     });
+  }
+
+  protected readonly ride = signal<Archivo | null>(null);
+  protected readonly viendoRide = signal(false);
+
+  protected async verRide(): Promise<void> {
+    const archivo = await this.fachada.descargarRide();
+    if (archivo) {
+      this.ride.set(archivo);
+      this.viendoRide.set(true);
+    }
+  }
+
+  protected cerrarRide(): void {
+    this.viendoRide.set(false);
+    this.ride.set(null);
+  }
+
+  protected readonly anchosTicket = ANCHOS_TICKET_MM;
+  protected readonly conTicket = computed(() => tieneTicket(this.fachada.comprobante()?.tipoComprobante ?? ''));
+
+  protected async imprimirRide(): Promise<void> {
+    const archivo = await this.fachada.descargarRide();
+    if (archivo) {
+      imprimirPdf(archivo.contenido);
+    }
+  }
+
+  protected async imprimirTicket(anchoMm: number): Promise<void> {
+    const archivo = await this.fachada.descargarTicket(anchoMm);
+    if (archivo) {
+      imprimirTexto(await archivo.contenido.text(), anchoMm);
+    }
   }
 
   protected descargarRide(): void {

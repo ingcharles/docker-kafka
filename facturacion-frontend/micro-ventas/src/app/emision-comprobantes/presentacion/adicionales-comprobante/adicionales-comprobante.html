@@ -1,0 +1,43 @@
+<fieldset [id]="'sec-' + prefijo() + '-adicionales'" class="seccion-factura">
+  <legend>Información adicional (opcional)</legend>
+
+  <div class="acciones">
+    <ui-boton [identificador]="prefijo() + '-agregar-adicional'" etiqueta="Agregar información adicional" variante="secundario" [deshabilitado]="llegoAlMaximo()" (pulsado)="abrirNuevo()">Agregar dato</ui-boton>
+    @if (sugeridos().length > 0) {
+      <ui-boton [identificador]="prefijo() + '-sugeridos'" etiqueta="Agregar el correo y la dirección del comprador" variante="secundario" [deshabilitado]="llegoAlMaximo()" (pulsado)="agregarSugeridos()">Datos del comprador</ui-boton>
+    }
+  </div>
+
+  @if (fachada.adicionales().length > 0) {
+    <div class="contenedor">
+      <table [id]="'tbl-' + prefijo() + '-adicionales'" aria-label="Información adicional del comprobante">
+        <thead>
+          <tr>
+            <th scope="col">Nombre</th>
+            <th scope="col">Valor</th>
+            <th scope="col">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (campo of fachada.adicionales(); track campo.clave) {
+            <tr>
+              <td>{{ campo.nombre }}</td>
+              <td>{{ campo.valor }}</td>
+              <td><ui-acciones-fila [identificador]="prefijo() + '-adicional-' + campo.clave" [fila]="campo" [acciones]="acciones()" /></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <ui-dialogo-formulario [identificador]="prefijo() + '-adicional'" [titulo]="editando() === null ? 'Agregar un dato adicional' : 'Cambiar el dato adicional'" [abierto]="mostrando()" (cerrado)="cerrar()">
+    <form class="formulario formulario-rejilla" [id]="'frm-' + prefijo() + '-adicional'" aria-label="Datos de la información adicional" [formGroup]="formulario" uiValidar (uiEnviar)="guardar()">
+      <ui-campo-texto [identificador]="prefijo() + '-adicional-nombre'" columnas="6" etiqueta="Nombre" marcador="Vendedor, Orden de compra…" [maximoCaracteres]="maximoCaracteres" formControlName="nombre" />
+      <ui-campo-texto [identificador]="prefijo() + '-adicional-valor'" columnas="6" etiqueta="Valor" [maximoCaracteres]="maximoCaracteres" formControlName="valor" />
+      <div class="acciones">
+        <ui-boton [identificador]="prefijo() + '-adicional-guardar'" etiqueta="Guardar el dato adicional" tipo="submit">Guardar dato</ui-boton>
+      </div>
+    </form>
+  </ui-dialogo-formulario>
+</fieldset>

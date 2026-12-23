@@ -1,5 +1,6 @@
 import { Component, type OnInit, computed, effect, inject, input } from '@angular/core';
 import { formatearDinero } from '@facturacion-frontend/comun';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Boton, CampoTexto, Selector, TablaPaginada, type ColumnaTabla, type OpcionSelector } from '@facturacion-frontend/ui';
 import { FachadaReportes } from '../../aplicacion/fachada-reportes/fachada-reportes';

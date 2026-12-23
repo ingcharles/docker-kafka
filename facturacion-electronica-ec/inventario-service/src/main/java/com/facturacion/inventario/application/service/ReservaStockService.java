@@ -46,6 +46,9 @@ import com.facturacion.inventario.domain.repository.ReservaStockRepository;
 @ApplicationScoped
 public class ReservaStockService {
 
+    private static final String PREFIJO_REFERENCIA = "comprobante:";
+    private static final String SEPARADOR_REFERENCIA = " · ";
+
     private final ItemRepository itemRepository;
     private final ExistenciaBodegaRepository existenciaRepository;
     private final ReservaStockRepository reservaRepository;
@@ -145,18 +148,24 @@ public class ReservaStockService {
                 : Uni.createFrom().item(false));
     }
 
-    public Uni<Void> confirmarTodos(UUID comprobanteId) {
+    public Uni<Void> confirmarTodos(UUID comprobanteId, String numeroDocumento) {
         return reservaRepository.findByComprobanteIdAndEstado(comprobanteId, EstadoReserva.RESERVADO)
             .onItem().transformToMulti(reservas -> Multi.createFrom().iterable(reservas))
             .onItem().transformToUniAndConcatenate(reserva -> existenciaRepository
                 .confirmarReserva(reserva.getItemId(), reserva.getBodegaId(), reserva.getCantidad())
                 .chain(ignorado -> itemRepository.confirmarReserva(reserva.getItemId(), reserva.getCantidad()))
                 .chain(ignorado -> kardexService.registrarSalidaConfirmada(reserva.getItemId(), reserva.getBodegaId(),
-                    reserva.getCantidad(), "comprobante:" + comprobanteId))
+                    reserva.getCantidad(), armarReferencia(comprobanteId, numeroDocumento)))
                 .chain(ignorado -> reservaRepository.actualizarEstado(reserva.getId(), EstadoReserva.CONFIRMADO,
                     EstadoReserva.RESERVADO)))
             .collect().last()
             .replaceWithVoid();
+    }
+
+    /** Lo que queda en el kárdex: el número del comprobante (si se conoce) y su id, p. ej. {@code 001-001-000000128 · comprobante:<id>}. */
+    static String armarReferencia(UUID comprobanteId, String numeroDocumento) {
+        String id = PREFIJO_REFERENCIA + comprobanteId;
+        return numeroDocumento == null || numeroDocumento.isBlank() ? id : numeroDocumento + SEPARADOR_REFERENCIA + id;
     }
 
     public Uni<Void> liberarTodos(UUID comprobanteId) {

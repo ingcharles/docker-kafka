@@ -2,11 +2,14 @@ import type { EstadoComprobante } from './tipos/estado-comprobante';
 import type { ResumenComprobante } from './interfaces/resumen-comprobante';
 import type { EtapaXml } from './tipos/etapa-xml';
 import type { DatosAnulacion } from './interfaces/datos-anulacion';
+import type { LineaComprobante } from './interfaces/linea-comprobante';
 // Comprobante emitido tal como lo devuelve comprobantes-service, y qué se puede hacer con él según su estado.
 
-export const ESTADOS_COMPROBANTE = [
-  'BORRADOR', 'FIRMADO', 'FIRMA_FALLIDA', 'AUTORIZADO', 'NO_AUTORIZADO', 'NOTIFICADO', 'ANULADO', 'STOCK_INSUFICIENTE',
-] as const;
+export const ESTADO_COMPROBANTE = {
+  BORRADOR: 'BORRADOR', FIRMADO: 'FIRMADO', FIRMA_FALLIDA: 'FIRMA_FALLIDA', AUTORIZADO: 'AUTORIZADO', NO_AUTORIZADO: 'NO_AUTORIZADO',
+  NOTIFICADO: 'NOTIFICADO', ANULADO: 'ANULADO', STOCK_INSUFICIENTE: 'STOCK_INSUFICIENTE',
+} as const;
+export const ESTADOS_COMPROBANTE = Object.values(ESTADO_COMPROBANTE);
 const NOMBRES_ESTADO: Readonly<Record<EstadoComprobante, string>> = {
   BORRADOR: 'En proceso',
   FIRMADO: 'Firmado, enviando al SRI',
@@ -19,11 +22,29 @@ const NOMBRES_ESTADO: Readonly<Record<EstadoComprobante, string>> = {
 };
 
 /** Autorizado por el SRI (con o sin correo enviado): tiene XML autorizado y RIDE, y se puede anular o reenviar. */
-const ESTADOS_AUTORIZADOS: readonly EstadoComprobante[] = ['AUTORIZADO', 'NOTIFICADO'];
+const ESTADOS_AUTORIZADOS: readonly EstadoComprobante[] = [ESTADO_COMPROBANTE.AUTORIZADO, ESTADO_COMPROBANTE.NOTIFICADO];
 /** Con validez tributaria en algún momento: hay RIDE que descargar. */
-const ESTADOS_CON_RIDE: readonly EstadoComprobante[] = [...ESTADOS_AUTORIZADOS, 'ANULADO'];
+const ESTADOS_CON_RIDE: readonly EstadoComprobante[] = [...ESTADOS_AUTORIZADOS, ESTADO_COMPROBANTE.ANULADO];
 /** El proceso se detuvo antes del SRI: el orquestador puede volver a mandar el último paso. */
-const ESTADOS_REINTENTABLES: readonly EstadoComprobante[] = ['BORRADOR', 'FIRMADO', 'FIRMA_FALLIDA'];
+const ESTADOS_REINTENTABLES: readonly EstadoComprobante[] = [ESTADO_COMPROBANTE.BORRADOR, ESTADO_COMPROBANTE.FIRMADO, ESTADO_COMPROBANTE.FIRMA_FALLIDA];
+
+/** Código del impuesto IVA en el detalle (Tabla 16 del SRI); los demás (ICE, IRBPNR) no son IVA. */
+const CODIGO_IMPUESTO_IVA = '2';
+const CENTAVOS = 100;
+
+function redondear(valor: number): number {
+  return Math.round(valor * CENTAVOS) / CENTAVOS;
+}
+
+/** El IVA de una línea: la suma de sus impuestos con código de IVA. */
+export function calcularIvaLinea(linea: Pick<LineaComprobante, 'impuestos'>): number {
+  return redondear(linea.impuestos.filter((impuesto) => CODIGO_IMPUESTO_IVA === impuesto.codigo).reduce((suma, impuesto) => suma + impuesto.valor, 0));
+}
+
+/** Lo que cuesta la línea al comprador: subtotal más todos sus impuestos (IVA, ICE e IRBPNR). */
+export function calcularTotalLinea(linea: Pick<LineaComprobante, 'precioTotalSinImpuesto' | 'impuestos'>): number {
+  return redondear(linea.precioTotalSinImpuesto + linea.impuestos.reduce((suma, impuesto) => suma + impuesto.valor, 0));
+}
 
 export function obtenerNombreEstado(estado: EstadoComprobante): string {
   return NOMBRES_ESTADO[estado] ?? estado;

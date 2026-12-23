@@ -3,7 +3,7 @@ import { Boton, ServicioConfirmacion } from '@facturacion-frontend/ui';
 import { FachadaFactura } from '../../aplicacion/fachada-factura/fachada-factura';
 import { FachadaGuiaRemision } from '../../aplicacion/fachada-guia-remision/fachada-guia-remision';
 import { AMBIENTE_PRODUCCION, describirPuntoVenta } from '../../dominio/emisor/emisor';
-import { AdicionalFactura } from '../adicional-factura/adicional-factura';
+import { AdicionalesComprobante } from '../adicionales-comprobante/adicionales-comprobante';
 import { DatosTransporte } from '../datos-transporte/datos-transporte';
 import { DestinatarioDeGuia } from '../destinatario-guia/destinatario-guia';
 import { EmisorComprobante } from '../emisor-comprobante/emisor-comprobante';
@@ -15,7 +15,7 @@ const ETIQUETA_MIGA = 'Nueva guía de remisión';
 // adicionales) usen la suya.
 @Component({
   selector: 'micro-emision-comprobantes-guia-remision',
-  imports: [AdicionalFactura, Boton, DatosTransporte, DestinatarioDeGuia, EmisorComprobante],
+  imports: [AdicionalesComprobante, Boton, DatosTransporte, DestinatarioDeGuia, EmisorComprobante],
   providers: [FachadaGuiaRemision, { provide: FachadaFactura, useExisting: FachadaGuiaRemision }],
   templateUrl: './guia-remision.html',
 })

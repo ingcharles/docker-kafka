@@ -1,7 +1,7 @@
 @if (fachada.aviso(); as aviso) {
   <p class="exito" role="status">{{ aviso }}</p>
 }
-@if (fachada.errorAccion(); as error) {
+@if (!mostrandoFormulario() && fachada.errorAccion(); as error) {
   <p class="alerta" role="alert">{{ error }}</p>
 }
 @if (fachada.errorCarga(); as error) {
@@ -18,38 +18,41 @@
 
 @if (fachada.puedeEscribir()) {
   <div class="acciones">
-    <ui-boton identificador="items-nuevo" [etiqueta]="mostrandoFormulario() ? 'Cancelar el ítem' : 'Agregar un ítem'" (pulsado)="alternarFormulario()">{{ mostrandoFormulario() ? 'Cancelar' : 'Agregar ítem' }}</ui-boton>
+    <ui-boton identificador="items-nuevo" etiqueta="Agregar un ítem" (pulsado)="alternarFormulario()">Agregar ítem</ui-boton>
   </div>
 }
 
-@if (mostrandoFormulario()) {
-  <form class="formulario formulario-rejilla columnas-4" id="frm-items-datos" aria-label="Datos del ítem" [formGroup]="formulario" uiValidar (uiEnviar)="guardar()">
-    <ui-selector identificador="item-tipo" etiqueta="Tipo" [opciones]="opcionesTipo" formControlName="tipo" />
-    <ui-campo-texto identificador="item-codigo" etiqueta="Código principal" formControlName="codigoPrincipal" />
-    <ui-campo-texto identificador="item-codigo-auxiliar" etiqueta="Código auxiliar (opcional)" formControlName="codigoAuxiliar" />
-    <ui-selector identificador="item-unidad" etiqueta="Unidad de medida (opcional)" [opciones]="opcionesUnidad()" marcador="Sin unidad" formControlName="unidadMedida" />
-    <ui-campo-texto identificador="item-descripcion" columnas="12" etiqueta="Descripción" formControlName="descripcion" />
-    <ui-campo-texto identificador="item-precio" etiqueta="Precio unitario (USD, sin IVA)" tipo="number" modoEntrada="decimal" formControlName="precioUnitario" />
-    <ui-selector identificador="item-categoria" etiqueta="Categoría" [opciones]="opcionesCategoria()" formControlName="categoriaId" />
-    <ui-selector identificador="item-iva" etiqueta="Tarifa de IVA" [opciones]="opcionesIva()" formControlName="codigoPorcentajeIva" />
-    <ui-selector identificador="item-ice" etiqueta="ICE" [opciones]="opcionesIce()" formControlName="codigoIce" />
-    <ui-selector identificador="item-irbpnr" etiqueta="IRBPNR" [opciones]="opcionesIrbpnr()" formControlName="codigoIrbpnr" />
-    @if (esProductoFormulario()) {
-      <ui-campo-texto identificador="item-stock-minimo" etiqueta="Stock mínimo (aviso de stock bajo)" tipo="number" modoEntrada="decimal" formControlName="stockMinimo" />
-      @if (!editando()) {
-        <ui-selector identificador="item-bodega" etiqueta="Bodega de la existencia inicial" [opciones]="opcionesBodega()" formControlName="bodegaId" />
-        <ui-campo-texto identificador="item-cantidad-inicial" etiqueta="Cantidad inicial (opcional)" tipo="number" modoEntrada="decimal" formControlName="cantidadInicial" />
-        <ui-campo-texto identificador="item-costo-inicial" etiqueta="Costo unitario inicial" tipo="number" modoEntrada="decimal" formControlName="costoInicial" />
+<ui-dialogo-formulario identificador="items-datos" titulo="Datos del ítem" [abierto]="mostrandoFormulario()" (cerrado)="alternarFormulario()">
+    <form class="formulario formulario-rejilla columnas-4" id="frm-items-datos" aria-label="Datos del ítem" [formGroup]="formulario" uiValidar (uiEnviar)="guardar()">
+      <ui-selector identificador="item-tipo" etiqueta="Tipo" [opciones]="opcionesTipo" formControlName="tipo" />
+      <ui-campo-texto identificador="item-codigo" etiqueta="Código principal" formControlName="codigoPrincipal" />
+      <ui-campo-texto identificador="item-codigo-auxiliar" etiqueta="Código auxiliar (opcional)" formControlName="codigoAuxiliar" />
+      <ui-selector identificador="item-unidad" etiqueta="Unidad de medida (opcional)" [opciones]="opcionesUnidad()" marcador="Sin unidad" formControlName="unidadMedida" />
+      <ui-campo-texto identificador="item-descripcion" columnas="12" etiqueta="Descripción" formControlName="descripcion" />
+      <ui-campo-texto identificador="item-precio" etiqueta="Precio unitario (USD, sin IVA)" tipo="number" modoEntrada="decimal" formControlName="precioUnitario" />
+      <ui-selector identificador="item-categoria" etiqueta="Categoría" [opciones]="opcionesCategoria()" formControlName="categoriaId" />
+      <ui-selector identificador="item-iva" etiqueta="Tarifa de IVA" [opciones]="opcionesIva()" formControlName="codigoPorcentajeIva" />
+      <ui-selector identificador="item-ice" etiqueta="ICE" [opciones]="opcionesIce()" formControlName="codigoIce" />
+      <ui-selector identificador="item-irbpnr" etiqueta="IRBPNR" [opciones]="opcionesIrbpnr()" formControlName="codigoIrbpnr" />
+      @if (esProductoFormulario()) {
+        <ui-campo-texto identificador="item-stock-minimo" etiqueta="Stock mínimo (aviso de stock bajo)" tipo="number" modoEntrada="decimal" formControlName="stockMinimo" />
+        @if (!editando()) {
+          <ui-selector identificador="item-bodega" etiqueta="Bodega de la existencia inicial" [opciones]="opcionesBodega()" formControlName="bodegaId" />
+          <ui-campo-texto identificador="item-cantidad-inicial" etiqueta="Cantidad inicial (opcional)" tipo="number" modoEntrada="decimal" formControlName="cantidadInicial" />
+          <ui-campo-texto identificador="item-costo-inicial" etiqueta="Costo unitario inicial" tipo="number" modoEntrada="decimal" formControlName="costoInicial" />
+        }
       }
-    }
-    @if (editando()) {
-      <ui-selector identificador="item-activo" etiqueta="Estado" [opciones]="opcionesActivo" formControlName="activo" />
-    }
-    <div class="acciones">
-      <ui-boton identificador="item-guardar" etiqueta="Guardar el ítem" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar ítem</ui-boton>
-    </div>
-  </form>
-}
+      @if (editando()) {
+        <ui-selector identificador="item-activo" etiqueta="Estado" [opciones]="opcionesActivo" formControlName="activo" />
+      }
+      @if (fachada.errorAccion(); as errorDialogo) {
+        <p class="alerta ancho-completo" role="alert">{{ errorDialogo }}</p>
+      }
+      <div class="acciones">
+        <ui-boton identificador="item-guardar" etiqueta="Guardar el ítem" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar ítem</ui-boton>
+      </div>
+    </form>
+</ui-dialogo-formulario>
 
 <ui-tabla-paginada
   identificador="items-tabla"

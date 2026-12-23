@@ -1,98 +1,71 @@
 package com.facturacion.comprobantes.application.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
-import io.vertx.mutiny.sqlclient.Tuple;
-
+import com.facturacion.commons.paging.PaginadoResponse;
+import com.facturacion.commons.paging.ResultadoPagina;
+import com.facturacion.comprobantes.application.dto.ComprobanteObservadoResponse;
+import com.facturacion.comprobantes.application.dto.VentaClienteResponse;
 import com.facturacion.comprobantes.application.dto.VentaNetaResponse;
+import com.facturacion.comprobantes.application.mapper.ReporteResponseMapperImpl;
 import com.facturacion.comprobantes.domain.model.enums.AgrupacionReporte;
-import com.facturacion.comprobantes.domain.model.enums.TipoComprobante;
+import com.facturacion.comprobantes.domain.model.vo.ComprobanteObservado;
 import com.facturacion.comprobantes.domain.model.vo.FiltroReporte;
+import com.facturacion.comprobantes.domain.model.vo.VentaCliente;
+import com.facturacion.comprobantes.domain.model.vo.VentaNetaPeriodo;
 
-/** El SQL de los reportes de gestión (sin base de datos) y la venta neta. */
 class ReporteGestionServiceTest {
 
-    private static final String RUC = "1722039953001";
+    private static final FiltroReporte FILTRO = new FiltroReporte("1722039953001", Instant.parse("2026-12-01T05:00:00Z"),
+        Instant.parse("2026-12-07T05:00:00Z"), null, null, null);
 
-    private static FiltroReporte filtro(TipoComprobante tipo) {
-        return ReporteService.armarFiltro(RUC, LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31), null, null, tipo);
+    private static ReporteGestionService crear(ReporteRepositorioDoble doble) {
+        return new ReporteGestionService(doble.crear(), new ReporteResponseMapperImpl());
     }
 
     @Test
-    void testDeberiaOrdenarLosClientesPorImporteYPedirElTotalEnLaMismaConsulta() {
-        Tuple parametros = Tuple.tuple();
+    void testDeberiaDevolverLosClientesConElTotalDelRepositorio() {
+        ReporteRepositorioDoble doble = new ReporteRepositorioDoble(new ResultadoPagina<>(
+            List.of(new VentaCliente("1710034065", "Cliente Uno", 4, new BigDecimal("200.00"), new BigDecimal("230.00"))), 12));
 
-        String sql = ReporteGestionService.armarSqlVentasPorCliente(filtro(TipoComprobante.FACTURA), parametros);
+        PaginadoResponse<VentaClienteResponse> pagina = crear(doble).reportarVentasPorCliente(FILTRO, 0, 1).await().indefinitely();
 
-        assertTrue(sql.contains("group by c.comprador_identificacion order by sum(c.importe_total) desc"), sql);
-        assertTrue(sql.contains("c.estado in ('AUTORIZADO', 'NOTIFICADO')"), sql);
-        assertTrue(sql.contains("count(*) over () as total_filas"), sql);
-        assertFalse(sql.contains("limit"), sql);
-        assertEquals(3, parametros.size());
-    }
-
-    @Test
-    void testDeberiaAgruparLosProductosPorCodigoPrincipalDeLaLinea() {
-        Tuple parametros = Tuple.tuple();
-
-        String sql = ReporteGestionService.armarSqlVentasPorItem(filtro(TipoComprobante.FACTURA), parametros);
-
-        assertTrue(sql.contains("from detalle_comprobante d join comprobante c on c.id = d.comprobante_id"), sql);
-        assertTrue(sql.contains("group by d.codigo_principal order by sum(d.precio_total_sin_impuesto) desc"), sql);
-        assertTrue(sql.contains("total_filas"), sql);
-    }
-
-    @Test
-    void testDeberiaUnirLasFormasDePagoConSuDescripcionDelCatalogo() {
-        String sql = ReporteGestionService.armarSqlVentasPorFormaPago(filtro(TipoComprobante.FACTURA), Tuple.tuple());
-
-        assertTrue(sql.contains("join comprobante c on c.id = p.comprobante_id left join forma_pago fp on fp.codigo = p.forma_pago"), sql);
-        assertTrue(sql.contains("group by p.forma_pago"), sql);
-    }
-
-    @Test
-    void testDeberiaAgruparLasVentasPorEstablecimientoYPuntoDeEmision() {
-        String sql = ReporteGestionService.armarSqlVentasPorEstablecimiento(filtro(null), Tuple.tuple());
-
-        assertTrue(sql.contains("group by c.establecimiento, c.punto_emision order by c.establecimiento, c.punto_emision"), sql);
-    }
-
-    @Test
-    void testDeberiaSumarFacturasYDebitosYRestarCreditosSoloDeEsosTipos() {
-        Tuple parametros = Tuple.tuple();
-
-        String sql = ReporteGestionService.armarSqlVentasNetas(filtro(null), AgrupacionReporte.MES, parametros);
-
-        assertTrue(sql.contains("date_trunc('month'"), sql);
-        assertTrue(sql.contains("case when c.tipo_comprobante = 'FACTURA' then c.importe_total end"), sql);
-        assertTrue(sql.contains("case when c.tipo_comprobante = 'NOTA_CREDITO' then c.importe_total end"), sql);
-        assertTrue(sql.contains("and c.tipo_comprobante in ('FACTURA', 'NOTA_DEBITO', 'NOTA_CREDITO')"), sql);
-        assertEquals(3, parametros.size());
+        assertEquals(List.of("listarVentasPorCliente"), doble.consultas);
+        assertEquals(12, pagina.getTotal());
+        assertEquals("Cliente Uno", pagina.getItems().get(0).razonSocial());
+        assertEquals(new BigDecimal("230.00"), pagina.getItems().get(0).importeTotal());
     }
 
     @Test
     void testDeberiaCalcularLaVentaNetaConLosCreditosRestando() {
-        VentaNetaResponse neta = ReporteGestionService.armarVentaNeta("2026-12", new BigDecimal("1000.00"),
-            new BigDecimal("50.00"), new BigDecimal("120.50"));
+        ReporteRepositorioDoble doble = new ReporteRepositorioDoble(new ResultadoPagina<>(
+            List.of(new VentaNetaPeriodo("2026-12", new BigDecimal("1000.00"), new BigDecimal("50.00"), new BigDecimal("120.50"))), 1));
 
-        assertEquals(new BigDecimal("929.50"), neta.ventaNeta());
+        PaginadoResponse<VentaNetaResponse> pagina = crear(doble).reportarVentasNetas(FILTRO, AgrupacionReporte.MES, 0, 20)
+            .await().indefinitely();
+
+        assertEquals(new BigDecimal("929.50"), pagina.getItems().get(0).ventaNeta());
+        assertEquals(new BigDecimal("120.50"), pagina.getItems().get(0).notasCredito());
     }
 
     @Test
-    void testDeberiaListarSoloLosRechazadosYAcotarLaCantidad() {
-        Tuple parametros = Tuple.tuple();
+    void testDeberiaListarLosObservadosConSuMotivo() {
+        UUID id = UUID.randomUUID();
+        ReporteRepositorioDoble doble = new ReporteRepositorioDoble(new ResultadoPagina<>(List.of(new ComprobanteObservado(id,
+            "FACTURA", "001-001-000000010", Instant.parse("2026-12-02T15:00:00Z"), "NO_AUTORIZADO", "Clave repetida",
+            "Cliente Uno", new BigDecimal("11.50"))), 1));
 
-        String sql = ReporteGestionService.armarSqlObservados(filtro(null), parametros);
+        PaginadoResponse<ComprobanteObservadoResponse> pagina = crear(doble).reportarObservados(FILTRO, 0, 20).await().indefinitely();
 
-        assertTrue(sql.contains("c.estado in ('NO_AUTORIZADO', 'FIRMA_FALLIDA', 'STOCK_INSUFICIENTE')"), sql);
-        assertTrue(sql.endsWith("order by c.fecha_emision desc, c.id"), sql);
-        assertFalse(sql.contains("'AUTORIZADO'"), sql);
+        assertEquals(List.of("listarObservados"), doble.consultas);
+        assertEquals(id, pagina.getItems().get(0).id());
+        assertEquals("Clave repetida", pagina.getItems().get(0).motivoRechazo());
     }
 }

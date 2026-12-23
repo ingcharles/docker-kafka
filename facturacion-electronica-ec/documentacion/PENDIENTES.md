@@ -42,7 +42,6 @@ Cubre los dos repositorios: `docker-kafka` (código, este) y `facturacion-despli
 - **Contabilidad Fase 1 en adelante:** `contabilidad-service` (plan de cuentas, periodos, asientos y reversos, reglas, libros y estados, conciliación), `compras-service`, `impuestos-service`, `cartera-service`, `tesoreria-service`, `activos-fijos-service`, `nomina-service`. Contabilidad no entra a la saga: consume eventos con inbox. Antes de la Fase 1 hay preguntas abiertas para el dueño del producto (sección 7 del diseño) y una validación de las reglas de cuentas con un contador.
 - **OpenTelemetry** (necesita un colector).
 
-- **SQL escrito a mano que sigue sin pasar a Panache:** reportes que arman SQL de Postgres en `application.service`: `ReporteService`, `ReporteGestionService`, `ControlContableService` (comprobantes) y `ReporteInventarioService`; hay que moverlos a un puerto de dominio con repositorio Panache y reescribir las pruebas que comparan el SQL como texto.
 
 ## 5. Despliegue real (no probado)
 

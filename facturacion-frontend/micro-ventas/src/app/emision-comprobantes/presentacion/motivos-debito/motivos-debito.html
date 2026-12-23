@@ -1,12 +1,45 @@
 <fieldset id="sec-debito-motivos" class="seccion-factura">
   <legend>Motivos del cobro</legend>
-  @for (motivo of fachada.motivos(); track motivo.clave; let indice = $index) {
-    <micro-emision-comprobantes-motivo-debito [motivo]="motivo" [numero]="indice + 1" />
-  } @empty {
+
+  <div class="acciones">
+    <ui-boton identificador="debito-agregar-motivo" etiqueta="Agregar un motivo de cobro" variante="secundario" (pulsado)="abrirNuevo()">Agregar motivo</ui-boton>
+  </div>
+
+  @if (fachada.motivos().length > 0) {
+    <div class="contenedor">
+      <table id="tbl-debito-motivos" aria-label="Motivos del cobro de la nota de débito">
+        <thead>
+          <tr>
+            <th scope="col">Razón del cobro</th>
+            <th scope="col">Valor (sin impuestos)</th>
+            <th scope="col">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (motivo of fachada.motivos(); track motivo.clave) {
+            <tr>
+              <td>{{ motivo.razon }}</td>
+              <td>{{ dinero(motivo.valor ?? 0) }}</td>
+              <td><ui-acciones-fila [identificador]="'motivo-' + motivo.clave" [fila]="motivo" [acciones]="acciones()" /></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
     <p class="nota">Agrega cada cobro (intereses, mora, gastos) con su valor.</p>
   }
-  <ui-boton identificador="debito-agregar-motivo" etiqueta="Agregar un motivo de cobro" variante="secundario" (pulsado)="fachada.agregarMotivo()">Agregar motivo</ui-boton>
   <div class="formulario formulario-rejilla">
     <ui-selector identificador="debito-iva" columnas="4" etiqueta="IVA sobre el total de los motivos" [opciones]="opcionesIva()" [formControl]="iva" />
   </div>
+
+  <ui-dialogo-formulario identificador="debito-motivo" [titulo]="editando() === null ? 'Agregar un motivo de cobro' : 'Cambiar el motivo de cobro'" [abierto]="mostrando()" (cerrado)="cerrar()">
+    <form class="formulario formulario-rejilla" id="frm-debito-motivo" aria-label="Datos del motivo de cobro" [formGroup]="formulario" uiValidar (uiEnviar)="guardar()">
+      <ui-campo-texto identificador="motivo-razon" columnas="8" etiqueta="Razón del cobro" marcador="Intereses por mora, gastos de cobranza…" formControlName="razon" />
+      <ui-campo-texto identificador="motivo-valor" columnas="4" etiqueta="Valor (USD, sin impuestos)" tipo="number" modoEntrada="decimal" formControlName="valor" />
+      <div class="acciones">
+        <ui-boton identificador="motivo-guardar" etiqueta="Guardar el motivo" tipo="submit">Guardar motivo</ui-boton>
+      </div>
+    </form>
+  </ui-dialogo-formulario>
 </fieldset>

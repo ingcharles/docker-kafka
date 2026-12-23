@@ -87,7 +87,7 @@ public class StockCommandConsumer {
                         : ConstantesMensajeria.EVENT_TYPE_STOCK_NO_DISPONIBLE,
                     resultado.itemsInsuficientes()));
             case ConstantesMensajeria.COMANDO_CONFIRMAR -> reservaStockService
-                .confirmarTodos(command.comprobanteId())
+                .confirmarTodos(command.comprobanteId(), command.numeroDocumento())
                 .chain(() -> registrarEvento(command.comprobanteId(),
                     ConstantesMensajeria.EVENT_TYPE_STOCK_CONFIRMADO, List.of()));
             case ConstantesMensajeria.COMANDO_LIBERAR -> reservaStockService

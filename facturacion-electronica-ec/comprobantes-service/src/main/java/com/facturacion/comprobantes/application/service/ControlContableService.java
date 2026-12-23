@@ -1,8 +1,10 @@
 package com.facturacion.comprobantes.application.service;
 
 import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.Instant;
+import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -17,19 +19,16 @@ import org.jboss.logging.Logger;
 import io.quarkus.hibernate.reactive.panache.Panache;
 import io.smallrye.mutiny.Multi;
 import io.smallrye.mutiny.Uni;
-import io.vertx.mutiny.pgclient.PgPool;
-import io.vertx.mutiny.sqlclient.Row;
-import io.vertx.mutiny.sqlclient.RowSet;
-import io.vertx.mutiny.sqlclient.Tuple;
 
 import com.facturacion.commons.error.LogCodificado;
 import com.facturacion.commons.time.FechasSri;
 import com.facturacion.comprobantes.application.event.ControlComprobantesEventMessage.ImpuestoControl;
 import com.facturacion.comprobantes.application.event.ControlComprobantesEventMessage.Totales;
-import com.facturacion.comprobantes.domain.model.enums.EstadoComprobante;
-import com.facturacion.comprobantes.domain.model.enums.TipoComprobante;
+import com.facturacion.comprobantes.domain.model.vo.ImpuestoDeControl;
+import com.facturacion.comprobantes.domain.model.vo.TotalControl;
 import com.facturacion.comprobantes.domain.port.EventoSaliente;
 import com.facturacion.comprobantes.domain.port.EventosSalientes;
+import com.facturacion.comprobantes.domain.repository.ReporteRepository;
 import com.facturacion.comprobantes.shared.error.CodigoLog;
 
 /**
@@ -45,46 +44,25 @@ public class ControlContableService {
 
     private static final Logger LOG = Logger.getLogger(ControlContableService.class);
 
-    private static final List<String> ESTADOS_CONTROLADOS = List.of(EstadoComprobante.AUTORIZADO.name(),
-        EstadoComprobante.NOTIFICADO.name(), EstadoComprobante.ANULADO.name());
-
-    private static final String DONDE_DEL_DIA = " where c.fecha_emision >= $1::timestamptz and c.fecha_emision < $2::timestamptz"
-        + " and c.estado in " + ReporteService.armarLista(ESTADOS_CONTROLADOS) + " and c.tipo_comprobante <> '"
-        + TipoComprobante.GUIA_REMISION.name() + "'";
-
-    static final String SQL_TOTALES = "select c.empresa_ruc as empresa, c.tipo_comprobante as tipo, c.ambiente as ambiente, "
-        + "(c.estado = '" + EstadoComprobante.ANULADO.name() + "') as anulado, count(*) as cantidad, "
-        + "coalesce(sum(c.subtotal_sin_impuestos), 0)::text as subtotal, coalesce(sum(c.importe_total), 0)::text as total "
-        + "from comprobante c" + DONDE_DEL_DIA + " group by 1, 2, 3, 4 order by 1, 2, 3, 4";
-
-    /** Para una retención el «código de porcentaje» del resumen es su código de retención. */
-    static final String SQL_IMPUESTOS = "select c.empresa_ruc as empresa, c.tipo_comprobante as tipo, c.ambiente as ambiente, "
-        + "(c.estado = '" + EstadoComprobante.ANULADO.name() + "') as anulado, di.codigo as codigo, "
-        + "coalesce(di.codigo_retencion, di.codigo_porcentaje) as codigo_porcentaje, "
-        + "coalesce(sum(di.base_imponible), 0)::text as base, coalesce(sum(di.valor), 0)::text as valor "
-        + "from detalle_impuesto di join detalle_comprobante d on d.id = di.detalle_id "
-        + "join comprobante c on c.id = d.comprobante_id" + DONDE_DEL_DIA + " group by 1, 2, 3, 4, 5, 6 order by 1, 2, 3, 4, 5, 6";
-
-    private final PgPool pool;
+    private final ReporteRepository reportes;
     private final EventosSalientes salientes;
     private final EventosContables eventos;
 
     @Inject
-    public ControlContableService(PgPool pool, EventosSalientes salientes, EventosContables eventos) {
-        this.pool = pool;
+    public ControlContableService(ReporteRepository reportes, EventosSalientes salientes, EventosContables eventos) {
+        this.reportes = reportes;
         this.salientes = salientes;
         this.eventos = eventos;
     }
 
     /** Publica los totales de control de {@code fecha} (día de Ecuador); devuelve cuántos eventos dejó en el outbox. */
     public Uni<Integer> publicarControl(LocalDate fecha) {
-        Tuple parametros = Tuple.tuple()
-            .addOffsetDateTime(FechasSri.obtenerInicioDelDia(fecha).atOffset(ZoneOffset.UTC))
-            .addOffsetDateTime(FechasSri.obtenerInicioDelDia(fecha.plusDays(1)).atOffset(ZoneOffset.UTC));
-        return Uni.combine().all().unis(pool.preparedQuery(SQL_TOTALES).execute(parametros),
-                pool.preparedQuery(SQL_IMPUESTOS).execute(parametros))
-            .asTuple()
-            .map(filas -> armarEventos(fecha, leerTotales(filas.getItem1()), leerImpuestos(filas.getItem2())))
+        Instant desde = FechasSri.obtenerInicioDelDia(fecha);
+        Instant hasta = FechasSri.obtenerInicioDelDia(fecha.plusDays(1));
+        // Una sesión no admite dos consultas a la vez: primero los totales y luego los impuestos.
+        return Panache.withSession(() -> reportes.sumarTotalesDeControl(desde, hasta)
+                .chain(totales -> reportes.sumarImpuestosDeControl(desde, hasta)
+                    .map(impuestos -> armarEventos(fecha, totales, impuestos))))
             .chain(porEmpresa -> publicarPorEmpresa(fecha, porEmpresa));
     }
 
@@ -108,10 +86,10 @@ public class ControlContableService {
     }
 
     /** Un evento por {@code (empresa, tipo, ambiente)}, agrupados por empresa (cada grupo va en su transacción). */
-    Map<String, List<EventoSaliente>> armarEventos(LocalDate fecha, List<FilaTotales> totales, List<FilaImpuesto> impuestos) {
+    Map<String, List<EventoSaliente>> armarEventos(LocalDate fecha, List<TotalControl> totales, List<ImpuestoDeControl> impuestos) {
         Map<String, List<EventoSaliente>> porEmpresa = new LinkedHashMap<>();
         Map<List<String>, Boolean> vistos = new LinkedHashMap<>();
-        for (FilaTotales fila : totales) {
+        for (TotalControl fila : totales) {
             List<String> grupo = List.of(fila.empresa(), fila.tipo(), fila.ambiente());
             if (vistos.putIfAbsent(grupo, Boolean.TRUE) != null) {
                 continue;
@@ -124,9 +102,9 @@ public class ControlContableService {
         return porEmpresa;
     }
 
-    private static Totales armarTotales(List<String> grupo, boolean anulado, List<FilaTotales> totales,
-            List<FilaImpuesto> impuestos) {
-        FilaTotales suma = totales.stream()
+    private static Totales armarTotales(List<String> grupo, boolean anulado, List<TotalControl> totales,
+            List<ImpuestoDeControl> impuestos) {
+        TotalControl suma = totales.stream()
             .filter(fila -> fila.anulado() == anulado && perteneceAlGrupo(grupo, fila.empresa(), fila.tipo(), fila.ambiente()))
             .findFirst().orElse(null);
         List<ImpuestoControl> resumen = impuestos.stream()
@@ -140,32 +118,5 @@ public class ControlContableService {
 
     private static boolean perteneceAlGrupo(List<String> grupo, String empresa, String tipo, String ambiente) {
         return Objects.equals(grupo, List.of(empresa, tipo, ambiente));
-    }
-
-    private static List<FilaTotales> leerTotales(RowSet<Row> filas) {
-        List<FilaTotales> lista = new ArrayList<>();
-        filas.forEach(fila -> lista.add(new FilaTotales(fila.getString("empresa"), fila.getString("tipo"),
-            fila.getString("ambiente"), fila.getBoolean("anulado"), fila.getLong("cantidad"),
-            ReporteService.obtenerDecimal(fila, "subtotal"), ReporteService.obtenerDecimal(fila, "total"))));
-        return lista;
-    }
-
-    private static List<FilaImpuesto> leerImpuestos(RowSet<Row> filas) {
-        List<FilaImpuesto> lista = new ArrayList<>();
-        filas.forEach(fila -> lista.add(new FilaImpuesto(fila.getString("empresa"), fila.getString("tipo"),
-            fila.getString("ambiente"), fila.getBoolean("anulado"), fila.getString("codigo"),
-            fila.getString("codigo_porcentaje"), ReporteService.obtenerDecimal(fila, "base"),
-            ReporteService.obtenerDecimal(fila, "valor"))));
-        return lista;
-    }
-
-    /** Una fila de la consulta de totales: un grupo {@code (empresa, tipo, ambiente)} emitido o anulado. */
-    record FilaTotales(String empresa, String tipo, String ambiente, boolean anulado, long cantidad, BigDecimal subtotal,
-            BigDecimal total) {
-    }
-
-    /** Una fila de la consulta de impuestos del mismo grupo. */
-    record FilaImpuesto(String empresa, String tipo, String ambiente, boolean anulado, String codigo,
-            String codigoPorcentaje, BigDecimal base, BigDecimal valor) {
     }
 }

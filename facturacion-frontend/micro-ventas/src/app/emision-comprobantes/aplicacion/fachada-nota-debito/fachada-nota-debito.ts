@@ -5,6 +5,7 @@ import type { EmpresaEmisora } from '../../dominio/emisor/interfaces/empresa-emi
 import type { PuntoVenta } from '../../dominio/emisor/interfaces/punto-venta';
 import { IMPUESTO_IVA } from '../../dominio/calculo/calculo';
 import type { BorradorNotaDebito } from '../../dominio/nota-debito/interfaces/borrador-nota-debito';
+import type { DatosMotivo } from '../../dominio/nota-debito/interfaces/datos-motivo';
 import type { MotivoDebito } from '../../dominio/nota-debito/interfaces/motivo-debito';
 import { calcularTotalesNotaDebito, validarNotaDebito } from '../../dominio/nota-debito/nota-debito';
 import { resolverImpuesto } from '../../dominio/tarifa/tarifa';
@@ -30,8 +31,8 @@ export class FachadaNotaDebito extends FachadaNotaCredito {
   protected override readonly avisoEmitido = AVISO_DEBITO_EMITIDA;
   protected override readonly avisoRepetido = AVISO_DEBITO_REPETIDA;
 
-  agregarMotivo(): void {
-    this.motivos.update((motivos) => [...motivos, { clave: this.siguienteMotivo++, razon: '', valor: null }]);
+  agregarMotivo(datos: DatosMotivo): void {
+    this.motivos.update((motivos) => [...motivos, { ...datos, clave: this.siguienteMotivo++ }]);
   }
 
   cambiarMotivo(motivo: MotivoDebito): void {

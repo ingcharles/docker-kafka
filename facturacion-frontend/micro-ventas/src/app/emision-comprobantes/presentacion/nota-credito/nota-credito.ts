@@ -1,10 +1,11 @@
+import { ImpresionTicket } from '../impresion-ticket/impresion-ticket';
 import { Component, type OnInit, computed, inject } from '@angular/core';
 import { formatearDinero } from '@facturacion-frontend/comun';
 import { Boton, ServicioConfirmacion } from '@facturacion-frontend/ui';
 import { FachadaFactura } from '../../aplicacion/fachada-factura/fachada-factura';
 import { FachadaNotaCredito } from '../../aplicacion/fachada-nota-credito/fachada-nota-credito';
 import { AMBIENTE_PRODUCCION, describirPuntoVenta } from '../../dominio/emisor/emisor';
-import { AdicionalFactura } from '../adicional-factura/adicional-factura';
+import { AdicionalesComprobante } from '../adicionales-comprobante/adicionales-comprobante';
 import { CompradorFactura } from '../comprador-factura/comprador-factura';
 import { DocumentoCorregido } from '../documento-modificado/documento-modificado';
 import { EmisorComprobante } from '../emisor-comprobante/emisor-comprobante';
@@ -16,7 +17,7 @@ const ETIQUETA_MIGA = 'Nueva nota de crédito';
 // de la factura y se entrega en su lugar a los componentes de esta pantalla) y agrega la factura que corrige y el motivo.
 @Component({
   selector: 'micro-emision-comprobantes-nota-credito',
-  imports: [AdicionalFactura, Boton, CompradorFactura, DocumentoCorregido, EmisorComprobante, LineasFactura],
+  imports: [AdicionalesComprobante, Boton, CompradorFactura, DocumentoCorregido, EmisorComprobante, LineasFactura, ImpresionTicket],
   providers: [FachadaNotaCredito, { provide: FachadaFactura, useExisting: FachadaNotaCredito }],
   templateUrl: './nota-credito.html',
 })

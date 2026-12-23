@@ -1,8 +1,8 @@
-import { Component, type OnInit, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, type OnInit, signal, untracked } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { formatearFecha } from '@facturacion-frontend/comun';
 import {
-  Boton, CampoTexto, conFormato, obligatorio, Selector, ServicioConfirmacion, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector,
+  DialogoFormulario, Boton, CampoTexto, conFormato, obligatorio, Selector, ServicioConfirmacion, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector,
 } from '@facturacion-frontend/ui';
 import { FachadaCuenta } from '../../aplicacion/fachada-cuenta/fachada-cuenta';
 import { TEXTO_VIGENTE, describirAlcance, describirEstado } from '../../dominio/cuenta/cuenta';
@@ -10,13 +10,13 @@ import type { ApiKey } from '../../dominio/cuenta/interfaces/api-key';
 import {
   ERROR_ESTABLECIMIENTO, ERROR_PUNTO_EMISION, ERROR_RUC, EXPIRACION_MAXIMA_DIAS, EXPIRACION_POR_DEFECTO_DIAS, PATRON_CODIGO, PATRON_RUC,
 } from '../../dominio/formularios/formularios';
-
+
 const CONFIRMAR_REVOCAR = '¿Revocar esta api-key? Las integraciones que la usan dejarán de funcionar.';
 
 // Pantalla contenedora: filtros, columnas, formulario de alta y acciones; la paginación, el orden y la exportación son comunes.
 @Component({
   selector: 'micro-cuenta-usuario-api-keys',
-  imports: [Boton, CampoTexto, Selector, TablaPaginada, ReactiveFormsModule, ValidarEnvio],
+  imports: [DialogoFormulario, Boton, CampoTexto, Selector, TablaPaginada, ReactiveFormsModule, ValidarEnvio],
   templateUrl: './api-keys.html',
 })
 export class ApiKeys implements OnInit {
@@ -24,6 +24,12 @@ export class ApiKeys implements OnInit {
   private readonly confirmacion = inject(ServicioConfirmacion);
   protected readonly texto = new FormControl('', { nonNullable: true });
   protected readonly mostrandoFormulario = signal(false);
+  // Al abrir el diálogo no se arrastra el error o el aviso de lo último que se hizo en la pantalla.
+  private readonly limpiarAlAbrirMostrandoFormulario = effect(() => {
+    if (this.mostrandoFormulario()) {
+      untracked(() => this.fachada.limpiarMensajes());
+    }
+  });
   protected readonly copiada = signal(false);
 
   protected readonly formulario = new FormGroup({

@@ -11,10 +11,11 @@ import { CATALOGO_TIPOS_IDENTIFICACION, ESCRITURA_CLIENTES, LECTURA_CLIENTES, SH
 import { CatalogoTiposIdentificacionHttp } from './clientes/infraestructura/catalogo-tipos-identificacion-http/catalogo-tipos-identificacion-http';
 import { ShellNavegador as ShellNavegadorClientes } from './clientes/infraestructura/puente-shell/puente-shell';
 import { RepositorioClientesHttp } from './clientes/infraestructura/repositorio-clientes-http/repositorio-clientes-http';
-import { BUSQUEDA_CLIENTES, BUSQUEDA_ITEMS, CATALOGOS_SRI, EMISION_FACTURA, EMISION_GUIA_REMISION, EMISION_NOTA_CREDITO, EMISION_LIQUIDACION_COMPRA, EMISION_NOTA_DEBITO, EMISION_RETENCION, LECTURA_EMISOR, SHELL as SHELL_EMISION_COMPROBANTES } from './emision-comprobantes/aplicacion/puertos';
+import { BUSQUEDA_CLIENTES, BUSQUEDA_ITEMS, CATALOGOS_SRI, EMISION_FACTURA, EMISION_GUIA_REMISION, EMISION_NOTA_CREDITO, EMISION_LIQUIDACION_COMPRA, EMISION_NOTA_DEBITO, EMISION_RETENCION, IMPRESION_TICKET, LECTURA_EMISOR, SHELL as SHELL_EMISION_COMPROBANTES } from './emision-comprobantes/aplicacion/puertos';
 import { BusquedaClientesHttp, BusquedaItemsHttp } from './emision-comprobantes/infraestructura/busqueda-http/busqueda-http';
 import { CatalogosSriHttp } from './emision-comprobantes/infraestructura/catalogos-sri-http/catalogos-sri-http';
 import { EmisionFacturaHttp } from './emision-comprobantes/infraestructura/emision-factura-http/emision-factura-http';
+import { ImpresionTicketHttp } from './emision-comprobantes/infraestructura/impresion-ticket-http/impresion-ticket-http';
 import { EmisionGuiaRemisionHttp } from './emision-comprobantes/infraestructura/emision-guia-remision-http/emision-guia-remision-http';
 import { EmisionLiquidacionCompraHttp } from './emision-comprobantes/infraestructura/emision-liquidacion-compra-http/emision-liquidacion-compra-http';
 import { EmisionRetencionHttp } from './emision-comprobantes/infraestructura/emision-retencion-http/emision-retencion-http';
@@ -57,6 +58,7 @@ export const configuracionMicro: ApplicationConfig = {
     { provide: BUSQUEDA_ITEMS, useClass: BusquedaItemsHttp },
     { provide: BUSQUEDA_CLIENTES, useClass: BusquedaClientesHttp },
     { provide: EMISION_FACTURA, useClass: EmisionFacturaHttp },
+    { provide: IMPRESION_TICKET, useClass: ImpresionTicketHttp },
     { provide: EMISION_NOTA_CREDITO, useClass: EmisionNotaCreditoHttp },
     { provide: EMISION_NOTA_DEBITO, useClass: EmisionNotaDebitoHttp },
     { provide: EMISION_LIQUIDACION_COMPRA, useClass: EmisionLiquidacionCompraHttp },

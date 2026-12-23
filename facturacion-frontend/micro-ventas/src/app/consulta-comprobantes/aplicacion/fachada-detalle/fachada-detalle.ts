@@ -78,6 +78,11 @@ export class FachadaDetalle extends EstadoAcciones {
     return comprobante ? this.descargar(() => this.descarga.descargarRide(comprobante.id)) : Promise.resolve(null);
   }
 
+  descargarTicket(anchoMm: number): Promise<Archivo | null> {
+    const comprobante = this.comprobante();
+    return comprobante ? this.descargar(() => this.descarga.descargarTicket(comprobante.id, anchoMm)) : Promise.resolve(null);
+  }
+
   reenviarCorreo(): Promise<boolean> {
     return this.actuar(AVISO_CORREO_REENVIADO, (id) => this.acciones.reenviarCorreo(id));
   }

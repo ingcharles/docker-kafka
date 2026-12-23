@@ -1,0 +1,9 @@
+<dialog #dialogo [id]="id()" class="dialogo dialogo-formulario" [attr.aria-label]="titulo()" (cancel)="cancelarConEscape($event)">
+  <header class="dialogo-encabezado">
+    <h2>{{ titulo() }}</h2>
+    <ui-boton [identificador]="'cerrar-' + (identificador() ?? id())" etiqueta="Cerrar sin guardar" variante="secundario" (pulsado)="cerrado.emit()">Cerrar</ui-boton>
+  </header>
+  @if (abierto()) {
+    <ng-content />
+  }
+</dialog>

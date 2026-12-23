@@ -1,7 +1,7 @@
 @if (fachada.aviso(); as aviso) {
   <p class="exito" role="status">{{ aviso }}</p>
 }
-@if (fachada.errorAccion(); as error) {
+@if (!mostrandoFormulario() && fachada.errorAccion(); as error) {
   <p class="alerta" role="alert">{{ error }}</p>
 }
 @if (fachada.errorCarga(); as error) {
@@ -10,10 +10,7 @@
 
 <p class="nota">Los catálogos del SRI valen para toda la plataforma: lo que cambies rige desde la siguiente emisión de cualquier empresa. Cambiarlos solo lo puede hacer un super administrador.</p>
 
-<form class="filtros" id="frm-catalogos-eleccion" aria-label="Elegir un catálogo" (submit)="$event.preventDefault(); elegir()">
-  <ui-selector identificador="catalogos-eleccion" etiqueta="Catálogo" [opciones]="opcionesCatalogo()" [formControl]="eleccion" />
-  <ui-boton identificador="catalogos-ver" etiqueta="Ver las filas del catálogo" tipo="submit">Ver</ui-boton>
-</form>
+<h2>{{ nombreCatalogo() }}</h2>
 
 @if (fachada.catalogoElegido(); as catalogo) {
   <section id="sec-catalogos-filas" aria-label="Filas del catálogo">
@@ -21,34 +18,37 @@
 
     @if (fachada.puedeEscribir()) {
       <div class="acciones">
-        <ui-boton identificador="catalogos-nueva-fila" [etiqueta]="mostrandoFormulario() && editando() === null ? 'Cancelar la fila nueva' : 'Agregar una fila'" (pulsado)="mostrandoFormulario() && editando() === null ? cerrarFormulario() : abrirNuevo()">{{ mostrandoFormulario() && editando() === null ? 'Cancelar' : 'Agregar fila' }}</ui-boton>
+        <ui-boton identificador="catalogos-nueva-fila" etiqueta="Agregar una fila" (pulsado)="abrirNuevo()">Agregar fila</ui-boton>
       </div>
     }
 
-    @if (mostrandoFormulario()) {
-      <form class="formulario formulario-rejilla" id="frm-catalogos-fila" aria-label="Datos de la fila" [formGroup]="formulario()" uiValidar (uiEnviar)="guardar()">
-        @for (columna of fachada.columnas(); track columna.nombre) {
-          @switch (columna.tipo) {
-            @case ('BOOLEANO') {
-              <ui-selector [identificador]="'catalogos-' + columna.nombre" [etiqueta]="describirColumna(columna)" [opciones]="opcionesBooleano" [formControlName]="columna.nombre" />
-            }
-            @case ('FECHA') {
-              <ui-campo-texto [identificador]="'catalogos-' + columna.nombre" [etiqueta]="describirColumna(columna)" tipo="date" [formControlName]="columna.nombre" />
-            }
-            @case ('DECIMAL') {
-              <ui-campo-texto [identificador]="'catalogos-' + columna.nombre" [etiqueta]="describirColumna(columna)" modoEntrada="decimal" [formControlName]="columna.nombre" />
-            }
-            @default {
-              <ui-campo-texto [identificador]="'catalogos-' + columna.nombre" [etiqueta]="describirColumna(columna)" [maximoCaracteres]="columna.maxLong" [formControlName]="columna.nombre" />
+    <ui-dialogo-formulario identificador="catalogos-fila" titulo="Datos de la fila" [abierto]="mostrandoFormulario()" (cerrado)="cerrarFormulario()">
+        <form class="formulario formulario-rejilla" id="frm-catalogos-fila" aria-label="Datos de la fila" [formGroup]="formulario()" uiValidar (uiEnviar)="guardar()">
+          @for (columna of fachada.columnas(); track columna.nombre) {
+            @switch (columna.tipo) {
+              @case ('BOOLEANO') {
+                <ui-selector [identificador]="'catalogos-' + columna.nombre" [etiqueta]="describirColumna(columna)" [opciones]="opcionesBooleano" [formControlName]="columna.nombre" />
+              }
+              @case ('FECHA') {
+                <ui-campo-texto [identificador]="'catalogos-' + columna.nombre" [etiqueta]="describirColumna(columna)" tipo="date" [formControlName]="columna.nombre" />
+              }
+              @case ('DECIMAL') {
+                <ui-campo-texto [identificador]="'catalogos-' + columna.nombre" [etiqueta]="describirColumna(columna)" modoEntrada="decimal" [formControlName]="columna.nombre" />
+              }
+              @default {
+                <ui-campo-texto [identificador]="'catalogos-' + columna.nombre" [etiqueta]="describirColumna(columna)" [maximoCaracteres]="columna.maxLong" [formControlName]="columna.nombre" />
+              }
             }
           }
-        }
-        <div class="acciones">
-          <ui-boton identificador="catalogos-guardar" etiqueta="Guardar la fila" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar fila</ui-boton>
-          <ui-boton identificador="catalogos-cancelar" etiqueta="Cancelar la edición de la fila" variante="secundario" (pulsado)="cerrarFormulario()">Cancelar</ui-boton>
-        </div>
-      </form>
-    }
+          @if (fachada.errorAccion(); as errorDialogo) {
+            <p class="alerta ancho-completo" role="alert">{{ errorDialogo }}</p>
+          }
+          <div class="acciones">
+            <ui-boton identificador="catalogos-guardar" etiqueta="Guardar la fila" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar fila</ui-boton>
+            <ui-boton identificador="catalogos-cancelar" etiqueta="Cancelar la edición de la fila" variante="secundario" (pulsado)="cerrarFormulario()">Cancelar</ui-boton>
+          </div>
+        </form>
+    </ui-dialogo-formulario>
 
     <ui-tabla-paginada
       identificador="catalogos-filas-tabla"

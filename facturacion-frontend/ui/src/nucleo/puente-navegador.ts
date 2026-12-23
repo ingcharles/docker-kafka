@@ -5,6 +5,9 @@ import type { CredencialEmpresa } from './interfaces/credencial-empresa';
 /** Sin shell nadie responde: pasado este tiempo se entiende que no hay empresa (modo `dev:solo`). */
 const ESPERA_EMPRESA_MS = 10_000;
 
+/** El shell lo emite al cambiar de empresa: los listados abiertos se vuelven a pedir con el token de la nueva. */
+export const EVENTO_EMPRESA_CAMBIADA = 'mfe:company-changed';
+
 export function emitir(tipo: string, detalle?: unknown): void {
   window.dispatchEvent(new CustomEvent(tipo, { detail: detalle }));
 }

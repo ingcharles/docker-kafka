@@ -55,6 +55,21 @@ public enum EstadoComprobante {
         return List.of(AUTORIZADO, NOTIFICADO, ANULADO);
     }
 
+    /** Lo que el SRI autorizó (con o sin correo enviado): lo único que cuenta en los reportes de ventas e impuestos. */
+    public static List<EstadoComprobante> obtenerEstadosAutorizados() {
+        return List.of(AUTORIZADO, NOTIFICADO);
+    }
+
+    /** Lo que no llegó a autorizarse y no avanzará: se corrige emitiendo uno nuevo. */
+    public static List<EstadoComprobante> obtenerEstadosRechazados() {
+        return List.of(NO_AUTORIZADO, FIRMA_FALLIDA, STOCK_INSUFICIENTE);
+    }
+
+    /** Lo que todavía va en camino hacia el SRI. */
+    public static List<EstadoComprobante> obtenerEstadosPendientes() {
+        return List.of(BORRADOR, FIRMADO);
+    }
+
     /** Solo un comprobante que el SRI autorizó (con o sin correo enviado) puede anularse. */
     public boolean puedeAnularse() {
         return AUTORIZADO.equals(this) || NOTIFICADO.equals(this);

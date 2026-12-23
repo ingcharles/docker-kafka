@@ -40,7 +40,8 @@ public class ItemRepositoryImpl implements ItemRepository {
 
     @Override
     public Uni<Item> persist(Item domain) {
-        return repository.persist(mapper.toEntity(domain)).map(mapper::toDomain);
+        // Con flush: la consulta nativa que sube la existencia de la bodega no vacía la sesión y su clave foránea necesita el ítem ya insertado.
+        return repository.persistAndFlush(mapper.toEntity(domain)).map(mapper::toDomain);
     }
 
     @Override

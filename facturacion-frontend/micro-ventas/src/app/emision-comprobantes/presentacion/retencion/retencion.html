@@ -27,13 +27,7 @@
   }
   <ui-boton identificador="retencion-agregar-documento" etiqueta="Agregar un documento sustento" variante="secundario" (pulsado)="fachada.agregarDocumento()">Agregar documento</ui-boton>
 
-  <fieldset id="sec-retencion-adicionales" class="seccion-factura">
-    <legend>Información adicional (opcional)</legend>
-    @for (campo of fachada.adicionales(); track campo.clave; let indice = $index) {
-      <micro-emision-comprobantes-adicional-factura [campo]="campo" [numero]="indice + 1" />
-    }
-    <ui-boton identificador="retencion-agregar-adicional" etiqueta="Agregar información adicional" variante="secundario" (pulsado)="fachada.agregarAdicional()">Agregar dato</ui-boton>
-  </fieldset>
+  <micro-emision-comprobantes-adicionales-comprobante prefijo="retencion" />
 
   <dl id="sec-retencion-totales" class="totales-factura" aria-label="Total de la retención">
     <dt class="total">Total retenido</dt><dd class="total">{{ dinero(fachada.totalRetenido()) }}</dd>

@@ -9,7 +9,7 @@ import {
 } from './fachada-detalle';
 
 const HISTORIAL: Historial = {
-  saga: { state: 'NOTIFICADO', failureReason: null, reintentos: 0, steps: [{ stepName: 'FirmarComprobante', status: 'SENT', createdAt: '2026-12-08T15:00:01Z' }] },
+  saga: { state: 'NOTIFICADO', failureReason: null, reintentos: 0, steps: [{ stepName: 'FIRMAR_COMPROBANTE', status: 'ENVIADO', createdAt: '2026-12-08T15:00:01Z' }] },
   envio: null,
   notificacion: null,
 };

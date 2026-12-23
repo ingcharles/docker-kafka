@@ -21,12 +21,17 @@ export function puedeReabrirConsulta(envio: EnvioSri | null): boolean {
   return envio?.estado === ESTADO_ENVIO_ERROR_CONSULTA;
 }
 
+function obtenerMasReciente(a: string, b: string): string {
+  return Date.parse(a) >= Date.parse(b) ? a : b;
+}
+
 function describirEnvio(envio: EnvioSri): EventoHistorial[] {
   const eventos: EventoHistorial[] = [
     { fecha: envio.creadoEn, origen: 'sri', texto: `Enviado a Recepción${envio.mensajesRecepcion ? `: ${envio.mensajesRecepcion}` : ''}` },
   ];
   if (envio.fechaAutorizacion) {
-    eventos.push({ fecha: envio.fechaAutorizacion, origen: 'sri', texto: `Autorizado (${envio.numeroAutorizacion ?? 'sin número'})` });
+    // La hora de autorización la pone el SRI (a veces sin fracción de segundo o con otro reloj): no puede ser anterior al envío.
+    eventos.push({ fecha: obtenerMasReciente(envio.fechaAutorizacion, envio.creadoEn), origen: 'sri', texto: `Autorizado (${envio.numeroAutorizacion ?? 'sin número'})` });
   } else if (envio.ultimaConsultaEn) {
     const detalle = envio.motivoRechazo ? `: ${envio.motivoRechazo}` : '';
     eventos.push({

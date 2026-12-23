@@ -27,15 +27,17 @@
     "@angular/router": "22.3.2",
     "@facturacion-frontend/comun": "file:../comun",
     "@grafana/faro-web-sdk": "2.16.0",
+    "es-module-shims": "2.8.0",
+    "pdfjs-dist": "6.5.438",
     "rxjs": "7.8.2",
-    "tslib": "2.9.1",
-    "es-module-shims": "2.8.0"
+    "tslib": "2.9.1"
   },
   "devDependencies": {
     "@angular/build": "22.3.0",
     "@angular/cli": "22.3.0",
     "@angular/compiler-cli": "22.3.2",
     "@eslint/js": "9.39.5",
+    "@softarc/native-federation-orchestrator": "4.10.0",
     "@vitest/coverage-v8": "5.1.2",
     "angular-eslint": "22.8.0",
     "eslint": "9.39.5",
@@ -43,7 +45,6 @@
     "prettier": "3.10.2",
     "typescript": "6.0.3",
     "typescript-eslint": "8.74.0",
-    "vitest": "5.1.2",
-    "@softarc/native-federation-orchestrator": "4.10.0"
+    "vitest": "5.1.2"
   }
 }

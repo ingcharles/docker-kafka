@@ -1,8 +1,8 @@
-import { Component, type OnInit, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, type OnInit, signal, untracked } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { formatearFecha } from '@facturacion-frontend/comun';
 import {
-  Boton, CampoTexto, obligatorio, Selector, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector,
+  DialogoFormulario, Boton, CampoTexto, obligatorio, Selector, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector,
 } from '@facturacion-frontend/ui';
 import { FachadaBodegas } from '../../aplicacion/fachada-bodegas/fachada-bodegas';
 import type { Bodega } from '../../dominio/bodega/interfaces/bodega';
@@ -15,7 +15,7 @@ const NO = 'no';
 // Pantalla "Bodegas": los lugares donde se guarda la existencia de los productos; la principal es la de por defecto.
 @Component({
   selector: 'micro-inventario-bodegas',
-  imports: [Boton, CampoTexto, ReactiveFormsModule, Selector, TablaPaginada, ValidarEnvio],
+  imports: [DialogoFormulario, Boton, CampoTexto, ReactiveFormsModule, Selector, TablaPaginada, ValidarEnvio],
   templateUrl: './bodegas.html',
 })
 export class Bodegas implements OnInit {
@@ -42,6 +42,12 @@ export class Bodegas implements OnInit {
 
   protected readonly editando = signal<Bodega | null>(null);
   protected readonly mostrandoFormulario = signal(false);
+  // Al abrir el diálogo no se arrastra el error o el aviso de lo último que se hizo en la pantalla.
+  private readonly limpiarAlAbrirMostrandoFormulario = effect(() => {
+    if (this.mostrandoFormulario()) {
+      untracked(() => this.fachada.limpiarMensajes());
+    }
+  });
   protected readonly formulario = new FormGroup({
     codigo: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
     nombre: new FormControl('', { nonNullable: true, validators: [obligatorio] }),

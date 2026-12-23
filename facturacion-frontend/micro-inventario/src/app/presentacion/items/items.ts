@@ -1,15 +1,15 @@
-import { Component, ElementRef, type OnInit, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, type OnInit, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { formatearDinero } from '@facturacion-frontend/comun';
 import {
-  Boton, CampoTexto, obligatorio, Selector, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector,
+  DialogoFormulario, Boton, CampoTexto, obligatorio, Selector, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector,
 } from '@facturacion-frontend/ui';
 import { FachadaItems } from '../../aplicacion/fachada-items/fachada-items';
 import { FachadaKardex } from '../../aplicacion/fachada-kardex/fachada-kardex';
 import { SIN_BODEGA, describirBodega, obtenerIdBodegaPrincipal } from '../../dominio/bodega/bodega';
 import { describirRutaCategoria } from '../../dominio/categoria/categoria';
-import { TIPOS_ITEM, esProducto, obtenerNombreTipoItem, tieneStockBajo } from '../../dominio/item/item';
+import { TIPOS_ITEM, TIPO_ITEM, esProducto, obtenerNombreTipoItem, tieneStockBajo } from '../../dominio/item/item';
 import type { CambiosItem } from '../../dominio/item/interfaces/cambios-item';
 import type { FiltrosItems } from '../../dominio/item/interfaces/filtros-items';
 import type { Item } from '../../dominio/item/interfaces/item';
@@ -25,7 +25,7 @@ const IDENTIFICADOR_FORMULARIO = '#frm-items-datos';
 // Pantalla "Ítems": listado con filtros, alta y edición, y el kárdex del producto elegido.
 @Component({
   selector: 'micro-inventario-items',
-  imports: [Boton, CampoTexto, Kardex, ReactiveFormsModule, Selector, TablaPaginada, ValidarEnvio],
+  imports: [DialogoFormulario, Boton, CampoTexto, Kardex, ReactiveFormsModule, Selector, TablaPaginada, ValidarEnvio],
   templateUrl: './items.html',
 })
 export class Items implements OnInit {
@@ -69,8 +69,14 @@ export class Items implements OnInit {
 
   protected readonly editando = signal<Item | null>(null);
   protected readonly mostrandoFormulario = signal(false);
+  // Al abrir el diálogo no se arrastra el error o el aviso de lo último que se hizo en la pantalla.
+  private readonly limpiarAlAbrirMostrandoFormulario = effect(() => {
+    if (this.mostrandoFormulario()) {
+      untracked(() => this.fachada.limpiarMensajes());
+    }
+  });
   protected readonly formulario = new FormGroup({
-    tipo: new FormControl<string>('PRODUCTO', { nonNullable: true, validators: [obligatorio] }),
+    tipo: new FormControl<string>(TIPO_ITEM.PRODUCTO, { nonNullable: true, validators: [obligatorio] }),
     codigoPrincipal: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
     codigoAuxiliar: new FormControl('', { nonNullable: true }),
     descripcion: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
@@ -87,8 +93,8 @@ export class Items implements OnInit {
     activo: new FormControl(SI, { nonNullable: true }),
   });
   /** El tipo elegido en el formulario decide si se piden existencias iniciales; las categorías se ofrecen todas (solo clasifican). */
-  private readonly tipoFormulario = signal<TipoItem>('PRODUCTO');
-  protected readonly esProductoFormulario = computed(() => this.tipoFormulario() === 'PRODUCTO');
+  private readonly tipoFormulario = signal<TipoItem>(TIPO_ITEM.PRODUCTO);
+  protected readonly esProductoFormulario = computed(() => TIPO_ITEM.PRODUCTO === this.tipoFormulario());
   private readonly categoriasPorId = computed(() => new Map(this.fachada.categoriasActivas().map((categoria) => [categoria.id, categoria])));
   protected readonly opcionesCategoria = computed<readonly OpcionSelector[]>(() => [
     { valor: '', texto: 'Sin categoría' },
@@ -160,7 +166,7 @@ export class Items implements OnInit {
     this.editando.set(null);
     this.unidadPropia.set('');
     this.formulario.reset({
-      tipo: 'PRODUCTO', activo: SI, codigoPorcentajeIva: this.opcionesIva()[0]?.valor ?? '', bodegaId: obtenerIdBodegaPrincipal(this.fachada.bodegasActivas()),
+      tipo: TIPO_ITEM.PRODUCTO, activo: SI, codigoPorcentajeIva: this.opcionesIva()[0]?.valor ?? '', bodegaId: obtenerIdBodegaPrincipal(this.fachada.bodegasActivas()),
     });
     this.formulario.controls.tipo.enable();
     this.formulario.controls.codigoPrincipal.enable();

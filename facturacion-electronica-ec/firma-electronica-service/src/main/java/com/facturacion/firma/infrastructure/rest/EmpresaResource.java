@@ -42,7 +42,7 @@ import com.facturacion.commons.paging.PaginadoResponse;
 import com.facturacion.commons.reactive.TrabajoBloqueante;
 import com.facturacion.commons.rest.Respuestas;
 import com.facturacion.commons.security.PermisoDeModulo;
-import com.facturacion.commons.security.PermiteSesion;
+import com.facturacion.commons.security.SoloSuperAdmin;
 import com.facturacion.commons.security.TokenPrincipal;
 import com.facturacion.firma.application.dto.ActualizarEmpresaRequest;
 import com.facturacion.firma.application.dto.CertificadoMetadataResponse;
@@ -100,34 +100,20 @@ public class EmpresaResource {
     }
 
     /**
-     * Único endpoint del stack que acepta, además de una api-key, un token de
-     * sesión de identidad-service ({@link PermiteSesion}) — es la única forma
-     * de dar de alta una empresa genuinamente nueva: una api-key no se puede
-     * emitir para un ruc al que el usuario no esté ya asociado, y esa
-     * asociación exige que el ruc ya corresponda a una empresa real, así que
-     * para una empresa que todavía no existe ese camino nunca se cumple. Con
-     * un token de sesión no hay ruc que comparar todavía (no hace falta:
-     * no hay ningún dueño previo que proteger), así que el chequeo de
-     * titularidad se salta — pero el usuario que la creó queda registrado
-     * como {@code ADMIN} de esa empresa automáticamente (ver
-     * {@code EmpresaService.crearEmpresa}, evento {@code EmpresaRegistrada}
-     * con {@code usuarioCreadorId}, consumido por identidad-service).
+     * Dar de alta una empresa es del super administrador de la plataforma: así nadie puede registrar el RUC de un
+     * contribuyente que no es suyo. Quien la crea (el super administrador) queda como ADMIN de ella y desde ahí da acceso
+     * al administrador del cliente, que completa los datos y sube su certificado.
      */
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
-    @PermiteSesion
-    @Operation(summary = "Registrar una empresa", description = "Crea el contribuyente que emitirá comprobantes; el certificado se sube después con POST /{id}/certificado. Acepta un token de sesión de identidad-service o una api-key — ver PermiteSesion.")
+    @SoloSuperAdmin
+    @Operation(summary = "Registrar una empresa", description = "Crea el contribuyente que emitirá comprobantes; el certificado se sube después con POST /{id}/certificado. Solo con el token de super administrador (POST /usuarios/me/token-plataforma de identidad-service).")
     @APIResponse(responseCode = "201", description = "Empresa creada — el usuario autenticado queda como ADMIN de ella",
         content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = EmpresaResponse.class)))
     @APIResponse(responseCode = "400", description = "Solicitud inválida")
-    @APIResponse(responseCode = "403", description = "La api-key no es del ruc de la empresa")
+    @APIResponse(responseCode = "401", description = "El token no es de super administrador")
     @APIResponse(responseCode = "409", description = "Ya existe una empresa con ese RUC")
     public Uni<Response> crear(@NotNull @Valid CrearEmpresaRequest request, @Context UriInfo uriInfo) {
-        // tokenPrincipal.getRuc() == null significa token de sesión (sin
-        // claim ruc) — nada que comparar todavía, ver el javadoc de arriba.
-        if (tokenPrincipal.getRuc() != null) {
-            tokenPrincipal.exigirEmpresa(request.getRuc());
-        }
         return empresaService.crearEmpresa(request, tokenPrincipal.getUsuarioId())
             .map(response -> {
                 URI location = uriInfo.getAbsolutePathBuilder().path(response.getId().toString()).build();

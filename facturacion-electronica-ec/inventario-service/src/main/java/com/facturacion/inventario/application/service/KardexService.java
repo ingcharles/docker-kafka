@@ -178,7 +178,9 @@ public class KardexService {
                     KardexCalculador.ResultadoMovimiento entrada = KardexCalculador.calcularEntrada(
                         saldoDestino.cantidadSaldo(), saldoDestino.costoPromedioSaldo(), request.getCantidad(),
                         saldoOrigen.costoPromedioSaldo());
-                    return existenciaRepository.incrementarDisponible(itemId, bodegas.destino(), request.getCantidad())
+                    // El traspaso no cambia el total del ítem: se suma cero solo para turnarse con otras entradas del mismo ítem.
+                    return itemRepository.incrementarDisponible(itemId, BigDecimal.ZERO)
+                        .chain(bloqueado -> existenciaRepository.incrementarDisponible(itemId, bodegas.destino(), request.getCantidad()))
                         .chain(ignorado -> persistirMovimiento(itemId, bodegas.destino(),
                             TipoMovimientoKardex.TRASPASO_ENTRADA, request.getCantidad(), saldoOrigen.costoPromedioSaldo(),
                             entrada, null, request.getMotivo()))
@@ -188,10 +190,13 @@ public class KardexService {
         });
     }
 
-    /** Suma a la existencia de la bodega y al total del ítem. */
+    /**
+     * Suma a la existencia de la bodega y al total del ítem. Primero se toma la fila del ítem (el UPDATE la bloquea hasta
+     * el commit): dos entradas simultáneas del mismo ítem se turnan, y la segunda ya encuentra la existencia creada por la primera.
+     */
     private Uni<Integer> sumarDisponible(UUID itemId, UUID bodegaId, BigDecimal cantidad) {
-        return existenciaRepository.incrementarDisponible(itemId, bodegaId, cantidad)
-            .chain(ignorado -> itemRepository.incrementarDisponible(itemId, cantidad));
+        return itemRepository.incrementarDisponible(itemId, cantidad)
+            .chain(ignorado -> existenciaRepository.incrementarDisponible(itemId, bodegaId, cantidad));
     }
 
     /** Resta de la existencia de la bodega y del total del ítem; {@code false} si la bodega no tiene suficiente. */

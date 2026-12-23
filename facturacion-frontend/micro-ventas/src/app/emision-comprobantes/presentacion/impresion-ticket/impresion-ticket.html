@@ -1,0 +1,6 @@
+@for (ancho of anchos; track ancho) {
+  <ui-boton [identificador]="'ticket-imprimir-' + ancho" [etiqueta]="'Imprimir el ticket de ' + ancho + ' mm'" variante="secundario" (pulsado)="imprimir(ancho)">Imprimir ticket {{ ancho }} mm</ui-boton>
+}
+@if (error(); as mensaje) {
+  <p class="alerta ancho-completo" role="alert">{{ mensaje }}</p>
+}

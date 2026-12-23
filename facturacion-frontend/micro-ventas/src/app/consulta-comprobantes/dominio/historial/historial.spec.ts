@@ -7,9 +7,14 @@ const ENVIO: EnvioSri = {
 };
 
 describe('historial', () => {
+  it('deberia poner la autorizacion despues del envio aunque el SRI informe una hora anterior', () => {
+    const eventos = armarLineaDeTiempo({ saga: null, envio: { ...ENVIO, creadoEn: '2026-12-08T10:00:02.700Z', fechaAutorizacion: '2026-12-08T10:00:02Z' }, notificacion: null });
+    expect(eventos.map((evento) => evento.texto.split(' ')[0])).toEqual(['Enviado', 'Autorizado']);
+  });
+
   it('deberia juntar los tres servicios en orden de fecha, con o sin fraccion de segundo', () => {
     const eventos = armarLineaDeTiempo({
-      saga: { state: 'NOTIFICADO', failureReason: null, reintentos: 0, steps: [{ stepName: 'ComprobanteCreado', status: 'RECEIVED', createdAt: '2026-12-08T10:00:01Z' }] },
+      saga: { state: 'NOTIFICADO', failureReason: null, reintentos: 0, steps: [{ stepName: 'COMPROBANTE_CREADO', status: 'RECIBIDO', createdAt: '2026-12-08T10:00:01Z' }] },
       envio: ENVIO,
       notificacion: { destinatario: 'ana@example.com', estado: 'ENVIADA', motivoError: null, enviadoEn: '2026-12-08T10:00:04Z' },
     });

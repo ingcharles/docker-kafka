@@ -1,7 +1,7 @@
-import { Component, type OnInit, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, type OnInit, signal, untracked } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import {
-  Boton, CampoTexto, conFormato, obligatorio, Selector, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector,
+  DialogoFormulario, Boton, CampoTexto, conFormato, obligatorio, Selector, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector,
 } from '@facturacion-frontend/ui';
 import { FachadaEstablecimientos } from '../../aplicacion/fachada-establecimientos/fachada-establecimientos';
 import { ERROR_CODIGO, TIPOS_ESTABLECIMIENTO, TRES_DIGITOS } from '../../dominio/establecimiento/establecimiento';
@@ -15,7 +15,7 @@ const INACTIVO = 'no';
 // Pantalla "Establecimientos": los de la empresa y, al elegir uno, sus puntos de emisión. El código no se cambia una vez creado.
 @Component({
   selector: 'micro-configuracion-empresa-establecimientos',
-  imports: [Boton, CampoTexto, Selector, TablaPaginada, ReactiveFormsModule, ValidarEnvio],
+  imports: [DialogoFormulario, Boton, CampoTexto, Selector, TablaPaginada, ReactiveFormsModule, ValidarEnvio],
   templateUrl: './establecimientos.html',
 })
 export class Establecimientos implements OnInit {
@@ -32,6 +32,12 @@ export class Establecimientos implements OnInit {
 
   protected readonly editandoEstablecimiento = signal<Establecimiento | null>(null);
   protected readonly mostrandoEstablecimiento = signal(false);
+  // Al abrir el diálogo no se arrastra el error o el aviso de lo último que se hizo en la pantalla.
+  private readonly limpiarAlAbrirMostrandoEstablecimiento = effect(() => {
+    if (this.mostrandoEstablecimiento()) {
+      untracked(() => this.fachada.limpiarMensajes());
+    }
+  });
   protected readonly establecimiento = new FormGroup({
     codigo: new FormControl('', { nonNullable: true, validators: [obligatorio, conFormato(TRES_DIGITOS, ERROR_CODIGO)] }),
     direccion: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
@@ -41,6 +47,12 @@ export class Establecimientos implements OnInit {
 
   protected readonly editandoPunto = signal<PuntoEmision | null>(null);
   protected readonly mostrandoPunto = signal(false);
+  // Al abrir el diálogo no se arrastra el error o el aviso de lo último que se hizo en la pantalla.
+  private readonly limpiarAlAbrirMostrandoPunto = effect(() => {
+    if (this.mostrandoPunto()) {
+      untracked(() => this.fachada.limpiarMensajes());
+    }
+  });
   protected readonly punto = new FormGroup({
     codigo: new FormControl('', { nonNullable: true, validators: [obligatorio, conFormato(TRES_DIGITOS, ERROR_CODIGO)] }),
     descripcion: new FormControl('', { nonNullable: true }),

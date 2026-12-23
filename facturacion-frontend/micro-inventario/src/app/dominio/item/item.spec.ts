@@ -30,6 +30,7 @@ describe('item', () => {
 
   it('deberia pedir el costo cuando un producto empieza con existencias', () => {
     expect(validarItem({ ...VALIDO, costoInicial: null })).toEqual([ERROR_COSTO_INICIAL]);
+    expect(validarItem({ ...VALIDO, costoInicial: 0 })).toEqual([ERROR_COSTO_INICIAL]);
     expect(validarItem({ ...VALIDO, cantidadInicial: 0, costoInicial: null })).toEqual([]);
     expect(validarItem({ ...VALIDO, tipo: 'SERVICIO', costoInicial: null })).toEqual([]);
   });

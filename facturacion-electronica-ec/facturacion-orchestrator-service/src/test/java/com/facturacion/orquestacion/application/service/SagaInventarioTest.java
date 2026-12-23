@@ -33,6 +33,7 @@ import com.facturacion.orquestacion.application.event.SriResultadoEventMessage;
 import com.facturacion.orquestacion.application.event.StockEventMessage;
 import com.facturacion.orquestacion.domain.model.entity.InstanciaSaga;
 import com.facturacion.orquestacion.domain.model.entity.PasoSaga;
+import com.facturacion.orquestacion.domain.model.enums.EstadoPasoSaga;
 import com.facturacion.orquestacion.domain.model.enums.EstadoSaga;
 import com.facturacion.orquestacion.domain.model.vo.FiltroSagas;
 import com.facturacion.orquestacion.domain.port.EventoSaliente;
@@ -379,7 +380,7 @@ class SagaInventarioTest {
         final List<PasoSaga> pasos = new ArrayList<>();
 
         boolean hayNota(String codigo) {
-            return pasos.stream().anyMatch(paso -> "NOTA".equals(paso.getStatus()) && codigo.equals(paso.getStepName()));
+            return pasos.stream().anyMatch(paso -> EstadoPasoSaga.NOTA.name().equals(paso.getStatus()) && codigo.equals(paso.getStepName()));
         }
 
         @Override
@@ -396,14 +397,14 @@ class SagaInventarioTest {
         @Override
         public Uni<PasoSaga> findLastSent(UUID sagaId) {
             return Uni.createFrom().item(pasos.stream()
-                .filter(paso -> paso.getSagaId().equals(sagaId) && "SENT".equals(paso.getStatus()))
+                .filter(paso -> paso.getSagaId().equals(sagaId) && EstadoPasoSaga.ENVIADO.name().equals(paso.getStatus()))
                 .reduce((primero, segundo) -> segundo).orElse(null));
         }
 
         @Override
         public Uni<PasoSaga> findUltimaNota(UUID sagaId, String codigo) {
             return Uni.createFrom().item(pasos.stream()
-                .filter(paso -> paso.getSagaId().equals(sagaId) && "NOTA".equals(paso.getStatus())
+                .filter(paso -> paso.getSagaId().equals(sagaId) && EstadoPasoSaga.NOTA.name().equals(paso.getStatus())
                     && codigo.equals(paso.getStepName()))
                 .reduce((primero, segundo) -> segundo).orElse(null));
         }

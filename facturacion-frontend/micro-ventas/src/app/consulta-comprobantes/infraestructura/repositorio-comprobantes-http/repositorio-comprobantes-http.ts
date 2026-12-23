@@ -17,6 +17,9 @@ const TIPO_XML = 'application/xml';
 const TIPO_PDF = 'application/pdf';
 const EXTENSION_XML = 'xml';
 const EXTENSION_PDF = 'pdf';
+const TIPO_TEXTO = 'text/plain';
+const EXTENSION_TEXTO = 'txt';
+const FORMATO_TICKET = 'texto';
 /** filename="..." de Content-Disposition (expuesta por CORS). */
 const NOMBRE_EN_CABECERA = /filename="?([^";]+)"?/;
 
@@ -45,6 +48,11 @@ export class RepositorioComprobantesHttp implements LecturaComprobantes, Descarg
 
   async descargarRide(id: string): Promise<Archivo> {
     return this.descargar(`${await this.ruta(id)}/ride`, {}, TIPO_PDF, `comprobante-${id}.${EXTENSION_PDF}`);
+  }
+
+  async descargarTicket(id: string, anchoMm: number): Promise<Archivo> {
+    const params = { formato: FORMATO_TICKET, ancho: String(anchoMm) };
+    return this.descargar(`${await this.ruta(id)}/ticket`, params, TIPO_TEXTO, `ticket-${id}.${EXTENSION_TEXTO}`);
   }
 
   private async descargar(ruta: string, params: Record<string, string>, tipo: string, nombre: string): Promise<Archivo> {

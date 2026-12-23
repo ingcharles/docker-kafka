@@ -3,23 +3,25 @@ import type { Item } from './interfaces/item';
 import type { CambiosItem } from './interfaces/cambios-item';
 import type { DatosItem } from './interfaces/datos-item';
 // Ítem del inventario (producto o servicio) y sus reglas. Dominio puro: sin Angular ni acceso a la API.
-export const TIPOS_ITEM = ['PRODUCTO', 'SERVICIO'] as const;
+/** Tipos de ítem que entiende la API: el producto lleva existencias; el servicio, no. */
+export const TIPO_ITEM = { PRODUCTO: 'PRODUCTO', SERVICIO: 'SERVICIO' } as const;
+export const TIPOS_ITEM = [TIPO_ITEM.PRODUCTO, TIPO_ITEM.SERVICIO] as const;
 /** Formatos que exige la API (Tablas 17 y 18 del SRI). */
 const CODIGO_IVA = /^\d{1,2}$/;
 const CODIGO_CUATRO_DIGITOS = /^\d{4}$/;
 
-export const ERROR_CODIGO_PRINCIPAL = 'Escribe el código principal del ítem.';
-export const ERROR_DESCRIPCION = 'Escribe la descripción del ítem.';
-export const ERROR_PRECIO = 'El precio unitario debe ser mayor que cero.';
-export const ERROR_IVA = 'Elige la tarifa de IVA del ítem.';
-export const ERROR_ICE = 'El código de ICE es de 4 dígitos (Tabla 18).';
-export const ERROR_IRBPNR = 'El código de IRBPNR es de 4 dígitos.';
-export const ERROR_STOCK_MINIMO = 'El stock mínimo no puede ser negativo.';
-export const ERROR_CANTIDAD_INICIAL = 'La cantidad inicial no puede ser negativa.';
-export const ERROR_COSTO_INICIAL = 'Con cantidad inicial, indica su costo unitario (cero o más).';
+export const ERROR_CODIGO_PRINCIPAL = 'Escribe el «Código principal» del ítem.';
+export const ERROR_DESCRIPCION = 'Escribe la «Descripción» del ítem.';
+export const ERROR_PRECIO = 'El «Precio unitario (USD, sin IVA)» debe ser mayor que cero.';
+export const ERROR_IVA = 'Elige la «Tarifa de IVA» del ítem.';
+export const ERROR_ICE = 'El código del campo «ICE» debe tener 4 dígitos (Tabla 18 del SRI).';
+export const ERROR_IRBPNR = 'El código del campo «IRBPNR» debe tener 4 dígitos.';
+export const ERROR_STOCK_MINIMO = 'El «Stock mínimo» no puede ser negativo.';
+export const ERROR_CANTIDAD_INICIAL = 'La «Cantidad inicial» no puede ser negativa.';
+export const ERROR_COSTO_INICIAL = 'Escribiste una «Cantidad inicial»: el «Costo unitario inicial» debe ser mayor que cero. Si no hay existencia inicial, deja vacía la «Cantidad inicial».';
 
 export function esProducto(item: Pick<Item, 'tipo'>): boolean {
-  return item.tipo === 'PRODUCTO';
+  return TIPO_ITEM.PRODUCTO === item.tipo;
 }
 
 /** Solo los productos llevan existencias: un servicio nunca tiene stock bajo. */
@@ -28,7 +30,7 @@ export function tieneStockBajo(item: Pick<Item, 'tipo' | 'cantidadDisponible' | 
 }
 
 export function obtenerNombreTipoItem(tipo: TipoItem): string {
-  return tipo === 'PRODUCTO' ? 'Producto' : 'Servicio';
+  return TIPO_ITEM.PRODUCTO === tipo ? 'Producto' : 'Servicio';
 }
 
 export function validarCambiosItem(datos: CambiosItem): string[] {
@@ -60,10 +62,10 @@ export function validarItem(datos: DatosItem): string[] {
     errores.push(ERROR_CODIGO_PRINCIPAL);
   }
   errores.push(...validarCambiosItem(datos));
-  if (datos.tipo === 'PRODUCTO' && datos.cantidadInicial !== null) {
+  if (TIPO_ITEM.PRODUCTO === datos.tipo && datos.cantidadInicial !== null) {
     if (datos.cantidadInicial < 0) {
       errores.push(ERROR_CANTIDAD_INICIAL);
-    } else if (datos.cantidadInicial > 0 && (datos.costoInicial === null || datos.costoInicial < 0)) {
+    } else if (datos.cantidadInicial > 0 && (datos.costoInicial === null || datos.costoInicial <= 0)) {
       errores.push(ERROR_COSTO_INICIAL);
     }
   }

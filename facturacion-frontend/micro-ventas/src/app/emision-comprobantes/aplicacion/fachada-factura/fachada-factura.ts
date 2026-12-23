@@ -13,6 +13,8 @@ import { FORMA_PAGO_POR_DEFECTO, calcularTotalesFactura, validarFactura } from '
 import type { BorradorFactura } from '../../dominio/factura/interfaces/borrador-factura';
 import type { CampoAdicional } from '../../dominio/factura/interfaces/campo-adicional';
 import type { Comprador } from '../../dominio/factura/interfaces/comprador';
+import type { DatosAdicional } from '../../dominio/factura/interfaces/datos-adicional';
+import type { DatosPago } from '../../dominio/factura/interfaces/datos-pago';
 import type { PagoComprobante } from '../../dominio/factura/interfaces/pago-comprobante';
 import { cambiarLinea, crearLineaDesdeItem, crearLineaManual } from '../../dominio/linea/linea';
 import type { CambiosLinea } from '../../dominio/linea/interfaces/cambios-linea';
@@ -186,8 +188,8 @@ export class FachadaFactura extends EstadoAcciones {
   }
 
   /** Al pasar de una a dos formas de pago, la primera conserva el total que tenía. */
-  agregarPago(): void {
-    this.pagos.set([...this.pagosEfectivos(), { ...PAGO_INICIAL, clave: this.siguienteClave++, formaPago: '' }]);
+  agregarPago(datos: DatosPago): void {
+    this.pagos.set([...this.pagosEfectivos(), { ...datos, clave: this.siguienteClave++ }]);
   }
 
   cambiarPago(pago: PagoComprobante): void {
@@ -198,8 +200,8 @@ export class FachadaFactura extends EstadoAcciones {
     this.pagos.update((pagos) => (pagos.length > 1 ? pagos.filter((pago) => pago.clave !== clave) : pagos));
   }
 
-  agregarAdicional(): void {
-    this.adicionales.update((campos) => [...campos, { clave: this.siguienteClave++, nombre: '', valor: '' }]);
+  agregarAdicional(datos: DatosAdicional): void {
+    this.adicionales.update((campos) => [...campos, { ...datos, clave: this.siguienteClave++ }]);
   }
 
   cambiarAdicional(campo: CampoAdicional): void {

@@ -29,3 +29,5 @@
   [columnas]="columnas"
   [acciones]="acciones"
 />
+
+<ui-visor-pdf identificador="comprobantes-ride" [titulo]="tituloRide()" [abierto]="viendoRide()" [contenido]="ride()?.contenido ?? null" (cerrado)="cerrarRide()" />

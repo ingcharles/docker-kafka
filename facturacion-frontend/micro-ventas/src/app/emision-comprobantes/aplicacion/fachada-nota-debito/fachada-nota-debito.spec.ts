@@ -32,7 +32,7 @@ async function prepararNota() {
   await contexto.fachada.cargar();
   contexto.fachada.usarConsumidorFinal();
   contexto.fachada.cambiarDocumento(DOCUMENTO);
-  contexto.fachada.agregarMotivo();
+  contexto.fachada.agregarMotivo({ razon: '', valor: null });
   contexto.fachada.cambiarMotivo({ ...contexto.fachada.motivos()[0], razon: 'Intereses por mora', valor: 10 });
   contexto.fachada.elegirIva(contexto.fachada.tarifasIva()[0].codigoPorcentaje);
   return contexto;
@@ -53,7 +53,7 @@ describe('FachadaNotaDebito', () => {
     const { fachada } = await prepararNota();
     expect(fachada.totalesDebito().subtotalSinImpuestos).toBe(10);
     expect(fachada.impuesto()?.codigo).toBe('2');
-    fachada.agregarMotivo();
+    fachada.agregarMotivo({ razon: '', valor: null });
     expect(fachada.motivos()).toHaveLength(2);
     fachada.quitarMotivo(fachada.motivos()[1].clave);
     expect(fachada.motivos()).toHaveLength(1);

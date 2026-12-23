@@ -10,9 +10,10 @@
 
 /* Línea de tiempo del historial */
 .linea-tiempo { list-style: none; padding: 0; margin: 0; border-left: 2px solid var(--border); }
-.linea-tiempo li { display: grid; grid-template-columns: 11rem 5rem minmax(0, 1fr); gap: 0.5rem; padding: 0.35rem 0 0.35rem 0.75rem; }
+.linea-tiempo li { display: grid; grid-template-columns: 2rem 11rem 5rem minmax(0, 1fr); gap: 0.5rem; padding: 0.35rem 0 0.35rem 0.75rem; }
 .linea-tiempo time { font-variant-numeric: tabular-nums; }
 .linea-tiempo .origen { font-weight: 600; }
+.linea-tiempo .numero-evento { color: var(--text-muted); font-variant-numeric: tabular-nums; text-align: right; }
 
 #sec-detalle-historial { margin-top: 1.5rem; }
 

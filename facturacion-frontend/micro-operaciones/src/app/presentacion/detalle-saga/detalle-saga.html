@@ -19,6 +19,7 @@
   <section id="sec-saga-datos" aria-label="Datos de la saga">
     <h2>{{ fachada.estados.obtenerTexto(saga.state) }}</h2>
     <dl class="datos-saga">
+      <dt>Número</dt><dd>{{ numero(saga.claveAcceso) }}</dd>
       <dt>Comprobante</dt><dd class="clave">{{ saga.comprobanteId }}</dd>
       @if (saga.claveAcceso) {
         <dt>Clave de acceso</dt><dd class="clave">{{ saga.claveAcceso }}</dd>

@@ -70,6 +70,10 @@ export class FachadaComprobantes extends EstadoAcciones {
     return this.descargar(() => this.descarga.descargarRide(comprobante.id));
   }
 
+  descargarTicket(comprobante: ResumenComprobante, anchoMm: number): Promise<Archivo | null> {
+    return this.descargar(() => this.descarga.descargarTicket(comprobante.id, anchoMm));
+  }
+
   private async descargar(obtener: () => Promise<Archivo>): Promise<Archivo | null> {
     this.limpiarMensajes();
     try {

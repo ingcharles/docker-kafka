@@ -1,8 +1,8 @@
-import { Component, type OnInit, computed, inject } from '@angular/core';
+import { Component, type OnInit, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { formatearDinero, formatearFechaHora } from '@facturacion-frontend/comun';
+import { ANCHOS_TICKET_MM, formatearDinero, formatearFechaHora, tieneTicket } from '@facturacion-frontend/comun';
 import {
-  Boton, CampoTexto, Selector, ServicioConfirmacion, TablaPaginada, descargarArchivo, type AccionTabla, type ColumnaTabla, type OpcionSelector,
+  Boton, CampoTexto, Selector, ServicioConfirmacion, TablaPaginada, VisorPdf, descargarArchivo, imprimirPdf, imprimirTexto, type AccionTabla, type ColumnaTabla, type OpcionSelector,
 } from '@facturacion-frontend/ui';
 import { FachadaComprobantes, LIMITE_REENVIO_MASIVO } from '../../aplicacion/fachada-comprobantes/fachada-comprobantes';
 import type { Archivo } from '../../aplicacion/interfaces/archivo';
@@ -16,7 +16,7 @@ const TODOS = '';
 // Pantalla "Comprobantes emitidos": búsqueda con filtros (los aplica la API), descargas y acceso al detalle.
 @Component({
   selector: 'micro-consulta-comprobantes-comprobantes',
-  imports: [Boton, CampoTexto, ReactiveFormsModule, Selector, TablaPaginada],
+  imports: [Boton, CampoTexto, ReactiveFormsModule, Selector, TablaPaginada, VisorPdf],
   templateUrl: './comprobantes.html',
 })
 export class Comprobantes implements OnInit {
@@ -47,7 +47,13 @@ export class Comprobantes implements OnInit {
 
   protected readonly acciones: readonly AccionTabla<ResumenComprobante>[] = [
     { etiqueta: 'Ver el detalle', icono: 'ver', ejecutar: (c) => this.fachada.abrir(c) },
+    { etiqueta: 'Ver el RIDE (PDF)', icono: 'pdf', visible: (c) => tieneRide(c), ejecutar: (c) => void this.verRide(c) },
     { etiqueta: 'Descargar el RIDE (PDF)', icono: 'descargar', visible: (c) => tieneRide(c), ejecutar: (c) => void this.entregar(this.fachada.descargarRide(c)) },
+    { etiqueta: 'Imprimir el RIDE', icono: 'imprimir', visible: (c) => tieneRide(c), ejecutar: (c) => void this.imprimir(this.fachada.descargarRide(c)) },
+    ...ANCHOS_TICKET_MM.map((ancho): AccionTabla<ResumenComprobante> => ({
+      etiqueta: `Imprimir el ticket (${ancho} mm)`, icono: 'imprimir', visible: (c) => tieneTicket(c.tipoComprobante),
+      ejecutar: (c) => void this.imprimirTicket(this.fachada.descargarTicket(c, ancho), ancho),
+    })),
     { etiqueta: 'Descargar el XML', icono: 'factura', ejecutar: (c) => void this.entregar(this.fachada.descargarXml(c)) },
   ];
 
@@ -78,6 +84,38 @@ export class Comprobantes implements OnInit {
     });
     if (confirmado) {
       await this.fachada.reenviarCorreosFallidos();
+    }
+  }
+
+  protected readonly ride = signal<Archivo | null>(null);
+  protected readonly viendoRide = signal(false);
+  protected readonly tituloRide = signal('');
+
+  protected cerrarRide(): void {
+    this.viendoRide.set(false);
+    this.ride.set(null);
+  }
+
+  private async verRide(comprobante: ResumenComprobante): Promise<void> {
+    this.tituloRide.set('RIDE ' + armarNumero(comprobante));
+    const archivo = await this.fachada.descargarRide(comprobante);
+    if (archivo) {
+      this.ride.set(archivo);
+      this.viendoRide.set(true);
+    }
+  }
+
+  private async imprimir(pedido: Promise<Archivo | null>): Promise<void> {
+    const archivo = await pedido;
+    if (archivo) {
+      imprimirPdf(archivo.contenido);
+    }
+  }
+
+  private async imprimirTicket(pedido: Promise<Archivo | null>, anchoMm: number): Promise<void> {
+    const archivo = await pedido;
+    if (archivo) {
+      imprimirTexto(await archivo.contenido.text(), anchoMm);
     }
   }
 

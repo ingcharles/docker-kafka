@@ -121,6 +121,9 @@ class KardexServiceTraspasoTest {
                 if ("findById".equals(metodo.getName())) {
                     return Uni.createFrom().item(item);
                 }
+                if ("incrementarDisponible".equals(metodo.getName())) {
+                    return Uni.createFrom().item(1);
+                }
                 throw new UnsupportedOperationException(metodo.getName());
             });
         ExistenciaBodegaRepository existencias = (ExistenciaBodegaRepository) Proxy.newProxyInstance(

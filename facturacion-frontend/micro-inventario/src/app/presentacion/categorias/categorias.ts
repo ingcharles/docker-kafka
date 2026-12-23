@@ -1,8 +1,8 @@
-import { Component, ElementRef, type OnInit, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, type OnInit, signal, untracked } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { formatearFecha } from '@facturacion-frontend/comun';
 import {
-  Boton, CampoTexto, obligatorio, Selector, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector,
+  DialogoFormulario, Boton, CampoTexto, obligatorio, Selector, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector,
 } from '@facturacion-frontend/ui';
 import { FachadaCategorias } from '../../aplicacion/fachada-categorias/fachada-categorias';
 import { describirRutaCategoria, listarPadresPosibles } from '../../dominio/categoria/categoria';
@@ -18,7 +18,7 @@ const IDENTIFICADOR_FORMULARIO = '#frm-categorias-datos';
 // Pantalla "Categorías": clasifican los ítems y se organizan como árbol (cada una puede colgar de otra).
 @Component({
   selector: 'micro-inventario-categorias',
-  imports: [Boton, CampoTexto, ReactiveFormsModule, Selector, TablaPaginada, ValidarEnvio],
+  imports: [DialogoFormulario, Boton, CampoTexto, ReactiveFormsModule, Selector, TablaPaginada, ValidarEnvio],
   templateUrl: './categorias.html',
 })
 export class Categorias implements OnInit {
@@ -42,6 +42,12 @@ export class Categorias implements OnInit {
 
   protected readonly editando = signal<Categoria | null>(null);
   protected readonly mostrandoFormulario = signal(false);
+  // Al abrir el diálogo no se arrastra el error o el aviso de lo último que se hizo en la pantalla.
+  private readonly limpiarAlAbrirMostrandoFormulario = effect(() => {
+    if (this.mostrandoFormulario()) {
+      untracked(() => this.fachada.limpiarMensajes());
+    }
+  });
   protected readonly formulario = new FormGroup({
     nombre: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
     categoriaPadreId: new FormControl(SIN_PADRE, { nonNullable: true }),

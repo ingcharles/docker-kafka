@@ -1,7 +1,7 @@
 @if (fachada.aviso(); as aviso) {
   <p class="exito" role="status">{{ aviso }}</p>
 }
-@if (fachada.errorAccion(); as error) {
+@if (!mostrandoFormulario() && fachada.errorAccion(); as error) {
   <p class="alerta" role="alert">{{ error }}</p>
 }
 
@@ -15,26 +15,29 @@
 
 @if (fachada.puedeEscribir()) {
   <div class="acciones">
-    <ui-boton identificador="bodegas-nueva" [etiqueta]="mostrandoFormulario() ? 'Cancelar la bodega' : 'Agregar una bodega'" (pulsado)="alternarFormulario()">{{ mostrandoFormulario() ? 'Cancelar' : 'Agregar bodega' }}</ui-boton>
+    <ui-boton identificador="bodegas-nueva" etiqueta="Agregar una bodega" (pulsado)="alternarFormulario()">Agregar bodega</ui-boton>
   </div>
 }
 
-@if (mostrandoFormulario()) {
-  <form class="formulario formulario-rejilla" id="frm-bodegas-datos" aria-label="Datos de la bodega" [formGroup]="formulario" uiValidar (uiEnviar)="guardar()">
-    <ui-campo-texto identificador="bodega-codigo" columnas="3" etiqueta="Código" marcador="001" formControlName="codigo" />
-    <ui-campo-texto identificador="bodega-nombre" columnas="9" etiqueta="Nombre" formControlName="nombre" />
-    <ui-campo-texto identificador="bodega-direccion" columnas="12" etiqueta="Dirección (opcional)" formControlName="direccion" />
-    @if (editando(); as bodega) {
-      <ui-selector identificador="bodega-activa" columnas="3" etiqueta="Estado" [opciones]="opcionesActiva" formControlName="activa" />
-      @if (!bodega.esPrincipal) {
-        <ui-selector identificador="bodega-principal" columnas="4" etiqueta="Hacerla la principal" [opciones]="opcionesPrincipal" formControlName="principal" />
+<ui-dialogo-formulario identificador="bodegas-datos" titulo="Datos de la bodega" [abierto]="mostrandoFormulario()" (cerrado)="alternarFormulario()">
+    <form class="formulario formulario-rejilla" id="frm-bodegas-datos" aria-label="Datos de la bodega" [formGroup]="formulario" uiValidar (uiEnviar)="guardar()">
+      <ui-campo-texto identificador="bodega-codigo" columnas="3" etiqueta="Código" marcador="001" formControlName="codigo" />
+      <ui-campo-texto identificador="bodega-nombre" columnas="9" etiqueta="Nombre" formControlName="nombre" />
+      <ui-campo-texto identificador="bodega-direccion" columnas="12" etiqueta="Dirección (opcional)" formControlName="direccion" />
+      @if (editando(); as bodega) {
+        <ui-selector identificador="bodega-activa" columnas="3" etiqueta="Estado" [opciones]="opcionesActiva" formControlName="activa" />
+        @if (!bodega.esPrincipal) {
+          <ui-selector identificador="bodega-principal" columnas="4" etiqueta="Hacerla la principal" [opciones]="opcionesPrincipal" formControlName="principal" />
+        }
       }
-    }
-    <div class="acciones">
-      <ui-boton identificador="bodega-guardar" etiqueta="Guardar la bodega" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar bodega</ui-boton>
-    </div>
-  </form>
-}
+      @if (fachada.errorAccion(); as errorDialogo) {
+        <p class="alerta ancho-completo" role="alert">{{ errorDialogo }}</p>
+      }
+      <div class="acciones">
+        <ui-boton identificador="bodega-guardar" etiqueta="Guardar la bodega" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar bodega</ui-boton>
+      </div>
+    </form>
+</ui-dialogo-formulario>
 
 <ui-tabla-paginada
   identificador="bodegas-tabla"

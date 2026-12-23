@@ -33,6 +33,8 @@ export function iniciarPuente(manejadores: ManejadoresPuente): () => void {
   const alNoAutorizado = (): void => manejadores.cerrarSesion();
   const alActualizarPerfil = (e: Event): void => manejadores.actualizarNombreUsuario((e as CustomEvent<{ nombre?: unknown }>).detail?.nombre);
 
+  const alCrearEmpresa = (e: Event): void => manejadores.recargarEmpresas((e as CustomEvent<{ ruc?: unknown }>).detail?.ruc);
+
   const escuchas: [string, (e: Event) => void][] = [
     ['mfe:token-request', alPedirToken],
     ['mfe:company-request', alPedirEmpresa],
@@ -40,6 +42,7 @@ export function iniciarPuente(manejadores: ManejadoresPuente): () => void {
     ['mfe:navigate', alNavegar],
     ['mfe:unauthorized', alNoAutorizado],
     ['mfe:profile-updated', alActualizarPerfil],
+    ['mfe:company-created', alCrearEmpresa],
   ];
   escuchas.forEach(([evento, escucha]) => window.addEventListener(evento, escucha));
   return () => escuchas.forEach(([evento, escucha]) => window.removeEventListener(evento, escucha));

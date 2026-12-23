@@ -7,7 +7,7 @@ import { AVISO_REINTENTO, FachadaDetalleSaga } from './fachada-detalle-saga';
 const SAGA: Saga = {
   comprobanteId: 'c-1', state: 'FIRMADO', empresaRuc: '1710034065001', claveAcceso: null, ambiente: 'PRUEBAS', failureReason: null,
   createdAt: '2026-12-22T10:00:00Z', updatedAt: '2026-12-22T10:05:00Z', reintentos: 1, reintentosNotificacion: 0,
-  steps: [{ stepName: 'ComprobanteCreado', status: 'RECEIVED', createdAt: '2026-12-22T10:00:00Z' }],
+  steps: [{ stepName: 'COMPROBANTE_CREADO', status: 'RECIBIDO', createdAt: '2026-12-22T10:00:00Z' }],
 };
 
 function crear(permisos: readonly string[] | null, saga: Saga = SAGA) {

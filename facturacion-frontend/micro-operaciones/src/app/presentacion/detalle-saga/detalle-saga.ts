@@ -1,5 +1,5 @@
 import { Component, type OnInit, inject, input } from '@angular/core';
-import { formatearFechaHora } from '@facturacion-frontend/comun';
+import { armarNumeroDesdeClaveAcceso, formatearFechaHora } from '@facturacion-frontend/comun';
 import { Boton, ServicioConfirmacion } from '@facturacion-frontend/ui';
 import { FachadaDetalleSaga } from '../../aplicacion/fachada-detalle-saga/fachada-detalle-saga';
 
@@ -16,6 +16,7 @@ export class DetalleSaga implements OnInit {
   protected readonly fachada = inject(FachadaDetalleSaga);
   private readonly confirmacion = inject(ServicioConfirmacion);
   protected readonly fecha = formatearFechaHora;
+  protected readonly numero = armarNumeroDesdeClaveAcceso;
 
   ngOnInit(): void {
     this.fachada.limpiarMensajes();

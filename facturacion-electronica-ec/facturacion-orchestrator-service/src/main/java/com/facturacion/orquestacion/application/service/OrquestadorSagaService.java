@@ -40,6 +40,7 @@ import com.facturacion.orquestacion.domain.model.entity.InstanciaSaga;
 import com.facturacion.orquestacion.domain.model.entity.PasoSaga;
 import com.facturacion.orquestacion.domain.model.enums.EstadoSaga;
 import com.facturacion.orquestacion.domain.model.vo.FiltroSagas;
+import com.facturacion.orquestacion.domain.service.NumeroComprobante;
 import com.facturacion.orquestacion.domain.port.EventoSaliente;
 import com.facturacion.orquestacion.domain.port.EventosSalientes;
 import com.facturacion.orquestacion.domain.port.MensajesProcesados;
@@ -136,7 +137,8 @@ public class OrquestadorSagaService {
         InstanciaSaga saga = InstanciaSaga.iniciarConReservaDeStock(event.comprobanteId(), event.empresaRuc(),
             event.claveAcceso(), event.ambiente(), notificacionEsperada);
         StockCommandMessage reservar = new StockCommandMessage(UUID.randomUUID(),
-            ConstantesMensajeria.COMANDO_STOCK_RESERVAR, event.comprobanteId(), event.empresaRuc(), event.items(), Instant.now());
+            ConstantesMensajeria.COMANDO_STOCK_RESERVAR, event.comprobanteId(), event.empresaRuc(), event.items(),
+            NumeroComprobante.desdeClaveAcceso(event.claveAcceso()), Instant.now());
         return instanciaSagaRepository.persist(saga)
             .chain(() -> registrarRecibido(event.comprobanteId(), ConstantesMensajeria.EVENT_TYPE_COMPROBANTE_CREADO))
             .chain(() -> pasoSagaRepository.persist(PasoSaga.crearNota(event.comprobanteId(), NOTA_FIRMA_PENDIENTE,
@@ -204,7 +206,7 @@ public class OrquestadorSagaService {
             return Uni.createFrom().voidItem();
         }
         StockCommandMessage command = new StockCommandMessage(UUID.randomUUID(), tipoComando, saga.getId(),
-            saga.getEmpresaRuc(), List.of(), Instant.now());
+            saga.getEmpresaRuc(), List.of(), NumeroComprobante.desdeClaveAcceso(saga.getClaveAcceso()), Instant.now());
         return emitir(saga.getId(), "Stock" + tipoComando, ConstantesMensajeria.INVENTARIO_COMMANDS_TOPIC, command);
     }
 

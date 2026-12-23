@@ -1,7 +1,7 @@
 @if (fachada.aviso(); as aviso) {
   <p class="exito" role="status">{{ aviso }}</p>
 }
-@if (fachada.errorAccion(); as error) {
+@if (!mostrandoFormulario() && fachada.errorAccion(); as error) {
   <p class="alerta" role="alert">{{ error }}</p>
 }
 
@@ -13,23 +13,26 @@
 
 @if (fachada.puedeEscribir()) {
   <div class="acciones">
-    <ui-boton identificador="categorias-nueva" [etiqueta]="mostrandoFormulario() ? 'Cancelar la categoría' : 'Agregar una categoría'" (pulsado)="alternarFormulario()">{{ mostrandoFormulario() ? 'Cancelar' : 'Agregar categoría' }}</ui-boton>
+    <ui-boton identificador="categorias-nueva" etiqueta="Agregar una categoría" (pulsado)="alternarFormulario()">Agregar categoría</ui-boton>
   </div>
 }
 
-@if (mostrandoFormulario()) {
-  <form class="formulario formulario-rejilla" id="frm-categorias-datos" aria-label="Datos de la categoría" [formGroup]="formulario" uiValidar (uiEnviar)="guardar()">
-    <ui-campo-texto identificador="categoria-nombre" columnas="6" etiqueta="Nombre" formControlName="nombre" />
-    <ui-selector identificador="categoria-padre" columnas="3" etiqueta="Categoría padre (opcional)" [opciones]="opcionesPadre()" formControlName="categoriaPadreId" />
-    @if (editando()) {
-      <ui-selector identificador="categoria-activa" columnas="3" etiqueta="Estado" [opciones]="opcionesActiva" formControlName="activa" />
-    }
-    <ui-campo-texto identificador="categoria-descripcion" columnas="12" etiqueta="Descripción (opcional)" formControlName="descripcion" />
-    <div class="acciones">
-      <ui-boton identificador="categoria-guardar" etiqueta="Guardar la categoría" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar categoría</ui-boton>
-    </div>
-  </form>
-}
+<ui-dialogo-formulario identificador="categorias-datos" titulo="Datos de la categoría" [abierto]="mostrandoFormulario()" (cerrado)="alternarFormulario()">
+    <form class="formulario formulario-rejilla" id="frm-categorias-datos" aria-label="Datos de la categoría" [formGroup]="formulario" uiValidar (uiEnviar)="guardar()">
+      <ui-campo-texto identificador="categoria-nombre" columnas="6" etiqueta="Nombre" formControlName="nombre" />
+      <ui-selector identificador="categoria-padre" columnas="3" etiqueta="Categoría padre (opcional)" [opciones]="opcionesPadre()" formControlName="categoriaPadreId" />
+      @if (editando()) {
+        <ui-selector identificador="categoria-activa" columnas="3" etiqueta="Estado" [opciones]="opcionesActiva" formControlName="activa" />
+      }
+      <ui-campo-texto identificador="categoria-descripcion" columnas="12" etiqueta="Descripción (opcional)" formControlName="descripcion" />
+      @if (fachada.errorAccion(); as errorDialogo) {
+        <p class="alerta ancho-completo" role="alert">{{ errorDialogo }}</p>
+      }
+      <div class="acciones">
+        <ui-boton identificador="categoria-guardar" etiqueta="Guardar la categoría" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar categoría</ui-boton>
+      </div>
+    </form>
+</ui-dialogo-formulario>
 
 <ui-tabla-paginada
   identificador="categorias-tabla"

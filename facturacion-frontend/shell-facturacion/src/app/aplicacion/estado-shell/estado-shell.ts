@@ -31,6 +31,15 @@ export class EstadoShell {
     this.sesion.set(await this.servicioSesion.iniciarSesion(usuario, clave));
   }
 
+  /** El usuario dio de alta una empresa: se vuelve a leer su perfil (sus empresas) y esa empresa queda activa. */
+  async recargarEmpresas(ruc: string): Promise<void> {
+    const sesion = await this.servicioSesion.restaurarSesion();
+    if (sesion) {
+      this.sesion.set(sesion);
+      await this.elegirEmpresa(ruc);
+    }
+  }
+
   /** El micro de la cuenta cambió el nombre del usuario: la barra superior debe mostrar el nuevo. */
   actualizarNombreUsuario(nombre: string): void {
     this.sesion.update((actual) => (actual ? { ...actual, usuario: { ...actual.usuario, nombre } } : actual));

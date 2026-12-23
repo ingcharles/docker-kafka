@@ -1,6 +1,6 @@
 import { Component, type OnInit, computed, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { formatearFechaHora } from '@facturacion-frontend/comun';
+import { armarNumeroDesdeClaveAcceso, formatearFechaHora } from '@facturacion-frontend/comun';
 import { Boton, CampoTexto, Selector, TablaPaginada, type AccionTabla, type ColumnaTabla, type OpcionSelector } from '@facturacion-frontend/ui';
 import { FachadaSagas } from '../../aplicacion/fachada-sagas/fachada-sagas';
 import type { FiltroSagas } from '../../dominio/saga/interfaces/filtro-sagas';
@@ -26,6 +26,7 @@ export class Sagas implements OnInit {
   });
 
   protected readonly columnas: readonly ColumnaTabla<Saga>[] = [
+    { titulo: 'Número', valor: (saga) => armarNumeroDesdeClaveAcceso(saga.claveAcceso) },
     { titulo: 'Clave de acceso', valor: (saga) => saga.claveAcceso ?? saga.comprobanteId },
     { titulo: 'Estado', valor: (saga) => this.fachada.estados.obtenerTexto(saga.state), campoOrden: 'state' },
     { titulo: 'Reintentos', valor: (saga) => saga.reintentos, campoOrden: 'reintentos' },

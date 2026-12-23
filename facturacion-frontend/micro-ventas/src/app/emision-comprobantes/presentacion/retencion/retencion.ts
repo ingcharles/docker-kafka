@@ -4,7 +4,7 @@ import { Boton, ServicioConfirmacion } from '@facturacion-frontend/ui';
 import { FachadaFactura } from '../../aplicacion/fachada-factura/fachada-factura';
 import { FachadaRetencion } from '../../aplicacion/fachada-retencion/fachada-retencion';
 import { AMBIENTE_PRODUCCION, describirPuntoVenta } from '../../dominio/emisor/emisor';
-import { AdicionalFactura } from '../adicional-factura/adicional-factura';
+import { AdicionalesComprobante } from '../adicionales-comprobante/adicionales-comprobante';
 import { CompradorFactura } from '../comprador-factura/comprador-factura';
 import { DatosRetencion } from '../datos-retencion/datos-retencion';
 import { DocumentoDeRetencion } from '../documento-retencion/documento-retencion';
@@ -16,7 +16,7 @@ const ETIQUETA_MIGA = 'Nueva retención';
 // también en lugar de la de la factura para que los componentes compartidos (emisor, sujeto, adicionales) usen la suya.
 @Component({
   selector: 'micro-emision-comprobantes-retencion',
-  imports: [AdicionalFactura, Boton, CompradorFactura, DatosRetencion, DocumentoDeRetencion, EmisorComprobante],
+  imports: [AdicionalesComprobante, Boton, CompradorFactura, DatosRetencion, DocumentoDeRetencion, EmisorComprobante],
   providers: [FachadaRetencion, { provide: FachadaFactura, useExisting: FachadaRetencion }],
   templateUrl: './retencion.html',
 })

@@ -7,6 +7,7 @@
     <p class="exito" role="status">{{ fachada.aviso() }}</p>
     <p>Liquidación de compra <strong>{{ emitido.numero }}</strong> por <strong>{{ dinero(emitido.importeTotal) }}</strong> · estado {{ emitido.estado }}.</p>
     <div class="acciones">
+      <micro-emision-comprobantes-impresion-ticket [comprobanteId]="emitido.id" />
       <ui-boton identificador="liquidacion-ver-consulta" etiqueta="Ver la liquidación de compra en la consulta de comprobantes" (pulsado)="fachada.verEnConsulta()">Ver en la consulta</ui-boton>
       <ui-boton identificador="liquidacion-nueva" etiqueta="Empezar otra liquidación" variante="secundario" (pulsado)="fachada.nuevoComprobante()">Nueva liquidación</ui-boton>
     </div>
@@ -20,24 +21,9 @@
   <micro-emision-comprobantes-comprador-factura titulo="Proveedor" [conConsumidorFinal]="false" />
   <micro-emision-comprobantes-lineas-factura />
 
-  <fieldset id="sec-liquidacion-pagos" class="seccion-factura">
-    <legend>Formas de pago</legend>
-    @for (pago of fachada.pagosEfectivos(); track pago.clave; let indice = $index) {
-      <micro-emision-comprobantes-pago-factura [pago]="pago" [numero]="indice + 1" [unica]="fachada.pagosEfectivos().length === 1" />
-    }
-    @if (fachada.pagosEfectivos().length > 1) {
-      <p class="nota" aria-live="polite">Por asignar: {{ dinero(fachada.porAsignar()) }}</p>
-    }
-    <ui-boton identificador="liquidacion-agregar-pago" etiqueta="Agregar otra forma de pago" variante="secundario" (pulsado)="fachada.agregarPago()">Otra forma de pago</ui-boton>
-  </fieldset>
+  <micro-emision-comprobantes-pagos-comprobante />
 
-  <fieldset id="sec-liquidacion-adicionales" class="seccion-factura">
-    <legend>Información adicional (opcional)</legend>
-    @for (campo of fachada.adicionales(); track campo.clave; let indice = $index) {
-      <micro-emision-comprobantes-adicional-factura [campo]="campo" [numero]="indice + 1" />
-    }
-    <ui-boton identificador="liquidacion-agregar-adicional" etiqueta="Agregar información adicional" variante="secundario" (pulsado)="fachada.agregarAdicional()">Agregar dato</ui-boton>
-  </fieldset>
+  <micro-emision-comprobantes-adicionales-comprobante prefijo="liquidacion" />
 
   <dl id="sec-liquidacion-totales" class="totales-factura" aria-label="Totales de la liquidación de compra">
     <dt>Subtotal sin impuestos</dt><dd>{{ dinero(fachada.totales().subtotalSinImpuestos) }}</dd>

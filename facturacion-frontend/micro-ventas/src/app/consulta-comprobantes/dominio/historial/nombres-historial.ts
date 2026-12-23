@@ -1,5 +1,5 @@
 // Nombres en español de lo que cada servicio registra en el historial de un comprobante. El backend guarda los nombres
-// internos de la saga (ComprobanteCreado, MARCAR_AUTORIZADO, RECEIVED...) y las enumeraciones del envío y del correo;
+// internos de la saga (COMPROBANTE_CREADO, MARCAR_AUTORIZADO, RECIBIDO...) y las enumeraciones del envío y del correo;
 // aquí se traducen para la persona. Lo que no se conoce se muestra tal cual, para no esconder un paso nuevo del backend.
 
 /** Estados del envío al SRI (EstadoEnvioSri del sri-conector). */

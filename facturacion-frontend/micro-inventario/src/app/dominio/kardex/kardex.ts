@@ -3,7 +3,11 @@ import type { DatosEntrada } from './interfaces/datos-entrada';
 import type { DatosAjuste } from './interfaces/datos-ajuste';
 import type { DatosTraspaso } from './interfaces/datos-traspaso';
 // Movimientos del kárdex (costo promedio ponderado; lo calcula la API). Dominio puro.
-export const TIPOS_MOVIMIENTO = ['ENTRADA', 'SALIDA', 'AJUSTE_POSITIVO', 'AJUSTE_NEGATIVO', 'TRASPASO_SALIDA', 'TRASPASO_ENTRADA'] as const;
+export const TIPO_MOVIMIENTO = {
+  ENTRADA: 'ENTRADA', SALIDA: 'SALIDA', AJUSTE_POSITIVO: 'AJUSTE_POSITIVO', AJUSTE_NEGATIVO: 'AJUSTE_NEGATIVO',
+  TRASPASO_SALIDA: 'TRASPASO_SALIDA', TRASPASO_ENTRADA: 'TRASPASO_ENTRADA',
+} as const;
+export const TIPOS_MOVIMIENTO = Object.values(TIPO_MOVIMIENTO);
 export const ERROR_CANTIDAD = 'La cantidad debe ser mayor que cero.';
 export const ERROR_COSTO = 'El costo unitario debe ser mayor que cero.';
 export const ERROR_MOTIVO = 'Escribe el motivo del ajuste (conteo físico, merma…).';

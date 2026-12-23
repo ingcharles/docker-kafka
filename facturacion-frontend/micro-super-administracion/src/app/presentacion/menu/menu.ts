@@ -1,7 +1,7 @@
-import { Component, type OnInit, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, type OnInit, signal, untracked } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import {
-  Boton, CampoTexto, ICONOS, obligatorio, Selector, ServicioConfirmacion, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector,
+  DialogoFormulario, Boton, CampoTexto, ICONOS, obligatorio, Selector, ServicioConfirmacion, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector,
 } from '@facturacion-frontend/ui';
 import { FachadaMenu } from '../../aplicacion/fachada-menu/fachada-menu';
 import type { ModuloMenu } from '../../dominio/plataforma/interfaces/modulo-menu';
@@ -19,7 +19,7 @@ const PANTALLA = 'Pantalla';
 // lista solo las de un módulo. Cambiarlos solo lo permite la API a un super administrador.
 @Component({
   selector: 'micro-super-administracion-menu',
-  imports: [Boton, CampoTexto, Selector, TablaPaginada, ReactiveFormsModule, ValidarEnvio],
+  imports: [DialogoFormulario, Boton, CampoTexto, Selector, TablaPaginada, ReactiveFormsModule, ValidarEnvio],
   templateUrl: './menu.html',
 })
 export class Menu implements OnInit {
@@ -31,6 +31,12 @@ export class Menu implements OnInit {
 
   protected readonly editandoModulo = signal<ModuloMenu | null>(null);
   protected readonly mostrandoModulo = signal(false);
+  // Al abrir el diálogo no se arrastra el error o el aviso de lo último que se hizo en la pantalla.
+  private readonly limpiarAlAbrirMostrandoModulo = effect(() => {
+    if (this.mostrandoModulo()) {
+      untracked(() => this.fachada.limpiarMensajes());
+    }
+  });
   protected readonly modulo = new FormGroup({
     codigo: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
     etiqueta: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
@@ -40,6 +46,12 @@ export class Menu implements OnInit {
 
   protected readonly editandoOpcion = signal<OpcionMenu | null>(null);
   protected readonly mostrandoOpcion = signal(false);
+  // Al abrir el diálogo no se arrastra el error o el aviso de lo último que se hizo en la pantalla.
+  private readonly limpiarAlAbrirMostrandoOpcion = effect(() => {
+    if (this.mostrandoOpcion()) {
+      untracked(() => this.fachada.limpiarMensajes());
+    }
+  });
   protected readonly opcion = new FormGroup({
     codigo: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
     padre: new FormControl('', { nonNullable: true }),

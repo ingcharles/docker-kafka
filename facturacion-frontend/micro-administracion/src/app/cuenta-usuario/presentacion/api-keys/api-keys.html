@@ -1,7 +1,7 @@
 @if (fachada.aviso(); as aviso) {
   <p class="exito" role="status">{{ aviso }}</p>
 }
-@if (fachada.errorAccion(); as error) {
+@if (!mostrandoFormulario() && fachada.errorAccion(); as error) {
   <p class="alerta" role="alert">{{ error }}</p>
 }
 
@@ -18,22 +18,25 @@
 
 @if (fachada.puedeEscribir()) {
   <div class="acciones">
-    <ui-boton identificador="api-keys-nueva" [etiqueta]="mostrandoFormulario() ? 'Cancelar la nueva api-key' : 'Crear una api-key nueva'" (pulsado)="alternarFormulario()">{{ mostrandoFormulario() ? 'Cancelar' : 'Nueva api-key' }}</ui-boton>
+    <ui-boton identificador="api-keys-nueva" etiqueta="Crear una api-key nueva" (pulsado)="alternarFormulario()">Nueva api-key</ui-boton>
   </div>
 }
 
-@if (mostrandoFormulario()) {
-  <form class="formulario formulario-rejilla" id="frm-api-keys-formulario" aria-label="Nueva api-key" [formGroup]="formulario" uiValidar (uiEnviar)="crear()">
-    <ui-campo-texto identificador="api-keys-nombre" etiqueta="Nombre" formControlName="nombre" />
-    <ui-selector identificador="api-keys-ruc" etiqueta="Empresa de la api-key" [opciones]="opcionesEmpresa()" formControlName="ruc" />
-    <ui-campo-texto identificador="api-keys-expiracion" columnas="4" etiqueta="Expira en (días; 0 = no expira)" tipo="number" formControlName="expiracionEnDias" />
-    <ui-campo-texto identificador="api-keys-establecimiento" columnas="4" etiqueta="Establecimiento (opcional)" modoEntrada="numeric" [maximoCaracteres]="3" marcador="001" formControlName="establecimiento" />
-    <ui-campo-texto identificador="api-keys-punto-emision" columnas="4" etiqueta="Punto de emisión (opcional)" modoEntrada="numeric" [maximoCaracteres]="3" marcador="001" formControlName="puntoEmision" />
-    <div class="acciones">
-      <ui-boton identificador="api-keys-crear" etiqueta="Crear api-key" tipo="submit" [deshabilitado]="fachada.ocupado()">Crear api-key</ui-boton>
-    </div>
-  </form>
-}
+<ui-dialogo-formulario identificador="api-keys-nueva" titulo="Nueva api-key" [abierto]="mostrandoFormulario()" (cerrado)="alternarFormulario()">
+    <form class="formulario formulario-rejilla" id="frm-api-keys-formulario" aria-label="Nueva api-key" [formGroup]="formulario" uiValidar (uiEnviar)="crear()">
+      <ui-campo-texto identificador="api-keys-nombre" etiqueta="Nombre" formControlName="nombre" />
+      <ui-selector identificador="api-keys-ruc" etiqueta="Empresa de la api-key" [opciones]="opcionesEmpresa()" formControlName="ruc" />
+      <ui-campo-texto identificador="api-keys-expiracion" columnas="4" etiqueta="Expira en (días; 0 = no expira)" tipo="number" formControlName="expiracionEnDias" />
+      <ui-campo-texto identificador="api-keys-establecimiento" columnas="4" etiqueta="Establecimiento (opcional)" modoEntrada="numeric" [maximoCaracteres]="3" marcador="001" formControlName="establecimiento" />
+      <ui-campo-texto identificador="api-keys-punto-emision" columnas="4" etiqueta="Punto de emisión (opcional)" modoEntrada="numeric" [maximoCaracteres]="3" marcador="001" formControlName="puntoEmision" />
+      @if (fachada.errorAccion(); as errorDialogo) {
+        <p class="alerta ancho-completo" role="alert">{{ errorDialogo }}</p>
+      }
+      <div class="acciones">
+        <ui-boton identificador="api-keys-crear" etiqueta="Crear api-key" tipo="submit" [deshabilitado]="fachada.ocupado()">Crear api-key</ui-boton>
+      </div>
+    </form>
+</ui-dialogo-formulario>
 
 <form class="filtros" id="frm-api-keys-filtros" aria-label="Buscar api-keys" (submit)="$event.preventDefault(); buscar()" role="search">
   <ui-campo-texto identificador="api-keys-buscar" etiqueta="Buscar por nombre" tipo="search" [formControl]="texto" />

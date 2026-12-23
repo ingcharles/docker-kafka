@@ -1,49 +1,62 @@
 package com.facturacion.inventario.application.service;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.lang.reflect.Proxy;
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
+import io.smallrye.mutiny.Uni;
+
 import com.facturacion.commons.exception.ErrorNegocioException;
+import com.facturacion.commons.paging.ResultadoPagina;
+import com.facturacion.inventario.application.dto.ValoracionInventarioResponse;
+import com.facturacion.inventario.application.mapper.ReporteInventarioResponseMapperImpl;
+import com.facturacion.inventario.domain.model.vo.ValoracionItem;
+import com.facturacion.inventario.domain.repository.ReporteInventarioRepository;
 import com.facturacion.inventario.infrastructure.rest.ReporteInventarioResource;
 import com.facturacion.inventario.shared.error.CodigoError;
 
-/** El SQL de los reportes de inventario (sin base de datos) y la validación del rango. */
+/** La valoración con un repositorio doble y la validación del rango. */
 class ReporteInventarioServiceTest {
 
-    @Test
-    void testDeberiaValorarSoloLosProductosActivosDeLaEmpresaConElUltimoCostoPromedio() {
-        String sql = ReporteInventarioService.armarSqlValoracion();
+    private static final String RUC = "1722039953001";
 
-        assertTrue(sql.contains("where i.ruc = $1 and i.activo and i.tipo = 'PRODUCTO'"), sql);
-        assertTrue(sql.contains("order by k.creado_en desc limit 1"), sql);
-        assertTrue(sql.contains("count(*) over () as total_filas"), sql);
-        assertTrue(sql.contains("over ())::text as valor_general"), sql);
-        assertFalse(sql.contains("limit $"), sql);
+    /** Repositorio doble: la valoración devuelve una sola fila y el total fijo que se le diga. */
+    private static ReporteInventarioRepository repositorio(BigDecimal total, ValoracionItem fila) {
+        return (ReporteInventarioRepository) Proxy.newProxyInstance(ReporteInventarioRepository.class.getClassLoader(),
+            new Class<?>[] {ReporteInventarioRepository.class}, (proxy, metodo, argumentos) -> switch (metodo.getName()) {
+                case "listarValoracion" -> Uni.createFrom().item(new ResultadoPagina<>(List.of(fila), 9));
+                case "sumarValoracion" -> Uni.createFrom().item(total);
+                default -> throw new UnsupportedOperationException(metodo.getName());
+            });
     }
 
     @Test
-    void testDeberiaAgruparLosMovimientosPorTipoDentroDelRangoYLaEmpresa() {
-        String sql = ReporteInventarioService.armarSqlMovimientos();
+    void testDeberiaValorarConElTotalDeTodosLosProductosYElCostoPromedioPonderado() {
+        ValoracionItem fila = new ValoracionItem(UUID.randomUUID(), "A-1", "Arroz", "UNIDAD", new BigDecimal("10"),
+            new BigDecimal("25.00"));
+        ReporteInventarioService servicio = new ReporteInventarioService(repositorio(new BigDecimal("340.50"), fila),
+            new ReporteInventarioResponseMapperImpl());
 
-        assertTrue(sql.contains("i.ruc = $1 and k.creado_en >= $2::timestamptz and k.creado_en < $3::timestamptz"), sql);
-        assertTrue(sql.contains("group by k.tipo_movimiento"), sql);
+        ValoracionInventarioResponse valoracion = servicio.valorar(RUC, 0, 1).await().indefinitely();
+
+        assertEquals(new BigDecimal("340.50"), valoracion.valorTotal());
+        assertEquals(9, valoracion.items().getTotal());
+        assertEquals(new BigDecimal("2.500000"), valoracion.items().getItems().get(0).costoPromedio());
     }
 
     @Test
-    void testDeberiaContarSoloLasSalidasYOrdenarlasPorCantidad() {
-        String sql = ReporteInventarioService.armarSqlSalidas();
+    void testDeberiaDarCostoCeroAUnProductoSinExistencias() {
+        ValoracionItem vacio = new ValoracionItem(UUID.randomUUID(), "B-1", "Sin stock", "UNIDAD", BigDecimal.ZERO, BigDecimal.ZERO);
 
-        assertTrue(sql.contains("k.tipo_movimiento = 'SALIDA'"), sql);
-        assertTrue(sql.contains("order by sum(k.cantidad) desc"), sql);
-        assertTrue(sql.contains("total_filas"), sql);
-        assertFalse(sql.contains("AJUSTE"), sql);
+        assertEquals(BigDecimal.ZERO, vacio.calcularCostoPromedio());
     }
 
     @Test

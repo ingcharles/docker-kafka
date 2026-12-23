@@ -1,0 +1,17 @@
+<ui-dialogo-formulario class="visor-pdf" [identificador]="identificador()" [titulo]="titulo()" [abierto]="abierto()" (cerrado)="cerrado.emit()">
+  <div class="visor-pdf-barra" role="toolbar" aria-label="Controles del visor">
+    <ui-boton [identificador]="(identificador() ?? 'visor') + '-alejar'" etiqueta="Alejar" variante="secundario" [deshabilitado]="cargando()" (pulsado)="alejar()">−</ui-boton>
+    <ui-boton [identificador]="(identificador() ?? 'visor') + '-zoom'" etiqueta="Tamaño original" variante="secundario" [deshabilitado]="cargando()" (pulsado)="restablecer()">{{ describirZoom() }}</ui-boton>
+    <ui-boton [identificador]="(identificador() ?? 'visor') + '-acercar'" etiqueta="Acercar" variante="secundario" [deshabilitado]="cargando()" (pulsado)="acercar()">+</ui-boton>
+    @if (paginas() > 0) {
+      <span class="nota" aria-live="polite">{{ paginas() }} {{ paginas() === 1 ? 'página' : 'páginas' }}</span>
+    }
+  </div>
+  @if (cargando()) {
+    <p class="nota" role="status">Cargando el documento…</p>
+  }
+  @if (error(); as mensaje) {
+    <p class="alerta" role="alert">{{ mensaje }}</p>
+  }
+  <div #lienzo class="visor-pdf-hojas" tabindex="0" aria-label="Páginas del documento"></div>
+</ui-dialogo-formulario>

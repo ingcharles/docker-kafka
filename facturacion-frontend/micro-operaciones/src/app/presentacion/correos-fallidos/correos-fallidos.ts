@@ -1,6 +1,6 @@
 import { Component, type OnInit, inject } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { formatearFechaHora } from '@facturacion-frontend/comun';
+import { armarNumeroDesdeClaveAcceso, formatearFechaHora } from '@facturacion-frontend/comun';
 import { Boton, CampoTexto, ServicioConfirmacion, TablaPaginada, type AccionTabla, type ColumnaTabla } from '@facturacion-frontend/ui';
 import { FachadaCorreosFallidos } from '../../aplicacion/fachada-correos-fallidos/fachada-correos-fallidos';
 import { LIMITE_REENVIO_POR_DEFECTO } from '../../dominio/reenvio-correos/reenvio-correos';
@@ -18,6 +18,7 @@ export class CorreosFallidos implements OnInit {
   protected readonly limite = new FormControl(String(LIMITE_REENVIO_POR_DEFECTO), { nonNullable: true });
 
   protected readonly columnas: readonly ColumnaTabla<Saga>[] = [
+    { titulo: 'Número', valor: (saga) => armarNumeroDesdeClaveAcceso(saga.claveAcceso) },
     { titulo: 'Clave de acceso', valor: (saga) => saga.claveAcceso ?? saga.comprobanteId },
     { titulo: 'Reintentos del correo', valor: (saga) => saga.reintentosNotificacion, campoOrden: 'reintentos' },
     { titulo: 'Último intento', valor: (saga) => formatearFechaHora(saga.updatedAt), campoOrden: 'updatedAt' },

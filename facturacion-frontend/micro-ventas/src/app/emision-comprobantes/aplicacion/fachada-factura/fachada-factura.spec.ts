@@ -83,7 +83,7 @@ describe('FachadaFactura', () => {
 
   it('deberia repartir el total entre varias formas de pago', async () => {
     const { fachada } = await prepararFactura();
-    fachada.agregarPago();
+    fachada.agregarPago({ formaPago: '', total: null, plazo: '', unidadTiempo: '' });
     expect(fachada.pagos()[0].total).toBe(11.5);
     const [primero, segundo] = fachada.pagos();
     fachada.cambiarPago({ ...primero, total: 10 });
@@ -124,7 +124,7 @@ describe('FachadaFactura', () => {
 
   it('deberia emitir y abrir el comprobante en consulta', async () => {
     const { fachada, emision, shell } = await prepararFactura();
-    fachada.agregarAdicional();
+    fachada.agregarAdicional({ nombre: '', valor: '' });
     fachada.cambiarAdicional({ ...fachada.adicionales()[0], nombre: 'Vendedor', valor: 'Luis' });
 
     expect(await fachada.emitir()).toBe(true);
@@ -141,7 +141,7 @@ describe('FachadaFactura', () => {
     fachada.nuevoComprobante();
     expect(fachada.lineas()).toEqual([]);
     expect(fachada.emitido()).toBeNull();
-    fachada.agregarAdicional();
+    fachada.agregarAdicional({ nombre: '', valor: '' });
     fachada.quitarAdicional(fachada.adicionales()[0].clave);
     expect(fachada.adicionales()).toEqual([]);
   });

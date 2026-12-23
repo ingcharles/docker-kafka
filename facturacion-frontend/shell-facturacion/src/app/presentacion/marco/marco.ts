@@ -2,7 +2,7 @@ import { Component, DestroyRef, computed, effect, inject, signal } from '@angula
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { Icono, Selector, type OpcionSelector } from '@facturacion-frontend/ui';
+import { emitir, EVENTO_EMPRESA_CAMBIADA, Icono, Selector, type OpcionSelector } from '@facturacion-frontend/ui';
 import { filter } from 'rxjs';
 import { EstadoShell } from '../../aplicacion/estado-shell/estado-shell';
 import { CONFIGURACION_SHELL } from '../../aplicacion/puertos';
@@ -52,7 +52,7 @@ export class Marco {
 
   constructor() {
     effect(() => this.empresaActiva.setValue(this.estado.rucActivo() ?? '', { emitEvent: false }));
-    this.empresaActiva.valueChanges.pipe(takeUntilDestroyed()).subscribe((ruc) => void this.estado.elegirEmpresa(ruc));
+    this.empresaActiva.valueChanges.pipe(takeUntilDestroyed()).subscribe((ruc) => void this.estado.elegirEmpresa(ruc).then(() => emitir(EVENTO_EMPRESA_CAMBIADA, { ruc })));
     effect(() => this.expandirGrupoActual());
     this.router.events.pipe(filter((e) => e instanceof NavigationEnd), takeUntilDestroyed()).subscribe(() => {
       const micro = this.obtenerMicro(this.router.url);
@@ -66,6 +66,11 @@ export class Marco {
       obtenerPermisos: () => (this.estado.sesion() as Sesion | null)?.permisos ?? this.sesion.permisos,
       navegar: (micro, ruta) => void this.router.navigateByUrl(`/${micro}${ruta ? `/${ruta}` : ''}`),
       cerrarSesion: () => this.estado.cerrarSesion(),
+      recargarEmpresas: (ruc) => {
+        if (typeof ruc === 'string') {
+          void this.estado.recargarEmpresas(ruc).then(() => emitir(EVENTO_EMPRESA_CAMBIADA, { ruc }));
+        }
+      },
       actualizarNombreUsuario: (nombre) => {
         const normalizado = normalizarNombreUsuario(nombre);
         if (normalizado) {

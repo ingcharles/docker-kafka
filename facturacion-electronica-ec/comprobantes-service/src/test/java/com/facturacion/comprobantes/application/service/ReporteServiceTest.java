@@ -1,9 +1,7 @@
 package com.facturacion.comprobantes.application.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -11,14 +9,20 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
-import io.vertx.mutiny.sqlclient.Tuple;
-
 import com.facturacion.commons.exception.ErrorNegocioException;
+import com.facturacion.commons.paging.PaginadoResponse;
+import com.facturacion.commons.paging.ResultadoPagina;
 import com.facturacion.comprobantes.application.dto.EstadoConteoResponse;
+import com.facturacion.comprobantes.application.dto.ImpuestoReporteResponse;
 import com.facturacion.comprobantes.application.dto.ResumenResponse;
+import com.facturacion.comprobantes.application.dto.VentaPeriodoResponse;
+import com.facturacion.comprobantes.application.mapper.ReporteResponseMapperImpl;
 import com.facturacion.comprobantes.domain.model.enums.AgrupacionReporte;
 import com.facturacion.comprobantes.domain.model.enums.TipoComprobante;
+import com.facturacion.comprobantes.domain.model.vo.ConteoEstado;
 import com.facturacion.comprobantes.domain.model.vo.FiltroReporte;
+import com.facturacion.comprobantes.domain.model.vo.ImpuestoAgrupado;
+import com.facturacion.comprobantes.domain.model.vo.VentaPeriodo;
 import com.facturacion.comprobantes.infrastructure.rest.ReporteResource;
 import com.facturacion.comprobantes.shared.error.CodigoError;
 
@@ -28,82 +32,66 @@ class ReporteServiceTest {
     private static final LocalDate DESDE = LocalDate.of(2026, 12, 1);
     private static final LocalDate HASTA = LocalDate.of(2026, 12, 6);
 
-    private static FiltroReporte filtro(String establecimiento, String puntoEmision, TipoComprobante tipo) {
-        return ReporteService.armarFiltro(RUC, DESDE, HASTA, establecimiento, puntoEmision, tipo);
+    private static FiltroReporte filtro() {
+        return ReporteService.armarFiltro(RUC, DESDE, HASTA, null, null, null);
+    }
+
+    private static ReporteService crear(Object respuesta, ReporteRepositorioDoble[] doble) {
+        doble[0] = new ReporteRepositorioDoble(respuesta);
+        return new ReporteService(doble[0].crear(), new ReporteResponseMapperImpl());
     }
 
     @Test
     void testDeberiaArmarElRangoDeEcuadorConElDiaFinalIncluido() {
-        FiltroReporte filtro = filtro(null, null, null);
+        FiltroReporte filtro = filtro();
 
         assertEquals("2026-12-01T05:00:00Z", filtro.desde().toString());
         assertEquals("2026-12-07T05:00:00Z", filtro.hasta().toString());
     }
 
     @Test
-    void testDeberiaFiltrarSoloPorEmpresaFechasYEstadosAutorizadosSinAlcance() {
-        Tuple parametros = Tuple.tuple();
+    void testDeberiaDevolverLaPaginaDeVentasConElTotalDelRepositorio() {
+        ReporteRepositorioDoble[] doble = new ReporteRepositorioDoble[1];
+        VentaPeriodo fila = new VentaPeriodo("2026-12-01", 3, new BigDecimal("100.00"), new BigDecimal("5.00"),
+            new BigDecimal("112.00"));
+        ReporteService servicio = crear(new ResultadoPagina<>(List.of(fila), 7), doble);
 
-        String sql = ReporteService.armarCondiciones(filtro(null, null, null), List.of("AUTORIZADO", "NOTIFICADO"), parametros);
+        PaginadoResponse<VentaPeriodoResponse> pagina = servicio.reportarVentas(filtro(), AgrupacionReporte.DIA, 1, 1)
+            .await().indefinitely();
 
-        assertTrue(sql.contains("c.empresa_ruc = $1"), sql);
-        assertTrue(sql.contains("c.fecha_emision >= $2::timestamptz and c.fecha_emision < $3::timestamptz"), sql);
-        assertTrue(sql.contains("c.estado in ('AUTORIZADO', 'NOTIFICADO')"), sql);
-        assertFalse(sql.contains("establecimiento"), sql);
-        assertFalse(sql.contains("tipo_comprobante"), sql);
-        assertEquals(3, parametros.size());
+        assertEquals(List.of("listarVentasPorPeriodo"), doble[0].consultas);
+        assertEquals(7, pagina.getTotal());
+        assertEquals(1, pagina.getPage());
+        assertEquals(1, pagina.getItems().size());
+        assertEquals("2026-12-01", pagina.getItems().get(0).periodo());
+        assertEquals(new BigDecimal("112.00"), pagina.getItems().get(0).importeTotal());
     }
 
     @Test
-    void testDeberiaNumerarLosParametrosDelAlcanceEnOrdenYNoConcatenarSusValores() {
-        Tuple parametros = Tuple.tuple();
+    void testDeberiaDevolverLosImpuestosPorTarifa() {
+        ReporteRepositorioDoble[] doble = new ReporteRepositorioDoble[1];
+        ImpuestoAgrupado fila = new ImpuestoAgrupado("2", "4", new BigDecimal("15"), new BigDecimal("100.00"),
+            new BigDecimal("15.00"), 2);
+        ReporteService servicio = crear(new ResultadoPagina<>(List.of(fila), 1), doble);
 
-        String sql = ReporteService.armarCondiciones(filtro("001", "002", TipoComprobante.FACTURA), null, parametros);
+        PaginadoResponse<ImpuestoReporteResponse> pagina = servicio.reportarImpuestos(filtro(), 0, 20).await().indefinitely();
 
-        assertTrue(sql.contains("c.establecimiento = $4"), sql);
-        assertTrue(sql.contains("c.punto_emision = $5"), sql);
-        assertTrue(sql.contains("c.tipo_comprobante = 'FACTURA'"), sql);
-        assertFalse(sql.contains("001"), sql);
-        assertFalse(sql.contains(" c.estado in "), sql);
-        assertEquals("001", parametros.getString(3));
-        assertEquals("002", parametros.getString(4));
+        assertEquals("4", pagina.getItems().get(0).codigoPorcentaje());
+        assertEquals(new BigDecimal("15.00"), pagina.getItems().get(0).valor());
     }
 
     @Test
-    void testDeberiaAgruparLasVentasPorDiaOMesEnHoraDeEcuadorYSoloFacturasPorDefecto() {
-        String dia = ReporteService.armarSqlVentas(filtro(null, null, null), AgrupacionReporte.DIA, Tuple.tuple());
-        String mes = ReporteService.armarSqlVentas(filtro(null, null, null), AgrupacionReporte.MES, Tuple.tuple());
+    void testDeberiaResumirLosConteosPorEstadoDelRepositorio() {
+        ReporteRepositorioDoble[] doble = new ReporteRepositorioDoble[1];
+        ReporteService servicio = crear(List.of(new ConteoEstado("AUTORIZADO", 2, new BigDecimal("100.00")),
+            new ConteoEstado("NO_AUTORIZADO", 1, new BigDecimal("10.00"))), doble);
 
-        assertTrue(dia.contains("date_trunc('day', (c.fecha_emision + interval '-18000 seconds')), 'YYYY-MM-DD'"), dia);
-        assertTrue(mes.contains("date_trunc('month', (c.fecha_emision + interval '-18000 seconds')), 'YYYY-MM'"), mes);
-        assertTrue(dia.contains("c.tipo_comprobante = 'FACTURA'"), dia);
-        assertTrue(dia.endsWith("group by 1 order by 1"), dia);
-    }
+        ResumenResponse resumen = servicio.resumir(filtro(), DESDE, HASTA).await().indefinitely();
 
-    @Test
-    void testDeberiaRestarLasNotasDeCreditoEnElReporteDeImpuestosYExcluirLasRetenciones() {
-        String sql = ReporteService.armarSqlImpuestos(filtro(null, null, null), Tuple.tuple());
-
-        assertTrue(sql.contains("when c.tipo_comprobante = 'NOTA_CREDITO' then -1 else 1 end"), sql);
-        assertTrue(sql.contains("c.tipo_comprobante in ('FACTURA', 'NOTA_DEBITO', 'NOTA_CREDITO')"), sql);
-        assertTrue(sql.contains("di.codigo_retencion is null"), sql);
-    }
-
-    @Test
-    void testDeberiaLimitarElReporteDeRetencionesALosComprobantesDeRetencion() {
-        String sql = ReporteService.armarSqlRetenciones(filtro(null, null, TipoComprobante.FACTURA), Tuple.tuple());
-
-        assertTrue(sql.contains("c.tipo_comprobante = 'RETENCION'"), sql);
-        assertFalse(sql.contains("'FACTURA'"), sql);
-        assertTrue(sql.contains("di.codigo_retencion is not null"), sql);
-    }
-
-    @Test
-    void testDeberiaContarTodosLosEstadosEnElResumenSinFiltrarlos() {
-        String sql = ReporteService.armarSqlResumen(filtro(null, null, null), Tuple.tuple());
-
-        assertFalse(sql.contains("c.estado in"), sql);
-        assertTrue(sql.contains("group by c.estado"), sql);
+        assertEquals(List.of("contarPorEstado"), doble[0].consultas);
+        assertEquals(3, resumen.total());
+        assertEquals(2, resumen.autorizados());
+        assertEquals(1, resumen.rechazados());
     }
 
     @Test
@@ -137,4 +125,9 @@ class ReporteServiceTest {
         ReporteResource.validarRango(DESDE, DESDE);
     }
 
+    @Test
+    void testDeberiaConservarElTipoPedidoEnElFiltro() {
+        assertEquals(TipoComprobante.NOTA_CREDITO,
+            ReporteService.armarFiltro(RUC, DESDE, HASTA, "001", "002", TipoComprobante.NOTA_CREDITO).tipo());
+    }
 }

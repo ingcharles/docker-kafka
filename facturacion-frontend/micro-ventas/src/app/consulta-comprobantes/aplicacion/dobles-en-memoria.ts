@@ -66,6 +66,11 @@ export class ComprobantesEnMemoria implements LecturaComprobantes, DescargaCompr
     return { nombre: `${id}.pdf`, tipo: 'application/pdf', contenido: new Blob(['%PDF']) };
   }
 
+  async descargarTicket(id: string, anchoMm: number): Promise<Archivo> {
+    this.llamadas.push(`ticket:${id}:${anchoMm}`);
+    return { nombre: `${id}.txt`, tipo: 'text/plain', contenido: new Blob(['TICKET']) };
+  }
+
   async reenviarCorreosFallidos(limite: number): Promise<number> {
     this.llamadas.push(`correos-fallidos:${limite}`);
     return this.fallidos;

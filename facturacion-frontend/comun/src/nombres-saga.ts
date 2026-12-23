@@ -2,26 +2,26 @@
 // los comandos que envía y sus notas de auditoría. Lo que no se conoce se muestra tal cual, para no esconder un paso nuevo.
 // Lo usan los micros que muestran sagas (consulta de comprobantes y operaciones).
 
-/** Eventos que llegan al orquestador (estado RECEIVED), comandos que envía (SENT) y notas de auditoría (NOTA). */
+/** Eventos que llegan al orquestador (estado RECIBIDO), comandos que envía (ENVIADO) y notas de auditoría (NOTA). */
 const NOMBRES_PASO: Readonly<Record<string, string>> = {
-  ComprobanteCreado: 'Comprobante creado',
-  ComprobanteFirmado: 'Comprobante firmado',
-  FirmaFallida: 'Falló la firma del comprobante',
-  ComprobanteAutorizado: 'Comprobante autorizado',
-  ComprobanteAnulado: 'Comprobante anulado',
-  SriRecibido: 'El SRI recibió el comprobante',
-  SriRechazadoRecepcion: 'El SRI devolvió el comprobante en recepción',
-  SriAutorizado: 'El SRI autorizó el comprobante',
-  SriNoAutorizado: 'El SRI no autorizó el comprobante',
-  NotificacionEnviada: 'Correo enviado al comprador',
-  NotificacionFallida: 'Falló el envío del correo',
-  StockReservado: 'Stock reservado',
-  StockNoDisponible: 'No hay stock suficiente',
-  FirmarComprobante: 'Se pidió firmar el comprobante',
-  EnviarComprobante: 'Se pidió enviar el comprobante al SRI',
-  ReservarStock: 'Se pidió reservar el stock',
-  StockCONFIRMAR: 'Se pidió confirmar la salida del stock',
-  StockLIBERAR: 'Se pidió liberar el stock reservado',
+  COMPROBANTE_CREADO: 'Comprobante creado',
+  COMPROBANTE_FIRMADO: 'Comprobante firmado',
+  FIRMA_FALLIDA: 'Falló la firma del comprobante',
+  COMPROBANTE_AUTORIZADO: 'Comprobante autorizado',
+  COMPROBANTE_ANULADO: 'Comprobante anulado',
+  SRI_RECIBIDO: 'El SRI recibió el comprobante',
+  SRI_RECHAZADO_RECEPCION: 'El SRI devolvió el comprobante en recepción',
+  SRI_AUTORIZADO: 'El SRI autorizó el comprobante',
+  SRI_NO_AUTORIZADO: 'El SRI no autorizó el comprobante',
+  NOTIFICACION_ENVIADA: 'Correo enviado al comprador',
+  NOTIFICACION_FALLIDA: 'Falló el envío del correo',
+  STOCK_RESERVADO: 'Stock reservado',
+  STOCK_NO_DISPONIBLE: 'No hay stock suficiente',
+  FIRMAR_COMPROBANTE: 'Se pidió firmar el comprobante',
+  ENVIAR_COMPROBANTE: 'Se pidió enviar el comprobante al SRI',
+  RESERVAR_STOCK: 'Se pidió reservar el stock',
+  STOCK_CONFIRMAR: 'Se pidió confirmar la salida del stock',
+  STOCK_LIBERAR: 'Se pidió liberar el stock reservado',
   REENVIAR_NOTIFICACION: 'Se pidió reenviar el correo',
   MARCAR_FIRMADO: 'Se registró el comprobante como firmado',
   MARCAR_FIRMA_FALLIDA: 'Se registró la firma como fallida',
@@ -37,7 +37,7 @@ const NOMBRES_PASO: Readonly<Record<string, string>> = {
 };
 
 /** Estado de un paso del orquestador, para los pasos que no están en NOMBRES_PASO. */
-const NOMBRES_ESTADO_PASO: Readonly<Record<string, string>> = { RECEIVED: 'recibido', SENT: 'enviado', NOTA: 'nota' };
+const NOMBRES_ESTADO_PASO: Readonly<Record<string, string>> = { RECIBIDO: 'recibido', ENVIADO: 'enviado', NOTA: 'nota' };
 
 export function describirPaso(nombre: string, estado: string): string {
   return NOMBRES_PASO[nombre] ?? `${nombre} (${NOMBRES_ESTADO_PASO[estado] ?? estado})`;

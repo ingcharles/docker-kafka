@@ -39,9 +39,15 @@ export function crearErrorApi(estado: number, cuerpo: unknown): ErrorApi {
 /** Texto para mostrar de cualquier error: el de la API con su código (para soporte) o uno genérico. */
 export function obtenerMensajeDeError(error: unknown): string {
   if (error instanceof ErrorApi) {
-    return error.codigo ? `${error.message} (${error.codigo})` : error.message;
+    const texto = error.detalles.length > 0 ? `${error.message}: ${error.detalles.map(simplificarDetalle).join('; ')}` : error.message;
+    return error.codigo ? `${texto} (${error.codigo})` : texto;
   }
   return MENSAJE_GENERICO;
+}
+
+/** La API informa `metodo.request.campo: motivo`; a la persona le sirve el campo y el motivo. */
+function simplificarDetalle(detalle: string): string {
+  return detalle.replace(/^[\w.]*\./, '');
 }
 
 function leerTexto(valor: unknown): string | undefined {

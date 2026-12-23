@@ -14,8 +14,10 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 
-import com.facturacion.comprobantes.application.service.ControlContableService.FilaImpuesto;
-import com.facturacion.comprobantes.application.service.ControlContableService.FilaTotales;
+
+
+import com.facturacion.comprobantes.domain.model.vo.ImpuestoDeControl;
+import com.facturacion.comprobantes.domain.model.vo.TotalControl;
 import com.facturacion.comprobantes.domain.port.EventoSaliente;
 
 class ControlContableServiceTest {
@@ -25,22 +27,22 @@ class ControlContableServiceTest {
     private final ObjectMapper mapper = new ObjectMapper().findAndRegisterModules().disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
     private final ControlContableService servicio = new ControlContableService(null, null, new EventosContables(mapper));
 
-    private static FilaTotales totales(String ruc, String tipo, boolean anulado, long cantidad, String subtotal, String total) {
-        return new FilaTotales(ruc, tipo, "PRODUCCION", anulado, cantidad, new BigDecimal(subtotal), new BigDecimal(total));
+    private static TotalControl totales(String ruc, String tipo, boolean anulado, long cantidad, String subtotal, String total) {
+        return new TotalControl(ruc, tipo, "PRODUCCION", anulado, cantidad, new BigDecimal(subtotal), new BigDecimal(total));
     }
 
-    private static FilaImpuesto impuesto(String ruc, String tipo, boolean anulado, String codigoPorcentaje, String base,
+    private static ImpuestoDeControl impuesto(String ruc, String tipo, boolean anulado, String codigoPorcentaje, String base,
             String valor) {
-        return new FilaImpuesto(ruc, tipo, "PRODUCCION", anulado, "2", codigoPorcentaje, new BigDecimal(base),
+        return new ImpuestoDeControl(ruc, tipo, "PRODUCCION", anulado, "2", codigoPorcentaje, new BigDecimal(base),
             new BigDecimal(valor));
     }
 
     @Test
     void testDeberiaPublicarUnEventoPorEmpresaTipoYAmbienteConLosEmitidosYLosAnuladosJuntos() throws Exception {
-        List<FilaTotales> filas = List.of(totales(RUC, "FACTURA", false, 10, "1000.00", "1150.00"),
+        List<TotalControl> filas = List.of(totales(RUC, "FACTURA", false, 10, "1000.00", "1150.00"),
             totales(RUC, "FACTURA", true, 1, "100.00", "115.00"), totales(RUC, "NOTA_CREDITO", false, 2, "50.00", "57.50"),
             totales(OTRO_RUC, "FACTURA", false, 3, "30.00", "34.50"));
-        List<FilaImpuesto> impuestos = List.of(impuesto(RUC, "FACTURA", false, "4", "1000.00", "150.00"),
+        List<ImpuestoDeControl> impuestos = List.of(impuesto(RUC, "FACTURA", false, "4", "1000.00", "150.00"),
             impuesto(RUC, "FACTURA", true, "4", "100.00", "15.00"));
 
         Map<String, List<EventoSaliente>> porEmpresa = servicio.armarEventos(LocalDate.of(2026, 12, 5), filas, impuestos);
@@ -59,7 +61,7 @@ class ControlContableServiceTest {
 
     @Test
     void testDeberiaPublicarCeroAnuladosCuandoElGrupoNoTieneAnulaciones() throws Exception {
-        List<FilaTotales> filas = List.of(totales(RUC, "FACTURA", false, 4, "400.00", "460.00"));
+        List<TotalControl> filas = List.of(totales(RUC, "FACTURA", false, 4, "400.00", "460.00"));
 
         Map<String, List<EventoSaliente>> porEmpresa = servicio.armarEventos(LocalDate.of(2026, 12, 5), filas, List.of());
 
@@ -71,12 +73,5 @@ class ControlContableServiceTest {
     @Test
     void testDeberiaNoPublicarNadaSiElDiaNoTuvoComprobantes() {
         assertTrue(servicio.armarEventos(LocalDate.of(2026, 12, 5), List.of(), List.of()).isEmpty());
-    }
-
-    @Test
-    void testDeberiaExcluirLaGuiaDeRemisionYContarSoloLosEstadosContablesEnLaConsulta() {
-        assertTrue(ControlContableService.SQL_TOTALES.contains("<> 'GUIA_REMISION'"));
-        assertTrue(ControlContableService.SQL_TOTALES.contains("'AUTORIZADO', 'NOTIFICADO', 'ANULADO'"));
-        assertTrue(ControlContableService.SQL_IMPUESTOS.contains("coalesce(di.codigo_retencion, di.codigo_porcentaje)"));
     }
 }

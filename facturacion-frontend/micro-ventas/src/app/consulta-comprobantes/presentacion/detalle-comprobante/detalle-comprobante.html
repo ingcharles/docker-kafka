@@ -42,7 +42,14 @@
 
   <div class="acciones" role="group" aria-label="Acciones del comprobante">
     @if (conRide()) {
+      <ui-boton identificador="detalle-ver-ride" etiqueta="Ver el RIDE en pantalla" variante="secundario" (pulsado)="verRide()">Ver RIDE</ui-boton>
+      <ui-boton identificador="detalle-imprimir-ride" etiqueta="Imprimir el RIDE" variante="secundario" (pulsado)="imprimirRide()">Imprimir RIDE</ui-boton>
       <ui-boton identificador="detalle-ride" etiqueta="Descargar el RIDE en PDF" variante="secundario" (pulsado)="descargarRide()">RIDE (PDF)</ui-boton>
+    }
+    @if (conTicket()) {
+      @for (ancho of anchosTicket; track ancho) {
+        <ui-boton [identificador]="'detalle-ticket-' + ancho" [etiqueta]="'Imprimir el ticket de ' + ancho + ' mm'" variante="secundario" (pulsado)="imprimirTicket(ancho)">Ticket {{ ancho }} mm</ui-boton>
+      }
     }
     <ui-boton identificador="detalle-xml" etiqueta="Descargar el XML" variante="secundario" (pulsado)="descargarXml()">XML</ui-boton>
     @if (fachada.puedeEscribir()) {
@@ -92,6 +99,7 @@
     <ol class="linea-tiempo">
       @for (evento of fachada.lineaDeTiempo(); track $index) {
         <li>
+          <span class="numero-evento">{{ $index + 1 }}</span>
           <time [attr.datetime]="evento.fecha">{{ fecha(evento.fecha) }}</time>
           <span class="origen">{{ nombreOrigen(evento.origen) }}</span>
           <span>{{ evento.texto }}</span>
@@ -102,3 +110,5 @@
     </ol>
   </section>
 }
+
+<ui-visor-pdf identificador="detalle-ride-visor" titulo="RIDE del comprobante" [abierto]="viendoRide()" [contenido]="ride()?.contenido ?? null" (cerrado)="cerrarRide()" />

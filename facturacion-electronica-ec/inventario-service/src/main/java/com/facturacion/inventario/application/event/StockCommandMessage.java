@@ -18,5 +18,7 @@ public record StockCommandMessage(
     UUID comprobanteId,
     String empresaRuc,
     List<ItemCantidadPayload> items,
+    /** Número visible del comprobante (001-001-000000128); null en comandos anteriores a este campo. */
+    String numeroDocumento,
     Instant occurredAt) {
 }
