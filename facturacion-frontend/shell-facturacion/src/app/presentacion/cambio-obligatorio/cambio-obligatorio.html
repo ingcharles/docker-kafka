@@ -1,0 +1,12 @@
+<app-tarjeta-acceso titulo="Cambia tu contraseña" texto="Es tu primer ingreso: elige una contraseña propia para continuar.">
+  @if (fachada.error(); as error) {
+    <p class="alert" role="alert">{{ error }}</p>
+  }
+  <form id="frm-cambio-obligatorio" (submit)="guardar($event)">
+    <app-campo-clave identificador="cambio-actual" etiqueta="Contraseña actual" autocompletar="current-password" [(valor)]="actual" />
+    <app-campo-clave identificador="cambio-nueva" [etiqueta]="'Contraseña nueva (mínimo ' + minimo + ' caracteres)'" [mostrarFortaleza]="true" [(valor)]="nueva" />
+    <app-campo-clave identificador="cambio-repetida" etiqueta="Repite la contraseña" [(valor)]="repetida" />
+    <button id="btn-cambio-guardar" class="btn btn-block" type="submit" [disabled]="fachada.ocupado()">Cambiar y entrar</button>
+  </form>
+  <p class="hint"><button id="btn-cambio-salir" type="button" class="btn btn-ghost btn-block" (click)="estado.cerrarSesion()">Cerrar sesión</button></p>
+</app-tarjeta-acceso>

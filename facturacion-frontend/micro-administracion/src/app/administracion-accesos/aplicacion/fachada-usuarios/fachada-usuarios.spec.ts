@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import type { Miembro } from '../../dominio/accesos/interfaces/miembro';
 import { ERROR_ALCANCE_PUNTO_SIN_ESTABLECIMIENTO, ERROR_CORREO, ERROR_PERMISO, ERROR_RUC } from '../../dominio/formularios/formularios';
-import { RepositorioCatalogoEnMemoria, RepositorioExcepcionesEnMemoria, RepositorioMiembrosEnMemoria, RepositorioSedesEnMemoria, ShellEnMemoria } from '../dobles-en-memoria';
-import { REPOSITORIO_CATALOGO, REPOSITORIO_EXCEPCIONES, REPOSITORIO_MIEMBROS, REPOSITORIO_SEDES, SHELL } from '../puertos';
+import { CatalogoEfectosPermisoEnMemoria, RepositorioCatalogoEnMemoria, RepositorioExcepcionesEnMemoria, RepositorioMiembrosEnMemoria, RepositorioSedesEnMemoria, ShellEnMemoria } from '../dobles-en-memoria';
+import { CATALOGO_EFECTOS_PERMISO, REPOSITORIO_CATALOGO, REPOSITORIO_EXCEPCIONES, REPOSITORIO_MIEMBROS, REPOSITORIO_SEDES, SHELL } from '../puertos';
 import {
   AVISO_EXCEPCION_GUARDADA, AVISO_EXCEPCION_QUITADA, AVISO_MIEMBRO_AGREGADO, AVISO_MIEMBRO_REVOCADO, AVISO_ACCESO_CAMBIADO, ERROR_SIN_EMPRESA_ACTIVA, FachadaUsuarios,
 } from './fachada-usuarios';
@@ -26,6 +26,7 @@ function crear(permisos: readonly string[] | null = ['administracion-accesos:*']
       { provide: REPOSITORIO_EXCEPCIONES, useValue: excepciones },
       { provide: REPOSITORIO_CATALOGO, useValue: catalogo },
       { provide: REPOSITORIO_SEDES, useValue: sedes },
+      { provide: CATALOGO_EFECTOS_PERMISO, useValue: new CatalogoEfectosPermisoEnMemoria() },
       { provide: SHELL, useValue: new ShellEnMemoria(permisos, rucActivo) },
     ],
   });
@@ -78,8 +79,8 @@ describe('FachadaUsuarios', () => {
   it('deberia agregar un usuario y recargar el listado desde la API', async () => {
     const { fachada, miembros } = crear();
     await fachada.elegirEmpresa(RUC);
-    expect(await fachada.agregarMiembro({ email: ' luis@example.com ', rol: 'LECTURA', alcance: { establecimiento: '002', puntoEmision: '001' } })).toBe(true);
-    expect(miembros.agregados).toEqual([{ email: 'luis@example.com', rol: 'LECTURA', alcance: { establecimiento: '002', puntoEmision: '001' } }]);
+    expect(await fachada.agregarMiembro({ email: ' luis@example.com ', nombres: ' Luis ', apellidos: '', rol: 'LECTURA', alcance: { establecimiento: '002', puntoEmision: '001' } })).toBe(true);
+    expect(miembros.agregados).toEqual([{ email: 'luis@example.com', nombres: 'Luis', apellidos: '', rol: 'LECTURA', alcance: { establecimiento: '002', puntoEmision: '001' } }]);
     expect(fachada.miembros.items().find((m) => m.email === 'luis@example.com')).toMatchObject({ establecimiento: '002', puntoEmision: '001' });
     expect(fachada.aviso()).toBe(AVISO_MIEMBRO_AGREGADO);
     expect(fachada.miembros.items().map((m) => m.email)).toContain('luis@example.com');
@@ -88,7 +89,7 @@ describe('FachadaUsuarios', () => {
   it('deberia no agregar con un correo invalido', async () => {
     const { fachada, miembros } = crear();
     await fachada.elegirEmpresa(RUC);
-    expect(await fachada.agregarMiembro({ email: 'ana', rol: 'LECTURA', alcance: SIN_ALCANCE })).toBe(false);
+    expect(await fachada.agregarMiembro({ email: 'ana', nombres: '', apellidos: '', rol: 'LECTURA', alcance: SIN_ALCANCE })).toBe(false);
     expect(fachada.errorAccion()).toContain(ERROR_CORREO);
     expect(miembros.agregados).toHaveLength(0);
   });

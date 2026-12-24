@@ -1,0 +1,6 @@
+@if (aviso(); as texto) {
+  <p class="exito" role="status">{{ texto }}</p>
+}
+@for (error of visibles(); track $index) {
+  <p class="alerta" role="alert">{{ error }}</p>
+}

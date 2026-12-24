@@ -1,5 +1,5 @@
 import { Component, type OnInit, inject, signal } from '@angular/core';
-import { ServicioConfirmacion, TablaPaginada, type AccionTabla, type ColumnaTabla } from '@facturacion-frontend/ui';
+import { Avisos, ServicioConfirmacion, TablaPaginada, type AccionTabla, type ColumnaTabla } from '@facturacion-frontend/ui';
 import { FachadaCuenta } from '../../aplicacion/fachada-cuenta/fachada-cuenta';
 import { describirAlcance } from '../../dominio/cuenta/cuenta';
 import type { EmpresaRol } from '../../dominio/cuenta/interfaces/empresa-rol';
@@ -9,7 +9,7 @@ const CONFIRMAR_SALIR = '¿Salir de esta empresa? Perderás el acceso hasta que 
 // Pantalla contenedora: declara las columnas y delega todo a la fachada; la paginación y la exportación son comunes.
 @Component({
   selector: 'micro-cuenta-usuario-mis-empresas',
-  imports: [TablaPaginada],
+  imports: [Avisos, TablaPaginada],
   templateUrl: './mis-empresas.html',
 })
 export class MisEmpresas implements OnInit {

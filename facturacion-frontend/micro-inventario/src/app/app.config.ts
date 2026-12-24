@@ -1,11 +1,13 @@
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { type ApplicationConfig, ErrorHandler, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
 import {
-  CATALOGO_TARIFAS, CATALOGO_UNIDADES_MEDIDA, EMPRESA_ACTIVA, ESCRITURA_BODEGAS, ESCRITURA_CATEGORIAS, ESCRITURA_ITEMS, ESCRITURA_KARDEX, LECTURA_BODEGAS, LECTURA_CATEGORIAS,
+  CATALOGO_TARIFAS, CATALOGO_TIPOS_ITEM, CATALOGO_TIPOS_MOVIMIENTO, CATALOGO_UNIDADES_MEDIDA, EMPRESA_ACTIVA, ESCRITURA_BODEGAS, ESCRITURA_CATEGORIAS, ESCRITURA_ITEMS, ESCRITURA_KARDEX, LECTURA_BODEGAS, LECTURA_CATEGORIAS,
   LECTURA_ITEMS, LECTURA_KARDEX, SHELL,
 } from './aplicacion/puertos';
 import { CatalogoTarifasHttp } from './infraestructura/catalogo-tarifas-http/catalogo-tarifas-http';
 import { CatalogoUnidadesMedidaHttp } from './infraestructura/catalogo-unidades-medida-http/catalogo-unidades-medida-http';
+import { CatalogoTiposItemHttp } from './infraestructura/catalogo-tipos-item-http/catalogo-tipos-item-http';
+import { CatalogoTiposMovimientoHttp } from './infraestructura/catalogo-tipos-movimiento-http/catalogo-tipos-movimiento-http';
 import { EmpresaActivaShell } from './infraestructura/empresa-activa-shell/empresa-activa-shell';
 import { interceptorAutenticacion, interceptorErrores, interceptorTrazas } from './infraestructura/interceptores/interceptores';
 import { ManejadorErrores } from './infraestructura/manejador-errores/manejador-errores';
@@ -36,6 +38,8 @@ export const configuracionMicro: ApplicationConfig = {
     { provide: ESCRITURA_KARDEX, useExisting: RepositorioKardexHttp },
     { provide: CATALOGO_TARIFAS, useClass: CatalogoTarifasHttp },
     { provide: CATALOGO_UNIDADES_MEDIDA, useClass: CatalogoUnidadesMedidaHttp },
+    { provide: CATALOGO_TIPOS_ITEM, useClass: CatalogoTiposItemHttp },
+    { provide: CATALOGO_TIPOS_MOVIMIENTO, useClass: CatalogoTiposMovimientoHttp },
     { provide: EMPRESA_ACTIVA, useClass: EmpresaActivaShell },
     { provide: SHELL, useClass: ShellNavegador },
   ],

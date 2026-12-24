@@ -1,5 +1,6 @@
 // Dobles en memoria de los puertos, SOLO para pruebas (no los importa la app). Cumplen el mismo contrato:
 // cortan por página y límite como lo hace el servidor.
+import type { CatalogoAgrupaciones } from './interfaces/catalogo-agrupaciones';
 import type { ConsultaPagina, ElementoCatalogo, Pagina } from '@facturacion-frontend/comun';
 import type { DefinicionReporte } from '../dominio/reporte/interfaces/definicion-reporte';
 import type { FiltrosReporte } from '../dominio/reporte/interfaces/filtros-reporte';
@@ -10,6 +11,9 @@ import type { LecturaSedes } from './interfaces/lectura-sedes';
 import type { FilaReporte } from './tipos/fila-reporte';
 import type { LecturaReportes } from './interfaces/lectura-reportes';
 import type { Shell } from './interfaces/shell';
+import type { LecturaTablero } from './interfaces/lectura-tablero';
+import type { Tablero } from '../dominio/tablero/interfaces/tablero';
+import type { Agrupacion } from '../dominio/reporte/tipos/agrupacion';
 
 function cortar<T>(todas: readonly T[], consulta: ConsultaPagina): Pagina<T> {
   const inicio = consulta.page * consulta.limit;
@@ -20,6 +24,13 @@ function cortar<T>(todas: readonly T[], consulta: ConsultaPagina): Pagina<T> {
     total: todas.length,
     totalPages: Math.ceil(todas.length / consulta.limit),
   };
+}
+
+export class CatalogoAgrupacionesEnMemoria implements CatalogoAgrupaciones {
+  constructor(private readonly elementos: readonly ElementoCatalogo[] = []) {}
+  async listar(): Promise<readonly ElementoCatalogo[]> {
+    return this.elementos;
+  }
 }
 
 export class ReportesEnMemoria implements LecturaReportes {
@@ -75,5 +86,18 @@ export class ShellEnMemoria implements Shell {
   }
   ponerMigas(migas: readonly { label: string }[]): void {
     this.migas.push(migas);
+  }
+}
+
+export class TableroEnMemoria implements LecturaTablero {
+  readonly consultas: [string, string, Agrupacion][] = [];
+  constructor(private readonly falla?: Error) {}
+  async obtener(desde: string, hasta: string, agrupar: Agrupacion): Promise<Tablero> {
+    this.consultas.push([desde, hasta, agrupar]);
+    if (this.falla) {
+      throw this.falla;
+    }
+    const resumen = { total: 0, autorizados: 0, rechazados: 0, pendientes: 0, anulados: 0 };
+    return { resumen, ventaNetaAnterior: 0, ventas: [], clientes: [], items: [], formasPago: [], observados: [], totalObservados: 0 };
   }
 }

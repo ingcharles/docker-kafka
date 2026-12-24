@@ -1,9 +1,8 @@
-<div class="fila-editable" role="group" [attr.aria-label]="'Bien ' + numero() + ' del destinatario'" [formGroup]="formulario">
-  <span class="numero-fila">{{ numero() }}</span>
+<form class="formulario formulario-rejilla" [attr.aria-label]="'Bien ' + numero() + ' del destinatario'" [formGroup]="formulario" uiValidar (uiEnviar)="guardado.emit()">
   <ui-campo-texto [identificador]="prefijo() + '-codigo'" etiqueta="Código" formControlName="codigoPrincipal" />
   <ui-campo-texto [identificador]="prefijo() + '-descripcion'" etiqueta="Descripción" formControlName="descripcion" />
   <ui-campo-texto [identificador]="prefijo() + '-cantidad'" etiqueta="Cantidad" tipo="number" modoEntrada="decimal" formControlName="cantidad" />
-  <ui-boton [identificador]="prefijo() + '-quitar'" [etiqueta]="'Quitar el bien ' + numero()" variante="secundario" (pulsado)="fachada.quitarDetalle(destinatario(), detalle().clave)">
-    <ui-icono nombre="eliminar" />
-  </ui-boton>
-</div>
+  <div class="acciones">
+    <ui-boton [identificador]="prefijo() + '-guardar'" etiqueta="Guardar el bien" tipo="submit">Guardar bien</ui-boton>
+  </div>
+</form>

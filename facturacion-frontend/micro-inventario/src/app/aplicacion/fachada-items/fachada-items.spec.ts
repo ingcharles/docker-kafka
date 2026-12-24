@@ -4,9 +4,9 @@ import type { Categoria } from '../../dominio/categoria/interfaces/categoria';
 import { ERROR_PRECIO } from '../../dominio/item/item';
 import type { DatosItem } from '../../dominio/item/interfaces/datos-item';
 import {
-  BodegasEnMemoria, CatalogoUnidadesMedidaEnMemoria, CategoriasEnMemoria, EmpresaActivaEnMemoria, ItemsEnMemoria, ShellEnMemoria, TarifasEnMemoria, crearBodega, crearItem,
+  BodegasEnMemoria, CatalogoTiposItemEnMemoria, CatalogoUnidadesMedidaEnMemoria, CategoriasEnMemoria, EmpresaActivaEnMemoria, ItemsEnMemoria, ShellEnMemoria, TarifasEnMemoria, crearBodega, crearItem,
 } from '../dobles-en-memoria';
-import { CATALOGO_TARIFAS, CATALOGO_UNIDADES_MEDIDA, EMPRESA_ACTIVA, ESCRITURA_ITEMS, LECTURA_BODEGAS, LECTURA_CATEGORIAS, LECTURA_ITEMS, SHELL } from '../puertos';
+import { CATALOGO_TARIFAS, CATALOGO_TIPOS_ITEM, CATALOGO_UNIDADES_MEDIDA, EMPRESA_ACTIVA, ESCRITURA_ITEMS, LECTURA_BODEGAS, LECTURA_CATEGORIAS, LECTURA_ITEMS, SHELL } from '../puertos';
 import { AVISO_ITEM_CAMBIADO, AVISO_ITEM_CREADO, ERROR_SIN_EMPRESA, FachadaItems } from './fachada-items';
 
 const TARIFA = { impuestoCodigo: '2', codigoPorcentaje: '4', descripcion: '15%', tarifa: 15 };
@@ -30,6 +30,7 @@ function crear(ruc: string | null = '1722039953001') {
       { provide: LECTURA_CATEGORIAS, useValue: new CategoriasEnMemoria([ACTIVA, INACTIVA]) },
       { provide: CATALOGO_TARIFAS, useValue: new TarifasEnMemoria([TARIFA]) },
       { provide: CATALOGO_UNIDADES_MEDIDA, useValue: new CatalogoUnidadesMedidaEnMemoria(UNIDADES) },
+      { provide: CATALOGO_TIPOS_ITEM, useValue: new CatalogoTiposItemEnMemoria() },
       { provide: EMPRESA_ACTIVA, useValue: new EmpresaActivaEnMemoria(ruc) },
       { provide: SHELL, useValue: new ShellEnMemoria(['inventario:*']) },
     ],

@@ -43,6 +43,8 @@ export class FachadaCatalogos extends EstadoAcciones {
     this.errorCarga.set(undefined);
     this.catalogoElegido.set(catalogo);
     this.columnas.set([]);
+    // Las filas son del catálogo anterior: no se muestran con las columnas del nuevo.
+    this.filas.pagina.set(null);
     if (catalogo === '') {
       this.catalogoElegido.set(null);
       return;

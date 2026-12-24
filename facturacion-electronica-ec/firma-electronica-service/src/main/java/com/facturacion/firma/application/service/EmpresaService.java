@@ -214,6 +214,13 @@ public class EmpresaService {
             });
     }
 
+    /** Todas las empresas registradas en la plataforma: solo la ve el super administrador, que es quien las da de alta. */
+    @WithSession
+    public Uni<PaginadoResponse<EmpresaResponse>> listarRegistradas(int page, int limit) {
+        return repository.findPaged(page, limit)
+            .map(pagina -> PaginadoResponse.of(pagina.items().stream().map(mapper::toResponse).toList(), page, limit, pagina.total()));
+    }
+
     private EventoSaliente construirEventoOutbox(Empresa empresa, String tipoEvento, UUID usuarioCreadorId) {
         EmpresaEventMessage mensaje = new EmpresaEventMessage(
             UUID.randomUUID(),

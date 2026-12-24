@@ -1,0 +1,76 @@
+<form class="formulario formulario-rejilla columnas-4" id="frm-tablero-filtros" aria-label="Período del tablero" [formGroup]="filtros" (submit)="$event.preventDefault(); consultar()">
+  <h2 class="ancho-completo">Tablero de decisiones</h2>
+  <ui-campo-texto identificador="tablero-desde" etiqueta="Desde" tipo="date" formControlName="desde" />
+  <ui-campo-texto identificador="tablero-hasta" etiqueta="Hasta" tipo="date" formControlName="hasta" />
+  <div class="acciones">
+    <ui-boton identificador="tablero-consultar" etiqueta="Ver el período" tipo="submit" [deshabilitado]="fachada.cargando()">Ver</ui-boton>
+  </div>
+</form>
+
+<ui-avisos [errores]="[fachada.error()]" />
+@if (fachada.cargando()) {
+  <p class="nota" role="status">Cargando…</p>
+}
+
+@if (fachada.datos(); as datos) {
+  <dl class="indicadores" id="sec-tablero-indicadores" aria-label="Indicadores del período">
+    <div class="indicador-principal">
+      <dt>Venta neta</dt>
+      <dd>{{ dinero(ventaNeta()) }}</dd>
+      @if (variacion(); as cambio) {
+        <dd class="variacion" [class.baja]="cambio < 0">{{ cambio < 0 ? '▼' : '▲' }} {{ magnitud(cambio) }} % frente al período anterior</dd>
+      }
+    </div>
+    <div><dt>Autorizados</dt><dd>{{ datos.resumen.autorizados }}</dd></div>
+    <div><dt>Pendientes</dt><dd>{{ datos.resumen.pendientes }}</dd></div>
+    <div><dt>Rechazados</dt><dd>{{ datos.resumen.rechazados }}</dd></div>
+    <div><dt>Anulados</dt><dd>{{ datos.resumen.anulados }}</dd></div>
+  </dl>
+
+  <div class="tablero">
+    <section id="sec-tablero-ventas" class="tarjeta ancho-tablero">
+      <h3>Venta neta por período</h3>
+      <micro-reportes-grafico titulo="Venta neta por período" tipo="linea" [posiciones]="ventas()" />
+      <ui-boton identificador="tablero-ver-ventas" etiqueta="Ver el reporte de ventas netas" variante="secundario" (pulsado)="fachada.abrirReporte('ventas-netas')">Ver reporte</ui-boton>
+    </section>
+
+    <section id="sec-tablero-estados" class="tarjeta">
+      <h3>Estado de los comprobantes</h3>
+      <micro-reportes-grafico titulo="Estado de los comprobantes" tipo="dona" [posiciones]="estados()" [colores]="coloresEstado" [esDinero]="false" />
+    </section>
+
+    <section id="sec-tablero-observados" class="tarjeta">
+      <h3>Comprobantes por revisar ({{ datos.totalObservados }})</h3>
+      <ul class="observados">
+        @for (observado of datos.observados; track observado.id) {
+          <li><strong>{{ observado.numero }}</strong> @if (observado.comprador) { · {{ observado.comprador }} } · {{ dinero(observado.importeTotal) }}
+            @if (observado.motivo) {
+              <span class="nota">{{ observado.motivo }}</span>
+            }
+          </li>
+        } @empty {
+          <li class="nota">No hay comprobantes por revisar.</li>
+        }
+      </ul>
+      <ui-boton identificador="tablero-ver-observados" etiqueta="Ver todos los comprobantes por revisar" variante="secundario" (pulsado)="fachada.abrirReporte('observados')">Ver todos</ui-boton>
+    </section>
+
+    <section id="sec-tablero-clientes" class="tarjeta">
+      <h3>Clientes que más compran</h3>
+      <micro-reportes-grafico titulo="Clientes que más compran" tipo="barras" [posiciones]="datos.clientes" />
+      <ui-boton identificador="tablero-ver-clientes" etiqueta="Ver el reporte por cliente" variante="secundario" (pulsado)="fachada.abrirReporte('ventas-por-cliente')">Ver reporte</ui-boton>
+    </section>
+
+    <section id="sec-tablero-items" class="tarjeta">
+      <h3>Productos y servicios más vendidos</h3>
+      <micro-reportes-grafico titulo="Productos y servicios más vendidos" tipo="barras" [posiciones]="datos.items" />
+      <ui-boton identificador="tablero-ver-items" etiqueta="Ver el reporte por producto o servicio" variante="secundario" (pulsado)="fachada.abrirReporte('ventas-por-item')">Ver reporte</ui-boton>
+    </section>
+
+    <section id="sec-tablero-pagos" class="tarjeta">
+      <h3>Formas de pago</h3>
+      <micro-reportes-grafico titulo="Formas de pago" tipo="dona" [posiciones]="datos.formasPago" />
+      <ui-boton identificador="tablero-ver-pagos" etiqueta="Ver el reporte por forma de pago" variante="secundario" (pulsado)="fachada.abrirReporte('ventas-por-forma-pago')">Ver reporte</ui-boton>
+    </section>
+  </div>
+}

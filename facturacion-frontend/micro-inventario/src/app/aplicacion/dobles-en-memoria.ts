@@ -20,6 +20,8 @@ import type { MovimientoKardex } from '../dominio/kardex/interfaces/movimiento-k
 import type { TarifaImpuesto } from '../dominio/tarifa/interfaces/tarifa-impuesto';
 import type { CatalogoTarifas } from './interfaces/catalogo-tarifas';
 import type { CatalogoUnidadesMedida } from './interfaces/catalogo-unidades-medida';
+import type { CatalogoTiposItem } from './interfaces/catalogo-tipos-item';
+import type { CatalogoTiposMovimiento } from './interfaces/catalogo-tipos-movimiento';
 import type { EmpresaActiva } from './interfaces/empresa-activa';
 import type { EscrituraBodegas } from './interfaces/escritura-bodegas';
 import type { EscrituraCategorias } from './interfaces/escritura-categorias';
@@ -81,6 +83,20 @@ export class CatalogoUnidadesMedidaEnMemoria implements CatalogoUnidadesMedida {
   constructor(private readonly unidades: readonly ElementoCatalogo[] = []) {}
   async listar(): Promise<readonly ElementoCatalogo[]> {
     return this.unidades;
+  }
+}
+
+export class CatalogoTiposItemEnMemoria implements CatalogoTiposItem {
+  constructor(private readonly tipos: readonly ElementoCatalogo[] = []) {}
+  async listar(): Promise<readonly ElementoCatalogo[]> {
+    return this.tipos;
+  }
+}
+
+export class CatalogoTiposMovimientoEnMemoria implements CatalogoTiposMovimiento {
+  constructor(private readonly tipos: readonly ElementoCatalogo[] = []) {}
+  async listar(): Promise<readonly ElementoCatalogo[]> {
+    return this.tipos;
   }
 }
 

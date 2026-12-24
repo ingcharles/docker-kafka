@@ -43,4 +43,7 @@ public class OpcionMenuEntity extends PanacheEntityBase {
 
     @Column
     public String icono;
+
+    @Column(name = "requiere_empresa", nullable = false)
+    public boolean requiereEmpresa;
 }

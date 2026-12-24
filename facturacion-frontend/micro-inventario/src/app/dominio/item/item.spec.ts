@@ -1,4 +1,4 @@
-import { ERROR_CANTIDAD_INICIAL, ERROR_CODIGO_PRINCIPAL, ERROR_COSTO_INICIAL, ERROR_DESCRIPCION, ERROR_ICE, ERROR_IRBPNR, ERROR_IVA, ERROR_PRECIO, ERROR_STOCK_MINIMO, esProducto, obtenerNombreTipoItem, tieneStockBajo, validarCambiosItem, validarItem } from './item';
+import { ERROR_CANTIDAD_INICIAL, ERROR_CODIGO_PRINCIPAL, ERROR_COSTO_INICIAL, ERROR_DESCRIPCION, ERROR_ICE, ERROR_IRBPNR, ERROR_IVA, ERROR_PRECIO, ERROR_STOCK_MINIMO, esProducto, tieneStockBajo, validarCambiosItem, validarItem } from './item';
 import type { DatosItem } from './interfaces/datos-item';
 
 const VALIDO: DatosItem = {
@@ -42,9 +42,8 @@ describe('item', () => {
     expect(tieneStockBajo({ tipo: 'SERVICIO', cantidadDisponible: 0, stockMinimo: 5 })).toBe(false);
   });
 
-  it('deberia nombrar los tipos', () => {
+  it('deberia distinguir un producto de un servicio', () => {
     expect(esProducto({ tipo: 'SERVICIO' })).toBe(false);
-    expect(obtenerNombreTipoItem('PRODUCTO')).toBe('Producto');
-    expect(obtenerNombreTipoItem('SERVICIO')).toBe('Servicio');
+    expect(esProducto({ tipo: 'PRODUCTO' })).toBe(true);
   });
 });

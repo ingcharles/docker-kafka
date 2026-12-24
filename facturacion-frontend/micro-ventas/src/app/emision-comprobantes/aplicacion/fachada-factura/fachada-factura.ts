@@ -183,6 +183,11 @@ export class FachadaFactura extends EstadoAcciones {
     this.lineas.update((lineas) => lineas.map((linea) => (linea.clave === clave ? cambiarLinea(linea, cambios, this.tarifas()) : linea)));
   }
 
+  /** Deja el detalle como estaba, al cancelar un cambio. */
+  restaurarLineas(lineas: readonly LineaComprobante[]): void {
+    this.lineas.set(lineas);
+  }
+
   quitarLinea(clave: number): void {
     this.lineas.update((lineas) => lineas.filter((linea) => linea.clave !== clave));
   }

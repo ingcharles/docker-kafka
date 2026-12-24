@@ -1,7 +1,7 @@
 import { ImpresionTicket } from '../impresion-ticket/impresion-ticket';
 import { Component, type OnInit, computed, inject } from '@angular/core';
 import { formatearDinero } from '@facturacion-frontend/comun';
-import { Boton, ServicioConfirmacion } from '@facturacion-frontend/ui';
+import { Avisos, Boton, ServicioConfirmacion } from '@facturacion-frontend/ui';
 import { FachadaFactura } from '../../aplicacion/fachada-factura/fachada-factura';
 import { FachadaLiquidacionCompra } from '../../aplicacion/fachada-liquidacion-compra/fachada-liquidacion-compra';
 import { AMBIENTE_PRODUCCION, describirPuntoVenta } from '../../dominio/emisor/emisor';
@@ -17,7 +17,7 @@ const ETIQUETA_MIGA = 'Nueva liquidación de compra';
 // entrega también en lugar de la de la factura para que los componentes compartidos usen la suya.
 @Component({
   selector: 'micro-emision-comprobantes-liquidacion-compra',
-  imports: [AdicionalesComprobante, Boton, CompradorFactura, EmisorComprobante, LineasFactura, PagosComprobante, ImpresionTicket],
+  imports: [Avisos, AdicionalesComprobante, Boton, CompradorFactura, EmisorComprobante, LineasFactura, PagosComprobante, ImpresionTicket],
   providers: [FachadaLiquidacionCompra, { provide: FachadaFactura, useExisting: FachadaLiquidacionCompra }],
   templateUrl: './liquidacion-compra.html',
 })

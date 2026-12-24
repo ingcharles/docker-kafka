@@ -1,6 +1,6 @@
 {
   "info" : {
-    "description" : "Complemento de las otras colecciones; mismo entorno Local. 1.x usa la sesión y el token web de la empresa (variable apikey). 3.x exige una cuenta con permiso en identidad.usuario_super_admin (scripts/super-admin.sh). 4.x exige ADMIN y un segundo usuario en la empresa (usuario_id) para ver el 403 de un permiso denegado.",
+    "description" : "Complemento de las otras colecciones; mismo entorno Local. 1.x usa la sesión y el token web de la empresa (variable apikey). 3.x exige una cuenta con permiso en identidad.usuario_rol_plataforma (scripts/rol-plataforma.sh). 4.x exige ADMIN y un segundo usuario en la empresa (usuario_id) para ver el 403 de un permiso denegado.",
     "name" : "Accesos, menú y permisos del token web",
     "schema" : "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },

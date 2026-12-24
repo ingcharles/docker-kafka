@@ -1,9 +1,6 @@
-import type { EfectoPermiso } from './tipos/efecto-permiso';
 import type { Miembro } from './interfaces/miembro';
 import type { AlcanceMiembro } from './interfaces/alcance-miembro';
 // Modelos y reglas puras de la administración de accesos (sin Angular ni HTTP).
-
-export const EFECTOS_PERMISO: readonly EfectoPermiso[] = ['CONCEDER', 'DENEGAR'];
 
 export const ALCANCE_SIN_RESTRICCION: AlcanceMiembro = { establecimiento: '', puntoEmision: '' };
 
@@ -24,8 +21,4 @@ export function describirAlcance(miembro: Pick<Miembro, 'establecimiento' | 'pun
     return TEXTO_SIN_RESTRICCION;
   }
   return puntoEmision === '' ? `Establecimiento ${establecimiento}` : `Establecimiento ${establecimiento} · punto ${puntoEmision}`;
-}
-
-export function describirEfecto(efecto: EfectoPermiso): string {
-  return efecto === 'CONCEDER' ? 'Agrega el permiso' : 'Quita el permiso';
 }

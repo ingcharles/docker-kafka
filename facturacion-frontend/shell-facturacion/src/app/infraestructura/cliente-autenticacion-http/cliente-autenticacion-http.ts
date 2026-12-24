@@ -86,6 +86,7 @@ function convertirAPerfil(datos: Record<string, unknown>, claims: Record<string,
   const correo = usuario['email'] ?? usuario['correo'];
   return {
     usuario: { nombre: String(nombre), correo: typeof correo === 'string' ? correo : undefined },
+    debeCambiarContrasena: usuario['debeCambiarContrasena'] === true,
     permisos: leerTextos(datos['permissions'] ?? datos['permisos'] ?? claims['permissions']),
     roles: leerTextos(datos['roles'] ?? datos['rol'] ?? claims['roles'] ?? claims['rol']),
   };

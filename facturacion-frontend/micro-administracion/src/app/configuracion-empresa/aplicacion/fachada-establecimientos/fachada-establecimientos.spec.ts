@@ -4,8 +4,8 @@ import { ERROR_CODIGO } from '../../dominio/establecimiento/establecimiento';
 import type { Establecimiento } from '../../dominio/establecimiento/interfaces/establecimiento';
 import type { PuntoEmision } from '../../dominio/establecimiento/interfaces/punto-emision';
 import { EmpresaActiva } from '../empresa-activa/empresa-activa';
-import { RepositorioEmpresaEnMemoria, RepositorioEstablecimientosEnMemoria, ShellEnMemoria } from '../dobles-en-memoria';
-import { REPOSITORIO_EMPRESA, REPOSITORIO_ESTABLECIMIENTOS, SHELL } from '../puertos';
+import { CatalogoTiposEstablecimientoEnMemoria, RepositorioEmpresaEnMemoria, RepositorioEstablecimientosEnMemoria, ShellEnMemoria } from '../dobles-en-memoria';
+import { CATALOGO_TIPOS_ESTABLECIMIENTO, REPOSITORIO_EMPRESA, REPOSITORIO_ESTABLECIMIENTOS, SHELL } from '../puertos';
 import { AVISO_ESTABLECIMIENTO_CAMBIADO, AVISO_ESTABLECIMIENTO_CREADO, AVISO_PUNTO_CREADO, ERROR_SIN_EMPRESA, FachadaEstablecimientos } from './fachada-establecimientos';
 
 const EMPRESA = { id: 'emp-1', ruc: '1710034065001' } as Empresa;
@@ -20,6 +20,7 @@ function crear(empresa: Empresa | null = EMPRESA) {
       EmpresaActiva,
       { provide: REPOSITORIO_EMPRESA, useValue: new RepositorioEmpresaEnMemoria(empresa) },
       { provide: REPOSITORIO_ESTABLECIMIENTOS, useValue: repositorio },
+      { provide: CATALOGO_TIPOS_ESTABLECIMIENTO, useValue: new CatalogoTiposEstablecimientoEnMemoria() },
       { provide: SHELL, useValue: new ShellEnMemoria(['configuracion-empresa:*']) },
     ],
   });

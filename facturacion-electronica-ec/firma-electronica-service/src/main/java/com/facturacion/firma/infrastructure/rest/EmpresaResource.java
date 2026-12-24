@@ -122,6 +122,21 @@ public class EmpresaResource {
     }
 
     @PUT
+    @Path("/registradas/{id}")
+    @SoloSuperAdmin
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Operation(summary = "Actualizar una empresa registrada", description = "Para el super administrador: cualquier empresa de la plataforma.")
+    @APIResponse(responseCode = "200", description = "Actualizado",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = EmpresaResponse.class)))
+    @APIResponse(responseCode = "401", description = "El token no es de super administrador")
+    @APIResponse(responseCode = "404", description = "Empresa no encontrada")
+    public Uni<Response> actualizarRegistrada(
+            @Parameter(description = "Id de la empresa", required = true) @PathParam("id") UUID id,
+            @NotNull @Valid ActualizarEmpresaRequest request) {
+        return empresaService.actualizarEmpresa(id, request).map(response -> Respuestas.actualizado(response));
+    }
+
+    @PUT
     @Path("/{id}")
     @Consumes(MediaType.APPLICATION_JSON)
     @Operation(summary = "Actualizar los datos de una empresa")
@@ -151,6 +166,16 @@ public class EmpresaResource {
     public Uni<PaginadoResponse<EmpresaResponse>> listar(@Valid @BeanParam PaginaRequest paginaRequest) {
         // Solo la empresa de la api-key: este listado no cruza empresas.
         return empresaService.listarDeLaEmpresa(tokenPrincipal.getRuc(), paginaRequest.getPage(), paginaRequest.getLimit());
+    }
+
+    @GET
+    @Path("/registradas")
+    @SoloSuperAdmin
+    @Operation(summary = "Listar todas las empresas registradas", description = "Paginado, por razón social. Solo con el token de super administrador.")
+    @APIResponse(responseCode = "200", description = "Listado")
+    @APIResponse(responseCode = "401", description = "El token no es de super administrador")
+    public Uni<PaginadoResponse<EmpresaResponse>> listarRegistradas(@Valid @BeanParam PaginaRequest paginaRequest) {
+        return empresaService.listarRegistradas(paginaRequest.getPage(), paginaRequest.getLimit());
     }
 
     @POST

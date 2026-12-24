@@ -12,4 +12,7 @@ public interface CorreoRecuperacionSalida {
      * @param vigenciaMinutos cuánto sirve el enlace
      */
     Uni<Void> enviarRecuperacion(String destinatario, String nombres, String enlace, int vigenciaMinutos);
+
+    /** Invitación a una cuenta recién creada por un ADMIN de {@code empresa}: el enlace define la primera contraseña. */
+    Uni<Void> enviarInvitacion(String destinatario, String nombres, String empresa, String enlace, int vigenciaMinutos);
 }

@@ -1,6 +1,7 @@
 import { Component, computed, effect, inject, input, type OnInit, signal, untracked } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators, type ValidatorFn } from '@angular/forms';
 import {
+  Avisos,
   DialogoFormulario, Boton, CampoTexto, obligatorio, Selector, ServicioConfirmacion, TablaPaginada, ValidarEnvio,
   type AccionTabla, type ColumnaTabla, type OpcionSelector,
 } from '@facturacion-frontend/ui';
@@ -27,7 +28,7 @@ const CONFIRMAR_BAJA = 'La fila deja de aceptarse al emitir en toda la plataform
 // formulario salen de las columnas que describe la API; cambiarlos solo lo permite la API a un super administrador.
 @Component({
   selector: 'micro-super-administracion-catalogos',
-  imports: [DialogoFormulario, Boton, CampoTexto, Selector, TablaPaginada, ReactiveFormsModule, ValidarEnvio],
+  imports: [Avisos, DialogoFormulario, Boton, CampoTexto, Selector, TablaPaginada, ReactiveFormsModule, ValidarEnvio],
   templateUrl: './catalogos.html',
 })
 export class Catalogos implements OnInit {
@@ -48,6 +49,8 @@ export class Catalogos implements OnInit {
   });
   protected readonly editando = signal<FilaCatalogo | null>(null);
   protected readonly formulario = signal(new FormGroup<Record<string, FormControl<string>>>({}));
+  /** Las columnas para las que el formulario ya tiene control: el HTML solo dibuja esas. */
+  protected readonly columnasFormulario = signal<readonly ColumnaCatalogo[]>([]);
 
   protected readonly columnasTabla = computed<readonly ColumnaTabla<FilaCatalogo>[]>(() =>
     this.fachada.columnas().map((columna) => ({
@@ -90,6 +93,7 @@ export class Catalogos implements OnInit {
   protected cerrarFormulario(): void {
     this.mostrandoFormulario.set(false);
     this.editando.set(null);
+    this.columnasFormulario.set([]);
   }
 
   protected async guardar(): Promise<void> {
@@ -120,6 +124,7 @@ export class Catalogos implements OnInit {
       ]),
     );
     this.formulario.set(new FormGroup(controles));
+    this.columnasFormulario.set(columnas);
     this.editando.set(fila);
     this.mostrandoFormulario.set(true);
   }

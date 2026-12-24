@@ -1,7 +1,7 @@
 import { Component, type OnInit, computed, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { armarNumeroDesdeClaveAcceso, formatearFechaHora } from '@facturacion-frontend/comun';
-import { Boton, CampoTexto, Selector, TablaPaginada, type AccionTabla, type ColumnaTabla, type OpcionSelector } from '@facturacion-frontend/ui';
+import { Avisos, Boton, CampoTexto, Selector, TablaPaginada, type AccionTabla, type ColumnaTabla, type OpcionSelector } from '@facturacion-frontend/ui';
 import { FachadaSagas } from '../../aplicacion/fachada-sagas/fachada-sagas';
 import type { FiltroSagas } from '../../dominio/saga/interfaces/filtro-sagas';
 import type { Saga } from '../../dominio/saga/interfaces/saga';
@@ -11,7 +11,7 @@ const TODOS = '';
 // Pantalla "Sagas de emisión": el proceso de cada comprobante de la empresa (crear, firmar, SRI, correo) con filtros que aplica la API.
 @Component({
   selector: 'micro-operaciones-sagas',
-  imports: [Boton, CampoTexto, ReactiveFormsModule, Selector, TablaPaginada],
+  imports: [Avisos, Boton, CampoTexto, ReactiveFormsModule, Selector, TablaPaginada],
   templateUrl: './sagas.html',
 })
 export class Sagas implements OnInit {

@@ -1,16 +1,8 @@
-@if (fachada.aviso(); as aviso) {
-  <p class="exito" role="status">{{ aviso }}</p>
-}
-@if (!mostrandoFormulario() && fachada.errorAccion(); as error) {
-  <p class="alerta" role="alert">{{ error }}</p>
-}
-@if (fachada.errorCarga(); as error) {
-  <p class="alerta" role="alert">{{ error }}</p>
-}
+<ui-avisos [aviso]="fachada.aviso()" [errores]="[mostrandoFormulario() ? undefined : fachada.errorAccion(), fachada.errorCarga()]" />
 
 <form class="filtros" id="frm-items-filtros" aria-label="Filtros de ítems" [formGroup]="filtros" (submit)="$event.preventDefault(); filtrar()">
   <ui-campo-texto identificador="items-buscar" etiqueta="Buscar por código o descripción" tipo="search" formControlName="q" />
-  <ui-selector identificador="items-filtro-tipo" etiqueta="Tipo" [opciones]="opcionesFiltroTipo" formControlName="tipo" />
+  <ui-selector identificador="items-filtro-tipo" etiqueta="Tipo" [opciones]="opcionesFiltroTipo()" formControlName="tipo" />
   <ui-selector identificador="items-filtro-activo" etiqueta="Estado" [opciones]="opcionesFiltroActivo" formControlName="activo" />
   <ui-selector identificador="items-filtro-stock" etiqueta="Solo stock bajo" [opciones]="opcionesSiNo" formControlName="stockBajo" />
   <ui-boton identificador="items-filtrar" etiqueta="Aplicar los filtros" tipo="submit">Filtrar</ui-boton>
@@ -24,7 +16,7 @@
 
 <ui-dialogo-formulario identificador="items-datos" titulo="Datos del ítem" [abierto]="mostrandoFormulario()" (cerrado)="alternarFormulario()">
     <form class="formulario formulario-rejilla columnas-4" id="frm-items-datos" aria-label="Datos del ítem" [formGroup]="formulario" uiValidar (uiEnviar)="guardar()">
-      <ui-selector identificador="item-tipo" etiqueta="Tipo" [opciones]="opcionesTipo" formControlName="tipo" />
+      <ui-selector identificador="item-tipo" etiqueta="Tipo" [opciones]="opcionesTipo()" formControlName="tipo" />
       <ui-campo-texto identificador="item-codigo" etiqueta="Código principal" formControlName="codigoPrincipal" />
       <ui-campo-texto identificador="item-codigo-auxiliar" etiqueta="Código auxiliar (opcional)" formControlName="codigoAuxiliar" />
       <ui-selector identificador="item-unidad" etiqueta="Unidad de medida (opcional)" [opciones]="opcionesUnidad()" marcador="Sin unidad" formControlName="unidadMedida" />

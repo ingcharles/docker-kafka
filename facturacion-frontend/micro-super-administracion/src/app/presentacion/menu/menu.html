@@ -1,9 +1,4 @@
-@if (fachada.aviso(); as aviso) {
-  <p class="exito" role="status">{{ aviso }}</p>
-}
-@if (!(mostrandoModulo() || mostrandoOpcion()) && fachada.errorAccion(); as error) {
-  <p class="alerta" role="alert">{{ error }}</p>
-}
+<ui-avisos [aviso]="fachada.aviso()" [errores]="[(mostrandoModulo() || mostrandoOpcion()) ? undefined : fachada.errorAccion()]" />
 
 <p class="nota">Lo que se ve en el menú de toda la plataforma sale de estos módulos y del árbol de carpetas y pantallas de abajo. Cambiarlo solo lo puede hacer un super administrador.</p>
 

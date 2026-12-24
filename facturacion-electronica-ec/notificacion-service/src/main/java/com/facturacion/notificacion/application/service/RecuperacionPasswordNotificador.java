@@ -42,7 +42,10 @@ public class RecuperacionPasswordNotificador {
     /** Siempre completa: un fallo del SMTP se registra y no vuelve a Kafka. */
     public Uni<Void> enviar(MensajeRecuperacionPassword mensaje) {
         String enlace = armarEnlace(urlBase, mensaje.token());
-        return correo.enviarRecuperacion(mensaje.email(), mensaje.nombres(), enlace, mensaje.vigenciaMinutos())
+        Uni<Void> envio = mensaje.empresa() == null
+            ? correo.enviarRecuperacion(mensaje.email(), mensaje.nombres(), enlace, mensaje.vigenciaMinutos())
+            : correo.enviarInvitacion(mensaje.email(), mensaje.nombres(), mensaje.empresa(), enlace, mensaje.vigenciaMinutos());
+        return envio
             .onItem().invoke(() -> LogCodificado.info(LOG, CodigoLog.RECUPERACION_ENVIADA, CONTEXTO_EVENTO + mensaje.eventId()))
             .onFailure().recoverWithUni(causa -> {
                 LogCodificado.error(LOG, causa, CodigoLog.RECUPERACION_FALLIDA, CONTEXTO_EVENTO + mensaje.eventId());

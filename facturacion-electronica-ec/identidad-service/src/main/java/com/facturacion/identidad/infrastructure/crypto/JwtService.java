@@ -46,6 +46,7 @@ public class JwtService implements EmisorTokens {
 
     private static final String CLAIM_TIPO = "tipo";
     private static final String CLAIM_EMAIL = "email";
+    private static final String CLAIM_CAMBIO_PENDIENTE = "cambioPendiente";
     private static final String CLAIM_RUC = "ruc";
     private static final String CLAIM_ROL = "rol";
     private static final String CLAIM_ESTABLECIMIENTO = "establecimiento";
@@ -68,12 +69,18 @@ public class JwtService implements EmisorTokens {
 
     @Override
     public String generarTokenSesion(UUID usuarioId, String email) {
+        return generarTokenSesion(usuarioId, email, false);
+    }
+
+    @Override
+    public String generarTokenSesion(UUID usuarioId, String email, boolean cambioPendiente) {
         Instant ahora = Instant.now();
         return Jwts.builder()
             .issuer(JwtVerificador.EMISOR)
             .subject(usuarioId.toString())
             .claim(CLAIM_TIPO, TIPO_SESION)
             .claim(CLAIM_EMAIL, email)
+            .claim(CLAIM_CAMBIO_PENDIENTE, cambioPendiente)
             .issuedAt(Date.from(ahora))
             .expiration(Date.from(ahora.plusSeconds(sesionDuracionHoras * 3600L)))
             .signWith(clavePrivada)
@@ -87,6 +94,11 @@ public class JwtService implements EmisorTokens {
             throw new TokenInvalidoException(ErrorComun.TOKEN_NO_ES_SESION);
         }
         return UUID.fromString(claims.getSubject());
+    }
+
+    /** @return si la sesión (ya validada) solo permite cambiar la contraseña. */
+    public boolean requiereCambioDeContrasena(String token) {
+        return Boolean.TRUE.equals(parsear(token).get(CLAIM_CAMBIO_PENDIENTE, Boolean.class));
     }
 
     /**

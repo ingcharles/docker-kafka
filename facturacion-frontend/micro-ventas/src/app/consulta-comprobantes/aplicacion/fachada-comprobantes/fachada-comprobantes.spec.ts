@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ErrorApi } from '@facturacion-frontend/comun';
-import { CatalogoTiposComprobanteEnMemoria, ComprobantesEnMemoria, ShellEnMemoria, crearComprobante } from '../dobles-en-memoria';
-import { ACCIONES_COMPROBANTE, CATALOGO_TIPOS_COMPROBANTE, DESCARGA_COMPROBANTES, LECTURA_COMPROBANTES, SHELL } from '../puertos';
+import { CatalogoEstadosComprobanteEnMemoria, CatalogoTiposComprobanteEnMemoria, ComprobantesEnMemoria, ShellEnMemoria, crearComprobante } from '../dobles-en-memoria';
+import { ACCIONES_COMPROBANTE, CATALOGO_ESTADOS_COMPROBANTE, CATALOGO_TIPOS_COMPROBANTE, DESCARGA_COMPROBANTES, LECTURA_COMPROBANTES, SHELL } from '../puertos';
 import { AVISO_SIN_CORREOS_FALLIDOS, FachadaComprobantes, LIMITE_REENVIO_MASIVO, armarAvisoReenvioMasivo } from './fachada-comprobantes';
 
 function crear() {
@@ -14,7 +14,7 @@ function crear() {
       { provide: DESCARGA_COMPROBANTES, useValue: comprobantes },
       { provide: ACCIONES_COMPROBANTE, useValue: comprobantes },
       { provide: SHELL, useValue: shell },
-      { provide: CATALOGO_TIPOS_COMPROBANTE, useValue: new CatalogoTiposComprobanteEnMemoria([{ valor: 'FACTURA', texto: 'Factura' }]) },
+      { provide: CATALOGO_ESTADOS_COMPROBANTE, useValue: new CatalogoEstadosComprobanteEnMemoria() },      { provide: CATALOGO_TIPOS_COMPROBANTE, useValue: new CatalogoTiposComprobanteEnMemoria([{ valor: 'FACTURA', texto: 'Factura' }]) },
     ],
   });
   return { fachada: TestBed.inject(FachadaComprobantes), comprobantes, shell };

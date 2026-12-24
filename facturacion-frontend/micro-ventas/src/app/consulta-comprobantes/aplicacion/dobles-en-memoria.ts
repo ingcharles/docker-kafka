@@ -1,4 +1,5 @@
 // Dobles en memoria de los puertos, SOLO para pruebas (no los importa la app). Cumplen el mismo contrato.
+import type { CatalogoEstadosComprobante } from './interfaces/catalogo-estados-comprobante';
 import { ErrorApi, armarPaginaEnMemoria, type ConsultaPagina, type ElementoCatalogo, type Pagina } from '@facturacion-frontend/comun';
 import type { DatosAnulacion } from '../dominio/comprobante/interfaces/datos-anulacion';
 import type { DetalleComprobante } from '../dominio/comprobante/interfaces/detalle-comprobante';
@@ -15,6 +16,13 @@ import type { LecturaHistorial } from './interfaces/lectura-historial';
 import type { Shell } from './interfaces/shell';
 
 const ESTADO_CONFLICTO = 409;
+
+export class CatalogoEstadosComprobanteEnMemoria implements CatalogoEstadosComprobante {
+  constructor(private readonly elementos: readonly ElementoCatalogo[] = []) {}
+  async listar(): Promise<readonly ElementoCatalogo[]> {
+    return this.elementos;
+  }
+}
 
 export class CatalogoTiposComprobanteEnMemoria implements CatalogoTiposComprobante {
   constructor(private readonly tipos: readonly ElementoCatalogo[] = []) {}

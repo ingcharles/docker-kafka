@@ -1,6 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { obtenerMensajeDeError, recorrerPaginas } from '@facturacion-frontend/comun';
-import { FachadaListadoPaginado } from '@facturacion-frontend/ui';
+import { FachadaListadoPaginado, ListaCatalogo } from '@facturacion-frontend/ui';
 import type { Bodega } from '../../dominio/bodega/interfaces/bodega';
 import type { ExistenciaBodega } from '../../dominio/bodega/interfaces/existencia-bodega';
 import { esProducto } from '../../dominio/item/item';
@@ -12,7 +12,7 @@ import type { DatosEntrada } from '../../dominio/kardex/interfaces/datos-entrada
 import type { FiltrosKardex } from '../../dominio/kardex/interfaces/filtros-kardex';
 import type { MovimientoKardex } from '../../dominio/kardex/interfaces/movimiento-kardex';
 import { EstadoAcciones } from '../estado-acciones/estado-acciones';
-import { ESCRITURA_KARDEX, LECTURA_BODEGAS, LECTURA_KARDEX } from '../puertos';
+import { CATALOGO_TIPOS_MOVIMIENTO, ESCRITURA_KARDEX, LECTURA_BODEGAS, LECTURA_KARDEX } from '../puertos';
 
 const ORDEN = 'creadoEn,desc';
 
@@ -29,6 +29,9 @@ export class FachadaKardex extends EstadoAcciones {
   private readonly escritura = inject(ESCRITURA_KARDEX);
   private readonly bodegasLectura = inject(LECTURA_BODEGAS);
 
+  private readonly catalogoTipos = inject(CATALOGO_TIPOS_MOVIMIENTO);
+
+  readonly tiposMovimiento = new ListaCatalogo(() => this.catalogoTipos.listar());
   readonly itemElegido = signal<Item | null>(null);
   /** Todas las bodegas de la empresa (también las inactivas: sus movimientos siguen en el kárdex). */
   readonly bodegas = signal<readonly Bodega[]>([]);
@@ -48,7 +51,7 @@ export class FachadaKardex extends EstadoAcciones {
       return this.fallar([ERROR_SIN_KARDEX]);
     }
     this.itemElegido.set(item);
-    await Promise.all([this.movimientos.aplicarFiltros({}), this.cargarBodegasYExistencias(item.id)]);
+    await Promise.all([this.movimientos.aplicarFiltros({}), this.cargarBodegasYExistencias(item.id), this.tiposMovimiento.cargar()]);
     return true;
   }
 

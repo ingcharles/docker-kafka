@@ -6,8 +6,8 @@ import jakarta.enterprise.context.ApplicationScoped;
 
 import io.quarkus.hibernate.reactive.panache.PanacheRepositoryBase;
 
-import com.facturacion.identidad.infrastructure.persistence.entity.SuperAdminEntity;
+import com.facturacion.identidad.infrastructure.persistence.entity.UsuarioRolPlataformaEntity;
 
 @ApplicationScoped
-public class SuperAdminPanacheRepository implements PanacheRepositoryBase<SuperAdminEntity, UUID> {
+public class RolPlataformaPanacheRepository implements PanacheRepositoryBase<UsuarioRolPlataformaEntity, UUID> {
 }

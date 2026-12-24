@@ -1,6 +1,7 @@
 import { Component, computed, effect, inject, type OnInit, signal, untracked } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import {
+  Avisos,
   DialogoFormulario, Boton, CampoTexto, ICONOS, obligatorio, Selector, ServicioConfirmacion, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector,
 } from '@facturacion-frontend/ui';
 import { FachadaMenu } from '../../aplicacion/fachada-menu/fachada-menu';
@@ -19,7 +20,7 @@ const PANTALLA = 'Pantalla';
 // lista solo las de un módulo. Cambiarlos solo lo permite la API a un super administrador.
 @Component({
   selector: 'micro-super-administracion-menu',
-  imports: [DialogoFormulario, Boton, CampoTexto, Selector, TablaPaginada, ReactiveFormsModule, ValidarEnvio],
+  imports: [Avisos, DialogoFormulario, Boton, CampoTexto, Selector, TablaPaginada, ReactiveFormsModule, ValidarEnvio],
   templateUrl: './menu.html',
 })
 export class Menu implements OnInit {

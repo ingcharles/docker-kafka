@@ -39,7 +39,7 @@ function contarDias(desde: string, hasta: string): number {
 }
 
 /** Avisa antes de llamar a la API lo mismo que ella rechazaría; solo valida lo que el reporte usa. */
-export function validarFiltros(definicion: DefinicionReporte, filtros: FiltrosReporte): string[] {
+export function validarFiltros(definicion: Pick<DefinicionReporte, 'usaRango' | 'usaSede'>, filtros: FiltrosReporte): string[] {
   const errores: string[] = [];
   if (definicion.usaRango) {
     if (!PATRON_FECHA.test(filtros.desde) || !PATRON_FECHA.test(filtros.hasta)) {

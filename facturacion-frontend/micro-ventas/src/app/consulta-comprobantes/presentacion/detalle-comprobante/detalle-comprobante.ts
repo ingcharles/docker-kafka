@@ -2,11 +2,12 @@ import { Component, computed, effect, inject, input, signal } from '@angular/cor
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ANCHOS_TICKET_MM, formatearDinero, formatearFechaHora, tieneTicket } from '@facturacion-frontend/comun';
 import {
+  Avisos,
   AreaTexto, Boton, CampoTexto, descargarArchivo, imprimirPdf, imprimirTexto, obligatorio, ServicioConfirmacion, TablaPaginada, ValidarEnvio, VisorPdf, type ColumnaTabla,
 } from '@facturacion-frontend/ui';
 import { FachadaDetalle } from '../../aplicacion/fachada-detalle/fachada-detalle';
 import type { Archivo } from '../../aplicacion/interfaces/archivo';
-import { MOTIVO_ANULACION_MAXIMO, armarNumero, calcularIvaLinea, calcularTotalLinea, obtenerNombreEstado, puedeAnular, puedeReenviarCorreo, puedeReintentar, tieneRide } from '../../dominio/comprobante/comprobante';
+import { MOTIVO_ANULACION_MAXIMO, armarNumero, calcularIvaLinea, calcularTotalLinea, puedeAnular, puedeReenviarCorreo, puedeReintentar, tieneRide } from '../../dominio/comprobante/comprobante';
 import type { DetalleComprobante as Comprobante } from '../../dominio/comprobante/interfaces/detalle-comprobante';
 import type { LineaComprobante } from '../../dominio/comprobante/interfaces/linea-comprobante';
 import { obtenerNombreOrigen, puedeReabrirConsulta } from '../../dominio/historial/historial';
@@ -17,7 +18,7 @@ const FILAS_MOTIVO = 3;
 // Pantalla "Detalle del comprobante": datos, líneas, línea de tiempo (proceso, SRI, correo) y acciones de recuperación.
 @Component({
   selector: 'micro-consulta-comprobantes-detalle-comprobante',
-  imports: [AreaTexto, Boton, CampoTexto, ReactiveFormsModule, TablaPaginada, ValidarEnvio, VisorPdf],
+  imports: [Avisos, AreaTexto, Boton, CampoTexto, ReactiveFormsModule, TablaPaginada, ValidarEnvio, VisorPdf],
   templateUrl: './detalle-comprobante.html',
 })
 export class DetalleComprobante {
@@ -27,7 +28,6 @@ export class DetalleComprobante {
 
   protected readonly dinero = formatearDinero;
   protected readonly fecha = formatearFechaHora;
-  protected readonly nombreEstado = obtenerNombreEstado;
   protected readonly nombreEstadoCorreo = describirEstadoCorreo;
   protected readonly nombreOrigen = obtenerNombreOrigen;
   protected readonly filasMotivo = FILAS_MOTIVO;

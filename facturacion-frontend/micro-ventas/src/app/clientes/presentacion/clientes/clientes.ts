@@ -2,6 +2,7 @@ import { Component, computed, effect, inject, type OnInit, signal, untracked } f
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { TIPO_CEDULA, formatearFecha } from '@facturacion-frontend/comun';
 import {
+  Avisos,
   DialogoFormulario, Boton, CampoTexto, obligatorio, Selector, ServicioConfirmacion, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector,
 } from '@facturacion-frontend/ui';
 import { FachadaClientes } from '../../aplicacion/fachada-clientes/fachada-clientes';
@@ -20,7 +21,7 @@ const CONFIRMAR_DESACTIVAR = 'El cliente dejará de aparecer al emitir comproban
 // Pantalla "Clientes": compradores frecuentes de la empresa activa, para elegirlos al emitir.
 @Component({
   selector: 'micro-clientes-clientes',
-  imports: [DialogoFormulario, Boton, CampoTexto, ReactiveFormsModule, Selector, TablaPaginada, ValidarEnvio],
+  imports: [Avisos, DialogoFormulario, Boton, CampoTexto, ReactiveFormsModule, Selector, TablaPaginada, ValidarEnvio],
   templateUrl: './clientes.html',
 })
 export class Clientes implements OnInit {

@@ -1,5 +1,4 @@
-<div class="fila-editable" role="group" [attr.aria-label]="'Retención ' + numero()" [formGroup]="formulario">
-  <span class="numero-fila">{{ numero() }}</span>
+<form class="formulario formulario-rejilla" [attr.aria-label]="'Retención ' + numero()" [formGroup]="formulario" uiValidar (uiEnviar)="guardado.emit()">
   <ui-selector [identificador]="prefijo() + '-impuesto'" etiqueta="Impuesto retenido" [opciones]="opcionesImpuesto()" formControlName="impuestoCodigo" />
   @if (codigoDelCatalogo()) {
     <ui-selector [identificador]="prefijo() + '-codigo'" etiqueta="Código de retención" [opciones]="opcionesCodigo()" formControlName="codigoRetencion" />
@@ -8,12 +7,12 @@
   }
   <ui-campo-texto [identificador]="prefijo() + '-base'" etiqueta="Base imponible (USD)" tipo="number" modoEntrada="decimal" formControlName="base" />
   @if (porcentajeDelCatalogo()) {
-    <output class="subtotal-fila" [attr.aria-label]="'Porcentaje a retener de la retención ' + numero()">{{ linea().porcentaje ?? '—' }} %</output>
+    <output class="subtotal-fila ancho-completo" [attr.aria-label]="'Porcentaje a retener de la retención ' + numero()">{{ linea().porcentaje ?? '—' }} %</output>
   } @else {
     <ui-campo-texto [identificador]="prefijo() + '-porcentaje'" [etiqueta]="etiquetaPorcentaje()" tipo="number" modoEntrada="decimal" formControlName="porcentaje" />
   }
-  <output class="subtotal-fila" [attr.aria-label]="'Valor retenido de la retención ' + numero()">{{ valorRetenido() }}</output>
-  <ui-boton [identificador]="prefijo() + '-quitar'" [etiqueta]="'Quitar la retención ' + numero()" variante="secundario" (pulsado)="fachada.quitarRetencion(documento(), linea().clave)">
-    <ui-icono nombre="eliminar" />
-  </ui-boton>
-</div>
+  <output class="subtotal-fila ancho-completo" [attr.aria-label]="'Valor retenido de la retención ' + numero()">{{ valorRetenido() }}</output>
+  <div class="acciones">
+    <ui-boton [identificador]="prefijo() + '-guardar'" etiqueta="Guardar la retención" tipo="submit">Guardar retención</ui-boton>
+  </div>
+</form>

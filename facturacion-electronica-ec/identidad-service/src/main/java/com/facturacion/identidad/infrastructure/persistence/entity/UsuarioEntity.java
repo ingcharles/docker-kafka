@@ -32,6 +32,9 @@ public class UsuarioEntity extends PanacheEntityBase {
     @Column(nullable = false)
     public boolean activo;
 
+    @Column(name = "debe_cambiar_contrasena", nullable = false)
+    public boolean debeCambiarContrasena;
+
     @Column(name = "creado_en", nullable = false)
     public Instant creadoEn;
 

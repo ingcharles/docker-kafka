@@ -1,12 +1,16 @@
 import { Component, DestroyRef, type OnInit, computed, effect, inject, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { Boton, CampoTexto, conFormato, obligatorio, Selector, type OpcionSelector } from '@facturacion-frontend/ui';
+import {
+  AccionesFila, Boton, CampoTexto, conFormato, DialogoFormulario, obligatorio, Selector, type AccionTabla, type OpcionSelector,
+} from '@facturacion-frontend/ui';
 import { FachadaGuiaRemision } from '../../aplicacion/fachada-guia-remision/fachada-guia-remision';
 import { PATRON_AUTORIZACION_SUSTENTO, PATRON_ESTABLECIMIENTO_DESTINO } from '../../dominio/guia-remision/guia-remision';
 import type { DestinatarioGuia } from '../../dominio/guia-remision/interfaces/destinatario-guia';
+import type { DetalleGuia } from '../../dominio/guia-remision/interfaces/detalle-guia';
 import { PATRON_NUMERO_DOCUMENTO } from '../../dominio/nota-credito/nota-credito';
 import { DetalleDeGuia } from '../detalle-guia/detalle-guia';
+import { EdicionFila } from '../edicion-fila/edicion-fila';
 
 const MENSAJE_NUMERO = 'El número es de la forma 001-001-000000123.';
 const MENSAJE_AUTORIZACION = 'La autorización tiene de 10 a 49 dígitos.';
@@ -15,7 +19,7 @@ const MENSAJE_ESTABLECIMIENTO = 'El establecimiento de destino tiene 3 dígitos.
 // Un destinatario de la guía: quién recibe, por qué, el comprobante que sustenta el traslado (opcional) y los bienes que se le llevan.
 @Component({
   selector: 'micro-emision-comprobantes-destinatario-guia',
-  imports: [Boton, CampoTexto, DetalleDeGuia, ReactiveFormsModule, Selector],
+  imports: [AccionesFila, Boton, CampoTexto, DetalleDeGuia, DialogoFormulario, ReactiveFormsModule, Selector],
   templateUrl: './destinatario-guia.html',
 })
 export class DestinatarioDeGuia implements OnInit {
@@ -42,6 +46,28 @@ export class DestinatarioDeGuia implements OnInit {
     this.fachada.tiposComprobante().map((tipo) => ({ valor: tipo.codigo, texto: tipo.descripcion })),
   );
   protected readonly prefijo = computed(() => `guia-${this.destinatario().clave}`);
+
+  protected readonly edicion = new EdicionFila();
+  protected readonly bienEnEdicion = computed(() => this.destinatario().detalles.find((detalle) => detalle.clave === this.edicion.clave()));
+  protected readonly numeroEnEdicion = computed(() => this.destinatario().detalles.findIndex((detalle) => detalle.clave === this.edicion.clave()) + 1);
+  protected readonly acciones: readonly AccionTabla<DetalleGuia>[] = [
+    { etiqueta: 'Cambiar el bien', icono: 'editar', ejecutar: (detalle) => this.abrirEdicion(detalle) },
+    { etiqueta: 'Quitar el bien', icono: 'eliminar', ejecutar: (detalle) => this.fachada.quitarDetalle(this.destinatario().clave, detalle.clave) },
+  ];
+
+  protected abrirNuevoBien(): void {
+    const destinatario = this.destinatario().clave;
+    this.fachada.agregarDetalle(destinatario);
+    const clave = this.fachada.destinatarios().find((actual) => actual.clave === destinatario)?.detalles.at(-1)?.clave;
+    if (clave !== undefined) {
+      this.edicion.abrirNueva(clave, () => this.fachada.quitarDetalle(destinatario, clave));
+    }
+  }
+
+  private abrirEdicion(detalle: DetalleGuia): void {
+    const antes = this.destinatario();
+    this.edicion.abrirExistente(detalle.clave, () => this.fachada.cambiarDestinatario(antes));
+  }
 
   constructor() {
     const { numeroDocumentoSustento, autorizacionDocumentoSustento, codigoEstablecimientoDestino } = this.formulario.controls;

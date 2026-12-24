@@ -1,0 +1,16 @@
+<main class="login-page">
+  <div class="acceso">
+    <aside class="acceso-marca" aria-hidden="true">
+      <span class="brand-mark">F</span>
+      <p class="acceso-lema">Facturación electrónica</p>
+      <p>Emite, firma y autoriza tus comprobantes ante el SRI desde un solo lugar.</p>
+    </aside>
+    <section class="acceso-contenido">
+      <h1>{{ titulo() }}</h1>
+      @if (texto()) {
+        <p class="lead">{{ texto() }}</p>
+      }
+      <ng-content />
+    </section>
+  </div>
+</main>

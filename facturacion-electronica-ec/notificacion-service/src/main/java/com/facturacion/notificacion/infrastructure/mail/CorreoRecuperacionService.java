@@ -25,6 +25,12 @@ public class CorreoRecuperacionService implements CorreoRecuperacionSalida {
     static final String ASUNTO = "Recupera tu contraseña";
     private static final String PLANTILLA_HTML = "correo/recuperacion-password.html";
     private static final String PLANTILLA_TEXTO = "correo/recuperacion-password.txt";
+    static final String ASUNTO_INVITACION = "Tu cuenta nueva: cambia la contraseña";
+    private static final String PLANTILLA_INVITACION_HTML = "correo/invitacion-cuenta.html";
+    private static final String PLANTILLA_INVITACION_TEXTO = "correo/invitacion-cuenta.txt";
+    private static final String DATO_EMPRESA = "empresa";
+    private static final String DATO_HORAS = "horas";
+    private static final int MINUTOS_POR_HORA = 60;
     private static final String DATO_NOMBRE = "nombre";
     private static final String DATO_ENLACE = "enlace";
     private static final String DATO_MINUTOS = "minutos";
@@ -46,7 +52,27 @@ public class CorreoRecuperacionService implements CorreoRecuperacionSalida {
     @Override
     public Uni<Void> enviarRecuperacion(String destinatario, String nombres, String enlace, int vigenciaMinutos) {
         Mail correo = armarCorreo(destinatario, nombres, enlace, vigenciaMinutos);
+        return enviar(correo);
+    }
+
+    @Override
+    public Uni<Void> enviarInvitacion(String destinatario, String nombres, String empresa, String enlace,
+            int vigenciaMinutos) {
+        return enviar(armarInvitacion(destinatario, nombres, empresa, enlace, vigenciaMinutos));
+    }
+
+    private Uni<Void> enviar(Mail correo) {
         return limitador.esperarTurno().chain(() -> mailer.send(correo).ifNoItem().after(timeoutEnvio).fail());
+    }
+
+    Mail armarInvitacion(String destinatario, String nombres, String empresa, String enlace, int vigenciaMinutos) {
+        String nombre = nombres == null || nombres.isBlank() ? null : nombres.trim();
+        int horas = vigenciaMinutos / MINUTOS_POR_HORA;
+        String html = engine.getTemplate(PLANTILLA_INVITACION_HTML).data(DATO_NOMBRE, nombre).data(DATO_EMPRESA, empresa)
+            .data(DATO_ENLACE, enlace).data(DATO_HORAS, horas).render();
+        String texto = engine.getTemplate(PLANTILLA_INVITACION_TEXTO).data(DATO_NOMBRE, nombre).data(DATO_EMPRESA, empresa)
+            .data(DATO_ENLACE, enlace).data(DATO_HORAS, horas).render();
+        return new Mail().addTo(destinatario).setSubject(ASUNTO_INVITACION).setHtml(html).setText(texto);
     }
 
     Mail armarCorreo(String destinatario, String nombres, String enlace, int vigenciaMinutos) {

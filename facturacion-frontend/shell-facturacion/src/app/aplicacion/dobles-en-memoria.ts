@@ -64,6 +64,9 @@ export class FuenteMenuEnMemoria implements FuenteMenu {
 }
 
 export const CONFIGURACION_DE_PRUEBA: ConfiguracionShell = {
+  rutaRecuperarContrasena: '/recuperar',
+  rutaRestablecerContrasena: '/restablecer',
+  rutaCambiarContrasena: '/cambiar',
   apiUrl: '',
   rutaLogin: '/auth/login',
   rutaPerfil: '/auth/me',

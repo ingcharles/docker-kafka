@@ -3,13 +3,14 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { formatearDinero } from '@facturacion-frontend/comun';
 import {
+  Avisos,
   DialogoFormulario, Boton, CampoTexto, obligatorio, Selector, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector,
 } from '@facturacion-frontend/ui';
 import { FachadaItems } from '../../aplicacion/fachada-items/fachada-items';
 import { FachadaKardex } from '../../aplicacion/fachada-kardex/fachada-kardex';
 import { SIN_BODEGA, describirBodega, obtenerIdBodegaPrincipal } from '../../dominio/bodega/bodega';
 import { describirRutaCategoria } from '../../dominio/categoria/categoria';
-import { TIPOS_ITEM, TIPO_ITEM, esProducto, obtenerNombreTipoItem, tieneStockBajo } from '../../dominio/item/item';
+import { TIPO_ITEM, esProducto, tieneStockBajo } from '../../dominio/item/item';
 import type { CambiosItem } from '../../dominio/item/interfaces/cambios-item';
 import type { FiltrosItems } from '../../dominio/item/interfaces/filtros-items';
 import type { Item } from '../../dominio/item/interfaces/item';
@@ -25,7 +26,7 @@ const IDENTIFICADOR_FORMULARIO = '#frm-items-datos';
 // Pantalla "Ítems": listado con filtros, alta y edición, y el kárdex del producto elegido.
 @Component({
   selector: 'micro-inventario-items',
-  imports: [DialogoFormulario, Boton, CampoTexto, Kardex, ReactiveFormsModule, Selector, TablaPaginada, ValidarEnvio],
+  imports: [Avisos, DialogoFormulario, Boton, CampoTexto, Kardex, ReactiveFormsModule, Selector, TablaPaginada, ValidarEnvio],
   templateUrl: './items.html',
 })
 export class Items implements OnInit {
@@ -33,8 +34,8 @@ export class Items implements OnInit {
   private readonly elemento = inject<ElementRef<HTMLElement>>(ElementRef);
   protected readonly kardex = inject(FachadaKardex);
 
-  protected readonly opcionesTipo: readonly OpcionSelector[] = TIPOS_ITEM.map((tipo) => ({ valor: tipo, texto: obtenerNombreTipoItem(tipo) }));
-  protected readonly opcionesFiltroTipo: readonly OpcionSelector[] = [{ valor: TODOS, texto: 'Todos' }, ...this.opcionesTipo];
+  protected readonly opcionesTipo = computed<readonly OpcionSelector[]>(() => this.fachada.tiposItem.opciones());
+  protected readonly opcionesFiltroTipo = computed<readonly OpcionSelector[]>(() => [{ valor: TODOS, texto: 'Todos' }, ...this.opcionesTipo()]);
   protected readonly opcionesFiltroActivo: readonly OpcionSelector[] = [
     { valor: TODOS, texto: 'Todos' },
     { valor: SI, texto: 'Activos' },
@@ -120,7 +121,7 @@ export class Items implements OnInit {
     return [
       { titulo: 'Código', valor: (item) => item.codigoPrincipal, campoOrden: 'codigoPrincipal' },
       { titulo: 'Descripción', valor: (item) => item.descripcion, campoOrden: 'descripcion' },
-      { titulo: 'Tipo', valor: (item) => obtenerNombreTipoItem(item.tipo) },
+      { titulo: 'Tipo', valor: (item) => this.fachada.tiposItem.obtenerTexto(item.tipo) },
       { titulo: 'Precio', valor: (item) => formatearDinero(item.precioUnitario), campoOrden: 'precioUnitario' },
       { titulo: 'IVA', valor: (item) => describirCodigoIva(tarifas, item.codigoPorcentajeIva) },
       {

@@ -1,5 +1,7 @@
 // Dobles en memoria de los puertos, SOLO para pruebas (no los importa la app). Cumplen el mismo contrato:
 // cortan por página y límite como lo hace el servidor.
+import type { ElementoCatalogo } from '@facturacion-frontend/comun';
+import type { CatalogoEfectosPermiso } from './interfaces/catalogo-efectos-permiso';
 import { crearErrorApi, type ConsultaPagina, type Pagina } from '@facturacion-frontend/comun';
 import type { AlcanceMiembro } from '../dominio/accesos/interfaces/alcance-miembro';
 import type { EfectoPermiso } from '../dominio/accesos/tipos/efecto-permiso';
@@ -28,6 +30,13 @@ function cortar<T>(todas: readonly T[], consulta: ConsultaPagina): Pagina<T> {
     total: todas.length,
     totalPages: Math.ceil(todas.length / consulta.limit),
   };
+}
+
+export class CatalogoEfectosPermisoEnMemoria implements CatalogoEfectosPermiso {
+  constructor(private readonly elementos: readonly ElementoCatalogo[] = []) {}
+  async listar(): Promise<readonly ElementoCatalogo[]> {
+    return this.elementos;
+  }
 }
 
 export class RepositorioMiembrosEnMemoria implements RepositorioMiembros {

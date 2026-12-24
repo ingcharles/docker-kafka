@@ -11,6 +11,11 @@ public interface EmisorTokens {
 
     String generarTokenSesion(UUID usuarioId, String email);
 
+    /** Sesión que solo sirve para ver el perfil y cambiar la contraseña mientras {@code cambioPendiente}. */
+    default String generarTokenSesion(UUID usuarioId, String email, boolean cambioPendiente) {
+        return generarTokenSesion(usuarioId, email);
+    }
+
     /** Token de super administrador de la plataforma: sin ruc ni rol, de corta duración. */
     String generarTokenSuperAdmin(UUID usuarioId, String jti, Instant expiracion);
 

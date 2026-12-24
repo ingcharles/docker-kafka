@@ -1,9 +1,4 @@
-@if (fachada.errorFiltros(); as error) {
-  <p class="alerta" role="alert">{{ error }}</p>
-}
-@if (fachada.errorSedes(); as error) {
-  <p class="alerta" role="alert">{{ error }}</p>
-}
+<ui-avisos [errores]="[fachada.errorFiltros(), fachada.errorSedes()]" />
 
 <form class="formulario formulario-rejilla columnas-4" id="frm-reportes-filtros" aria-label="Filtros del reporte" [formGroup]="filtros" (submit)="$event.preventDefault(); consultar()">
   <h2 class="ancho-completo">{{ fachada.definicion().etiqueta }}</h2>
@@ -14,7 +9,7 @@
     <ui-campo-texto identificador="reportes-hasta" etiqueta="Hasta" tipo="date" formControlName="hasta" />
   }
   @if (fachada.definicion().usaAgrupacion) {
-    <ui-selector identificador="reportes-agrupar" etiqueta="Agrupar" [opciones]="opcionesAgrupacion" formControlName="agrupar" />
+    <ui-selector identificador="reportes-agrupar" etiqueta="Agrupar" [opciones]="opcionesAgrupacion()" formControlName="agrupar" />
   }
   @if (fachada.definicion().usaTipo) {
     <ui-selector identificador="reportes-tipo" etiqueta="Tipo de comprobante" [opciones]="opcionesTipo()" formControlName="tipo" />

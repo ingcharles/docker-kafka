@@ -1,6 +1,7 @@
 import { Component, type OnInit, effect, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import {
+  Avisos,
   Boton, CampoContrasena, CampoTexto, obligatorio, ValidarEnvio,
 } from '@facturacion-frontend/ui';
 import { FachadaPerfil } from '../../aplicacion/fachada-perfil/fachada-perfil';
@@ -8,7 +9,7 @@ import { FachadaPerfil } from '../../aplicacion/fachada-perfil/fachada-perfil';
 // Pantalla contenedora del perfil: dos formularios (datos y contraseña) que delegan en la fachada.
 @Component({
   selector: 'micro-cuenta-usuario-mi-perfil',
-  imports: [ReactiveFormsModule, Boton, CampoContrasena, CampoTexto, ValidarEnvio],
+  imports: [Avisos, ReactiveFormsModule, Boton, CampoContrasena, CampoTexto, ValidarEnvio],
   templateUrl: './mi-perfil.html',
 })
 export class MiPerfil implements OnInit {

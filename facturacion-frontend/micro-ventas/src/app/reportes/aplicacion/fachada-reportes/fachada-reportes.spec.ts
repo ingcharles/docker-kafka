@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 import { ERROR_FECHAS } from '../../dominio/reporte/reporte';
-import { CatalogoTiposComprobanteEnMemoria, ReportesEnMemoria, SedesEnMemoria, ShellEnMemoria } from '../dobles-en-memoria';
-import { CATALOGO_TIPOS_COMPROBANTE, LECTURA_REPORTES, LECTURA_SEDES, SHELL } from '../puertos';
+import { CatalogoAgrupacionesEnMemoria, CatalogoTiposComprobanteEnMemoria, ReportesEnMemoria, SedesEnMemoria, ShellEnMemoria } from '../dobles-en-memoria';
+import { CATALOGO_AGRUPACIONES, CATALOGO_TIPOS_COMPROBANTE, LECTURA_REPORTES, LECTURA_SEDES, SHELL } from '../puertos';
 import { FachadaReportes } from './fachada-reportes';
 
 const FILAS = [{ periodo: '2026-12-01', cantidad: 3 }, { periodo: '2026-12-02', cantidad: 1 }];
@@ -17,7 +17,7 @@ function crear(total: number | null = null) {
   const shell = new ShellEnMemoria();
   const sedes = new SedesEnMemoria([MATRIZ, SUCURSAL], { e1: [CAJA] });
   TestBed.configureTestingModule({
-    providers: [FachadaReportes, { provide: LECTURA_REPORTES, useValue: lectura }, { provide: SHELL, useValue: shell }, { provide: LECTURA_SEDES, useValue: sedes }, { provide: CATALOGO_TIPOS_COMPROBANTE, useValue: new CatalogoTiposComprobanteEnMemoria(TIPOS) }],
+    providers: [FachadaReportes, { provide: LECTURA_REPORTES, useValue: lectura }, { provide: SHELL, useValue: shell }, { provide: LECTURA_SEDES, useValue: sedes }, { provide: CATALOGO_AGRUPACIONES, useValue: new CatalogoAgrupacionesEnMemoria() }, { provide: CATALOGO_TIPOS_COMPROBANTE, useValue: new CatalogoTiposComprobanteEnMemoria(TIPOS) }],
   });
   return { fachada: TestBed.inject(FachadaReportes), lectura, shell, sedes };
 }

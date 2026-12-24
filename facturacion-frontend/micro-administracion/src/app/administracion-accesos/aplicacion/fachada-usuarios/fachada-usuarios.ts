@@ -1,6 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { LIMITE_MAXIMO, obtenerMensajeDeError } from '@facturacion-frontend/comun';
-import { FachadaListadoPaginado } from '@facturacion-frontend/ui';
+import { FachadaListadoPaginado, ListaCatalogo } from '@facturacion-frontend/ui';
 import type { AlcanceMiembro } from '../../dominio/accesos/interfaces/alcance-miembro';
 import type { EfectoPermiso } from '../../dominio/accesos/tipos/efecto-permiso';
 import type { EstablecimientoEmpresa } from '../../dominio/accesos/interfaces/establecimiento-empresa';
@@ -13,7 +13,7 @@ import type { PuntoEmisionEmpresa } from '../../dominio/accesos/interfaces/punto
 import type { RolAsignable } from '../../dominio/accesos/interfaces/rol-asignable';
 import { validarAcceso, validarNuevoMiembro, validarPermiso, validarRuc } from '../../dominio/formularios/formularios';
 import { EstadoAcciones } from '../estado-acciones/estado-acciones';
-import { REPOSITORIO_CATALOGO, REPOSITORIO_EXCEPCIONES, REPOSITORIO_MIEMBROS, REPOSITORIO_SEDES } from '../puertos';
+import { CATALOGO_EFECTOS_PERMISO, REPOSITORIO_CATALOGO, REPOSITORIO_EXCEPCIONES, REPOSITORIO_MIEMBROS, REPOSITORIO_SEDES } from '../puertos';
 
 const ORDEN_MIEMBROS = 'email,asc';
 const ORDEN_EXCEPCIONES = 'permiso,asc';
@@ -36,6 +36,9 @@ export class FachadaUsuarios extends EstadoAcciones {
   private readonly repositorioExcepciones = inject(REPOSITORIO_EXCEPCIONES);
   private readonly repositorioCatalogo = inject(REPOSITORIO_CATALOGO);
   private readonly repositorioSedes = inject(REPOSITORIO_SEDES);
+  private readonly catalogoEfectos = inject(CATALOGO_EFECTOS_PERMISO);
+
+  readonly efectos = new ListaCatalogo(() => this.catalogoEfectos.listar());
 
   readonly ruc = signal('');
   readonly seleccionada = signal<Miembro | null>(null);
@@ -76,6 +79,7 @@ export class FachadaUsuarios extends EstadoAcciones {
     this.seleccionada.set(null);
     this.establecimientos.set([]);
     this.puntos.set([]);
+    void this.efectos.cargar();
     await this.miembros.cargar();
     return this.miembros.error() === undefined;
   }
@@ -86,7 +90,7 @@ export class FachadaUsuarios extends EstadoAcciones {
       return this.fallar(errores);
     }
     return this.ejecutar(AVISO_MIEMBRO_AGREGADO, async () => {
-      await this.repositorioMiembros.agregar(this.ruc(), { email: datos.email.trim(), rol: datos.rol, alcance: datos.alcance });
+      await this.repositorioMiembros.agregar(this.ruc(), { email: datos.email.trim(), nombres: datos.nombres.trim(), apellidos: datos.apellidos.trim(), rol: datos.rol, alcance: datos.alcance });
       await this.miembros.cargar();
     });
   }

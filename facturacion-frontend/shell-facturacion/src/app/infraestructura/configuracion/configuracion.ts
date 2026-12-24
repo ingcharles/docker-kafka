@@ -8,6 +8,9 @@ const POR_DEFECTO: ConfiguracionShell = {
   apiUrl: '',
   rutaLogin: '/auth/login',
   rutaPerfil: '/auth/me',
+  rutaRecuperarContrasena: '/identidad/api/v1/usuarios/recuperar-password',
+  rutaRestablecerContrasena: '/identidad/api/v1/usuarios/restablecer-password',
+  rutaCambiarContrasena: '/identidad/api/v1/usuarios/me/password',
   pantallaInicial: 'portada',
   camposLogin: { usuario: 'username', clave: 'password' },
 };

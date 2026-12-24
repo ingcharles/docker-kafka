@@ -1,6 +1,6 @@
 import { Component, type OnInit, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { Boton, Selector, ServicioConfirmacion, TablaPaginada, type AccionTabla, type ColumnaTabla, type OpcionSelector } from '@facturacion-frontend/ui';
+import { Avisos, Boton, Selector, ServicioConfirmacion, TablaPaginada, type AccionTabla, type ColumnaTabla, type OpcionSelector } from '@facturacion-frontend/ui';
 import { FachadaRoles } from '../../aplicacion/fachada-roles/fachada-roles';
 import type { PermisoDeRol } from '../../dominio/plataforma/interfaces/permiso-de-rol';
 import type { Rol } from '../../dominio/plataforma/interfaces/rol';
@@ -14,7 +14,7 @@ const CONFIRMAR_ASIGNAR = '¿Dar este permiso al rol? Aplica a todas las empresa
 // Pantalla contenedora: roles y, al elegir uno, qué permisos da. Cambiarlo solo lo permite la API a un super administrador.
 @Component({
   selector: 'micro-super-administracion-roles',
-  imports: [Boton, Selector, TablaPaginada, ReactiveFormsModule],
+  imports: [Avisos, Boton, Selector, TablaPaginada, ReactiveFormsModule],
   templateUrl: './roles.html',
 })
 export class Roles implements OnInit {

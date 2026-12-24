@@ -9,6 +9,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
 import io.quarkus.panache.common.Page;
+import io.quarkus.panache.common.Sort;
 import io.smallrye.mutiny.Uni;
 
 import com.facturacion.commons.paging.ResultadoPagina;
@@ -82,7 +83,7 @@ public class EmpresaRepositoryImpl implements EmpresaRepository {
 
     @Override
     public Uni<ResultadoPagina<Empresa>> findPaged(int page, int limit) {
-        var panacheQuery = repository.findAll().page(Page.of(page, limit));
+        var panacheQuery = repository.findAll(Sort.by("razonSocial").and("ruc")).page(Page.of(page, limit));
         Uni<List<EmpresaEntity>> itemsUni = panacheQuery.list();
         Uni<Long> countUni = panacheQuery.count();
 

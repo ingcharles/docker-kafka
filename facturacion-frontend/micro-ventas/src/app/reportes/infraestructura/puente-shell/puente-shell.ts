@@ -4,7 +4,7 @@ import type { Shell } from '../../aplicacion/interfaces/shell';
 
 // Puente con el shell por eventos del navegador (contrato en references/contrato.md). Los eventos y la espera de la
 // credencial están en `ui` (núcleo compartido); aquí solo queda lo propio del módulo. Sin shell (npm run dev:solo) todo devuelve null.
-const MICRO = 'reportes';
+const MICRO = 'reportes-ventas';
 
 @Injectable()
 export class ShellNavegador implements Shell {

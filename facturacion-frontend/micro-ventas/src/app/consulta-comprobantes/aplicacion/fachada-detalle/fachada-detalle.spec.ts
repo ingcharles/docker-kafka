@@ -2,8 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { ErrorApi } from '@facturacion-frontend/comun';
 import { ERROR_MOTIVO_ANULACION } from '../../dominio/comprobante/comprobante';
 import type { Historial } from '../../dominio/historial/interfaces/historial';
-import { CatalogoTiposComprobanteEnMemoria, ComprobantesEnMemoria, HistorialEnMemoria, ShellEnMemoria, crearComprobante } from '../dobles-en-memoria';
-import { ACCIONES_COMPROBANTE, CATALOGO_TIPOS_COMPROBANTE, DESCARGA_COMPROBANTES, LECTURA_COMPROBANTES, LECTURA_HISTORIAL, SHELL } from '../puertos';
+import { CatalogoEstadosComprobanteEnMemoria, CatalogoTiposComprobanteEnMemoria, ComprobantesEnMemoria, HistorialEnMemoria, ShellEnMemoria, crearComprobante } from '../dobles-en-memoria';
+import { ACCIONES_COMPROBANTE, CATALOGO_ESTADOS_COMPROBANTE, CATALOGO_TIPOS_COMPROBANTE, DESCARGA_COMPROBANTES, LECTURA_COMPROBANTES, LECTURA_HISTORIAL, SHELL } from '../puertos';
 import {
   AVISO_ANULADO, AVISO_CONSULTA_REABIERTA, AVISO_CORREO_REENVIADO, AVISO_REINTENTO, ERROR_NO_EXISTE, FachadaDetalle,
 } from './fachada-detalle';
@@ -22,7 +22,7 @@ function crear(historial = new HistorialEnMemoria(HISTORIAL)) {
       FachadaDetalle,
       { provide: LECTURA_COMPROBANTES, useValue: comprobantes },
       { provide: DESCARGA_COMPROBANTES, useValue: comprobantes },
-      { provide: CATALOGO_TIPOS_COMPROBANTE, useValue: new CatalogoTiposComprobanteEnMemoria() },
+      { provide: CATALOGO_ESTADOS_COMPROBANTE, useValue: new CatalogoEstadosComprobanteEnMemoria() },      { provide: CATALOGO_TIPOS_COMPROBANTE, useValue: new CatalogoTiposComprobanteEnMemoria() },
       { provide: ACCIONES_COMPROBANTE, useValue: comprobantes },
       { provide: LECTURA_HISTORIAL, useValue: historial },
       { provide: SHELL, useValue: shell },

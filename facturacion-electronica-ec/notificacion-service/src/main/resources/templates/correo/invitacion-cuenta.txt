@@ -1,0 +1,9 @@
+Hola{#if nombre} {nombre}{/if},
+
+Te dieron acceso a {empresa} en la facturación electrónica y se creó una cuenta con este correo. Tu contraseña inicial es este mismo correo: cámbiala con este enlace:
+
+{enlace}
+
+El enlace sirve una sola vez y vence en {horas} horas. Si venció, usa «Olvidé mi contraseña» en el inicio de sesión.
+
+Si no esperabas este correo, ignóralo.

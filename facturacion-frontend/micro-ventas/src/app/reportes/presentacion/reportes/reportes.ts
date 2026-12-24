@@ -2,20 +2,17 @@ import { Component, type OnInit, computed, effect, inject, input } from '@angula
 import { formatearDinero } from '@facturacion-frontend/comun';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { Boton, CampoTexto, Selector, TablaPaginada, type ColumnaTabla, type OpcionSelector } from '@facturacion-frontend/ui';
+import { Avisos, Boton, CampoTexto, Selector, TablaPaginada, type ColumnaTabla, type OpcionSelector } from '@facturacion-frontend/ui';
 import { FachadaReportes } from '../../aplicacion/fachada-reportes/fachada-reportes';
 import type { FilaReporte } from '../../aplicacion/tipos/fila-reporte';
 import { formatearCelda } from '../../dominio/reporte/formato-celda';
-import { AGRUPACIONES } from '../../dominio/reporte/reporte';
 import { TEXTO_TODOS, describirEstablecimiento, describirPuntoEmision } from '../../dominio/sede/sede';
 import type { Agrupacion } from '../../dominio/reporte/tipos/agrupacion';
-
-const ETIQUETAS_AGRUPACION: Readonly<Record<Agrupacion, string>> = { DIA: 'Por día', MES: 'Por mes' };
 
 // Pantalla de un reporte (el que indica el menú): indicar sus filtros y ver la tabla (paginada y exportable por el componente común).
 @Component({
   selector: 'micro-reportes-reportes',
-  imports: [Boton, CampoTexto, ReactiveFormsModule, Selector, TablaPaginada],
+  imports: [Avisos, Boton, CampoTexto, ReactiveFormsModule, Selector, TablaPaginada],
   templateUrl: './reportes.html',
 })
 export class Reportes implements OnInit {
@@ -25,7 +22,7 @@ export class Reportes implements OnInit {
 
   protected readonly textoTodos = TEXTO_TODOS;
   protected readonly dinero = formatearDinero;
-  protected readonly opcionesAgrupacion: readonly OpcionSelector[] = AGRUPACIONES.map((agrupacion) => ({ valor: agrupacion, texto: ETIQUETAS_AGRUPACION[agrupacion] }));
+  protected readonly opcionesAgrupacion = computed<readonly OpcionSelector[]>(() => this.fachada.agrupaciones.opciones());
   protected readonly opcionesTipo = this.fachada.tiposComprobante.opciones;
   protected readonly opcionesEstablecimiento = computed<readonly OpcionSelector[]>(() =>
     this.fachada.establecimientos().map((establecimiento) => ({ valor: establecimiento.codigo, texto: describirEstablecimiento(establecimiento) })),

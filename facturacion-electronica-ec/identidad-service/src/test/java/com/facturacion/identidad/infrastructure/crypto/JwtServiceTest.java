@@ -144,4 +144,12 @@ class JwtServiceTest {
 
         assertFalse(payload.contains("perms"));
     }
+
+    @Test
+    void testDeberiaMarcarLaSesionQueDebeCambiarLaContrasena() {
+        JwtService jwt = servicio(LLAVES, 8);
+
+        assertTrue(jwt.requiereCambioDeContrasena(jwt.generarTokenSesion(UUID.randomUUID(), "a@x.com", true)));
+        assertFalse(jwt.requiereCambioDeContrasena(jwt.generarTokenSesion(UUID.randomUUID(), "a@x.com")));
+    }
 }

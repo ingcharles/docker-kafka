@@ -1,10 +1,5 @@
-<main class="login-page">
-  <form class="login-card" (submit)="enviar($event, usuario.value, clave.value)">
-    <div class="login-brand">
-      <span class="brand-mark" aria-hidden="true">F</span>
-      <h1>facturacion-frontend</h1>
-    </div>
-    <p class="lead">Inicia sesión para continuar.</p>
+<app-tarjeta-acceso titulo="Bienvenido" texto="Inicia sesión para continuar.">
+  <form id="frm-inicio-sesion" (submit)="enviar($event, usuario.value, clave())">
     @if (error()) {
       <p class="alert" role="alert">{{ error() }}</p>
     }
@@ -12,13 +7,11 @@
       <label for="usuario">Usuario</label>
       <input #usuario id="usuario" name="usuario" autocomplete="username" required />
     </div>
-    <div class="field">
-      <label for="clave">Contraseña</label>
-      <input #clave id="clave" name="clave" type="password" autocomplete="current-password" required />
-    </div>
+    <app-campo-clave identificador="clave" etiqueta="Contraseña" autocompletar="current-password" [(valor)]="clave" />
     <button class="btn btn-block" type="submit" [disabled]="ocupado()">{{ ocupado() ? 'Entrando…' : 'Entrar' }}</button>
+    <p class="hint"><a href="/recuperar-password">¿Olvidaste tu contraseña?</a></p>
     @if (ayuda) {
       <p class="hint">{{ ayuda }}</p>
     }
   </form>
-</main>
+</app-tarjeta-acceso>

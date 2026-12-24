@@ -1154,7 +1154,7 @@ POST http://localhost:8097/identidad/api/v1/usuarios/restablecer-password   {"to
 
 ## 16. Menú administrable (identidad-service)
 
-Requiere un super administrador (`./scripts/super-admin.sh otorgar <correo>`). `$TOKEN` es el de su sesión (`POST /usuarios/login`).
+Requiere un super administrador (`./scripts/rol-plataforma.sh otorgar <correo>`). `$TOKEN` es el de su sesión (`POST /usuarios/login`).
 
 ```bash
 I=http://localhost:8097/identidad/api/v1

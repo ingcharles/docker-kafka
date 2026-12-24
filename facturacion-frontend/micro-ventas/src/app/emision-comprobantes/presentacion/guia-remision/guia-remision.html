@@ -1,6 +1,4 @@
-@if (fachada.errorCarga(); as error) {
-  <p class="alerta" role="alert">{{ error }}</p>
-}
+<ui-avisos [errores]="[fachada.errorCarga()]" />
 
 @if (fachada.emitido(); as emitido) {
   <section id="sec-guia-emitida" aria-label="Guía de remisión emitida">
@@ -33,9 +31,7 @@
     <dt class="total">Bienes a trasladar</dt><dd class="total">{{ fachada.totalBienes() }}</dd>
   </dl>
 
-  @if (fachada.errorAccion(); as error) {
-    <p class="alerta" role="alert">{{ error }}</p>
-  }
+  <ui-avisos [errores]="[fachada.errorAccion()]" />
   <div class="acciones">
     <ui-boton identificador="guia-emitir" etiqueta="Emitir la guía de remisión" [deshabilitado]="fachada.ocupado() || !fachada.puedeEscribir()" (pulsado)="emitir()">Emitir guía de remisión</ui-boton>
   </div>

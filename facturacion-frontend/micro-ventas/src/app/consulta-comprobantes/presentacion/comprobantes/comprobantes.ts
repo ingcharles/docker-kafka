@@ -2,11 +2,12 @@ import { Component, type OnInit, computed, inject, signal } from '@angular/core'
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ANCHOS_TICKET_MM, formatearDinero, formatearFechaHora, tieneTicket } from '@facturacion-frontend/comun';
 import {
+  Avisos,
   Boton, CampoTexto, Selector, ServicioConfirmacion, TablaPaginada, VisorPdf, descargarArchivo, imprimirPdf, imprimirTexto, type AccionTabla, type ColumnaTabla, type OpcionSelector,
 } from '@facturacion-frontend/ui';
 import { FachadaComprobantes, LIMITE_REENVIO_MASIVO } from '../../aplicacion/fachada-comprobantes/fachada-comprobantes';
 import type { Archivo } from '../../aplicacion/interfaces/archivo';
-import { ESTADOS_COMPROBANTE, armarNumero, obtenerNombreEstado, tieneRide } from '../../dominio/comprobante/comprobante';
+import { armarNumero, tieneRide } from '../../dominio/comprobante/comprobante';
 import type { EstadoComprobante } from '../../dominio/comprobante/tipos/estado-comprobante';
 import type { FiltrosComprobantes } from '../../dominio/comprobante/interfaces/filtros-comprobantes';
 import type { ResumenComprobante } from '../../dominio/comprobante/interfaces/resumen-comprobante';
@@ -16,7 +17,7 @@ const TODOS = '';
 // Pantalla "Comprobantes emitidos": búsqueda con filtros (los aplica la API), descargas y acceso al detalle.
 @Component({
   selector: 'micro-consulta-comprobantes-comprobantes',
-  imports: [Boton, CampoTexto, ReactiveFormsModule, Selector, TablaPaginada, VisorPdf],
+  imports: [Avisos, Boton, CampoTexto, ReactiveFormsModule, Selector, TablaPaginada, VisorPdf],
   templateUrl: './comprobantes.html',
 })
 export class Comprobantes implements OnInit {
@@ -24,10 +25,7 @@ export class Comprobantes implements OnInit {
   private readonly confirmacion = inject(ServicioConfirmacion);
 
   protected readonly opcionesTipo = computed<readonly OpcionSelector[]>(() => [{ valor: TODOS, texto: 'Todos' }, ...this.fachada.tiposComprobante.opciones()]);
-  protected readonly opcionesEstado: readonly OpcionSelector[] = [
-    { valor: TODOS, texto: 'Todos' },
-    ...ESTADOS_COMPROBANTE.map((estado) => ({ valor: estado, texto: obtenerNombreEstado(estado) })),
-  ];
+  protected readonly opcionesEstado = computed<readonly OpcionSelector[]>(() => [{ valor: TODOS, texto: 'Todos' }, ...this.fachada.estados.opciones()]);
   protected readonly filtros = new FormGroup({
     q: new FormControl('', { nonNullable: true }),
     tipo: new FormControl(TODOS, { nonNullable: true }),
@@ -42,7 +40,7 @@ export class Comprobantes implements OnInit {
     { titulo: 'Emisión', valor: (c) => formatearFechaHora(c.fechaEmision), campoOrden: 'fechaEmision' },
     { titulo: 'Comprador', valor: (c) => `${c.compradorIdentificacion} · ${c.compradorRazonSocial}`, campoOrden: 'compradorRazonSocial' },
     { titulo: 'Total', valor: (c) => formatearDinero(c.importeTotal), campoOrden: 'importeTotal' },
-    { titulo: 'Estado', valor: (c) => obtenerNombreEstado(c.estado), campoOrden: 'estado' },
+    { titulo: 'Estado', valor: (c) => this.fachada.estados.obtenerTexto(c.estado), campoOrden: 'estado' },
   ];
 
   protected readonly acciones: readonly AccionTabla<ResumenComprobante>[] = [

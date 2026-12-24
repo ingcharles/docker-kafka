@@ -77,9 +77,17 @@ class CorreoRecuperacionServiceTest {
     @Test
     void testDeberiaRegistrarElFalloDelCorreoSinPropagarloParaNoReintentarEnKafka() {
         AtomicReference<String> destinatario = new AtomicReference<>();
-        CorreoRecuperacionSalida roto = (para, nombres, enlace, minutos) -> {
-            destinatario.set(para);
-            return Uni.createFrom().failure(new IllegalStateException("smtp caído"));
+        CorreoRecuperacionSalida roto = new CorreoRecuperacionSalida() {
+            @Override
+            public Uni<Void> enviarRecuperacion(String para, String nombres, String enlace, int minutos) {
+                destinatario.set(para);
+                return Uni.createFrom().failure(new IllegalStateException("smtp caido"));
+            }
+
+            @Override
+            public Uni<Void> enviarInvitacion(String para, String nombres, String empresa, String enlace, int minutos) {
+                return enviarRecuperacion(para, nombres, enlace, minutos);
+            }
         };
         RecuperacionPasswordNotificador notificador = new RecuperacionPasswordNotificador(roto, "http://x/y");
 

@@ -1,6 +1,4 @@
-@if (fachada.errorAccion(); as error) {
-  <p class="alerta" role="alert">{{ error }}</p>
-}
+<ui-avisos [errores]="[fachada.errorAccion()]" />
 
 <form class="filtros" id="frm-sagas-filtros" aria-label="Filtros de sagas" [formGroup]="filtros" (submit)="$event.preventDefault(); filtrar()">
   <ui-selector identificador="sagas-estado" etiqueta="Estado" [opciones]="opcionesEstado()" formControlName="state" />

@@ -21,6 +21,8 @@ public enum IdentidadError implements ErrorCatalogo {
     SIN_ASOCIACION("IDE-403-003", 403, "membresia.sin_asociacion"),
     ALCANCE_FUERA_DEL_MIEMBRO("IDE-403-004", 403, "token_web.alcance_fuera_del_miembro"),
     SUPER_ADMIN_NO_AUTORIZADO("IDE-403-005", 403, "token_super_admin.no_autorizado"),
+    CAMBIO_DE_CONTRASENA_PENDIENTE("IDE-403-007", 403, "credenciales.cambio_pendiente"),
+    CONTRASENA_IGUAL_AL_CORREO("IDE-400-007", 400, "credenciales.password_igual_al_correo"),
     EXCEPCION_PROPIA("IDE-403-006", 403, "accesos.excepcion_propia"),
     USUARIO_NO_ENCONTRADO("IDE-404-001", 404, "usuario.no_encontrado"),
     USUARIO_SIN_REGISTRO_POR_CORREO("IDE-404-002", 404, "usuario.sin_registro_por_correo"),

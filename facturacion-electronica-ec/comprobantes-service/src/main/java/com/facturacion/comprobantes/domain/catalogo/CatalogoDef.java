@@ -144,6 +144,30 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
         new CatalogoDef(Catalogo.ESTADO_SAGA, List.of(
             Columna.texto("codigo", 40, true),
             Columna.texto("descripcion", 100, false),
+            Columna.activo())),
+        new CatalogoDef(Catalogo.ESTADO_COMPROBANTE, List.of(
+            Columna.texto("codigo", 30, true),
+            Columna.texto("descripcion", 100, false),
+            Columna.activo())),
+        new CatalogoDef(Catalogo.TIPO_ESTABLECIMIENTO, List.of(
+            Columna.texto("codigo", 20, true),
+            Columna.texto("descripcion", 100, false),
+            Columna.activo())),
+        new CatalogoDef(Catalogo.TIPO_ITEM, List.of(
+            Columna.texto("codigo", 20, true),
+            Columna.texto("descripcion", 100, false),
+            Columna.activo())),
+        new CatalogoDef(Catalogo.TIPO_MOVIMIENTO, List.of(
+            Columna.texto("codigo", 30, true),
+            Columna.texto("descripcion", 100, false),
+            Columna.activo())),
+        new CatalogoDef(Catalogo.EFECTO_PERMISO, List.of(
+            Columna.texto("codigo", 20, true),
+            Columna.texto("descripcion", 100, false),
+            Columna.activo())),
+        new CatalogoDef(Catalogo.AGRUPACION_REPORTE, List.of(
+            Columna.texto("codigo", 10, true),
+            Columna.texto("descripcion", 100, false),
             Columna.activo())));
 
     public static Optional<CatalogoDef> buscar(String nombre) {

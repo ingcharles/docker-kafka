@@ -1,5 +1,6 @@
 // Dobles en memoria de los puertos, SOLO para pruebas (no los importa la app). Cumplen el mismo contrato:
 // cortan por página y límite como lo hace el servidor.
+import type { CatalogoTiposEstablecimiento } from './interfaces/catalogo-tipos-establecimiento';
 import type { ConsultaPagina, ElementoCatalogo, Pagina } from '@facturacion-frontend/comun';
 import type { Certificado } from '../dominio/certificado/interfaces/certificado';
 import type { DatosEmpresa } from '../dominio/empresa/tipos/datos-empresa';
@@ -25,6 +26,13 @@ function cortar<T>(todas: readonly T[], consulta: ConsultaPagina): Pagina<T> {
     total: todas.length,
     totalPages: Math.ceil(todas.length / consulta.limit),
   };
+}
+
+export class CatalogoTiposEstablecimientoEnMemoria implements CatalogoTiposEstablecimiento {
+  constructor(private readonly elementos: readonly ElementoCatalogo[] = []) {}
+  async listar(): Promise<readonly ElementoCatalogo[]> {
+    return this.elementos;
+  }
 }
 
 export class RepositorioEmpresaEnMemoria implements RepositorioEmpresa {

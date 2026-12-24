@@ -2,8 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { ERROR_MOTIVO } from '../../dominio/kardex/kardex';
 import type { ExistenciaBodega } from '../../dominio/bodega/interfaces/existencia-bodega';
 import { ERROR_MISMA_BODEGA } from '../../dominio/kardex/kardex';
-import { BodegasEnMemoria, KardexEnMemoria, ShellEnMemoria, crearBodega, crearItem } from '../dobles-en-memoria';
-import { ESCRITURA_KARDEX, LECTURA_BODEGAS, LECTURA_KARDEX, SHELL } from '../puertos';
+import { BodegasEnMemoria, CatalogoTiposMovimientoEnMemoria, KardexEnMemoria, ShellEnMemoria, crearBodega, crearItem } from '../dobles-en-memoria';
+import { CATALOGO_TIPOS_MOVIMIENTO, ESCRITURA_KARDEX, LECTURA_BODEGAS, LECTURA_KARDEX, SHELL } from '../puertos';
 import { AVISO_AJUSTE, AVISO_ENTRADA, AVISO_TRASPASO, ERROR_SIN_KARDEX, FachadaKardex } from './fachada-kardex';
 
 const EXISTENCIA: ExistenciaBodega = {
@@ -20,6 +20,7 @@ function crear() {
       { provide: LECTURA_KARDEX, useValue: kardex },
       { provide: ESCRITURA_KARDEX, useValue: kardex },
       { provide: SHELL, useValue: new ShellEnMemoria(['inventario:*']) },
+      { provide: CATALOGO_TIPOS_MOVIMIENTO, useValue: new CatalogoTiposMovimientoEnMemoria() },
     ],
   });
   return { fachada: TestBed.inject(FachadaKardex), kardex };

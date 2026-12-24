@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -18,7 +19,7 @@ import io.smallrye.mutiny.Uni;
 import com.facturacion.commons.exception.SinPermisoException;
 import com.facturacion.identidad.domain.model.enums.Rol;
 import com.facturacion.identidad.domain.port.EmisorTokens;
-import com.facturacion.identidad.domain.repository.SuperAdminRepository;
+import com.facturacion.identidad.domain.repository.RolPlataformaRepository;
 import com.facturacion.identidad.shared.error.IdentidadError;
 
 /** Solo la cuenta que tiene fila de super administrador en la base recibe el token; el resto, 403. */
@@ -27,7 +28,8 @@ class TokenSuperAdminServiceTest {
     private final UUID usuarioId = UUID.randomUUID();
 
     private TokenSuperAdminService crear(boolean tienePermisoEnLaBase) {
-        SuperAdminRepository repositorio = id -> Uni.createFrom().item(tienePermisoEnLaBase && usuarioId.equals(id));
+        RolPlataformaRepository repositorio = id -> Uni.createFrom()
+            .item(tienePermisoEnLaBase && usuarioId.equals(id) ? List.of(TokenSuperAdminService.ROL_SUPER_ADMIN) : List.of("SOPORTE"));
         EmisorTokens emisor = new EmisorTokens() {
             @Override
             public String generarTokenSesion(UUID id, String email) {

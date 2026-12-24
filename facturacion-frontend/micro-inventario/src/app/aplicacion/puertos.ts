@@ -11,6 +11,8 @@ import type { LecturaKardex } from './interfaces/lectura-kardex';
 import type { EscrituraKardex } from './interfaces/escritura-kardex';
 import type { CatalogoTarifas } from './interfaces/catalogo-tarifas';
 import type { CatalogoUnidadesMedida } from './interfaces/catalogo-unidades-medida';
+import type { CatalogoTiposItem } from './interfaces/catalogo-tipos-item';
+import type { CatalogoTiposMovimiento } from './interfaces/catalogo-tipos-movimiento';
 import type { EmpresaActiva } from './interfaces/empresa-activa';
 import type { Shell } from './interfaces/shell';
 
@@ -24,6 +26,8 @@ export const LECTURA_KARDEX = new InjectionToken<LecturaKardex>('LecturaKardex')
 export const ESCRITURA_KARDEX = new InjectionToken<EscrituraKardex>('EscrituraKardex');
 export const CATALOGO_TARIFAS = new InjectionToken<CatalogoTarifas>('CatalogoTarifas');
 export const CATALOGO_UNIDADES_MEDIDA = new InjectionToken<CatalogoUnidadesMedida>('CatalogoUnidadesMedida');
+export const CATALOGO_TIPOS_ITEM = new InjectionToken<CatalogoTiposItem>('CatalogoTiposItem');
+export const CATALOGO_TIPOS_MOVIMIENTO = new InjectionToken<CatalogoTiposMovimiento>('CatalogoTiposMovimiento');
 export const EMPRESA_ACTIVA = new InjectionToken<EmpresaActiva>('EmpresaActiva');
 
 export const SHELL = new InjectionToken<Shell>('Shell');

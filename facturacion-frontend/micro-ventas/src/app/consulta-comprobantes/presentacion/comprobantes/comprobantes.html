@@ -1,14 +1,9 @@
-@if (fachada.aviso(); as aviso) {
-  <p class="exito" role="status">{{ aviso }}</p>
-}
-@if (fachada.errorAccion(); as error) {
-  <p class="alerta" role="alert">{{ error }}</p>
-}
+<ui-avisos [aviso]="fachada.aviso()" [errores]="[fachada.errorAccion()]" />
 
 <form class="filtros" id="frm-comprobantes-filtros" aria-label="Filtros de comprobantes" [formGroup]="filtros" (submit)="$event.preventDefault(); filtrar()">
   <ui-campo-texto identificador="comprobantes-buscar" etiqueta="Buscar por número, clave de acceso o comprador" tipo="search" formControlName="q" />
   <ui-selector identificador="comprobantes-tipo" etiqueta="Tipo" [opciones]="opcionesTipo()" formControlName="tipo" />
-  <ui-selector identificador="comprobantes-estado" etiqueta="Estado" [opciones]="opcionesEstado" formControlName="estado" />
+  <ui-selector identificador="comprobantes-estado" etiqueta="Estado" [opciones]="opcionesEstado()" formControlName="estado" />
   <ui-campo-texto identificador="comprobantes-desde" etiqueta="Emitidos desde" tipo="date" formControlName="desde" />
   <ui-campo-texto identificador="comprobantes-hasta" etiqueta="Hasta" tipo="date" formControlName="hasta" />
   <ui-boton identificador="comprobantes-filtrar" etiqueta="Aplicar los filtros" tipo="submit">Filtrar</ui-boton>

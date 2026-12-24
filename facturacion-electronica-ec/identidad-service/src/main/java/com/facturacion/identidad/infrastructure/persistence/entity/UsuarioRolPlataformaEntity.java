@@ -10,14 +10,19 @@ import jakarta.persistence.Table;
 
 import io.quarkus.hibernate.reactive.panache.PanacheEntityBase;
 
-/** Usuario con poder de super administrador (tabla {@code usuario_super_admin}); se otorga desde la base. */
+/** Rol de plataforma de un usuario (tabla {@code usuario_rol_plataforma}); se otorga desde la base. */
 @Entity
-@Table(name = "usuario_super_admin")
-public class SuperAdminEntity extends PanacheEntityBase {
+@Table(name = "usuario_rol_plataforma")
+public class UsuarioRolPlataformaEntity extends PanacheEntityBase {
 
     @Id
-    @Column(name = "usuario_id")
+    public UUID id;
+
+    @Column(name = "usuario_id", nullable = false)
     public UUID usuarioId;
+
+    @Column(nullable = false)
+    public String rol;
 
     @Column(name = "otorgado_en", nullable = false)
     public Instant otorgadoEn;

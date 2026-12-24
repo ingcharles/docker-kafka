@@ -33,6 +33,7 @@ class RecuperacionPasswordServiceTest {
 
     private static final Duration VIGENCIA = Duration.ofMinutes(30);
     private static final Duration INTERVALO = Duration.ofMinutes(1);
+    private static final Duration INVITACION = Duration.ofHours(72);
 
     private final Usuario usuario = crearUsuario("ana@mail.com", true);
     private final List<RecuperacionPassword> guardadas = new ArrayList<>();
@@ -104,7 +105,7 @@ class RecuperacionPasswordServiceTest {
             public Uni<Boolean> verificar(String password, String hashGuardado) {
                 return Uni.createFrom().item(true);
             }
-        }, caido, VIGENCIA, INTERVALO);
+        }, caido, VIGENCIA, INTERVALO, INVITACION);
     }
 
     private RecuperacionPasswordService servicio(Usuario existente, RecuperacionPassword paraBuscar) {
@@ -123,7 +124,7 @@ class RecuperacionPasswordServiceTest {
             publicados.add(mensaje);
             return Uni.createFrom().voidItem();
         };
-        return new RecuperacionPasswordService(usuarios(existente), recuperaciones(paraBuscar), hash, publicador, VIGENCIA, INTERVALO);
+        return new RecuperacionPasswordService(usuarios(existente), recuperaciones(paraBuscar), hash, publicador, VIGENCIA, INTERVALO, INVITACION);
     }
 
     private RecuperacionPassword recuperacionDe(String token, Instant expiraEn, Instant usadoEn) {
@@ -218,5 +219,16 @@ class RecuperacionPasswordServiceTest {
         assertThrows(ErrorNegocioException.class, () -> servicio(usuario, recuperacion)
             .restablecer(new RestablecerPasswordRequest("token-bueno", "ClaveNueva1")).await().indefinitely());
         assertFalse("hash:ClaveNueva1".equals(usuario.getPasswordHash()));
+    }
+
+    @Test
+    void testDeberiaInvitarSinEsperarElIntervaloYConLaVigenciaDeInvitacion() {
+        ultimaCreacion = Instant.now();
+
+        servicio(usuario, null).invitar(usuario, "Mi Empresa").await().indefinitely();
+
+        assertEquals("Mi Empresa", publicados.get(0).empresa());
+        assertEquals((int) INVITACION.toMinutes(), publicados.get(0).vigenciaMinutos());
+        assertEquals(1, guardadas.size());
     }
 }

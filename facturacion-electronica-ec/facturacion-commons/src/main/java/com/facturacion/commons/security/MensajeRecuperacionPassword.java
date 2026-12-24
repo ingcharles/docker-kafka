@@ -18,9 +18,16 @@ import com.facturacion.commons.json.SerializadorJson;
  * @param nombres       nombres del titular, para el saludo
  * @param token         token de un solo uso
  * @param vigenciaMinutos cuánto tiempo sirve el token desde que se pidió
+ * @param empresa razón social (o RUC) de la empresa que invita a una cuenta recién creada; {@code null} si es una
+ *     recuperación de contraseña
  */
 public record MensajeRecuperacionPassword(String eventId, String email, String nombres, String token,
-        int vigenciaMinutos) {
+        int vigenciaMinutos, String empresa) {
+
+    /** Recuperación de contraseña: no hay empresa que invite. */
+    public MensajeRecuperacionPassword(String eventId, String email, String nombres, String token, int vigenciaMinutos) {
+        this(eventId, email, nombres, token, vigenciaMinutos, null);
+    }
 
     private static final ObjectMapper MAPPER = new ObjectMapper()
         .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);

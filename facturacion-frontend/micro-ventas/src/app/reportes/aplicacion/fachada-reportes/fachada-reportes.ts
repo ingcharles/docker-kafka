@@ -8,7 +8,7 @@ import type { PuntoEmision } from '../../dominio/sede/interfaces/punto-emision';
 import { buscarEstablecimiento } from '../../dominio/sede/sede';
 import type { DefinicionReporte } from '../../dominio/reporte/interfaces/definicion-reporte';
 import type { FiltrosReporte } from '../../dominio/reporte/interfaces/filtros-reporte';
-import { CATALOGO_TIPOS_COMPROBANTE, LECTURA_REPORTES, LECTURA_SEDES, SHELL } from '../puertos';
+import { CATALOGO_AGRUPACIONES, CATALOGO_TIPOS_COMPROBANTE, LECTURA_REPORTES, LECTURA_SEDES, SHELL } from '../puertos';
 import type { FilaReporte } from '../tipos/fila-reporte';
 
 // Caso de uso "consultar un reporte": se elige cuál, se indican sus filtros y la API devuelve una página a la vez
@@ -19,6 +19,9 @@ export class FachadaReportes {
   private readonly shell = inject(SHELL);
   private readonly catalogoTipos = inject(CATALOGO_TIPOS_COMPROBANTE);
   private readonly sedes = inject(LECTURA_SEDES);
+  private readonly catalogoAgrupaciones = inject(CATALOGO_AGRUPACIONES);
+
+  readonly agrupaciones = new ListaCatalogo(() => this.catalogoAgrupaciones.listar());
 
   /** Los tipos de comprobante salen del catálogo de la base de datos, no de una lista en el código. */
   readonly tiposComprobante = new ListaCatalogo(() => this.catalogoTipos.listar());
@@ -41,6 +44,7 @@ export class FachadaReportes {
 
   async cargarSedes(): Promise<void> {
     this.errorSedes.set(undefined);
+    void this.agrupaciones.cargar();
     try {
       this.establecimientos.set(await this.sedes.listarEstablecimientos());
     } catch (error) {

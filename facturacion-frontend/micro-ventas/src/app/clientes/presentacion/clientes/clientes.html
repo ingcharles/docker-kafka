@@ -1,9 +1,4 @@
-@if (fachada.aviso(); as aviso) {
-  <p class="exito" role="status">{{ aviso }}</p>
-}
-@if (!mostrandoFormulario() && fachada.errorAccion(); as error) {
-  <p class="alerta" role="alert">{{ error }}</p>
-}
+<ui-avisos [aviso]="fachada.aviso()" [errores]="[mostrandoFormulario() ? undefined : fachada.errorAccion()]" />
 
 <form class="filtros" id="frm-clientes-filtros" aria-label="Filtros de clientes" [formGroup]="filtros" (submit)="$event.preventDefault(); filtrar()">
   <ui-campo-texto identificador="clientes-buscar" etiqueta="Buscar por nombre o identificación" tipo="search" formControlName="q" />

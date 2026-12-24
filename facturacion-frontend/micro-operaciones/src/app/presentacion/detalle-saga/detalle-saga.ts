@@ -1,6 +1,6 @@
 import { Component, type OnInit, inject, input } from '@angular/core';
 import { armarNumeroDesdeClaveAcceso, formatearFechaHora } from '@facturacion-frontend/comun';
-import { Boton, ServicioConfirmacion } from '@facturacion-frontend/ui';
+import { Avisos, Boton, ServicioConfirmacion } from '@facturacion-frontend/ui';
 import { FachadaDetalleSaga } from '../../aplicacion/fachada-detalle-saga/fachada-detalle-saga';
 
 const CONFIRMAR_REINTENTO = '¿Volver a enviar el último paso de esta saga? Es seguro: el servicio que lo recibe ignora lo que ya hizo.';
@@ -8,7 +8,7 @@ const CONFIRMAR_REINTENTO = '¿Volver a enviar el último paso de esta saga? Es 
 // Pantalla "Detalle de una saga": estado, datos de la saga y su línea de tiempo; reintentarla si quedó detenida.
 @Component({
   selector: 'micro-operaciones-detalle-saga',
-  imports: [Boton],
+  imports: [Avisos, Boton],
   templateUrl: './detalle-saga.html',
 })
 export class DetalleSaga implements OnInit {

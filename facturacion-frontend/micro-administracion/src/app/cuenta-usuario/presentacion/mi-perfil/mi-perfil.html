@@ -1,11 +1,6 @@
 <h2>Mi perfil</h2>
 
-@if (fachada.aviso(); as aviso) {
-  <p class="exito" role="status">{{ aviso }}</p>
-}
-@if (fachada.error(); as error) {
-  <p class="alerta" role="alert">{{ error }}</p>
-}
+<ui-avisos [aviso]="fachada.aviso()" [errores]="[fachada.error()]" />
 
 <form class="formulario formulario-rejilla" id="frm-perfil-datos" aria-label="Datos del usuario" [formGroup]="datos" uiValidar (uiEnviar)="guardar()">
   <p class="nota">Correo de acceso: <strong>{{ fachada.perfil()?.email }}</strong></p>

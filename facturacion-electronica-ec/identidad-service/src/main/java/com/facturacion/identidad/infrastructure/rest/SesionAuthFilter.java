@@ -1,5 +1,8 @@
 package com.facturacion.identidad.infrastructure.rest;
 
+import com.facturacion.commons.exception.ErrorNegocioException;
+import com.facturacion.identidad.shared.error.IdentidadError;
+import jakarta.ws.rs.HttpMethod;
 import java.io.IOException;
 import java.util.UUID;
 
@@ -35,6 +38,13 @@ public class SesionAuthFilter implements ContainerRequestFilter {
         this.sesionActual = sesionActual;
     }
 
+    /** Con el cambio pendiente solo se puede ver el propio perfil y cambiar la contraseña. */
+    private static boolean estaPermitidaSinCambiar(ContainerRequestContext peticion) {
+        String ruta = peticion.getUriInfo().getPath();
+        return ruta.endsWith("/usuarios/me/password")
+            || HttpMethod.GET.equals(peticion.getMethod()) && ruta.endsWith("/usuarios/me");
+    }
+
     @Override
     public void filter(ContainerRequestContext requestContext) throws IOException {
         String header = requestContext.getHeaderString(HttpHeaders.AUTHORIZATION);
@@ -44,8 +54,12 @@ public class SesionAuthFilter implements ContainerRequestFilter {
             return;
         }
         try {
-            UUID usuarioId = jwtService.validarTokenSesion(header.substring("Bearer ".length()));
+            String token = header.substring("Bearer ".length());
+            UUID usuarioId = jwtService.validarTokenSesion(token);
             sesionActual.setUsuarioId(usuarioId);
+            if (jwtService.requiereCambioDeContrasena(token) && !estaPermitidaSinCambiar(requestContext)) {
+                throw new ErrorNegocioException(IdentidadError.CAMBIO_DE_CONTRASENA_PENDIENTE);
+            }
         } catch (TokenInvalidoException excepcion) {
             requestContext.abortWith(Response.status(Response.Status.UNAUTHORIZED)
                 .entity(excepcion.getMessage()).build());

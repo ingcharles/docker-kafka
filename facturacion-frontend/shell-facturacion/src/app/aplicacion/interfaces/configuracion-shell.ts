@@ -10,6 +10,10 @@ export interface ConfiguracionShell {
   rutaMenu?: string;
   /** Ruta para pedir el token de una empresa; `{ruc}` se reemplaza por el RUC. */
   rutaTokenEmpresa?: string;
+  /** Rutas públicas para pedir el enlace y para definir la contraseña. */
+  rutaRecuperarContrasena: string;
+  rutaRestablecerContrasena: string;
+  rutaCambiarContrasena: string;
   /** 'portada' muestra las tarjetas de módulos; 'primera' abre la primera pantalla permitida. */
   pantallaInicial: 'portada' | 'primera';
   /** Nombres de los campos del login en la API. */

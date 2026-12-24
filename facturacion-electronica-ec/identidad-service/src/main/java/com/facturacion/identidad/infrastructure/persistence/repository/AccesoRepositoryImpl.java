@@ -91,6 +91,9 @@ public class AccesoRepositoryImpl implements AccesoRepository, CatalogoMenuRepos
         + "(o.codigo, p.codigo, o.modulo, o.ruta, o.etiqueta, o.orden, o.permiso, o.icono, " + CUENTA_HIJOS + ") ";
     private static final String DESDE_OPCIONES = " from OpcionMenuEntity o left join OpcionMenuEntity p on p.id = o.padreId";
     private static final String ORDEN_ARBOL = " order by o.orden, o.codigo";
+    private static final String PARAMETRO_CON_EMPRESA = "conEmpresa";
+    private static final String FILTRO_REQUIERE_EMPRESA =
+        " where (o.requiereEmpresa = false or :" + PARAMETRO_CON_EMPRESA + " = true)";
     private static final String PARAMETRO_PADRE = "padre";
     private static final String PARAMETRO_CODIGO = "codigo";
     private static final String PARAMETRO_RUTA = "ruta";
@@ -178,8 +181,9 @@ public class AccesoRepositoryImpl implements AccesoRepository, CatalogoMenuRepos
     }
 
     @Override
-    public Uni<List<OpcionMenu>> listarOpcionesMenu() {
-        return consultas.listar(SELECCION_OPCIONES + DESDE_OPCIONES + ORDEN_ARBOL, OpcionMenu.class, Map.of());
+    public Uni<List<OpcionMenu>> listarOpcionesMenu(boolean conEmpresa) {
+        return consultas.listar(SELECCION_OPCIONES + DESDE_OPCIONES + FILTRO_REQUIERE_EMPRESA + ORDEN_ARBOL, OpcionMenu.class,
+            Map.of(PARAMETRO_CON_EMPRESA, conEmpresa));
     }
 
 

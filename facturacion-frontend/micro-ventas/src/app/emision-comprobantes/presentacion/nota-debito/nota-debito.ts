@@ -1,7 +1,7 @@
 import { ImpresionTicket } from '../impresion-ticket/impresion-ticket';
 import { Component, type OnInit, computed, inject } from '@angular/core';
 import { formatearDinero } from '@facturacion-frontend/comun';
-import { Boton, ServicioConfirmacion } from '@facturacion-frontend/ui';
+import { Avisos, Boton, ServicioConfirmacion } from '@facturacion-frontend/ui';
 import { FachadaFactura } from '../../aplicacion/fachada-factura/fachada-factura';
 import { FachadaNotaCredito } from '../../aplicacion/fachada-nota-credito/fachada-nota-credito';
 import { FachadaNotaDebito } from '../../aplicacion/fachada-nota-debito/fachada-nota-debito';
@@ -18,7 +18,7 @@ const ETIQUETA_MIGA = 'Nueva nota de débito';
 // cobro en lugar de líneas. Su fachada se entrega también en lugar de la de la factura y la de la nota de crédito.
 @Component({
   selector: 'micro-emision-comprobantes-nota-debito',
-  imports: [AdicionalesComprobante, Boton, CompradorFactura, DocumentoCorregido, EmisorComprobante, MotivosDebito, ImpresionTicket],
+  imports: [Avisos, AdicionalesComprobante, Boton, CompradorFactura, DocumentoCorregido, EmisorComprobante, MotivosDebito, ImpresionTicket],
   providers: [
     FachadaNotaDebito,
     { provide: FachadaNotaCredito, useExisting: FachadaNotaDebito },

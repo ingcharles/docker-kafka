@@ -1,5 +1,9 @@
-@if (estado.sesion() === undefined) {
+@if (enContrasena) {
+  <app-contrasena />
+} @else if (estado.sesion() === undefined) {
   <div class="login-page"><p class="loading" role="status">Cargando…</p></div>
+} @else if (estado.sesion()?.debeCambiarContrasena) {
+  <app-cambio-obligatorio />
 } @else if (estado.sesion()) {
   <app-marco />
 } @else {

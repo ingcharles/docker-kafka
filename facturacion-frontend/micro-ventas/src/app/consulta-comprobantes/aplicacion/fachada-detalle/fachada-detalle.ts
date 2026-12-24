@@ -10,7 +10,7 @@ import { armarLineaDeTiempo } from '../../dominio/historial/historial';
 import type { Historial } from '../../dominio/historial/interfaces/historial';
 import { RUTA_LISTADO } from '../fachada-comprobantes/fachada-comprobantes';
 import { EstadoAcciones } from '../estado-acciones/estado-acciones';
-import { ACCIONES_COMPROBANTE, CATALOGO_TIPOS_COMPROBANTE, DESCARGA_COMPROBANTES, LECTURA_COMPROBANTES, LECTURA_HISTORIAL } from '../puertos';
+import { ACCIONES_COMPROBANTE, CATALOGO_ESTADOS_COMPROBANTE, CATALOGO_TIPOS_COMPROBANTE, DESCARGA_COMPROBANTES, LECTURA_COMPROBANTES, LECTURA_HISTORIAL } from '../puertos';
 import type { Archivo } from '../interfaces/archivo';
 
 export const ERROR_NO_EXISTE = 'El comprobante no existe o no es de la empresa activa.';
@@ -32,6 +32,9 @@ export class FachadaDetalle extends EstadoAcciones {
   /** Los tipos de comprobante salen del catálogo de la base de datos, no de una lista en el código. */
   readonly tiposComprobante = new ListaCatalogo(() => this.catalogoTipos.listar());
   private readonly acciones = inject(ACCIONES_COMPROBANTE);
+  private readonly catalogoEstados = inject(CATALOGO_ESTADOS_COMPROBANTE);
+
+  readonly estados = new ListaCatalogo(() => this.catalogoEstados.listar());
 
   readonly cargando = signal(false);
   readonly errorCarga = signal<string | undefined>(undefined);
@@ -50,6 +53,7 @@ export class FachadaDetalle extends EstadoAcciones {
   }
 
   async cargar(id: string): Promise<void> {
+    void this.estados.cargar();
     this.cargando.set(true);
     this.errorCarga.set(undefined);
     this.limpiarMensajes();

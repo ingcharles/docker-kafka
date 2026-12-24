@@ -40,6 +40,12 @@ import com.facturacion.comprobantes.domain.repository.CatalogoRepository;
 import com.facturacion.comprobantes.infrastructure.persistence.entity.AmbienteEntity;
 import com.facturacion.comprobantes.infrastructure.persistence.entity.CatalogoEntity;
 import com.facturacion.comprobantes.infrastructure.persistence.entity.EstadoSagaEntity;
+import com.facturacion.comprobantes.infrastructure.persistence.entity.EstadoComprobanteCatalogoEntity;
+import com.facturacion.comprobantes.infrastructure.persistence.entity.TipoEstablecimientoEntity;
+import com.facturacion.comprobantes.infrastructure.persistence.entity.TipoItemEntity;
+import com.facturacion.comprobantes.infrastructure.persistence.entity.TipoMovimientoEntity;
+import com.facturacion.comprobantes.infrastructure.persistence.entity.EfectoPermisoEntity;
+import com.facturacion.comprobantes.infrastructure.persistence.entity.AgrupacionReporteEntity;
 import com.facturacion.comprobantes.infrastructure.persistence.entity.FormaPagoEntity;
 import com.facturacion.comprobantes.infrastructure.persistence.entity.ImpuestoEntity;
 import com.facturacion.comprobantes.infrastructure.persistence.entity.ImpuestoRetencionEntity;
@@ -88,6 +94,12 @@ public class CatalogoRepositoryImpl implements CatalogoRepository {
         ENTIDADES.put(Catalogo.AMBIENTE, AmbienteEntity.class);
         ENTIDADES.put(Catalogo.REGIMEN_RIMPE, RegimenRimpeEntity.class);
         ENTIDADES.put(Catalogo.ESTADO_SAGA, EstadoSagaEntity.class);
+        ENTIDADES.put(Catalogo.ESTADO_COMPROBANTE, EstadoComprobanteCatalogoEntity.class);
+        ENTIDADES.put(Catalogo.TIPO_ESTABLECIMIENTO, TipoEstablecimientoEntity.class);
+        ENTIDADES.put(Catalogo.TIPO_ITEM, TipoItemEntity.class);
+        ENTIDADES.put(Catalogo.TIPO_MOVIMIENTO, TipoMovimientoEntity.class);
+        ENTIDADES.put(Catalogo.EFECTO_PERMISO, EfectoPermisoEntity.class);
+        ENTIDADES.put(Catalogo.AGRUPACION_REPORTE, AgrupacionReporteEntity.class);
     }
 
     @Override

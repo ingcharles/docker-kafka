@@ -1,9 +1,4 @@
-@if (fachada.aviso(); as aviso) {
-  <p class="exito" role="status">{{ aviso }}</p>
-}
-@if (!mostrandoFormulario() && fachada.errorAccion(); as error) {
-  <p class="alerta" role="alert">{{ error }}</p>
-}
+<ui-avisos [aviso]="fachada.aviso()" [errores]="[mostrandoFormulario() ? undefined : fachada.errorAccion()]" />
 
 @if (fachada.apiKeyCreada(); as creada) {
   <section class="exito" role="status" id="sec-api-keys-creada" aria-label="Api-key creada">

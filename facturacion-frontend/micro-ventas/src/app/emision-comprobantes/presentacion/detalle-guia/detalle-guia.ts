@@ -1,14 +1,14 @@
-import { Component, DestroyRef, type OnInit, computed, effect, inject, input } from '@angular/core';
+import { Component, DestroyRef, type OnInit, computed, effect, inject, input, output } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { Boton, CampoTexto, Icono, obligatorio } from '@facturacion-frontend/ui';
+import { Boton, CampoTexto, obligatorio, ValidarEnvio } from '@facturacion-frontend/ui';
 import { FachadaGuiaRemision } from '../../aplicacion/fachada-guia-remision/fachada-guia-remision';
 import type { DetalleGuia } from '../../dominio/guia-remision/interfaces/detalle-guia';
 
 // Un bien que se lleva al destinatario: código, descripción y cantidad (la guía no lleva precios).
 @Component({
   selector: 'micro-emision-comprobantes-detalle-guia',
-  imports: [Boton, CampoTexto, Icono, ReactiveFormsModule],
+  imports: [Boton, CampoTexto, ReactiveFormsModule, ValidarEnvio],
   templateUrl: './detalle-guia.html',
 })
 export class DetalleDeGuia implements OnInit {
@@ -17,6 +17,7 @@ export class DetalleDeGuia implements OnInit {
   readonly destinatario = input.required<number>();
   readonly detalle = input.required<DetalleGuia>();
   readonly numero = input.required<number>();
+  readonly guardado = output<void>();
 
   protected readonly formulario = new FormGroup({
     codigoPrincipal: new FormControl('', { nonNullable: true, validators: [obligatorio] }),

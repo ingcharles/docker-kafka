@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Gestión: clientes, anulación, reportes, catálogos y recuperación de contraseña",
-    "description": "Complemento de \"Flujo real de una factura electrónica\". Antes: ejecutar 1.1 a 1.5 de esa colección (cuenta, empresa y api-key) y usar el mismo entorno Local. Las rutas de reportes y anulación necesitan una api-key (variable apikey); los catálogos se escriben con el token de plataforma (la cuenta debe tener permiso en usuario_super_admin); la recuperación de contraseña no necesita autenticación.",
+    "description": "Complemento de \"Flujo real de una factura electrónica\". Antes: ejecutar 1.1 a 1.5 de esa colección (cuenta, empresa y api-key) y usar el mismo entorno Local. Las rutas de reportes y anulación necesitan una api-key (variable apikey); los catálogos se escriben con el token de plataforma (la cuenta debe tener permiso en usuario_rol_plataforma); la recuperación de contraseña no necesita autenticación.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [

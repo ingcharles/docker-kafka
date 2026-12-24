@@ -1,8 +1,8 @@
-import { Component, DestroyRef, type OnInit, computed, effect, inject, input } from '@angular/core';
+import { Component, DestroyRef, type OnInit, computed, effect, inject, input, output } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { formatearDinero } from '@facturacion-frontend/comun';
-import { Boton, CampoTexto, Icono, obligatorio, Selector, type OpcionSelector } from '@facturacion-frontend/ui';
+import { Boton, CampoTexto, obligatorio, Selector, type OpcionSelector, ValidarEnvio } from '@facturacion-frontend/ui';
 import { FachadaRetencion } from '../../aplicacion/fachada-retencion/fachada-retencion';
 import type { LineaRetencion } from '../../dominio/retencion/interfaces/linea-retencion';
 import { admiteRango, buscarCodigoRetencion, calcularValorRetenido } from '../../dominio/retencion/retencion';
@@ -12,7 +12,7 @@ import { admiteRango, buscarCodigoRetencion, calcularValorRetenido } from '../..
 // códigos cargados, el porcentaje lo escribe el usuario. El valor retenido siempre se calcula.
 @Component({
   selector: 'micro-emision-comprobantes-linea-retencion',
-  imports: [Boton, CampoTexto, Icono, ReactiveFormsModule, Selector],
+  imports: [Boton, CampoTexto, ReactiveFormsModule, Selector, ValidarEnvio],
   templateUrl: './linea-retencion.html',
 })
 export class LineaDeRetencion implements OnInit {
@@ -21,6 +21,7 @@ export class LineaDeRetencion implements OnInit {
   readonly documento = input.required<number>();
   readonly linea = input.required<LineaRetencion>();
   readonly numero = input.required<number>();
+  readonly guardado = output<void>();
 
   protected readonly formulario = new FormGroup({
     impuestoCodigo: new FormControl('', { nonNullable: true, validators: [obligatorio] }),

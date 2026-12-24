@@ -10,6 +10,7 @@ public class UsuarioResponse {
     private String nombres;
     private String apellidos;
     private boolean activo;
+    private boolean debeCambiarContrasena;
     private Instant creadoEn;
 
     public UUID getId() {
@@ -50,6 +51,14 @@ public class UsuarioResponse {
 
     public void setActivo(boolean activo) {
         this.activo = activo;
+    }
+
+    public boolean isDebeCambiarContrasena() {
+        return debeCambiarContrasena;
+    }
+
+    public void setDebeCambiarContrasena(boolean debeCambiarContrasena) {
+        this.debeCambiarContrasena = debeCambiarContrasena;
     }
 
     public Instant getCreadoEn() {

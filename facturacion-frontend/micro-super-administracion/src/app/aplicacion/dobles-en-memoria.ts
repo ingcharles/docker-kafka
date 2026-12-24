@@ -1,6 +1,6 @@
 // Dobles en memoria de los puertos, SOLO para pruebas (no los importa la app). Cumplen el mismo contrato:
 // cortan por página y límite como lo hace el servidor.
-import { crearErrorApi, type ConsultaPagina, type Pagina } from '@facturacion-frontend/comun';
+import { armarPaginaEnMemoria, crearErrorApi, type ConsultaPagina, type Pagina } from '@facturacion-frontend/comun';
 import type { ColumnaCatalogo } from '../dominio/catalogos/interfaces/columna-catalogo';
 import type { FilaCatalogo } from '../dominio/catalogos/tipos/fila-catalogo';
 import type { FiltroFilasCatalogo } from '../dominio/catalogos/interfaces/filtro-filas-catalogo';
@@ -14,6 +14,7 @@ import type { OpcionMenu } from '../dominio/plataforma/interfaces/opcion-menu';
 import type { Permiso } from '../dominio/plataforma/interfaces/permiso';
 import type { PermisoDeRol } from '../dominio/plataforma/interfaces/permiso-de-rol';
 import type { Rol } from '../dominio/plataforma/interfaces/rol';
+import type { EmpresaRegistrada } from '../dominio/empresas/interfaces/empresa-registrada';
 import type { NuevaEmpresa } from '../dominio/empresas/interfaces/nueva-empresa';
 import type { RepositorioEmpresas } from './interfaces/repositorio-empresas';
 import type { RepositorioCatalogosSri } from './interfaces/repositorio-catalogos-sri';
@@ -92,8 +93,24 @@ export class ShellEnMemoria implements Shell {
   }
 }
 
+function comoRegistrada(empresa: NuevaEmpresa): EmpresaRegistrada {
+  return {
+    ...empresa, id: empresa.ruc, activo: true, contribuyenteEspecial: false, numeroContribuyenteEspecial: null, esGranContribuyente: false,
+    numeroResolucionGranContribuyente: null, agenteRetencion: null, regimenRimpe: null, establecimientoDefecto: null, puntoEmisionDefecto: null,
+  };
+}
+
 export class RepositorioEmpresasEnMemoria implements RepositorioEmpresas {
   readonly creadas: NuevaEmpresa[] = [];
+  readonly actualizadas: EmpresaRegistrada[] = [];
+  async listar(consulta: ConsultaPagina): Promise<Pagina<EmpresaRegistrada>> {
+    return armarPaginaEnMemoria(this.creadas.map(comoRegistrada), consulta);
+  }
+
+  async actualizar(empresa: EmpresaRegistrada): Promise<void> {
+    this.actualizadas.push(empresa);
+  }
+
   async crear(datos: NuevaEmpresa): Promise<void> {
     if (this.creadas.some((empresa) => empresa.ruc === datos.ruc)) {
       throw crearErrorApi(ESTADO_CONFLICTO, { codigo: 'FIR-409', message: 'Ya existe una empresa con ese RUC' });

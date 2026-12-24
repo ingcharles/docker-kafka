@@ -52,19 +52,22 @@ public class RecuperacionPasswordService {
     private final RecuperacionPasswordPublicador publicador;
     private final Duration vigencia;
     private final Duration intervaloMinimo;
+    private final Duration vigenciaInvitacion;
 
     @Inject
     public RecuperacionPasswordService(UsuarioRepository usuarioRepository,
             RecuperacionPasswordRepository recuperacionRepository, HashDeContrasena hashDeContrasena,
             RecuperacionPasswordPublicador publicador,
             @ConfigProperty(name = "identidad.recuperacion.vigencia") Duration vigencia,
-            @ConfigProperty(name = "identidad.recuperacion.intervalo-minimo") Duration intervaloMinimo) {
+            @ConfigProperty(name = "identidad.recuperacion.intervalo-minimo") Duration intervaloMinimo,
+            @ConfigProperty(name = "identidad.invitacion.vigencia") Duration vigenciaInvitacion) {
         this.usuarioRepository = usuarioRepository;
         this.recuperacionRepository = recuperacionRepository;
         this.hashDeContrasena = hashDeContrasena;
         this.publicador = publicador;
         this.vigencia = vigencia;
         this.intervaloMinimo = intervaloMinimo;
+        this.vigenciaInvitacion = vigenciaInvitacion;
     }
 
     @WithTransaction
@@ -75,24 +78,37 @@ public class RecuperacionPasswordService {
                 : crearYEnviar(usuario));
     }
 
+    /**
+     * Enlace para que una cuenta recién creada por un ADMIN defina su contraseña. Vive más que el de recuperación y se
+     * publica dentro de la transacción de quien llama. Si no se puede publicar, la persona puede pedir otro con
+     * «olvidé mi contraseña».
+     */
+    public Uni<Void> invitar(Usuario usuario, String empresa) {
+        return emitirEnlace(usuario, empresa, vigenciaInvitacion, Instant.now());
+    }
+
     private Uni<Void> crearYEnviar(Usuario usuario) {
         Instant ahora = Instant.now();
         return recuperacionRepository.findUltimaCreacion(usuario.getId()).onItem().transformToUni(ultima -> {
             if (ultima != null && ultima.plus(intervaloMinimo).isAfter(ahora)) {
                 return Uni.createFrom().voidItem();
             }
+            return emitirEnlace(usuario, null, vigencia, ahora);
+        });
+    }
+
+    private Uni<Void> emitirEnlace(Usuario usuario, String empresa, Duration duracion, Instant ahora) {
             String token = generarToken();
             RecuperacionPassword recuperacion = new RecuperacionPassword(UUID.randomUUID(), usuario.getId(),
-                calcularHash(token), ahora, ahora.plus(vigencia), null);
+                calcularHash(token), ahora, ahora.plus(duracion), null);
             return recuperacionRepository.invalidarVigentes(usuario.getId(), ahora)
                 .chain(() -> recuperacionRepository.persist(recuperacion))
                 .chain(() -> publicador.publicar(new MensajeRecuperacionPassword(UUID.randomUUID().toString(),
-                    usuario.getEmail(), usuario.getNombres(), token, (int) vigencia.toMinutes())))
+                    usuario.getEmail(), usuario.getNombres(), token, (int) duracion.toMinutes(), empresa)))
                 .onFailure().recoverWithUni(causa -> {
                     LogCodificado.error(LOG, causa, CodigoLog.RECUPERACION_NO_PUBLICADA, "usuarioId=" + usuario.getId());
                     return Uni.createFrom().voidItem();
                 });
-        });
     }
 
     @WithTransaction
@@ -119,8 +135,12 @@ public class RecuperacionPasswordService {
                 if (usuario == null || !usuario.isActivo()) {
                     return Uni.createFrom().<Void>failure(new ErrorNegocioException(IdentidadError.RECUPERACION_TOKEN_INVALIDO));
                 }
+                if (usuario.getEmail().equalsIgnoreCase(passwordNueva.trim())) {
+                    return Uni.createFrom().<Void>failure(new ErrorNegocioException(IdentidadError.CONTRASENA_IGUAL_AL_CORREO));
+                }
                 return hashDeContrasena.generar(passwordNueva).onItem().transformToUni(nuevoHash -> {
                     usuario.setPasswordHash(nuevoHash);
+                    usuario.setDebeCambiarContrasena(false);
                     usuario.setActualizadoEn(ahora);
                     return usuarioRepository.update(usuario)
                         .chain(() -> recuperacionRepository.invalidarVigentes(usuarioId, ahora))

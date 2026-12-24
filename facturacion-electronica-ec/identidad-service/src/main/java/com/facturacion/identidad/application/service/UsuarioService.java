@@ -68,13 +68,16 @@ public class UsuarioService {
     private final ValidadorDeAlcance validadorDeAlcance;
     private final EmpresaLocalRepository empresaLocalRepository;
 
+    private final RecuperacionPasswordService recuperacionPasswordService;
+
     @Inject
     public UsuarioService(UsuarioRepository usuarioRepository, UsuarioEmpresaRolRepository empresaRolRepository,
             UsuarioResponseMapper mapper,
             UsuarioEmpresaRolResponseMapper empresaRolMapper, EmisorTokens jwtService, ApiKeyService apiKeyService,
             HashDeContrasena hashDeContrasena, ValidadorDeAlcance validadorDeAlcance,
-            EmpresaLocalRepository empresaLocalRepository) {
+            EmpresaLocalRepository empresaLocalRepository, RecuperacionPasswordService recuperacionPasswordService) {
         this.usuarioRepository = usuarioRepository;
+        this.recuperacionPasswordService = recuperacionPasswordService;
         this.empresaRolRepository = empresaRolRepository;
         this.mapper = mapper;
         this.empresaRolMapper = empresaRolMapper;
@@ -100,17 +103,8 @@ public class UsuarioService {
                 }
                 return hashDeContrasena.generar(request.getPassword())
                     .onItem().transformToUni(hash -> {
-                        Instant ahora = Instant.now();
-                        Usuario usuario = new Usuario();
-                        usuario.setId(UuidV7.generar());
-                        usuario.setEmail(email);
-                        usuario.setPasswordHash(hash);
-                        usuario.setNombres(request.getNombres());
-                        usuario.setApellidos(request.getApellidos());
-                        usuario.setActivo(true);
-                        usuario.setCreadoEn(ahora);
-                        usuario.setActualizadoEn(ahora);
-                        return usuarioRepository.persist(usuario).map(mapper::toResponse);
+                        return usuarioRepository.persist(crearUsuario(email, hash, request.getNombres(), request.getApellidos()))
+                            .map(mapper::toResponse);
                     });
             });
     }
@@ -126,7 +120,8 @@ public class UsuarioService {
                             return Uni.createFrom().<TokenResponse>failure(
                                 new ErrorNegocioException(IdentidadError.CREDENCIALES_INVALIDAS));
                         }
-                        String token = jwtService.generarTokenSesion(usuario.getId(), usuario.getEmail());
+                        String token = jwtService.generarTokenSesion(usuario.getId(), usuario.getEmail(),
+                            usuario.isDebeCambiarContrasena());
                         return Uni.createFrom().item(new TokenResponse(token));
                     });
             });
@@ -163,9 +158,14 @@ public class UsuarioService {
                             return Uni.createFrom().<Usuario>failure(
                                 new ErrorNegocioException(IdentidadError.PASSWORD_ACTUAL_INCORRECTA));
                         }
+                        if (usuario.getEmail().equalsIgnoreCase(request.getPasswordNueva().trim())) {
+                            return Uni.createFrom().<Usuario>failure(
+                                new ErrorNegocioException(IdentidadError.CONTRASENA_IGUAL_AL_CORREO));
+                        }
                         return hashDeContrasena.generar(request.getPasswordNueva())
                             .onItem().transformToUni(nuevoHash -> {
                                 usuario.setPasswordHash(nuevoHash);
+                                usuario.setDebeCambiarContrasena(false);
                                 usuario.setActualizadoEn(Instant.now());
                                 return usuarioRepository.update(usuario);
                             });
@@ -193,19 +193,49 @@ public class UsuarioService {
      */
     @WithTransaction
     public Uni<EmpresaRolResponse> agregarMiembro(UUID solicitanteId, String ruc, String email, String rolTexto,
-            String establecimiento, String puntoEmision) {
+            String establecimiento, String puntoEmision, String nombres, String apellidos) {
         Rol rol = convertirARol(rolTexto);
         return exigirAdmin(solicitanteId, ruc)
             .chain(() -> validadorDeAlcance.validar(ruc, establecimiento, puntoEmision))
             .onItem().transformToUni(ignorado -> usuarioRepository.findByEmail(normalizarEmail(email)))
-            .onItem().ifNull().failWith(
-                () -> new NoEncontradoException(IdentidadError.USUARIO_SIN_REGISTRO_POR_CORREO, email))
+            .onItem().ifNull().switchTo(() -> crearInvitado(ruc, normalizarEmail(email), nombres, apellidos))
             .onItem().transformToUni(usuario -> empresaRolRepository.findByUsuarioIdAndRuc(usuario.getId(), ruc)
                 .onItem().transformToUni(existente -> existente != null
                     ? Uni.<UsuarioEmpresaRol>createFrom().failure(new ConflictoException(IdentidadError.USUARIO_YA_TIENE_ACCESO, email, ruc,
                         usuario.getId()))
                     : empresaRolRepository.persist(crearAsociacion(usuario.getId(), ruc, rol, establecimiento, puntoEmision))))
             .map(empresaRolMapper::toResponse);
+    }
+
+    /** La contraseña inicial es el propio correo; el enlace que se envía sirve para cambiarla. */
+    private Uni<Usuario> crearInvitado(String ruc, String email, String nombres, String apellidos) {
+        if (nombres == null || nombres.isBlank()) {
+            return Uni.createFrom().failure(new NoEncontradoException(IdentidadError.USUARIO_SIN_REGISTRO_POR_CORREO, email));
+        }
+        return hashDeContrasena.generar(email)
+            .chain(hash -> {
+                Usuario invitado = crearUsuario(email, hash, nombres.trim(), apellidos);
+                invitado.setDebeCambiarContrasena(true);
+                return usuarioRepository.persist(invitado);
+            })
+            .chain(usuario -> empresaLocalRepository.findByRucs(Set.of(ruc))
+                .chain(empresas -> recuperacionPasswordService.invitar(usuario,
+                    empresas.containsKey(ruc) ? empresas.get(ruc).getRazonSocial() : ruc))
+                .replaceWith(usuario));
+    }
+
+    private static Usuario crearUsuario(String email, String hash, String nombres, String apellidos) {
+        Instant ahora = Instant.now();
+        Usuario usuario = new Usuario();
+        usuario.setId(UuidV7.generar());
+        usuario.setEmail(email);
+        usuario.setPasswordHash(hash);
+        usuario.setNombres(nombres);
+        usuario.setApellidos(apellidos);
+        usuario.setActivo(true);
+        usuario.setCreadoEn(ahora);
+        usuario.setActualizadoEn(ahora);
+        return usuario;
     }
 
     @WithSession

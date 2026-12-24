@@ -68,6 +68,7 @@ export class ServicioSesion {
       usuario: perfil.usuario,
       permisos: resolverPermisos(perfil, this.configuracion.permisosPorRol),
       empresas: perfil.empresas,
+      debeCambiarContrasena: perfil.debeCambiarContrasena,
     };
   }
 }

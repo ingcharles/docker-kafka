@@ -6,4 +6,5 @@ export interface Sesion {
   usuario: Usuario;
   permisos: string[];
   empresas?: EmpresaSesion[];
+  debeCambiarContrasena?: boolean;
 }

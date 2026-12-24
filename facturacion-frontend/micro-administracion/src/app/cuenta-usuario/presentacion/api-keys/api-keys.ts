@@ -2,6 +2,7 @@ import { Component, computed, effect, inject, type OnInit, signal, untracked } f
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { formatearFecha } from '@facturacion-frontend/comun';
 import {
+  Avisos,
   DialogoFormulario, Boton, CampoTexto, conFormato, obligatorio, Selector, ServicioConfirmacion, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector,
 } from '@facturacion-frontend/ui';
 import { FachadaCuenta } from '../../aplicacion/fachada-cuenta/fachada-cuenta';
@@ -16,7 +17,7 @@ const CONFIRMAR_REVOCAR = '¿Revocar esta api-key? Las integraciones que la usan
 // Pantalla contenedora: filtros, columnas, formulario de alta y acciones; la paginación, el orden y la exportación son comunes.
 @Component({
   selector: 'micro-cuenta-usuario-api-keys',
-  imports: [DialogoFormulario, Boton, CampoTexto, Selector, TablaPaginada, ReactiveFormsModule, ValidarEnvio],
+  imports: [Avisos, DialogoFormulario, Boton, CampoTexto, Selector, TablaPaginada, ReactiveFormsModule, ValidarEnvio],
   templateUrl: './api-keys.html',
 })
 export class ApiKeys implements OnInit {

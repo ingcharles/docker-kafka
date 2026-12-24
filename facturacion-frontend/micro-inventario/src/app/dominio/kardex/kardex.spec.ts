@@ -1,5 +1,5 @@
 import {
-  ERROR_BODEGA_DESTINO, ERROR_BODEGA_ORIGEN, ERROR_CANTIDAD, ERROR_COSTO, ERROR_MISMA_BODEGA, ERROR_MOTIVO, TIPOS_MOVIMIENTO, obtenerNombreMovimiento,
+  ERROR_BODEGA_DESTINO, ERROR_BODEGA_ORIGEN, ERROR_CANTIDAD, ERROR_COSTO, ERROR_MISMA_BODEGA, ERROR_MOTIVO, TIPOS_MOVIMIENTO,
   validarAjuste, validarEntrada, validarTraspaso,
 } from './kardex';
 
@@ -14,8 +14,8 @@ describe('kardex', () => {
     expect(validarAjuste({ bodegaId: '', cantidad: null, positivo: true, motivo: ' ' })).toEqual([ERROR_CANTIDAD, ERROR_MOTIVO]);
   });
 
-  it('deberia nombrar cada tipo de movimiento', () => {
-    expect(TIPOS_MOVIMIENTO.map(obtenerNombreMovimiento)).toEqual(['Entrada', 'Salida', 'Ajuste (suma)', 'Ajuste (resta)', 'Traspaso (sale)', 'Traspaso (entra)']);
+  it('deberia conocer los seis tipos de movimiento', () => {
+    expect(TIPOS_MOVIMIENTO).toHaveLength(6);
   });
 });
 
@@ -36,10 +36,5 @@ describe('traspaso', () => {
 
   it('deberia rechazar el mismo origen y destino', () => {
     expect(validarTraspaso({ ...DATOS, bodegaDestinoId: 'a' })).toEqual([ERROR_MISMA_BODEGA]);
-  });
-
-  it('deberia nombrar los movimientos de traspaso', () => {
-    expect(obtenerNombreMovimiento('TRASPASO_SALIDA')).toBe('Traspaso (sale)');
-    expect(obtenerNombreMovimiento('TRASPASO_ENTRADA')).toBe('Traspaso (entra)');
   });
 });

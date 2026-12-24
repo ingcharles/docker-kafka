@@ -1,7 +1,7 @@
 import { Component, type OnInit, inject } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { armarNumeroDesdeClaveAcceso, formatearFechaHora } from '@facturacion-frontend/comun';
-import { Boton, CampoTexto, ServicioConfirmacion, TablaPaginada, type AccionTabla, type ColumnaTabla } from '@facturacion-frontend/ui';
+import { Avisos, Boton, CampoTexto, ServicioConfirmacion, TablaPaginada, type AccionTabla, type ColumnaTabla } from '@facturacion-frontend/ui';
 import { FachadaCorreosFallidos } from '../../aplicacion/fachada-correos-fallidos/fachada-correos-fallidos';
 import { LIMITE_REENVIO_POR_DEFECTO } from '../../dominio/reenvio-correos/reenvio-correos';
 import type { Saga } from '../../dominio/saga/interfaces/saga';
@@ -9,7 +9,7 @@ import type { Saga } from '../../dominio/saga/interfaces/saga';
 // Pantalla "Correos fallidos": las sagas autorizadas cuyo correo no llegó y el reenvío en masa (correos reales a los compradores).
 @Component({
   selector: 'micro-operaciones-correos-fallidos',
-  imports: [Boton, CampoTexto, ReactiveFormsModule, TablaPaginada],
+  imports: [Avisos, Boton, CampoTexto, ReactiveFormsModule, TablaPaginada],
   templateUrl: './correos-fallidos.html',
 })
 export class CorreosFallidos implements OnInit {

@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, type OnInit, computed, inject } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { Boton, CampoArchivo, CampoContrasena, ServicioConfirmacion } from '@facturacion-frontend/ui';
+import { Avisos, Boton, CampoArchivo, CampoContrasena, ServicioConfirmacion } from '@facturacion-frontend/ui';
 import { FachadaCertificado } from '../../aplicacion/fachada-certificado/fachada-certificado';
 import { diasParaVencer, estaPorVencer } from '../../dominio/certificado/certificado';
 
@@ -12,7 +12,7 @@ const CONFIRMAR_BORRAR_LOGO = 'Los RIDE que se autoricen desde ahora saldrán si
 // certificado anterior. La API nunca devuelve el .p12 ni su contraseña.
 @Component({
   selector: 'micro-configuracion-empresa-certificado',
-  imports: [Boton, CampoArchivo, CampoContrasena, DatePipe, ReactiveFormsModule],
+  imports: [Avisos, Boton, CampoArchivo, CampoContrasena, DatePipe, ReactiveFormsModule],
   templateUrl: './certificado.html',
 })
 export class Certificado implements OnInit {

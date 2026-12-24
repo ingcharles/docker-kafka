@@ -5,19 +5,11 @@
 @if (fachada.cargando()) {
   <p class="nota" role="status">Cargando…</p>
 }
-@if (fachada.errorCarga(); as error) {
-  <p class="alerta" role="alert">{{ error }}</p>
-}
-@if (fachada.aviso(); as aviso) {
-  <p class="exito" role="status">{{ aviso }}</p>
-}
-@if (fachada.errorAccion(); as error) {
-  <p class="alerta" role="alert">{{ error }}</p>
-}
+<ui-avisos [aviso]="fachada.aviso()" [errores]="[fachada.errorCarga(), fachada.errorAccion()]" />
 
 @if (fachada.comprobante(); as comprobante) {
   <section id="sec-detalle-datos" aria-label="Datos del comprobante">
-    <h2>{{ fachada.tiposComprobante.obtenerTexto(comprobante.tipoComprobante) }} {{ numero() }} · {{ nombreEstado(comprobante.estado) }}</h2>
+    <h2>{{ fachada.tiposComprobante.obtenerTexto(comprobante.tipoComprobante) }} {{ numero() }} · {{ fachada.estados.obtenerTexto(comprobante.estado) }}</h2>
     <dl class="datos-comprobante">
       <dt>Emisión</dt><dd>{{ fecha(comprobante.fechaEmision) }} · ambiente {{ comprobante.ambiente }}</dd>
       <dt>Clave de acceso</dt><dd class="clave">{{ comprobante.claveAcceso }}</dd>

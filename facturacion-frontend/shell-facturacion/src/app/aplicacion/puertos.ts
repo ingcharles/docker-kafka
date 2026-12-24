@@ -6,6 +6,7 @@ import type { ClienteAutenticacion } from './interfaces/cliente-autenticacion';
 import type { AlmacenToken } from './interfaces/almacen-token';
 import type { FuenteMenu } from './interfaces/fuente-menu';
 import type { FuenteTokenEmpresa } from './interfaces/fuente-token-empresa';
+import type { RecuperacionContrasena } from './interfaces/recuperacion-contrasena';
 
 export const CONFIGURACION_SHELL = new InjectionToken<ConfiguracionShell>('ConfiguracionShell');
 
@@ -19,3 +20,5 @@ export const ALMACEN_TOKEN = new InjectionToken<AlmacenToken>('AlmacenToken');
 export const FUENTE_MENU = new InjectionToken<FuenteMenu>('FuenteMenu');
 
 export const FUENTE_TOKEN_EMPRESA = new InjectionToken<FuenteTokenEmpresa>('FuenteTokenEmpresa');
+
+export const RECUPERACION_CONTRASENA = new InjectionToken<RecuperacionContrasena>('RecuperacionContrasena');

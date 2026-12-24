@@ -39,6 +39,7 @@ public class UsuarioRepositoryImpl implements UsuarioRepository {
                 entity.apellidos = domain.getApellidos();
                 entity.passwordHash = domain.getPasswordHash();
                 entity.activo = domain.isActivo();
+                entity.debeCambiarContrasena = domain.isDebeCambiarContrasena();
                 entity.actualizadoEn = domain.getActualizadoEn();
                 return Uni.createFrom().item(mapper.toDomain(entity));
             });

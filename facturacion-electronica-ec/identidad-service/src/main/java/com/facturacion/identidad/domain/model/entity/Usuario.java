@@ -11,8 +11,17 @@ public class Usuario {
     private String nombres;
     private String apellidos;
     private boolean activo;
+    private boolean debeCambiarContrasena;
     private Instant creadoEn;
     private Instant actualizadoEn;
+
+    public boolean isDebeCambiarContrasena() {
+        return debeCambiarContrasena;
+    }
+
+    public void setDebeCambiarContrasena(boolean debeCambiarContrasena) {
+        this.debeCambiarContrasena = debeCambiarContrasena;
+    }
 
     public UUID getId() {
         return id;

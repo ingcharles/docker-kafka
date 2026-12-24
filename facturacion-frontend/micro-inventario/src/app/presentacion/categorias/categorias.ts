@@ -2,6 +2,7 @@ import { Component, computed, effect, ElementRef, inject, type OnInit, signal, u
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { formatearFecha } from '@facturacion-frontend/comun';
 import {
+  Avisos,
   DialogoFormulario, Boton, CampoTexto, obligatorio, Selector, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector,
 } from '@facturacion-frontend/ui';
 import { FachadaCategorias } from '../../aplicacion/fachada-categorias/fachada-categorias';
@@ -18,7 +19,7 @@ const IDENTIFICADOR_FORMULARIO = '#frm-categorias-datos';
 // Pantalla "Categorías": clasifican los ítems y se organizan como árbol (cada una puede colgar de otra).
 @Component({
   selector: 'micro-inventario-categorias',
-  imports: [DialogoFormulario, Boton, CampoTexto, ReactiveFormsModule, Selector, TablaPaginada, ValidarEnvio],
+  imports: [Avisos, DialogoFormulario, Boton, CampoTexto, ReactiveFormsModule, Selector, TablaPaginada, ValidarEnvio],
   templateUrl: './categorias.html',
 })
 export class Categorias implements OnInit {

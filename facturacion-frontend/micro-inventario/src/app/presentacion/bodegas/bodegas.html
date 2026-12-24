@@ -1,9 +1,4 @@
-@if (fachada.aviso(); as aviso) {
-  <p class="exito" role="status">{{ aviso }}</p>
-}
-@if (!mostrandoFormulario() && fachada.errorAccion(); as error) {
-  <p class="alerta" role="alert">{{ error }}</p>
-}
+<ui-avisos [aviso]="fachada.aviso()" [errores]="[mostrandoFormulario() ? undefined : fachada.errorAccion()]" />
 
 <p class="nota">Una bodega es un lugar donde se guarda la existencia de los productos. La principal es la que se usa cuando una compra, un ajuste o una venta no indica bodega.</p>
 

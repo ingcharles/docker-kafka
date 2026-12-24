@@ -1,10 +1,11 @@
 import { Component, computed, effect, inject, type OnInit, signal, untracked } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import {
+  Avisos,
   DialogoFormulario, Boton, CampoTexto, conFormato, obligatorio, Selector, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector,
 } from '@facturacion-frontend/ui';
 import { FachadaEstablecimientos } from '../../aplicacion/fachada-establecimientos/fachada-establecimientos';
-import { ERROR_CODIGO, TIPOS_ESTABLECIMIENTO, TRES_DIGITOS } from '../../dominio/establecimiento/establecimiento';
+import { ERROR_CODIGO, TRES_DIGITOS } from '../../dominio/establecimiento/establecimiento';
 import type { Establecimiento } from '../../dominio/establecimiento/interfaces/establecimiento';
 import type { PuntoEmision } from '../../dominio/establecimiento/interfaces/punto-emision';
 import type { TipoEstablecimiento } from '../../dominio/establecimiento/tipos/tipo-establecimiento';
@@ -15,16 +16,13 @@ const INACTIVO = 'no';
 // Pantalla "Establecimientos": los de la empresa y, al elegir uno, sus puntos de emisión. El código no se cambia una vez creado.
 @Component({
   selector: 'micro-configuracion-empresa-establecimientos',
-  imports: [DialogoFormulario, Boton, CampoTexto, Selector, TablaPaginada, ReactiveFormsModule, ValidarEnvio],
+  imports: [Avisos, DialogoFormulario, Boton, CampoTexto, Selector, TablaPaginada, ReactiveFormsModule, ValidarEnvio],
   templateUrl: './establecimientos.html',
 })
 export class Establecimientos implements OnInit {
   protected readonly fachada = inject(FachadaEstablecimientos);
 
-  protected readonly opcionesTipo: readonly OpcionSelector[] = TIPOS_ESTABLECIMIENTO.map((valor) => ({
-    valor,
-    texto: valor === 'MATRIZ' ? 'Matriz' : 'Sucursal',
-  }));
+  protected readonly opcionesTipo = computed<readonly OpcionSelector[]>(() => this.fachada.tipos.opciones());
   protected readonly opcionesActivo: readonly OpcionSelector[] = [
     { valor: ACTIVO, texto: 'Activo' },
     { valor: INACTIVO, texto: 'Inactivo' },
@@ -62,7 +60,7 @@ export class Establecimientos implements OnInit {
   protected readonly columnasEstablecimientos: readonly ColumnaTabla<Establecimiento>[] = [
     { titulo: 'Código', valor: (e) => e.codigo, campoOrden: 'codigo' },
     { titulo: 'Dirección', valor: (e) => e.direccion, campoOrden: 'direccion' },
-    { titulo: 'Tipo', valor: (e) => (e.tipo === 'MATRIZ' ? 'Matriz' : 'Sucursal'), campoOrden: 'tipo' },
+    { titulo: 'Tipo', valor: (e) => this.fachada.tipos.obtenerTexto(e.tipo), campoOrden: 'tipo' },
     { titulo: 'Estado', valor: (e) => (e.activo ? 'Activo' : 'Inactivo'), campoOrden: 'activo' },
   ];
 

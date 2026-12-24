@@ -1,0 +1,24 @@
+<app-tarjeta-acceso [titulo]="token ? 'Define tu contraseña' : 'Recupera tu contraseña'">
+  @if (fachada.error(); as error) {
+    <p class="alert" role="alert">{{ error }}</p>
+  }
+  @if (fachada.aviso(); as aviso) {
+    <p class="lead" role="status">{{ aviso }}</p>
+  } @else if (token) {
+    <form id="frm-contrasena-definir" (submit)="restablecer($event)">
+      <app-campo-clave identificador="contrasena-nueva" [etiqueta]="'Contraseña nueva (mínimo ' + minimo + ' caracteres)'" [mostrarFortaleza]="true" [(valor)]="nueva" />
+      <app-campo-clave identificador="contrasena-repetida" etiqueta="Repite la contraseña" [(valor)]="repetida" />
+      <button id="btn-contrasena-guardar" class="btn btn-block" type="submit" [disabled]="fachada.ocupado()">Guardar contraseña</button>
+    </form>
+  } @else {
+    <p class="lead">Escribe tu correo y te enviaremos un enlace.</p>
+    <form id="frm-contrasena-pedir" (submit)="solicitar($event, correo.value)">
+      <div class="field">
+        <label for="txt-contrasena-correo">Correo</label>
+        <input #correo id="txt-contrasena-correo" type="email" autocomplete="email" required />
+      </div>
+      <button id="btn-contrasena-pedir" class="btn btn-block" type="submit" [disabled]="fachada.ocupado()">Enviar enlace</button>
+    </form>
+  }
+  <p class="hint"><a href="/">Volver a iniciar sesión</a></p>
+</app-tarjeta-acceso>

@@ -1,0 +1,12 @@
+@if (posiciones().length > 0) {
+  <div class="grafico">
+    <canvas #lienzo role="img" [attr.aria-label]="titulo()"></canvas>
+  </div>
+  <ul class="solo-lector">
+    @for (posicion of posiciones(); track $index) {
+      <li>{{ posicion.nombre }}: {{ formatear(posicion.valor) }}</li>
+    }
+  </ul>
+} @else {
+  <p class="nota">No hay datos en el período elegido.</p>
+}

@@ -2,17 +2,10 @@
   <h2>Kárdex de {{ item().codigoPrincipal }} · {{ item().descripcion }}</h2>
   <p class="nota">Las ventas descuentan solas al autorizarse el comprobante. Aquí se registran las compras (entradas), las correcciones por conteo físico (ajustes) y los traspasos entre bodegas. Cada bodega lleva su propio saldo y su costo promedio.</p>
 
-  @if (fachada.aviso(); as aviso) {
-    <p class="exito" role="status">{{ aviso }}</p>
-  }
-  @if (fachada.errorAccion(); as error) {
-    <p class="alerta" role="alert">{{ error }}</p>
-  }
+  <ui-avisos [aviso]="fachada.aviso()" [errores]="[fachada.errorAccion()]" />
 
-  @if (fachada.errorExistencias(); as error) {
-    <p class="alerta" role="alert">{{ error }}</p>
-  }
-  @if (fachada.existencias().length > 0) {
+  <ui-avisos [errores]="[fachada.errorExistencias()]" />
+@if (fachada.existencias().length > 0) {
     <div class="contenedor">
       <table aria-label="Existencias por bodega">
         <thead>
@@ -58,7 +51,7 @@
     <form class="formulario formulario-rejilla" id="frm-kardex-ajuste" aria-label="Ajuste de existencias" [formGroup]="ajuste" uiValidar (uiEnviar)="registrarAjuste()">
       <ui-selector identificador="ajuste-bodega" columnas="6" etiqueta="Bodega" [opciones]="opcionesBodegaMovimiento()" formControlName="bodegaId" />
       <ui-campo-texto identificador="ajuste-cantidad" columnas="3" etiqueta="Cantidad" tipo="number" modoEntrada="decimal" formControlName="cantidad" />
-      <ui-selector identificador="ajuste-sentido" columnas="3" etiqueta="Sentido" [opciones]="opcionesSentido" formControlName="sentido" />
+      <ui-selector identificador="ajuste-sentido" columnas="3" etiqueta="Sentido" [opciones]="opcionesSentido()" formControlName="sentido" />
       <ui-campo-texto identificador="ajuste-motivo" columnas="6" etiqueta="Motivo" formControlName="motivo" />
       <div class="acciones">
         <ui-boton identificador="ajuste-guardar" etiqueta="Guardar el ajuste" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar ajuste</ui-boton>
@@ -80,7 +73,7 @@
 
   <form class="filtros" id="frm-kardex-filtros" aria-label="Filtros del kárdex" [formGroup]="filtros" (submit)="$event.preventDefault(); filtrar()">
     <ui-selector identificador="kardex-filtro-bodega" etiqueta="Bodega" [opciones]="opcionesBodegaFiltro()" formControlName="bodegaId" />
-    <ui-selector identificador="kardex-filtro-tipo" etiqueta="Movimiento" [opciones]="opcionesTipo" formControlName="tipoMovimiento" />
+    <ui-selector identificador="kardex-filtro-tipo" etiqueta="Movimiento" [opciones]="opcionesTipo()" formControlName="tipoMovimiento" />
     <ui-campo-texto identificador="kardex-desde" etiqueta="Desde" tipo="date" formControlName="desde" />
     <ui-campo-texto identificador="kardex-hasta" etiqueta="Hasta" tipo="date" formControlName="hasta" />
     <ui-boton identificador="kardex-filtrar" etiqueta="Aplicar los filtros del kárdex" tipo="submit">Filtrar</ui-boton>

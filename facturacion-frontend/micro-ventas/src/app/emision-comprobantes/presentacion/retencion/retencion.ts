@@ -1,6 +1,6 @@
 import { Component, type OnInit, computed, inject } from '@angular/core';
 import { formatearDinero } from '@facturacion-frontend/comun';
-import { Boton, ServicioConfirmacion } from '@facturacion-frontend/ui';
+import { Avisos, Boton, ServicioConfirmacion } from '@facturacion-frontend/ui';
 import { FachadaFactura } from '../../aplicacion/fachada-factura/fachada-factura';
 import { FachadaRetencion } from '../../aplicacion/fachada-retencion/fachada-retencion';
 import { AMBIENTE_PRODUCCION, describirPuntoVenta } from '../../dominio/emisor/emisor';
@@ -16,7 +16,7 @@ const ETIQUETA_MIGA = 'Nueva retención';
 // también en lugar de la de la factura para que los componentes compartidos (emisor, sujeto, adicionales) usen la suya.
 @Component({
   selector: 'micro-emision-comprobantes-retencion',
-  imports: [AdicionalesComprobante, Boton, CompradorFactura, DatosRetencion, DocumentoDeRetencion, EmisorComprobante],
+  imports: [Avisos, AdicionalesComprobante, Boton, CompradorFactura, DatosRetencion, DocumentoDeRetencion, EmisorComprobante],
   providers: [FachadaRetencion, { provide: FachadaFactura, useExisting: FachadaRetencion }],
   templateUrl: './retencion.html',
 })

@@ -27,7 +27,7 @@ public interface AccesoRepository {
     Uni<Map<String, EfectoPermiso>> listarExcepcionesDeMiembro(UUID miembroId);
 
     /** Todas las opciones del menú (carpetas y pantallas): el árbol se arma con su {@code padre}. */
-    Uni<List<OpcionMenu>> listarOpcionesMenu();
+    Uni<List<OpcionMenu>> listarOpcionesMenu(boolean conEmpresa);
 
 
     /** Una página de roles; el corte y el orden los hace la base. Campos de orden: codigo, nombre, descripcion, permisos. {@code asignable} filtra los que se pueden dar a una persona de una empresa (null = todos). */

@@ -10,21 +10,79 @@
   </div>
 
   <h3 class="subtitulo">Impuestos del documento</h3>
-  @for (impuesto of documento().impuestos; track impuesto.clave; let indice = $index) {
-    <micro-emision-comprobantes-impuesto-documento [documento]="documento().clave" [impuesto]="impuesto" [numero]="indice + 1" />
-  } @empty {
+  @if (documento().impuestos.length > 0) {
+    <div class="contenedor">
+      <table [id]="'tbl-' + prefijo() + '-impuestos'" aria-label="Impuestos del documento">
+        <thead>
+          <tr>
+            <th scope="col">Impuesto y tarifa</th>
+            <th scope="col">Base imponible</th>
+            <th scope="col">Valor</th>
+            <th scope="col">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (impuesto of documento().impuestos; track impuesto.clave) {
+            <tr>
+              <td>{{ describirTarifa(impuesto) }}</td>
+              <td>{{ dinero(impuesto.base ?? 0) }}</td>
+              <td>{{ valorImpuesto(impuesto) }}</td>
+              <td><ui-acciones-fila [identificador]="prefijo() + '-impuesto-' + impuesto.clave" [fila]="impuesto" [acciones]="accionesImpuesto" /></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
     <p class="nota">Agrega el IVA (u otro impuesto) con el que se emitió el documento.</p>
   }
-  <ui-boton [identificador]="prefijo() + '-agregar-impuesto'" etiqueta="Agregar un impuesto del documento" variante="secundario" (pulsado)="fachada.agregarImpuesto(documento().clave)">Agregar impuesto</ui-boton>
+  <ui-boton [identificador]="prefijo() + '-agregar-impuesto'" etiqueta="Agregar un impuesto del documento" variante="secundario" (pulsado)="abrirNuevoImpuesto()">Agregar impuesto</ui-boton>
 
   <h3 class="subtitulo">Retenciones</h3>
-  @for (linea of documento().retenciones; track linea.clave; let indice = $index) {
-    <micro-emision-comprobantes-linea-retencion [documento]="documento().clave" [linea]="linea" [numero]="indice + 1" />
-  } @empty {
+  @if (documento().retenciones.length > 0) {
+    <div class="contenedor">
+      <table [id]="'tbl-' + prefijo() + '-retenciones'" aria-label="Retenciones del documento">
+        <thead>
+          <tr>
+            <th scope="col">Impuesto retenido</th>
+            <th scope="col">Código</th>
+            <th scope="col">Base imponible</th>
+            <th scope="col">Porcentaje</th>
+            <th scope="col">Valor retenido</th>
+            <th scope="col">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (linea of documento().retenciones; track linea.clave) {
+            <tr>
+              <td>{{ describirImpuestoRetenido(linea) }}</td>
+              <td>{{ linea.codigoRetencion }}</td>
+              <td>{{ dinero(linea.base ?? 0) }}</td>
+              <td>{{ (linea.porcentaje ?? '—') + ' %' }}</td>
+              <td>{{ valorRetenido(linea) }}</td>
+              <td><ui-acciones-fila [identificador]="prefijo() + '-retencion-' + linea.clave" [fila]="linea" [acciones]="accionesRetencion" /></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
     <p class="nota">Agrega cada retención (renta, IVA o ISD) que se aplica a este documento.</p>
   }
   <div class="acciones">
-    <ui-boton [identificador]="prefijo() + '-agregar-retencion'" etiqueta="Agregar una retención" variante="secundario" (pulsado)="fachada.agregarRetencion(documento().clave)">Agregar retención</ui-boton>
+    <ui-boton [identificador]="prefijo() + '-agregar-retencion'" etiqueta="Agregar una retención" variante="secundario" (pulsado)="abrirNuevaRetencion()">Agregar retención</ui-boton>
     <ui-boton [identificador]="prefijo() + '-quitar'" [etiqueta]="'Quitar el documento sustento ' + numero()" variante="secundario" (pulsado)="fachada.quitarDocumento(documento().clave)">Quitar documento</ui-boton>
   </div>
+
+  <ui-dialogo-formulario [identificador]="prefijo() + '-impuesto'" [titulo]="edicionImpuesto.esNueva() ? 'Agregar un impuesto del documento' : 'Cambiar el impuesto del documento'" [abierto]="edicionImpuesto.clave() !== null" (cerrado)="edicionImpuesto.cancelar()">
+    @if (impuestoEnEdicion(); as impuesto) {
+      <micro-emision-comprobantes-impuesto-documento [documento]="documento().clave" [impuesto]="impuesto" [numero]="numeroImpuesto()" (guardado)="edicionImpuesto.aceptar()" />
+    }
+  </ui-dialogo-formulario>
+
+  <ui-dialogo-formulario [identificador]="prefijo() + '-retenido'" [titulo]="edicionRetencion.esNueva() ? 'Agregar una retención' : 'Cambiar la retención'" [abierto]="edicionRetencion.clave() !== null" (cerrado)="edicionRetencion.cancelar()">
+    @if (retencionEnEdicion(); as linea) {
+      <micro-emision-comprobantes-linea-retencion [documento]="documento().clave" [linea]="linea" [numero]="numeroRetencion()" (guardado)="edicionRetencion.aceptar()" />
+    }
+  </ui-dialogo-formulario>
 </fieldset>

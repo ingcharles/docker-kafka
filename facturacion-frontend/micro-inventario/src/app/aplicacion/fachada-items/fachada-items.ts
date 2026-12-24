@@ -10,7 +10,7 @@ import type { FiltrosItems } from '../../dominio/item/interfaces/filtros-items';
 import type { Item } from '../../dominio/item/interfaces/item';
 import type { TarifaImpuesto } from '../../dominio/tarifa/interfaces/tarifa-impuesto';
 import { EstadoAcciones } from '../estado-acciones/estado-acciones';
-import { CATALOGO_TARIFAS, CATALOGO_UNIDADES_MEDIDA, EMPRESA_ACTIVA, ESCRITURA_ITEMS, LECTURA_BODEGAS, LECTURA_CATEGORIAS, LECTURA_ITEMS } from '../puertos';
+import { CATALOGO_TARIFAS, CATALOGO_TIPOS_ITEM, CATALOGO_UNIDADES_MEDIDA, EMPRESA_ACTIVA, ESCRITURA_ITEMS, LECTURA_BODEGAS, LECTURA_CATEGORIAS, LECTURA_ITEMS } from '../puertos';
 
 const ORDEN = 'descripcion,asc';
 
@@ -27,12 +27,14 @@ export class FachadaItems extends EstadoAcciones {
   private readonly bodegas = inject(LECTURA_BODEGAS);
   private readonly catalogo = inject(CATALOGO_TARIFAS);
   private readonly catalogoUnidades = inject(CATALOGO_UNIDADES_MEDIDA);
+  private readonly catalogoTipos = inject(CATALOGO_TIPOS_ITEM);
   private readonly empresa = inject(EMPRESA_ACTIVA);
 
   readonly errorCarga = signal<string | undefined>(undefined);
   readonly tarifas = signal<readonly TarifaImpuesto[]>([]);
   /** Las unidades de medida salen del catálogo de la base de datos, no de una lista en el código. */
   readonly unidadesMedida = new ListaCatalogo(() => this.catalogoUnidades.listar());
+  readonly tiposItem = new ListaCatalogo(() => this.catalogoTipos.listar());
   readonly categoriasActivas = signal<readonly Categoria[]>([]);
   /** Dónde puede entrar la existencia inicial de un producto nuevo. */
   readonly bodegasActivas = signal<readonly Bodega[]>([]);
@@ -59,7 +61,7 @@ export class FachadaItems extends EstadoAcciones {
       this.tarifas.set(tarifas);
       this.categoriasActivas.set(categorias);
       this.bodegasActivas.set(bodegas);
-      await this.unidadesMedida.cargar();
+      await Promise.all([this.unidadesMedida.cargar(), this.tiposItem.cargar()]);
     } catch (error) {
       this.errorCarga.set(obtenerMensajeDeError(error));
     }

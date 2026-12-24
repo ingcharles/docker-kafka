@@ -1,6 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { obtenerMensajeDeError } from '@facturacion-frontend/comun';
-import { FachadaListadoPaginado } from '@facturacion-frontend/ui';
+import { FachadaListadoPaginado, ListaCatalogo } from '@facturacion-frontend/ui';
 import { validarEstablecimiento, validarPuntoEmision } from '../../dominio/establecimiento/establecimiento';
 import type { DatosEstablecimiento } from '../../dominio/establecimiento/interfaces/datos-establecimiento';
 import type { DatosPuntoEmision } from '../../dominio/establecimiento/interfaces/datos-punto-emision';
@@ -8,7 +8,7 @@ import type { Establecimiento } from '../../dominio/establecimiento/interfaces/e
 import type { PuntoEmision } from '../../dominio/establecimiento/interfaces/punto-emision';
 import { EmpresaActiva } from '../empresa-activa/empresa-activa';
 import { EstadoAcciones } from '../estado-acciones/estado-acciones';
-import { REPOSITORIO_ESTABLECIMIENTOS } from '../puertos';
+import { CATALOGO_TIPOS_ESTABLECIMIENTO, REPOSITORIO_ESTABLECIMIENTOS } from '../puertos';
 
 const ORDEN = 'codigo,asc';
 
@@ -23,7 +23,10 @@ export const ERROR_SIN_EMPRESA = 'No hay una empresa activa. Elige una en la bar
 export class FachadaEstablecimientos extends EstadoAcciones {
   private readonly repositorio = inject(REPOSITORIO_ESTABLECIMIENTOS);
   private readonly activa = inject(EmpresaActiva);
+  private readonly catalogoTipos = inject(CATALOGO_TIPOS_ESTABLECIMIENTO);
   private empresaId = '';
+
+  readonly tipos = new ListaCatalogo(() => this.catalogoTipos.listar());
 
   readonly establecimientoElegido = signal<Establecimiento | null>(null);
   readonly errorCarga = signal<string | undefined>(undefined);
@@ -41,6 +44,7 @@ export class FachadaEstablecimientos extends EstadoAcciones {
   );
 
   async cargar(): Promise<void> {
+    void this.tipos.cargar();
     this.errorCarga.set(undefined);
     try {
       const empresa = await this.activa.obtener();

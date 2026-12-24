@@ -82,18 +82,18 @@ public class EmpresaMiembroResource {
     @POST
     @Consumes(MediaType.APPLICATION_JSON)
     @Operation(summary = "Dar acceso a un usuario a este ruc",
-        description = "Solo un ADMIN del ruc puede hacerlo. El usuario debe estar ya registrado (se identifica por su correo). "
+        description = "Solo un ADMIN del ruc puede hacerlo. Se identifica por su correo; si no tiene cuenta se crea con los nombres indicados y su contraseña inicial es el correo y recibe un enlace para cambiarla. "
             + "Es la forma de sumar gente a una empresa que ya tiene dueño.")
     @APIResponse(responseCode = "201", description = "Acceso otorgado",
         content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = EmpresaRolResponse.class)))
     @APIResponse(responseCode = "403", description = "El usuario autenticado no es ADMIN de este ruc")
-    @APIResponse(responseCode = "404", description = "No hay ningún usuario registrado con ese correo")
+    @APIResponse(responseCode = "404", description = "No hay cuenta con ese correo y no se indicaron los nombres para crearla")
     @APIResponse(responseCode = "409", description = "Ese usuario ya tiene acceso a este ruc")
     public Uni<Response> agregar(
             @Parameter(description = "RUC de la empresa", required = true) @PathParam("ruc") String ruc,
             @NotNull @Valid AgregarMiembroRequest request) {
         return usuarioService.agregarMiembro(sesionActual.getUsuarioId(), ruc, request.getEmail(), request.getRol(),
-            request.getEstablecimiento(), request.getPuntoEmision())
+            request.getEstablecimiento(), request.getPuntoEmision(), request.getNombres(), request.getApellidos())
             .map(asociacion -> Respuestas.creado(asociacion));
     }
 

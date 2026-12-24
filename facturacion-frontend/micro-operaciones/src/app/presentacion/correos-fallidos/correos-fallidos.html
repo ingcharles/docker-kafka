@@ -1,9 +1,4 @@
-@if (fachada.aviso(); as aviso) {
-  <p class="exito" role="status">{{ aviso }}</p>
-}
-@if (fachada.errorAccion(); as error) {
-  <p class="alerta" role="alert">{{ error }}</p>
-}
+<ui-avisos [aviso]="fachada.aviso()" [errores]="[fachada.errorAccion()]" />
 
 @if (fachada.puedeEscribir()) {
   <form class="filtros" id="frm-correos-reenvio" aria-label="Reenviar los correos fallidos" (submit)="$event.preventDefault(); reenviar()">

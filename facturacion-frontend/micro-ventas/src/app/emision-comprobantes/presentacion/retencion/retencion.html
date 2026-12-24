@@ -1,6 +1,4 @@
-@if (fachada.errorCarga(); as error) {
-  <p class="alerta" role="alert">{{ error }}</p>
-}
+<ui-avisos [errores]="[fachada.errorCarga()]" />
 
 @if (fachada.emitido(); as emitido) {
   <section id="sec-retencion-emitida" aria-label="Retención emitida">
@@ -33,9 +31,7 @@
     <dt class="total">Total retenido</dt><dd class="total">{{ dinero(fachada.totalRetenido()) }}</dd>
   </dl>
 
-  @if (fachada.errorAccion(); as error) {
-    <p class="alerta" role="alert">{{ error }}</p>
-  }
+  <ui-avisos [errores]="[fachada.errorAccion()]" />
   <div class="acciones">
     <ui-boton identificador="retencion-emitir" etiqueta="Emitir la retención" [deshabilitado]="fachada.ocupado() || !fachada.puedeEscribir()" (pulsado)="emitir()">Emitir retención</ui-boton>
   </div>

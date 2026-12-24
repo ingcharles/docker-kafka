@@ -1,12 +1,4 @@
-@if (fachada.aviso(); as aviso) {
-  <p class="exito" role="status">{{ aviso }}</p>
-}
-@if (!mostrandoFormulario() && fachada.errorAccion(); as error) {
-  <p class="alerta" role="alert">{{ error }}</p>
-}
-@if (fachada.errorCarga(); as error) {
-  <p class="alerta" role="alert">{{ error }}</p>
-}
+<ui-avisos [aviso]="fachada.aviso()" [errores]="[mostrandoFormulario() ? undefined : fachada.errorAccion(), fachada.errorCarga()]" />
 
 <p class="nota">Los catálogos del SRI valen para toda la plataforma: lo que cambies rige desde la siguiente emisión de cualquier empresa. Cambiarlos solo lo puede hacer un super administrador.</p>
 
@@ -24,7 +16,7 @@
 
     <ui-dialogo-formulario identificador="catalogos-fila" titulo="Datos de la fila" [abierto]="mostrandoFormulario()" (cerrado)="cerrarFormulario()">
         <form class="formulario formulario-rejilla" id="frm-catalogos-fila" aria-label="Datos de la fila" [formGroup]="formulario()" uiValidar (uiEnviar)="guardar()">
-          @for (columna of fachada.columnas(); track columna.nombre) {
+          @for (columna of columnasFormulario(); track columna.nombre) {
             @switch (columna.tipo) {
               @case ('BOOLEANO') {
                 <ui-selector [identificador]="'catalogos-' + columna.nombre" [etiqueta]="describirColumna(columna)" [opciones]="opcionesBooleano" [formControlName]="columna.nombre" />

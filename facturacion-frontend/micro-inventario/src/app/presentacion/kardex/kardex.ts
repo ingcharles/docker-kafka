@@ -2,25 +2,26 @@ import { Component, computed, inject, input, output, signal } from '@angular/cor
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { formatearDinero, formatearFechaHora } from '@facturacion-frontend/comun';
 import {
+  Avisos,
   Boton, CampoTexto, obligatorio, Selector, TablaPaginada, ValidarEnvio, type ColumnaTabla, type OpcionSelector,
 } from '@facturacion-frontend/ui';
 import { SIN_BODEGA, describirBodega, obtenerIdBodegaPrincipal } from '../../dominio/bodega/bodega';
 import { FachadaKardex } from '../../aplicacion/fachada-kardex/fachada-kardex';
 import type { Item } from '../../dominio/item/interfaces/item';
-import { TIPOS_MOVIMIENTO, obtenerNombreMovimiento } from '../../dominio/kardex/kardex';
+import { TIPO_MOVIMIENTO } from '../../dominio/kardex/kardex';
 import type { MovimientoKardex } from '../../dominio/kardex/interfaces/movimiento-kardex';
 import type { TipoMovimiento } from '../../dominio/kardex/tipos/tipo-movimiento';
 import type { Formulario } from './tipos/formulario';
 
 const TODOS = '';
-const SUMA = 'suma';
-const RESTA = 'resta';
+const SUMA = TIPO_MOVIMIENTO.AJUSTE_POSITIVO;
+const RESTA = TIPO_MOVIMIENTO.AJUSTE_NEGATIVO;
 
 // Kárdex de un producto: lo que tiene en cada bodega, sus movimientos (costo promedio ponderado por bodega) y el registro de
 // entradas, ajustes y traspasos entre bodegas.
 @Component({
   selector: 'micro-inventario-kardex',
-  imports: [Boton, CampoTexto, ReactiveFormsModule, Selector, TablaPaginada, ValidarEnvio],
+  imports: [Avisos, Boton, CampoTexto, ReactiveFormsModule, Selector, TablaPaginada, ValidarEnvio],
   templateUrl: './kardex.html',
 })
 export class Kardex {
@@ -41,14 +42,11 @@ export class Kardex {
   protected readonly opcionesBodegaTraspaso = computed<readonly OpcionSelector[]>(() =>
     this.fachada.bodegas().filter((bodega) => bodega.activa).map((bodega) => ({ valor: bodega.id, texto: describirBodega(bodega) })),
   );
-  protected readonly opcionesTipo: readonly OpcionSelector[] = [
-    { valor: TODOS, texto: 'Todos' },
-    ...TIPOS_MOVIMIENTO.map((tipo) => ({ valor: tipo, texto: obtenerNombreMovimiento(tipo) })),
-  ];
-  protected readonly opcionesSentido: readonly OpcionSelector[] = [
-    { valor: SUMA, texto: 'Suma (sobrante en el conteo)' },
-    { valor: RESTA, texto: 'Resta (faltante, merma, daño)' },
-  ];
+  protected readonly opcionesTipo = computed<readonly OpcionSelector[]>(() => [{ valor: TODOS, texto: 'Todos' }, ...this.fachada.tiposMovimiento.opciones()]);
+  /** El sentido de un ajuste es uno de los dos tipos de movimiento de ajuste, con su nombre del catálogo. */
+  protected readonly opcionesSentido = computed<readonly OpcionSelector[]>(() =>
+    this.fachada.tiposMovimiento.opciones().filter((opcion) => opcion.valor === SUMA || opcion.valor === RESTA),
+  );
 
   protected readonly filtros = new FormGroup({
     bodegaId: new FormControl(TODOS, { nonNullable: true }),
@@ -66,7 +64,7 @@ export class Kardex {
   protected readonly ajuste = new FormGroup({
     bodegaId: new FormControl(SIN_BODEGA, { nonNullable: true }),
     cantidad: new FormControl<number | null>(null, [obligatorio]),
-    sentido: new FormControl(RESTA, { nonNullable: true, validators: [obligatorio] }),
+    sentido: new FormControl<string>(RESTA, { nonNullable: true, validators: [obligatorio] }),
     motivo: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
   });
 
@@ -82,7 +80,7 @@ export class Kardex {
     return [
       { titulo: 'Fecha', valor: (m) => formatearFechaHora(m.creadoEn), campoOrden: 'creadoEn' },
       { titulo: 'Bodega', valor: (m) => nombres.get(m.bodegaId) ?? '' },
-      { titulo: 'Movimiento', valor: (m) => obtenerNombreMovimiento(m.tipoMovimiento) },
+      { titulo: 'Movimiento', valor: (m) => this.fachada.tiposMovimiento.obtenerTexto(m.tipoMovimiento) },
       { titulo: 'Cantidad', valor: (m) => m.cantidad, campoOrden: 'cantidad' },
       { titulo: 'Costo unitario', valor: (m) => formatearDinero(m.costoUnitario) },
       { titulo: 'Saldo', valor: (m) => m.cantidadSaldo },

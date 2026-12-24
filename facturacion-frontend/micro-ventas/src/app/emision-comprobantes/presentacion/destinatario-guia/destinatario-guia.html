@@ -20,13 +20,40 @@
   </div>
 
   <h3 class="subtitulo">Bienes a trasladar</h3>
-  @for (detalle of destinatario().detalles; track detalle.clave; let indice = $index) {
-    <micro-emision-comprobantes-detalle-guia [destinatario]="destinatario().clave" [detalle]="detalle" [numero]="indice + 1" />
-  } @empty {
+  @if (destinatario().detalles.length > 0) {
+    <div class="contenedor">
+      <table [id]="'tbl-' + prefijo() + '-bienes'" aria-label="Bienes a trasladar">
+        <thead>
+          <tr>
+            <th scope="col">Código</th>
+            <th scope="col">Descripción</th>
+            <th scope="col">Cantidad</th>
+            <th scope="col">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (detalle of destinatario().detalles; track detalle.clave) {
+            <tr>
+              <td>{{ detalle.codigoPrincipal }}</td>
+              <td>{{ detalle.descripcion }}</td>
+              <td>{{ detalle.cantidad }}</td>
+              <td><ui-acciones-fila [identificador]="prefijo() + '-bien-' + detalle.clave" [fila]="detalle" [acciones]="acciones" /></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
     <p class="nota">Agrega los bienes que se llevan a este destinatario.</p>
   }
   <div class="acciones">
-    <ui-boton [identificador]="prefijo() + '-agregar-bien'" etiqueta="Agregar un bien a trasladar" variante="secundario" (pulsado)="fachada.agregarDetalle(destinatario().clave)">Agregar bien</ui-boton>
+    <ui-boton [identificador]="prefijo() + '-agregar-bien'" etiqueta="Agregar un bien a trasladar" variante="secundario" (pulsado)="abrirNuevoBien()">Agregar bien</ui-boton>
     <ui-boton [identificador]="prefijo() + '-quitar'" [etiqueta]="'Quitar el destinatario ' + numero()" variante="secundario" (pulsado)="fachada.quitarDestinatario(destinatario().clave)">Quitar destinatario</ui-boton>
   </div>
+
+  <ui-dialogo-formulario [identificador]="prefijo() + '-bien'" [titulo]="edicion.esNueva() ? 'Agregar un bien' : 'Cambiar el bien'" [abierto]="edicion.clave() !== null" (cerrado)="edicion.cancelar()">
+    @if (bienEnEdicion(); as detalle) {
+      <micro-emision-comprobantes-detalle-guia [destinatario]="destinatario().clave" [detalle]="detalle" [numero]="numeroEnEdicion()" (guardado)="edicion.aceptar()" />
+    }
+  </ui-dialogo-formulario>
 </fieldset>

@@ -3,6 +3,7 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { DomSanitizer } from '@angular/platform-browser';
 import { formatearFechaHora } from '@facturacion-frontend/comun';
 import {
+  Avisos,
   AreaTexto, Boton, CampoTexto, obligatorio, Selector, ServicioConfirmacion, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector,
 } from '@facturacion-frontend/ui';
 import { FachadaPlantillas } from '../../aplicacion/fachada-plantillas/fachada-plantillas';
@@ -21,7 +22,7 @@ const CONFIRMAR_ELIMINAR = 'Los correos de este tipo volverán a salir con la pl
 // Pantalla "Plantillas de correo": las propias de la empresa, el editor con sus variables y vista previa, y el historial.
 @Component({
   selector: 'micro-plantillas-correo-plantillas',
-  imports: [AreaTexto, Boton, CampoTexto, ReactiveFormsModule, Selector, TablaPaginada, ValidarEnvio],
+  imports: [Avisos, AreaTexto, Boton, CampoTexto, ReactiveFormsModule, Selector, TablaPaginada, ValidarEnvio],
   templateUrl: './plantillas.html',
 })
 export class Plantillas implements OnInit {

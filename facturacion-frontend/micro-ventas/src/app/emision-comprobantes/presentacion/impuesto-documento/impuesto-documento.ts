@@ -1,8 +1,8 @@
-import { Component, DestroyRef, type OnInit, computed, effect, inject, input } from '@angular/core';
+import { Component, DestroyRef, type OnInit, computed, effect, inject, input, output } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { formatearDinero } from '@facturacion-frontend/comun';
-import { Boton, CampoTexto, Icono, obligatorio, Selector, type OpcionSelector } from '@facturacion-frontend/ui';
+import { Boton, CampoTexto, obligatorio, Selector, type OpcionSelector, ValidarEnvio } from '@facturacion-frontend/ui';
 import { FachadaRetencion } from '../../aplicacion/fachada-retencion/fachada-retencion';
 import type { ImpuestoDocumento } from '../../dominio/retencion/interfaces/impuesto-documento';
 import { armarClaveTarifa, calcularValorImpuesto, leerClaveTarifa } from '../../dominio/retencion/retencion';
@@ -10,7 +10,7 @@ import { armarClaveTarifa, calcularValorImpuesto, leerClaveTarifa } from '../../
 // Un impuesto del documento sustento: el impuesto con su tarifa (del catálogo), la base y el valor que resulta.
 @Component({
   selector: 'micro-emision-comprobantes-impuesto-documento',
-  imports: [Boton, CampoTexto, Icono, ReactiveFormsModule, Selector],
+  imports: [Boton, CampoTexto, ReactiveFormsModule, Selector, ValidarEnvio],
   templateUrl: './impuesto-documento.html',
 })
 export class ImpuestoDelDocumento implements OnInit {
@@ -19,6 +19,7 @@ export class ImpuestoDelDocumento implements OnInit {
   readonly documento = input.required<number>();
   readonly impuesto = input.required<ImpuestoDocumento>();
   readonly numero = input.required<number>();
+  readonly guardado = output<void>();
 
   protected readonly formulario = new FormGroup({
     tarifa: new FormControl('', { nonNullable: true, validators: [obligatorio] }),

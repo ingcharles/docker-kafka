@@ -5,15 +5,7 @@
 @if (fachada.cargando()) {
   <p class="nota" role="status">Cargando…</p>
 }
-@if (fachada.errorCarga(); as error) {
-  <p class="alerta" role="alert">{{ error }}</p>
-}
-@if (fachada.aviso(); as aviso) {
-  <p class="exito" role="status">{{ aviso }}</p>
-}
-@if (fachada.errorAccion(); as error) {
-  <p class="alerta" role="alert">{{ error }}</p>
-}
+<ui-avisos [aviso]="fachada.aviso()" [errores]="[fachada.errorCarga(), fachada.errorAccion()]" />
 
 @if (fachada.saga(); as saga) {
   <section id="sec-saga-datos" aria-label="Datos de la saga">

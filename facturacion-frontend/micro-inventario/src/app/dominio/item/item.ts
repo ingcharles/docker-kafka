@@ -1,4 +1,3 @@
-import type { TipoItem } from './tipos/tipo-item';
 import type { Item } from './interfaces/item';
 import type { CambiosItem } from './interfaces/cambios-item';
 import type { DatosItem } from './interfaces/datos-item';
@@ -27,10 +26,6 @@ export function esProducto(item: Pick<Item, 'tipo'>): boolean {
 /** Solo los productos llevan existencias: un servicio nunca tiene stock bajo. */
 export function tieneStockBajo(item: Pick<Item, 'tipo' | 'cantidadDisponible' | 'stockMinimo'>): boolean {
   return esProducto(item) && item.stockMinimo > 0 && item.cantidadDisponible <= item.stockMinimo;
-}
-
-export function obtenerNombreTipoItem(tipo: TipoItem): string {
-  return TIPO_ITEM.PRODUCTO === tipo ? 'Producto' : 'Servicio';
 }
 
 export function validarCambiosItem(datos: CambiosItem): string[] {

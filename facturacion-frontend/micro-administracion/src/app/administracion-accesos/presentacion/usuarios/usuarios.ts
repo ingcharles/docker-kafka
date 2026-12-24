@@ -3,10 +3,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ROL } from '@facturacion-frontend/comun';
 import {
+  Avisos,
   DialogoFormulario, Boton, CampoTexto, obligatorio, Selector, ServicioConfirmacion, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector,
 } from '@facturacion-frontend/ui';
 import { FachadaUsuarios } from '../../aplicacion/fachada-usuarios/fachada-usuarios';
-import { EFECTOS_PERMISO, TEXTO_SIN_RESTRICCION, describirAlcance, describirEfecto, obtenerAlcance } from '../../dominio/accesos/accesos';
+import { TEXTO_SIN_RESTRICCION, describirAlcance, obtenerAlcance } from '../../dominio/accesos/accesos';
 import type { Excepcion } from '../../dominio/accesos/interfaces/excepcion';
 import type { Miembro } from '../../dominio/accesos/interfaces/miembro';
 
@@ -18,14 +19,14 @@ const CONFIRMAR_QUITAR_EXCEPCION = '¿Quitar esta excepción? El usuario vuelve 
 // Pantalla contenedora: empresa, alta de usuarios, cambio de rol y excepciones; la paginación, el orden y la exportación son comunes.
 @Component({
   selector: 'micro-administracion-accesos-usuarios',
-  imports: [DialogoFormulario, Boton, CampoTexto, Selector, TablaPaginada, ReactiveFormsModule, ValidarEnvio],
+  imports: [Avisos, DialogoFormulario, Boton, CampoTexto, Selector, TablaPaginada, ReactiveFormsModule, ValidarEnvio],
   templateUrl: './usuarios.html',
 })
 export class Usuarios implements OnInit {
   protected readonly fachada = inject(FachadaUsuarios);
   private readonly confirmacion = inject(ServicioConfirmacion);
   protected readonly opcionesRol = computed<readonly OpcionSelector[]>(() => this.fachada.roles().map((rol) => ({ valor: rol.codigo, texto: rol.nombre })));
-  protected readonly opcionesEfecto: readonly OpcionSelector[] = EFECTOS_PERMISO.map((efecto) => ({ valor: efecto, texto: describirEfecto(efecto) }));
+  protected readonly opcionesEfecto = computed<readonly OpcionSelector[]>(() => this.fachada.efectos.opciones());
   protected readonly textoSinRestriccion = TEXTO_SIN_RESTRICCION;
   protected readonly textoTodosLosPuntos = TEXTO_TODOS_LOS_PUNTOS;
   protected readonly opcionesEstablecimiento = computed<readonly OpcionSelector[]>(() =>
@@ -41,6 +42,8 @@ export class Usuarios implements OnInit {
   protected readonly texto = new FormControl('', { nonNullable: true });
   protected readonly nuevo = new FormGroup({
     email: new FormControl('', { nonNullable: true, validators: [obligatorio, Validators.email] }),
+    nombres: new FormControl('', { nonNullable: true }),
+    apellidos: new FormControl('', { nonNullable: true }),
     rol: new FormControl<string>(ROL.OPERADOR, { nonNullable: true, validators: [obligatorio] }),
     establecimiento: new FormControl('', { nonNullable: true }),
     puntoEmision: new FormControl('', { nonNullable: true }),
@@ -73,7 +76,7 @@ export class Usuarios implements OnInit {
 
   protected readonly columnasExcepciones: readonly ColumnaTabla<Excepcion>[] = [
     { titulo: 'Permiso', valor: (excepcion) => excepcion.permiso, campoOrden: 'permiso' },
-    { titulo: 'Qué hace', valor: (excepcion) => describirEfecto(excepcion.efecto), campoOrden: 'efecto' },
+    { titulo: 'Qué hace', valor: (excepcion) => this.fachada.efectos.obtenerTexto(excepcion.efecto), campoOrden: 'efecto' },
     { titulo: 'Descripción', valor: (excepcion) => excepcion.descripcion },
   ];
 
@@ -126,8 +129,8 @@ export class Usuarios implements OnInit {
   }
 
   protected async agregar(): Promise<void> {
-    const { email, rol, establecimiento, puntoEmision } = this.nuevo.getRawValue();
-    if (await this.fachada.agregarMiembro({ email, rol, alcance: { establecimiento, puntoEmision } })) {
+    const { email, nombres, apellidos, rol, establecimiento, puntoEmision } = this.nuevo.getRawValue();
+    if (await this.fachada.agregarMiembro({ email, nombres, apellidos, rol, alcance: { establecimiento, puntoEmision } })) {
       this.nuevo.reset({ rol: ROL.OPERADOR });
       this.mostrandoAlta.set(false);
     }

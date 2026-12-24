@@ -1,6 +1,4 @@
-@if (fachada.errorCarga(); as error) {
-  <p class="alerta" role="alert">{{ error }}</p>
-}
+<ui-avisos [errores]="[fachada.errorCarga()]" />
 
 @if (fachada.emitido(); as emitido) {
   <section id="sec-nota-emitida" aria-label="Nota de crédito emitida">
@@ -37,9 +35,7 @@
     <dt class="total">Total</dt><dd class="total">{{ dinero(fachada.totales().importeTotal) }}</dd>
   </dl>
 
-  @if (fachada.errorAccion(); as error) {
-    <p class="alerta" role="alert">{{ error }}</p>
-  }
+  <ui-avisos [errores]="[fachada.errorAccion()]" />
   <div class="acciones">
     <ui-boton identificador="nota-emitir" etiqueta="Emitir la nota de crédito" [deshabilitado]="fachada.ocupado() || !fachada.puedeEscribir()" (pulsado)="emitir()">Emitir nota de crédito</ui-boton>
   </div>

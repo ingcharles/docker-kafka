@@ -1,8 +1,8 @@
-import { Component, DestroyRef, type OnInit, computed, effect, inject, input } from '@angular/core';
+import { Component, DestroyRef, type OnInit, computed, effect, inject, input, output } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { formatearDinero } from '@facturacion-frontend/comun';
-import { Boton, CampoTexto, Icono, obligatorio, Selector, type OpcionSelector } from '@facturacion-frontend/ui';
+import { Boton, CampoTexto, obligatorio, Selector, type OpcionSelector, ValidarEnvio } from '@facturacion-frontend/ui';
 import { FachadaFactura } from '../../aplicacion/fachada-factura/fachada-factura';
 import { calcularSubtotalLinea } from '../../dominio/calculo/calculo';
 import { aCalculable } from '../../dominio/linea/linea';
@@ -11,7 +11,7 @@ import type { LineaComprobante } from '../../dominio/linea/interfaces/linea-comp
 // Una línea editable de la factura. El formulario empieza con los datos de la línea y avisa cada cambio a la fachada.
 @Component({
   selector: 'micro-emision-comprobantes-linea-factura',
-  imports: [Boton, CampoTexto, Icono, ReactiveFormsModule, Selector],
+  imports: [Boton, CampoTexto, ReactiveFormsModule, Selector, ValidarEnvio],
   templateUrl: './linea-factura.html',
 })
 export class LineaFactura implements OnInit {
@@ -19,6 +19,7 @@ export class LineaFactura implements OnInit {
   private readonly destruccion = inject(DestroyRef);
   readonly linea = input.required<LineaComprobante>();
   readonly numero = input.required<number>();
+  readonly guardado = output<void>();
 
   protected readonly formulario = new FormGroup({
     codigoPrincipal: new FormControl('', { nonNullable: true }),

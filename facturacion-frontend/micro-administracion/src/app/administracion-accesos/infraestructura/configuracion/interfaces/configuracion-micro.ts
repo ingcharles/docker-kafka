@@ -5,4 +5,6 @@ export interface ConfiguracionMicro {
   apiIdentidadUrl: string;
   /** firma-electronica-service: empresa, establecimientos y puntos de emisión. */
   apiEmpresasUrl: string;
+  /** comprobantes-service: catálogos. */
+  apiCatalogosUrl: string;
 }

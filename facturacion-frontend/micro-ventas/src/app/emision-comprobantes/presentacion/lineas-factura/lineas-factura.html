@@ -3,7 +3,7 @@
   <form class="filtros" id="frm-factura-buscar-item" aria-label="Buscar un ítem" (submit)="$event.preventDefault(); buscar()">
     <ui-campo-texto identificador="factura-buscar-item" etiqueta="Buscar ítem por código o descripción" tipo="search" [formControl]="busqueda" />
     <ui-boton identificador="factura-buscar-item" etiqueta="Buscar el ítem" tipo="submit" variante="secundario">Buscar</ui-boton>
-    <ui-boton identificador="factura-linea-manual" etiqueta="Agregar una línea escrita a mano" variante="secundario" (pulsado)="fachada.agregarLineaManual()">Línea manual</ui-boton>
+    <ui-boton identificador="factura-linea-manual" etiqueta="Agregar una línea escrita a mano" variante="secundario" (pulsado)="abrirNueva()">Línea manual</ui-boton>
   </form>
 
   @if (fachada.itemsEncontrados().length > 0) {
@@ -16,9 +16,44 @@
     </ul>
   }
 
-  @for (linea of fachada.lineas(); track linea.clave; let indice = $index) {
-    <micro-emision-comprobantes-linea-factura [linea]="linea" [numero]="indice + 1" />
-  } @empty {
+  @if (fachada.lineas().length > 0) {
+    <div class="contenedor">
+      <table id="tbl-factura-lineas" aria-label="Líneas del detalle">
+        <thead>
+          <tr>
+            <th scope="col">Código</th>
+            <th scope="col">Descripción</th>
+            <th scope="col">Cantidad</th>
+            <th scope="col">Precio unitario</th>
+            <th scope="col">Descuento</th>
+            <th scope="col">IVA</th>
+            <th scope="col">Subtotal</th>
+            <th scope="col">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (linea of fachada.lineas(); track linea.clave) {
+            <tr>
+              <td>{{ linea.codigoPrincipal }}</td>
+              <td>{{ linea.descripcion }}</td>
+              <td>{{ linea.cantidad }}</td>
+              <td>{{ dinero(linea.precioUnitario ?? 0) }}</td>
+              <td>{{ dinero(linea.descuento ?? 0) }}</td>
+              <td>{{ describirIva(linea) }}</td>
+              <td>{{ subtotal(linea) }}</td>
+              <td><ui-acciones-fila [identificador]="'linea-' + linea.clave" [fila]="linea" [acciones]="acciones" /></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
     <p class="nota">Busca un ítem de inventario o agrega una línea manual.</p>
   }
+
+  <ui-dialogo-formulario identificador="factura-linea" [titulo]="edicion.esNueva() ? 'Agregar una línea' : 'Cambiar la línea'" [abierto]="edicion.clave() !== null" (cerrado)="edicion.cancelar()">
+    @if (lineaEnEdicion(); as linea) {
+      <micro-emision-comprobantes-linea-factura [linea]="linea" [numero]="numeroEnEdicion()" (guardado)="edicion.aceptar()" />
+    }
+  </ui-dialogo-formulario>
 </fieldset>

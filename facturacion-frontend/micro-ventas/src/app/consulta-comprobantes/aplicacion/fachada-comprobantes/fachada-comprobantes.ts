@@ -5,7 +5,7 @@ import { elegirEtapaXml } from '../../dominio/comprobante/comprobante';
 import type { FiltrosComprobantes } from '../../dominio/comprobante/interfaces/filtros-comprobantes';
 import type { ResumenComprobante } from '../../dominio/comprobante/interfaces/resumen-comprobante';
 import { EstadoAcciones } from '../estado-acciones/estado-acciones';
-import { ACCIONES_COMPROBANTE, CATALOGO_TIPOS_COMPROBANTE, DESCARGA_COMPROBANTES, LECTURA_COMPROBANTES } from '../puertos';
+import { ACCIONES_COMPROBANTE, CATALOGO_ESTADOS_COMPROBANTE, CATALOGO_TIPOS_COMPROBANTE, DESCARGA_COMPROBANTES, LECTURA_COMPROBANTES } from '../puertos';
 import type { Archivo } from '../interfaces/archivo';
 
 const ORDEN = 'fechaEmision,desc';
@@ -27,6 +27,9 @@ export class FachadaComprobantes extends EstadoAcciones {
   private readonly descarga = inject(DESCARGA_COMPROBANTES);
   private readonly catalogoTipos = inject(CATALOGO_TIPOS_COMPROBANTE);
   private readonly acciones = inject(ACCIONES_COMPROBANTE);
+  private readonly catalogoEstados = inject(CATALOGO_ESTADOS_COMPROBANTE);
+
+  readonly estados = new ListaCatalogo(() => this.catalogoEstados.listar());
 
   /** Los tipos de comprobante salen del catálogo de la base de datos, no de una lista en el código. */
   readonly tiposComprobante = new ListaCatalogo(() => this.catalogoTipos.listar());
@@ -38,6 +41,7 @@ export class FachadaComprobantes extends EstadoAcciones {
   );
 
   cargar(): Promise<void> {
+    void this.estados.cargar();
     return this.comprobantes.cargar(0);
   }
 

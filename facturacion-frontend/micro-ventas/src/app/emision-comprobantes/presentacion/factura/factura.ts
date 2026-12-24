@@ -1,7 +1,7 @@
 import { ImpresionTicket } from '../impresion-ticket/impresion-ticket';
 import { Component, type OnInit, computed, inject } from '@angular/core';
 import { formatearDinero } from '@facturacion-frontend/comun';
-import { Boton, ServicioConfirmacion } from '@facturacion-frontend/ui';
+import { Avisos, Boton, ServicioConfirmacion } from '@facturacion-frontend/ui';
 import { FachadaFactura } from '../../aplicacion/fachada-factura/fachada-factura';
 import { AMBIENTE_PRODUCCION, describirPuntoVenta } from '../../dominio/emisor/emisor';
 import { AdicionalesComprobante } from '../adicionales-comprobante/adicionales-comprobante';
@@ -16,7 +16,7 @@ const ETIQUETA_MIGA = 'Nueva factura';
 // como los calculará el servidor y emite tras confirmar.
 @Component({
   selector: 'micro-emision-comprobantes-factura',
-  imports: [AdicionalesComprobante, Boton, CompradorFactura, EmisorComprobante, LineasFactura, PagosComprobante, ImpresionTicket],
+  imports: [Avisos, AdicionalesComprobante, Boton, CompradorFactura, EmisorComprobante, LineasFactura, PagosComprobante, ImpresionTicket],
   templateUrl: './factura.html',
 })
 export class Factura implements OnInit {

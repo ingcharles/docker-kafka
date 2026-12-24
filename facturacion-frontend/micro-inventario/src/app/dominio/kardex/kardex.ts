@@ -1,4 +1,3 @@
-import type { TipoMovimiento } from './tipos/tipo-movimiento';
 import type { DatosEntrada } from './interfaces/datos-entrada';
 import type { DatosAjuste } from './interfaces/datos-ajuste';
 import type { DatosTraspaso } from './interfaces/datos-traspaso';
@@ -14,19 +13,6 @@ export const ERROR_MOTIVO = 'Escribe el motivo del ajuste (conteo físico, merma
 export const ERROR_BODEGA_ORIGEN = 'Elige la bodega de origen.';
 export const ERROR_BODEGA_DESTINO = 'Elige la bodega de destino.';
 export const ERROR_MISMA_BODEGA = 'La bodega de origen y la de destino deben ser distintas.';
-
-const NOMBRES: Record<TipoMovimiento, string> = {
-  ENTRADA: 'Entrada',
-  SALIDA: 'Salida',
-  AJUSTE_POSITIVO: 'Ajuste (suma)',
-  AJUSTE_NEGATIVO: 'Ajuste (resta)',
-  TRASPASO_SALIDA: 'Traspaso (sale)',
-  TRASPASO_ENTRADA: 'Traspaso (entra)',
-};
-
-export function obtenerNombreMovimiento(tipo: TipoMovimiento): string {
-  return NOMBRES[tipo];
-}
 
 function esPositivo(valor: number | null): boolean {
   return valor !== null && valor > 0;

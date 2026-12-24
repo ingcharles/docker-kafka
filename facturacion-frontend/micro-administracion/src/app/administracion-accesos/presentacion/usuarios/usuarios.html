@@ -1,9 +1,4 @@
-@if (fachada.aviso(); as aviso) {
-  <p class="exito" role="status">{{ aviso }}</p>
-}
-@if (!mostrandoAlta() && fachada.errorAccion(); as error) {
-  <p class="alerta" role="alert">{{ error }}</p>
-}
+<ui-avisos [aviso]="fachada.aviso()" [errores]="[mostrandoAlta() ? undefined : fachada.errorAccion()]" />
 
 <p class="nota">Empresa activa: <strong>{{ fachada.ruc() || "ninguna" }}</strong>. Para trabajar con otra, cámbiala en la barra superior.</p>
 
@@ -16,8 +11,11 @@
 
   <ui-dialogo-formulario identificador="usuarios-alta" titulo="Agregar un usuario" [abierto]="mostrandoAlta()" (cerrado)="alternarAlta()">
       <form class="formulario formulario-rejilla" id="frm-usuarios-alta" aria-label="Agregar un usuario" [formGroup]="nuevo" uiValidar (uiEnviar)="agregar()">
-        <ui-campo-texto identificador="usuarios-alta-correo" columnas="8" etiqueta="Correo (el usuario ya debe tener cuenta)" tipo="email" formControlName="email" />
+        <ui-campo-texto identificador="usuarios-alta-correo" columnas="8" etiqueta="Correo" tipo="email" formControlName="email" />
         <ui-selector identificador="usuarios-alta-rol" columnas="4" etiqueta="Rol" [opciones]="opcionesRol()" formControlName="rol" />
+        <p class="nota ancho-completo">Si el correo aún no tiene cuenta, escribe el nombre: se crea con el correo como contraseña inicial y la persona recibe un enlace para cambiarla.</p>
+        <ui-campo-texto identificador="usuarios-alta-nombres" columnas="6" etiqueta="Nombres (solo cuenta nueva)" formControlName="nombres" />
+        <ui-campo-texto identificador="usuarios-alta-apellidos" columnas="6" etiqueta="Apellidos (solo cuenta nueva)" formControlName="apellidos" />
         <p class="nota ancho-completo">El alcance limita en qué establecimiento y punto de emisión puede emitir; sin elegir, puede en todos.</p>
         <ui-selector identificador="usuarios-alta-establecimiento" columnas="6" etiqueta="Establecimiento" [marcador]="textoSinRestriccion" [opciones]="opcionesEstablecimiento()" formControlName="establecimiento" />
         <ui-selector identificador="usuarios-alta-punto" columnas="6" etiqueta="Punto de emisión" [marcador]="textoTodosLosPuntos" [opciones]="opcionesPunto()" formControlName="puntoEmision" />
@@ -66,7 +64,7 @@
       @if (fachada.puedeEscribir()) {
         <form class="formulario formulario-rejilla" id="frm-usuarios-excepcion-formulario" aria-label="Nueva excepción" [formGroup]="excepcion" uiValidar (uiEnviar)="guardarExcepcion()">
           <ui-selector identificador="usuarios-excepcion-permiso" columnas="8" etiqueta="Permiso" [opciones]="opcionesPermiso()" formControlName="permiso" />
-          <ui-selector identificador="usuarios-excepcion-efecto" columnas="4" etiqueta="Qué hacer" [opciones]="opcionesEfecto" formControlName="efecto" />
+          <ui-selector identificador="usuarios-excepcion-efecto" columnas="4" etiqueta="Qué hacer" [opciones]="opcionesEfecto()" formControlName="efecto" />
           <div class="acciones">
             <ui-boton identificador="usuarios-excepcion-guardar" etiqueta="Guardar la excepción" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar excepción</ui-boton>
           </div>

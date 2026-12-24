@@ -1,1 +1,5 @@
-<micro-reportes-reportes [reporte]="path()" />
+@if (path() === 'tablero') {
+  <micro-reportes-tablero />
+} @else {
+  <micro-reportes-reportes [reporte]="path()" />
+}

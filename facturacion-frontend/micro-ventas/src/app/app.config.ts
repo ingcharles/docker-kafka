@@ -23,16 +23,19 @@ import { EmisionNotaCreditoHttp } from './emision-comprobantes/infraestructura/e
 import { EmisionNotaDebitoHttp } from './emision-comprobantes/infraestructura/emision-nota-debito-http/emision-nota-debito-http';
 import { ShellNavegador as ShellNavegadorEmisionComprobantes } from './emision-comprobantes/infraestructura/puente-shell/puente-shell';
 import { RepositorioEmisorHttp } from './emision-comprobantes/infraestructura/repositorio-emisor-http/repositorio-emisor-http';
-import { ACCIONES_COMPROBANTE, CATALOGO_TIPOS_COMPROBANTE as CATALOGO_TIPOS_COMPROBANTE_CONSULTA_COMPROBANTES, DESCARGA_COMPROBANTES, LECTURA_COMPROBANTES, LECTURA_HISTORIAL, SHELL as SHELL_CONSULTA_COMPROBANTES } from './consulta-comprobantes/aplicacion/puertos';
+import { CatalogoEstadosComprobanteHttp } from './consulta-comprobantes/infraestructura/catalogo-estados-comprobante-http/catalogo-estados-comprobante-http';
+import { CatalogoAgrupacionesHttp } from './reportes/infraestructura/catalogo-agrupaciones-http/catalogo-agrupaciones-http';
+import { ACCIONES_COMPROBANTE, CATALOGO_ESTADOS_COMPROBANTE, CATALOGO_TIPOS_COMPROBANTE as CATALOGO_TIPOS_COMPROBANTE_CONSULTA_COMPROBANTES, DESCARGA_COMPROBANTES, LECTURA_COMPROBANTES, LECTURA_HISTORIAL, SHELL as SHELL_CONSULTA_COMPROBANTES } from './consulta-comprobantes/aplicacion/puertos';
 import { AccionesComprobanteHttp } from './consulta-comprobantes/infraestructura/acciones-comprobante-http/acciones-comprobante-http';
 import { CatalogoTiposComprobanteHttp as CatalogoTiposComprobanteHttpConsultaComprobantes } from './consulta-comprobantes/infraestructura/catalogo-tipos-comprobante-http/catalogo-tipos-comprobante-http';
 import { HistorialHttp } from './consulta-comprobantes/infraestructura/historial-http/historial-http';
 import { ShellNavegador as ShellNavegadorConsultaComprobantes } from './consulta-comprobantes/infraestructura/puente-shell/puente-shell';
 import { RepositorioComprobantesHttp } from './consulta-comprobantes/infraestructura/repositorio-comprobantes-http/repositorio-comprobantes-http';
-import { CATALOGO_TIPOS_COMPROBANTE as CATALOGO_TIPOS_COMPROBANTE_REPORTES, LECTURA_REPORTES, LECTURA_SEDES, SHELL as SHELL_REPORTES } from './reportes/aplicacion/puertos';
+import { CATALOGO_AGRUPACIONES, CATALOGO_TIPOS_COMPROBANTE as CATALOGO_TIPOS_COMPROBANTE_REPORTES, LECTURA_REPORTES, LECTURA_SEDES, LECTURA_TABLERO, SHELL as SHELL_REPORTES } from './reportes/aplicacion/puertos';
 import { CatalogoTiposComprobanteHttp as CatalogoTiposComprobanteHttpReportes } from './reportes/infraestructura/catalogo-tipos-comprobante-http/catalogo-tipos-comprobante-http';
 import { LecturaReportesHttp } from './reportes/infraestructura/lectura-reportes-http/lectura-reportes-http';
 import { LecturaSedesHttp } from './reportes/infraestructura/lectura-sedes-http/lectura-sedes-http';
+import { LecturaTableroHttp } from './reportes/infraestructura/lectura-tablero-http/lectura-tablero-http';
 import { ShellNavegador as ShellNavegadorReportes } from './reportes/infraestructura/puente-shell/puente-shell';
 
 const MICRO = 'ventas';
@@ -71,11 +74,14 @@ export const configuracionMicro: ApplicationConfig = {
     { provide: DESCARGA_COMPROBANTES, useExisting: RepositorioComprobantesHttp },
     { provide: LECTURA_HISTORIAL, useClass: HistorialHttp },
     { provide: ACCIONES_COMPROBANTE, useClass: AccionesComprobanteHttp },
+    { provide: CATALOGO_ESTADOS_COMPROBANTE, useClass: CatalogoEstadosComprobanteHttp },
     { provide: CATALOGO_TIPOS_COMPROBANTE_CONSULTA_COMPROBANTES, useClass: CatalogoTiposComprobanteHttpConsultaComprobantes },
     { provide: SHELL_CONSULTA_COMPROBANTES, useClass: ShellNavegadorConsultaComprobantes },
     // reportes
     { provide: LECTURA_REPORTES, useClass: LecturaReportesHttp },
     { provide: LECTURA_SEDES, useClass: LecturaSedesHttp },
+    { provide: LECTURA_TABLERO, useClass: LecturaTableroHttp },
+    { provide: CATALOGO_AGRUPACIONES, useClass: CatalogoAgrupacionesHttp },
     { provide: CATALOGO_TIPOS_COMPROBANTE_REPORTES, useClass: CatalogoTiposComprobanteHttpReportes },
     { provide: SHELL_REPORTES, useClass: ShellNavegadorReportes },
   ],

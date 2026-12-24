@@ -1,5 +1,5 @@
 import { Component, type OnInit, computed, inject } from '@angular/core';
-import { Boton, ServicioConfirmacion } from '@facturacion-frontend/ui';
+import { Avisos, Boton, ServicioConfirmacion } from '@facturacion-frontend/ui';
 import { FachadaFactura } from '../../aplicacion/fachada-factura/fachada-factura';
 import { FachadaGuiaRemision } from '../../aplicacion/fachada-guia-remision/fachada-guia-remision';
 import { AMBIENTE_PRODUCCION, describirPuntoVenta } from '../../dominio/emisor/emisor';
@@ -15,7 +15,7 @@ const ETIQUETA_MIGA = 'Nueva guía de remisión';
 // adicionales) usen la suya.
 @Component({
   selector: 'micro-emision-comprobantes-guia-remision',
-  imports: [AdicionalesComprobante, Boton, DatosTransporte, DestinatarioDeGuia, EmisorComprobante],
+  imports: [Avisos, AdicionalesComprobante, Boton, DatosTransporte, DestinatarioDeGuia, EmisorComprobante],
   providers: [FachadaGuiaRemision, { provide: FachadaFactura, useExisting: FachadaGuiaRemision }],
   templateUrl: './guia-remision.html',
 })

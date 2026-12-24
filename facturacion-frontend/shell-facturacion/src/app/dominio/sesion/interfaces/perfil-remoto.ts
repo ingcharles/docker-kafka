@@ -7,4 +7,6 @@ export interface PerfilRemoto {
   permisos: string[];
   roles: string[];
   empresas?: EmpresaSesion[];
+  /** La cuenta todavía usa la contraseña inicial: antes de entrar debe cambiarla. */
+  debeCambiarContrasena?: boolean;
 }

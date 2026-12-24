@@ -1,6 +1,7 @@
 import { Component, type OnInit, computed, effect, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import {
+  Avisos,
   Boton, CampoTexto, conFormato, obligatorio, obligatorioSi, Selector, ValidarEnvio, type OpcionSelector,
 } from '@facturacion-frontend/ui';
 import { FachadaEmpresa } from '../../aplicacion/fachada-empresa/fachada-empresa';
@@ -16,7 +17,7 @@ const SIN_RIMPE = '';
 // El RUC es de la empresa y no se cambia. Escribir exige configuracion-empresa:write; la API lo valida igual.
 @Component({
   selector: 'micro-configuracion-empresa-datos-empresa',
-  imports: [Boton, CampoTexto, Selector, ReactiveFormsModule, ValidarEnvio],
+  imports: [Avisos, Boton, CampoTexto, Selector, ReactiveFormsModule, ValidarEnvio],
   templateUrl: './datos-empresa.html',
 })
 export class DatosEmpresa implements OnInit {

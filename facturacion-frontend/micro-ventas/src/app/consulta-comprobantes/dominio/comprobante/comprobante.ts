@@ -10,17 +10,6 @@ export const ESTADO_COMPROBANTE = {
   NOTIFICADO: 'NOTIFICADO', ANULADO: 'ANULADO', STOCK_INSUFICIENTE: 'STOCK_INSUFICIENTE',
 } as const;
 export const ESTADOS_COMPROBANTE = Object.values(ESTADO_COMPROBANTE);
-const NOMBRES_ESTADO: Readonly<Record<EstadoComprobante, string>> = {
-  BORRADOR: 'En proceso',
-  FIRMADO: 'Firmado, enviando al SRI',
-  FIRMA_FALLIDA: 'Falló la firma',
-  AUTORIZADO: 'Autorizado',
-  NO_AUTORIZADO: 'No autorizado',
-  NOTIFICADO: 'Autorizado y enviado por correo',
-  ANULADO: 'Anulado',
-  STOCK_INSUFICIENTE: 'Sin stock suficiente',
-};
-
 /** Autorizado por el SRI (con o sin correo enviado): tiene XML autorizado y RIDE, y se puede anular o reenviar. */
 const ESTADOS_AUTORIZADOS: readonly EstadoComprobante[] = [ESTADO_COMPROBANTE.AUTORIZADO, ESTADO_COMPROBANTE.NOTIFICADO];
 /** Con validez tributaria en algún momento: hay RIDE que descargar. */
@@ -44,10 +33,6 @@ export function calcularIvaLinea(linea: Pick<LineaComprobante, 'impuestos'>): nu
 /** Lo que cuesta la línea al comprador: subtotal más todos sus impuestos (IVA, ICE e IRBPNR). */
 export function calcularTotalLinea(linea: Pick<LineaComprobante, 'precioTotalSinImpuesto' | 'impuestos'>): number {
   return redondear(linea.precioTotalSinImpuesto + linea.impuestos.reduce((suma, impuesto) => suma + impuesto.valor, 0));
-}
-
-export function obtenerNombreEstado(estado: EstadoComprobante): string {
-  return NOMBRES_ESTADO[estado] ?? estado;
 }
 
 /** estab-ptoEmi-secuencial, p. ej. 001-001-000000123. */

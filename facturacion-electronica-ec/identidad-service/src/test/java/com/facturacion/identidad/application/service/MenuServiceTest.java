@@ -32,6 +32,7 @@ import com.facturacion.identidad.domain.model.valueobject.OpcionMenu;
 import com.facturacion.identidad.domain.model.valueobject.PermisoCatalogo;
 import com.facturacion.identidad.domain.model.valueobject.PermisoDeRol;
 import com.facturacion.identidad.domain.model.valueobject.RolCatalogo;
+import com.facturacion.identidad.domain.repository.RolPlataformaRepository;
 import com.facturacion.identidad.domain.repository.AccesoRepository;
 import com.facturacion.identidad.domain.repository.UsuarioEmpresaRolRepository;
 import com.facturacion.identidad.shared.exception.SinAsociacionException;
@@ -42,6 +43,7 @@ class MenuServiceTest {
     private static final Duration ESPERA = Duration.ofSeconds(5);
     private final UUID usuarioId = UUID.randomUUID();
     private final UUID miembroId = UUID.randomUUID();
+    private Boolean conEmpresaConsultada;
 
     private static final Map<String, Set<String>> PERMISOS_POR_ROL = Map.of(
         "USUARIO", Set.of("cuenta-usuario:access", "cuenta-usuario:read", "cuenta-usuario:write"),
@@ -77,6 +79,20 @@ class MenuServiceTest {
         return new OpcionMenu(codigo, padre, modulo, ruta, etiqueta, orden, permiso, icono, 0);
     }
 
+    @Test
+    void testDeberiaPedirSinLasOpcionesDeEmpresaCuandoElUsuarioNoTieneNinguna() {
+        crear(null, Map.of()).obtener(usuarioId, null).await().atMost(ESPERA);
+
+        assertFalse(conEmpresaConsultada);
+    }
+
+    @Test
+    void testDeberiaPedirTodasLasOpcionesCuandoElUsuarioPerteneceAUnaEmpresa() {
+        crear(Rol.LECTURA, Map.of()).obtener(usuarioId, null).await().atMost(ESPERA);
+
+        assertTrue(conEmpresaConsultada);
+    }
+
     private MenuService crear(Rol rol, Map<String, EfectoPermiso> excepciones) {
         return crear(rol, excepciones, false);
     }
@@ -84,6 +100,9 @@ class MenuServiceTest {
     private MenuService crear(Rol rol, Map<String, EfectoPermiso> excepciones, boolean esSuperAdmin) {
         UsuarioEmpresaRolRepository miembros = (UsuarioEmpresaRolRepository) Proxy.newProxyInstance(
             getClass().getClassLoader(), new Class<?>[] { UsuarioEmpresaRolRepository.class }, (proxy, metodo, args) -> {
+                if ("findByUsuarioId".equals(metodo.getName())) {
+                    return Uni.createFrom().item(rol == null ? List.of() : List.of(new UsuarioEmpresaRol()));
+                }
                 if (rol == null) {
                     return Uni.createFrom().nullItem();
                 }
@@ -108,7 +127,8 @@ class MenuServiceTest {
             }
 
             @Override
-            public Uni<List<OpcionMenu>> listarOpcionesMenu() {
+            public Uni<List<OpcionMenu>> listarOpcionesMenu(boolean conEmpresa) {
+                conEmpresaConsultada = conEmpresa;
                 return Uni.createFrom().item(OPCIONES);
             }
 
@@ -166,13 +186,8 @@ class MenuServiceTest {
                 throw new UnsupportedOperationException();
             }
         };
-        TokenSuperAdminService superAdmin = new TokenSuperAdminService(null, null, 1) {
-            @Override
-            public Uni<Boolean> esSuperAdmin(UUID id) {
-                return Uni.createFrom().item(esSuperAdmin);
-            }
-        };
-        return new MenuService(miembros, acceso, new MenuResponseMapper(), superAdmin);
+        RolPlataformaRepository plataforma = id -> Uni.createFrom().item(esSuperAdmin ? List.of(TokenSuperAdminService.ROL_SUPER_ADMIN) : List.of());
+        return new MenuService(miembros, acceso, new MenuResponseMapper(), plataforma);
     }
 
     @Test
