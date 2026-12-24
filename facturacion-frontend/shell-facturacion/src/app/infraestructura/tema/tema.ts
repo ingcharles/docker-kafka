@@ -64,3 +64,15 @@ export function aplicarColorMarca(colorHexadecimal: string | undefined): void {
 function declarar(tonos: TonosMarca): string {
   return `--brand: ${tonos.marca}; --brand-contrast: ${tonos.contraste}; --brand-soft: ${tonos.suave};`;
 }
+
+const PREFIJO_CLASE_COLOR = 'color-';
+const CODIGO_DE_COLOR = /^[A-Z][A-Z_]*$/;
+
+/** Pone en <html> la clase del color de la empresa (ver `colores.css`); sin código vuelve el color de la plataforma. */
+export function aplicarClaseColor(codigo: string | null): void {
+  const clases = document.documentElement.classList;
+  [...clases].filter((clase) => clase.startsWith(PREFIJO_CLASE_COLOR)).forEach((clase) => clases.remove(clase));
+  if (codigo && CODIGO_DE_COLOR.test(codigo)) {
+    clases.add(PREFIJO_CLASE_COLOR + codigo.toLowerCase());
+  }
+}

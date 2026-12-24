@@ -4,7 +4,7 @@ import type { DatosEmpresa } from '../../dominio/empresa/tipos/datos-empresa';
 import type { Empresa } from '../../dominio/empresa/interfaces/empresa';
 import { EmpresaActiva } from '../empresa-activa/empresa-activa';
 import { CatalogoEnMemoria, RepositorioEmpresaEnMemoria, ShellEnMemoria } from '../dobles-en-memoria';
-import { CATALOGO_AMBIENTES, CATALOGO_REGIMENES_RIMPE, REPOSITORIO_EMPRESA, SHELL } from '../puertos';
+import { CATALOGO_AMBIENTES, CATALOGO_COLORES_INTERFAZ, CATALOGO_REGIMENES_RIMPE, REPOSITORIO_EMPRESA, SHELL } from '../puertos';
 import { AVISO_EMPRESA_GUARDADA, ERROR_SIN_EMPRESA, FachadaEmpresa } from './fachada-empresa';
 
 const DATOS: DatosEmpresa = {
@@ -18,6 +18,7 @@ const REGIMENES = [{ valor: 'RIMPE', texto: 'RIMPE emprendedor' }];
 
 function crear(empresa: Empresa | null = EMPRESA, permisos: readonly string[] = ['configuracion-empresa:write']) {
   const repositorio = new RepositorioEmpresaEnMemoria(empresa);
+  const shell = new ShellEnMemoria(permisos);
   TestBed.configureTestingModule({
     providers: [
       FachadaEmpresa,
@@ -25,10 +26,11 @@ function crear(empresa: Empresa | null = EMPRESA, permisos: readonly string[] = 
       { provide: REPOSITORIO_EMPRESA, useValue: repositorio },
       { provide: CATALOGO_AMBIENTES, useValue: new CatalogoEnMemoria(AMBIENTES) },
       { provide: CATALOGO_REGIMENES_RIMPE, useValue: new CatalogoEnMemoria(REGIMENES) },
-      { provide: SHELL, useValue: new ShellEnMemoria(permisos) },
+      { provide: CATALOGO_COLORES_INTERFAZ, useValue: new CatalogoEnMemoria() },
+      { provide: SHELL, useValue: shell },
     ],
   });
-  return { fachada: TestBed.inject(FachadaEmpresa), repositorio };
+  return { fachada: TestBed.inject(FachadaEmpresa), repositorio, shell };
 }
 
 describe('FachadaEmpresa', () => {
@@ -60,17 +62,19 @@ describe('FachadaEmpresa', () => {
   });
 
   it('deberia guardar los cambios y el color y volver a leer', async () => {
-    const { fachada, repositorio } = crear();
+    const { fachada, repositorio, shell } = crear();
     await fachada.cargar();
     const datos = DATOS;
 
-    const guardado = await fachada.guardar({ ...datos, razonSocial: 'NUEVA RAZON' }, '#112233');
+    const guardado = await fachada.guardar({ ...datos, razonSocial: 'NUEVA RAZON' }, '#112233', 'VERDE');
 
     expect(guardado).toBe(true);
     expect(fachada.aviso()).toBe(AVISO_EMPRESA_GUARDADA);
     expect(repositorio.cambios[0].razonSocial).toBe('NUEVA RAZON');
     expect(fachada.empresa()?.razonSocial).toBe('NUEVA RAZON');
     expect(fachada.color()).toBe('#112233');
+    expect(fachada.colorInterfaz()).toBe('VERDE');
+    expect(shell.avisosDeApariencia).toBe(1);
   });
 
   it('deberia rechazar datos invalidos sin llamar a la API', async () => {
@@ -78,7 +82,7 @@ describe('FachadaEmpresa', () => {
     await fachada.cargar();
     const datos = DATOS;
 
-    expect(await fachada.guardar({ ...datos, razonSocial: '' }, 'rojo')).toBe(false);
+    expect(await fachada.guardar({ ...datos, razonSocial: '' }, 'rojo', '')).toBe(false);
 
     expect(fachada.errorAccion()).toContain(ERROR_RAZON_SOCIAL);
     expect(fachada.errorAccion()).toContain(ERROR_COLOR);
@@ -89,7 +93,7 @@ describe('FachadaEmpresa', () => {
     const { fachada } = crear(null);
     await fachada.cargar();
     const datos = DATOS;
-    expect(await fachada.guardar(datos, '')).toBe(false);
+    expect(await fachada.guardar(datos, '', '')).toBe(false);
     expect(fachada.errorAccion()).toBe(ERROR_SIN_EMPRESA);
   });
 

@@ -66,6 +66,7 @@ export class Marco {
       obtenerPermisos: () => (this.estado.sesion() as Sesion | null)?.permisos ?? this.sesion.permisos,
       navegar: (micro, ruta) => void this.router.navigateByUrl(`/${micro}${ruta ? `/${ruta}` : ''}`),
       cerrarSesion: () => this.estado.cerrarSesion(),
+      actualizarApariencia: () => void this.estado.cargarApariencia(),
       recargarEmpresas: (ruc) => {
         if (typeof ruc === 'string') {
           void this.estado.recargarEmpresas(ruc).then(() => emitir(EVENTO_EMPRESA_CAMBIADA, { ruc }));

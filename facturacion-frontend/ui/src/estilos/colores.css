@@ -1,0 +1,14 @@
+/* Colores principales de la interfaz. El código de cada clase es el del catálogo color_interfaz de la base: un color nuevo
+   necesita su fila y su clase aquí. El shell pone la clase en <html> (cambia toda la aplicación, también dentro de los micros)
+   y `.muestra` la usa para enseñar el color antes de elegirlo. light-dark() elige el tono según el tema claro u oscuro. */
+html:root.color-indigo, .muestra.color-indigo { --brand: light-dark(#4338ca, #8f97ff); --brand-contrast: light-dark(#ffffff, #0e1120); --brand-soft: light-dark(#e7e8fb, #262c58); }
+html:root.color-azul, .muestra.color-azul { --brand: light-dark(#1d4ed8, #7db2ff); --brand-contrast: light-dark(#ffffff, #0e1120); --brand-soft: light-dark(#dbeafe, #1c2f55); }
+html:root.color-turquesa, .muestra.color-turquesa { --brand: light-dark(#0f766e, #5eead4); --brand-contrast: light-dark(#ffffff, #0e1120); --brand-soft: light-dark(#ccfbf1, #10383a); }
+html:root.color-verde, .muestra.color-verde { --brand: light-dark(#15803d, #6ee7a0); --brand-contrast: light-dark(#ffffff, #0e1120); --brand-soft: light-dark(#dcfce7, #14372a); }
+html:root.color-morado, .muestra.color-morado { --brand: light-dark(#7e22ce, #c99bff); --brand-contrast: light-dark(#ffffff, #0e1120); --brand-soft: light-dark(#f3e8ff, #33204f); }
+html:root.color-rosa, .muestra.color-rosa { --brand: light-dark(#be185d, #ff8fbd); --brand-contrast: light-dark(#ffffff, #0e1120); --brand-soft: light-dark(#fce7f3, #45203a); }
+html:root.color-rojo, .muestra.color-rojo { --brand: light-dark(#b91c1c, #ff9a8f); --brand-contrast: light-dark(#ffffff, #0e1120); --brand-soft: light-dark(#fee2e2, #431d24); }
+html:root.color-naranja, .muestra.color-naranja { --brand: light-dark(#c2410c, #ffab70); --brand-contrast: light-dark(#ffffff, #0e1120); --brand-soft: light-dark(#ffedd5, #442a1a); }
+html:root.color-grafito, .muestra.color-grafito { --brand: light-dark(#374151, #cbd5e1); --brand-contrast: light-dark(#ffffff, #0e1120); --brand-soft: light-dark(#e5e7eb, #2b3245); }
+
+.muestra { display: inline-block; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--brand, #4338ca); border: 2px solid var(--border, #d9dcec); }

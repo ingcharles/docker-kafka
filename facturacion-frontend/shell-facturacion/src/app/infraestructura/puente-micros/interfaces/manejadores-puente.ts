@@ -7,6 +7,7 @@
 //   mfe:unauthorized                                   la API respondió 401 al micro: cerrar sesión
 //   mfe:company-created      { ruc }                    el micro de la cuenta dio de alta una empresa: el shell la recarga y la activa
 //   mfe:profile-updated       { nombre }                 el micro de la cuenta cambió el nombre del usuario: el shell lo muestra
+//   mfe:appearance-changed                             el micro cambió el color de la empresa: el shell lo vuelve a leer
 export interface ManejadoresPuente {
   obtenerToken(): string | null;
   obtenerPermisos(): readonly string[];
@@ -15,4 +16,5 @@ export interface ManejadoresPuente {
   cerrarSesion(): void;
   actualizarNombreUsuario(nombre: unknown): void;
   recargarEmpresas(ruc: unknown): void;
+  actualizarApariencia(): void;
 }

@@ -13,7 +13,7 @@ const NO = 'no';
 /** Valor del selector cuando la empresa no es RIMPE (la API recibe null). */
 const SIN_RIMPE = '';
 
-// Pantalla "Datos de la empresa": lo que sale en cada comprobante (razón social, dirección, ambiente) y el color del RIDE.
+// Pantalla "Datos de la empresa": lo que sale en cada comprobante (razón social, dirección, ambiente) y los colores del RIDE y de la aplicación.
 // El RUC es de la empresa y no se cambia. Escribir exige configuracion-empresa:write; la API lo valida igual.
 @Component({
   selector: 'micro-configuracion-empresa-datos-empresa',
@@ -32,6 +32,11 @@ export class DatosEmpresa implements OnInit {
   protected readonly opcionesRegimen = computed<readonly OpcionSelector[]>(() => [
     { valor: SIN_RIMPE, texto: 'No es RIMPE' },
     ...this.fachada.regimenes.opciones(),
+  ]);
+
+  protected readonly opcionesColor = computed<readonly OpcionSelector[]>(() => [
+    { valor: '', texto: 'El de la plataforma' },
+    ...this.fachada.coloresInterfaz.opciones(),
   ]);
 
   // Los selectores Sí/No se crean antes del formulario: los validadores de los números se evalúan al construir cada control,
@@ -65,6 +70,7 @@ export class DatosEmpresa implements OnInit {
     establecimientoDefecto: new FormControl('001', { nonNullable: true, validators: [obligatorio, conFormato(TRES_DIGITOS, ERROR_CODIGO_DEFECTO)] }),
     puntoEmisionDefecto: new FormControl('001', { nonNullable: true, validators: [obligatorio, conFormato(TRES_DIGITOS, ERROR_CODIGO_DEFECTO)] }),
     color: new FormControl('', { nonNullable: true, validators: [conFormato(COLOR_HEX, ERROR_COLOR)] }),
+    colorInterfaz: new FormControl('', { nonNullable: true }),
   });
 
   constructor() {
@@ -77,7 +83,7 @@ export class DatosEmpresa implements OnInit {
     effect(() => {
       const empresa = this.fachada.empresa();
       if (empresa) {
-        this.volcar(empresa, this.fachada.color());
+        this.volcar(empresa, this.fachada.color(), this.fachada.colorInterfaz());
       }
       if (this.fachada.puedeEscribir()) {
         this.formulario.enable();
@@ -114,7 +120,14 @@ export class DatosEmpresa implements OnInit {
         activo: this.fachada.empresa()?.activo ?? true,
       },
       valores.color.trim(),
+      valores.colorInterfaz,
     );
+  }
+
+  /** Clases de la muestra junto al selector: enseña el color elegido antes de guardarlo. */
+  protected get claseMuestra(): string {
+    const codigo = this.formulario.controls.colorInterfaz.value;
+    return codigo ? `muestra color-${codigo.toLowerCase()}` : 'muestra';
   }
 
   protected get esContribuyenteEspecial(): boolean {
@@ -129,7 +142,7 @@ export class DatosEmpresa implements OnInit {
     return this.formulario.controls.esAgenteRetencion.value === SI;
   }
 
-  private volcar(empresa: Empresa, color: string): void {
+  private volcar(empresa: Empresa, color: string, colorInterfaz: string): void {
     this.formulario.setValue({
       razonSocial: empresa.razonSocial,
       nombreComercial: empresa.nombreComercial ?? '',
@@ -146,6 +159,7 @@ export class DatosEmpresa implements OnInit {
       establecimientoDefecto: empresa.establecimientoDefecto,
       puntoEmisionDefecto: empresa.puntoEmisionDefecto,
       color,
+      colorInterfaz,
     });
   }
 }

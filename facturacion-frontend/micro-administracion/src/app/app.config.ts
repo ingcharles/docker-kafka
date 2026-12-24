@@ -8,7 +8,7 @@ import {
   ManejadorErrores,
   NOMBRE_MICRO,
 } from '@facturacion-frontend/ui';
-import { CATALOGO_AMBIENTES, CATALOGO_TIPOS_ESTABLECIMIENTO, CATALOGO_REGIMENES_RIMPE, REPOSITORIO_CERTIFICADO, REPOSITORIO_EMPRESA, REPOSITORIO_ESTABLECIMIENTOS, SHELL as SHELL_CONFIGURACION_EMPRESA } from './configuracion-empresa/aplicacion/puertos';
+import { CATALOGO_AMBIENTES, CATALOGO_COLORES_INTERFAZ, CATALOGO_TIPOS_ESTABLECIMIENTO, CATALOGO_REGIMENES_RIMPE, REPOSITORIO_CERTIFICADO, REPOSITORIO_EMPRESA, REPOSITORIO_ESTABLECIMIENTOS, SHELL as SHELL_CONFIGURACION_EMPRESA } from './configuracion-empresa/aplicacion/puertos';
 import { ShellNavegador as ShellNavegadorConfiguracionEmpresa } from './configuracion-empresa/infraestructura/puente-shell/puente-shell';
 import { CatalogoAmbientesHttp } from './configuracion-empresa/infraestructura/catalogo-ambientes-http/catalogo-ambientes-http';
 import { CatalogoRegimenesRimpeHttp } from './configuracion-empresa/infraestructura/catalogo-regimenes-rimpe-http/catalogo-regimenes-rimpe-http';
@@ -20,6 +20,7 @@ import { CatalogoTiposComprobanteHttp } from './plantillas-correo/infraestructur
 import { ShellNavegador as ShellNavegadorPlantillasCorreo } from './plantillas-correo/infraestructura/puente-shell/puente-shell';
 import { RepositorioPlantillasHttp } from './plantillas-correo/infraestructura/repositorio-plantillas-http/repositorio-plantillas-http';
 import { CatalogoTiposEstablecimientoHttp } from './configuracion-empresa/infraestructura/catalogo-tipos-establecimiento-http/catalogo-tipos-establecimiento-http';
+import { CatalogoColoresInterfazHttp } from './configuracion-empresa/infraestructura/catalogo-colores-interfaz-http/catalogo-colores-interfaz-http';
 import { CatalogoEfectosPermisoHttp } from './administracion-accesos/infraestructura/catalogo-efectos-permiso-http/catalogo-efectos-permiso-http';
 import { CATALOGO_EFECTOS_PERMISO, REPOSITORIO_CATALOGO, REPOSITORIO_EXCEPCIONES, REPOSITORIO_MIEMBROS, REPOSITORIO_SEDES, SHELL as SHELL_ADMINISTRACION_ACCESOS } from './administracion-accesos/aplicacion/puertos';
 import { ShellNavegador as ShellNavegadorAdministracionAccesos } from './administracion-accesos/infraestructura/puente-shell/puente-shell';
@@ -55,6 +56,7 @@ export const configuracionMicro: ApplicationConfig = {
     // configuracion-empresa
     { provide: REPOSITORIO_EMPRESA, useClass: RepositorioEmpresaHttp },
     { provide: CATALOGO_TIPOS_ESTABLECIMIENTO, useClass: CatalogoTiposEstablecimientoHttp },
+    { provide: CATALOGO_COLORES_INTERFAZ, useClass: CatalogoColoresInterfazHttp },
     { provide: CATALOGO_AMBIENTES, useClass: CatalogoAmbientesHttp },
     { provide: CATALOGO_REGIMENES_RIMPE, useClass: CatalogoRegimenesRimpeHttp },
     { provide: REPOSITORIO_ESTABLECIMIENTOS, useClass: RepositorioEstablecimientosHttp },

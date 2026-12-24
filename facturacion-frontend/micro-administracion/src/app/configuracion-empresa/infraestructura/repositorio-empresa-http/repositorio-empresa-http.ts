@@ -3,12 +3,14 @@ import { Injectable, inject } from '@angular/core';
 import { ErrorApi, type Pagina } from '@facturacion-frontend/comun';
 import { firstValueFrom } from 'rxjs';
 import type { RepositorioEmpresa } from '../../aplicacion/interfaces/repositorio-empresa';
+import type { ColoresEmpresa } from '../../dominio/empresa/interfaces/colores-empresa';
 import type { DatosEmpresa } from '../../dominio/empresa/tipos/datos-empresa';
 import type { Empresa } from '../../dominio/empresa/interfaces/empresa';
 import { obtenerConfiguracion } from '../configuracion/configuracion';
 import type { AjusteEmpresa } from './interfaces/ajuste-empresa';
 
-const CLAVE_COLOR = 'ride.color';
+const CLAVE_COLOR_RIDE = 'empresa.color1';
+const CLAVE_COLOR_INTERFAZ = 'empresa.color_clase';
 const ESTADO_NO_ENCONTRADO = 404;
 const LIMITE_AJUSTES = 200;
 
@@ -27,31 +29,40 @@ export class RepositorioEmpresaHttp implements RepositorioEmpresa {
     await firstValueFrom(this.http.put<unknown>(await this.ruta(id), vaciosANulos(datos)));
   }
 
-  /** Se lee de la lista de ajustes: responde 200 aunque no haya color, a diferencia de pedir la clave sola (404). */
-  async obtenerColor(id: string): Promise<string> {
+  /** Se leen de la lista de ajustes: responde 200 aunque no haya color, a diferencia de pedir la clave sola (404). */
+  async obtenerColores(id: string): Promise<ColoresEmpresa> {
     const ruta = `${await this.ruta(id)}/configuracion`;
     const pagina = await firstValueFrom(this.http.get<Pagina<AjusteEmpresa>>(ruta, { params: { page: 0, limit: LIMITE_AJUSTES } }));
-    return pagina.items.find((ajuste) => ajuste.clave === CLAVE_COLOR)?.valor ?? '';
+    const leer = (clave: string): string => pagina.items.find((ajuste) => ajuste.clave === clave)?.valor ?? '';
+    return { ride: leer(CLAVE_COLOR_RIDE), interfaz: leer(CLAVE_COLOR_INTERFAZ) };
   }
 
-  /** Color vacío = borrar el ajuste; con valor, se cambia si ya existe y se crea si no. */
-  async guardarColor(id: string, color: string): Promise<void> {
-    const ruta = await this.rutaColor(id);
-    if (color === '') {
-      await this.borrarColor(ruta);
+  guardarColorRide(id: string, color: string): Promise<void> {
+    return this.guardarAjuste(id, CLAVE_COLOR_RIDE, color);
+  }
+
+  guardarColorInterfaz(id: string, codigo: string): Promise<void> {
+    return this.guardarAjuste(id, CLAVE_COLOR_INTERFAZ, codigo);
+  }
+
+  /** Valor vacío = borrar el ajuste; con valor, se cambia si ya existe y se crea si no. */
+  private async guardarAjuste(id: string, clave: string, valor: string): Promise<void> {
+    const ruta = `${await this.ruta(id)}/configuracion/${clave}`;
+    if (valor === '') {
+      await this.borrarAjuste(ruta);
       return;
     }
     try {
-      await firstValueFrom(this.http.patch<unknown>(ruta, { valor: color }));
+      await firstValueFrom(this.http.patch<unknown>(ruta, { valor }));
     } catch (error) {
       if (!(error instanceof ErrorApi && error.estado === ESTADO_NO_ENCONTRADO)) {
         throw error;
       }
-      await firstValueFrom(this.http.post<unknown>(ruta, { valor: color }));
+      await firstValueFrom(this.http.post<unknown>(ruta, { valor }));
     }
   }
 
-  private async borrarColor(ruta: string): Promise<void> {
+  private async borrarAjuste(ruta: string): Promise<void> {
     try {
       await firstValueFrom(this.http.delete<void>(ruta));
     } catch (error) {
@@ -67,10 +78,6 @@ export class RepositorioEmpresaHttp implements RepositorioEmpresa {
 
   private async ruta(id: string): Promise<string> {
     return `${await this.base()}/${encodeURIComponent(id)}`;
-  }
-
-  private async rutaColor(id: string): Promise<string> {
-    return `${await this.ruta(id)}/configuracion/${CLAVE_COLOR}`;
   }
 }
 

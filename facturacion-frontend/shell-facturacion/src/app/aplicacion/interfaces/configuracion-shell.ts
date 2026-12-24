@@ -10,6 +10,8 @@ export interface ConfiguracionShell {
   rutaMenu?: string;
   /** Ruta para pedir el token de una empresa; `{ruc}` se reemplaza por el RUC. */
   rutaTokenEmpresa?: string;
+  /** Ruta (o URL completa) del color de una empresa; `{ruc}` se reemplaza por el RUC. Sin ella, no cambia el color. */
+  rutaApariencia?: string;
   /** Rutas públicas para pedir el enlace y para definir la contraseña. */
   rutaRecuperarContrasena: string;
   rutaRestablecerContrasena: string;

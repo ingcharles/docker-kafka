@@ -46,6 +46,13 @@ public class AccesoEmpresa {
                 : Uni.createFrom().failure(new NoEncontradoException(FirmaError.EMPRESA_NO_ENCONTRADA, empresaId)));
     }
 
+    /** Como {@link #exigirEmpresa} cuando solo se conoce el RUC. */
+    public Uni<Void> exigirRuc(String ruc) {
+        return tokenPrincipal.esDeLaEmpresa(ruc)
+            ? Uni.createFrom().voidItem()
+            : Uni.createFrom().failure(new NoEncontradoException(FirmaError.EMPRESA_NO_ENCONTRADA, ruc));
+    }
+
     /** Como {@link #exigirEmpresa}, pero para operaciones que modifican la empresa: además exige rol ADMIN. */
     public Uni<Void> exigirEmpresaAdmin(UUID empresaId) {
         tokenPrincipal.exigirAdmin();

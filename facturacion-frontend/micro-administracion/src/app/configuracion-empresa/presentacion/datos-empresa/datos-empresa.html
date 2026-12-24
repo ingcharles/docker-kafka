@@ -25,6 +25,8 @@
     <ui-campo-texto identificador="empresa-establecimiento-defecto" columnas="3" etiqueta="Establecimiento por defecto" marcador="001" [maximoCaracteres]="3" modoEntrada="numeric" formControlName="establecimientoDefecto" />
     <ui-campo-texto identificador="empresa-punto-defecto" columnas="3" etiqueta="Punto de emisión por defecto" marcador="001" [maximoCaracteres]="3" modoEntrada="numeric" formControlName="puntoEmisionDefecto" />
     <ui-campo-texto identificador="empresa-color" columnas="6" etiqueta="Color del RIDE (#rrggbb, vacío = el de la plataforma)" marcador="#1a73e8" [maximoCaracteres]="7" formControlName="color" />
+    <ui-selector identificador="empresa-color-interfaz" columnas="4" etiqueta="Color de la aplicación" [opciones]="opcionesColor()" formControlName="colorInterfaz" />
+    <span [class]="claseMuestra" aria-hidden="true"></span>
     @if (fachada.puedeEscribir()) {
       <div class="acciones">
         <ui-boton identificador="empresa-guardar" etiqueta="Guardar los datos de la empresa" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar</ui-boton>

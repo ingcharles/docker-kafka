@@ -9,6 +9,7 @@ import type { ClienteAutenticacion } from './interfaces/cliente-autenticacion';
 import type { ConfiguracionShell } from './interfaces/configuracion-shell';
 import type { FuenteMenu } from './interfaces/fuente-menu';
 import type { FuenteTokenEmpresa } from './interfaces/fuente-token-empresa';
+import type { FuenteApariencia } from './interfaces/fuente-apariencia';
 
 export function crearToken(payload: object): string {
   return `cabecera.${btoa(JSON.stringify(payload)).replace(/=+$/, '')}.firma`;
@@ -81,5 +82,15 @@ export class FuenteTokenEmpresaEnMemoria implements FuenteTokenEmpresa {
   async obtener(ruc: string): Promise<TokenEmpresa> {
     this.pedidos.push(ruc);
     return { ruc, token: `token-${ruc}-${this.pedidos.length}`, venceEn: Date.now() + this.duracionMs };
+  }
+}
+
+/** El color que cada empresa (RUC) tiene configurado. */
+export class FuenteAparienciaEnMemoria implements FuenteApariencia {
+  readonly pedidos: string[] = [];
+  constructor(private readonly colores: Readonly<Record<string, string>> = {}) {}
+  async obtener(ruc: string): Promise<string | null> {
+    this.pedidos.push(ruc);
+    return this.colores[ruc] ?? null;
   }
 }

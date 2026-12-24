@@ -20,6 +20,7 @@ import com.facturacion.commons.exception.ConflictoException;
 import com.facturacion.commons.exception.ErrorNegocioException;
 import com.facturacion.commons.exception.NoEncontradoException;
 import com.facturacion.commons.json.SerializadorJson;
+import com.facturacion.firma.application.dto.AparienciaResponse;
 import com.facturacion.firma.application.dto.ConfiguracionEmpresaResponse;
 import com.facturacion.firma.application.event.ConfiguracionEmpresaEventMessage;
 import com.facturacion.firma.application.mapper.ConfiguracionEmpresaResponseMapper;
@@ -93,6 +94,9 @@ public class ConfiguracionEmpresaService {
 
     /** Los colores se validan y se guardan como #RRGGBB en mayúsculas; el resto de las claves son texto libre. */
     private static String normalizarValor(String clave, String valor) {
+        if (ClaveConfiguracion.CLASE_COLOR.esCodigo(clave) && !ClaveConfiguracion.esCodigoDeColorValido(valor)) {
+            throw new ErrorNegocioException(FirmaError.CLASE_COLOR_INVALIDA, clave, valor);
+        }
         if (!ClaveConfiguracion.esDeColor(clave)) {
             return valor;
         }
@@ -134,6 +138,16 @@ public class ConfiguracionEmpresaService {
                     ? salientes.registrar(construirEventoOutbox(empresa, clave, null,
                         ConstantesMensajeria.EVENT_TYPE_CONFIGURACION_EMPRESA_ELIMINADA)).replaceWithVoid()
                     : Uni.createFrom().failure(new NoEncontradoException(FirmaError.CONFIGURACION_NO_ENCONTRADA, clave, empresaId))));
+    }
+
+    /** El color de la interfaz de la empresa; {@code null} en el campo si no eligió ninguno. */
+    @WithSession
+    public Uni<AparienciaResponse> obtenerApariencia(String ruc) {
+        return empresaRepository.findByRuc(ruc)
+            .onItem().ifNull().failWith(() -> new NoEncontradoException(FirmaError.EMPRESA_NO_ENCONTRADA, ruc))
+            .chain(empresa -> configuracionRepository
+                .findByEmpresaIdAndClave(empresa.getId(), ClaveConfiguracion.CLASE_COLOR.clave()))
+            .map(ajuste -> new AparienciaResponse(ajuste == null ? null : ajuste.getValor()));
     }
 
     /**

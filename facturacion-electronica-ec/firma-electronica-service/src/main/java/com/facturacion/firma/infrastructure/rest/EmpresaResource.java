@@ -44,6 +44,7 @@ import com.facturacion.commons.rest.Respuestas;
 import com.facturacion.commons.security.PermisoDeModulo;
 import com.facturacion.commons.security.SoloSuperAdmin;
 import com.facturacion.commons.security.TokenPrincipal;
+import com.facturacion.firma.application.dto.AparienciaResponse;
 import com.facturacion.firma.application.dto.ActualizarEmpresaRequest;
 import com.facturacion.firma.application.dto.CertificadoMetadataResponse;
 import com.facturacion.firma.application.dto.ConfiguracionEmpresaResponse;
@@ -176,6 +177,17 @@ public class EmpresaResource {
     @APIResponse(responseCode = "401", description = "El token no es de super administrador")
     public Uni<PaginadoResponse<EmpresaResponse>> listarRegistradas(@Valid @BeanParam PaginaRequest paginaRequest) {
         return empresaService.listarRegistradas(paginaRequest.getPage(), paginaRequest.getLimit());
+    }
+
+    @GET
+    @Path("/apariencia/{ruc}")
+    @Operation(summary = "Color de la interfaz de una empresa", description = "Para cualquier usuario de la empresa: la aplicación lo usa al elegirla. No exige permisos del módulo de configuración.")
+    @APIResponse(responseCode = "200", description = "El código del color, o null si usa el de la plataforma",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = AparienciaResponse.class)))
+    @APIResponse(responseCode = "404", description = "Empresa no encontrada")
+    public Uni<AparienciaResponse> obtenerApariencia(
+            @Parameter(description = "RUC de la empresa", required = true) @PathParam("ruc") String ruc) {
+        return acceso.exigirRuc(ruc).chain(() -> configuracionService.obtenerApariencia(ruc));
     }
 
     @POST

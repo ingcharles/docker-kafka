@@ -2,6 +2,8 @@
    Las variables del shell (--text, --brand, ...) atraviesan el Shadow DOM; el valor tras la coma es el respaldo
    cuando el micro corre solo. Cada micro la importa desde su src/estilos/general.css. */
 
+@import './colores.css';
+
 :host {
   display: block;
   color: var(--text, #171a2b);

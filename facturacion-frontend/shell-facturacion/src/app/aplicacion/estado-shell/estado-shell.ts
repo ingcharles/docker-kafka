@@ -3,7 +3,7 @@ import type { OpcionMenu } from '../../dominio/menu/interfaces/opcion-menu';
 import { estaVigente } from '../../dominio/sesion/sesion';
 import type { Sesion } from '../../dominio/sesion/interfaces/sesion';
 import type { TokenEmpresa } from '../../dominio/sesion/interfaces/token-empresa';
-import { FUENTE_MENU, FUENTE_TOKEN_EMPRESA } from '../puertos';
+import { CONFIGURACION_SHELL, FUENTE_APARIENCIA, FUENTE_MENU, FUENTE_TOKEN_EMPRESA } from '../puertos';
 import { ServicioSesion } from '../servicio-sesion/servicio-sesion';
 
 // Estado compartido del shell (signals): sesión y módulos permitidos.
@@ -12,6 +12,8 @@ export class EstadoShell {
   private readonly servicioSesion = inject(ServicioSesion);
   private readonly fuenteMenu = inject(FUENTE_MENU);
   private readonly fuenteTokenEmpresa = inject(FUENTE_TOKEN_EMPRESA);
+  private readonly fuenteApariencia = inject(FUENTE_APARIENCIA);
+  private readonly configuracion = inject(CONFIGURACION_SHELL);
   private tokenEmpresa: TokenEmpresa | null = null;
   /** Petición del token en curso, con la empresa para la que se pidió: otra empresa no la reutiliza. */
   private pendiente: { readonly ruc: string; readonly token: Promise<TokenEmpresa> } | null = null;
@@ -22,6 +24,9 @@ export class EstadoShell {
   readonly errorMenu = signal<string | undefined>(undefined);
   /** Empresa con la que se calcula el menú; por defecto, la primera del usuario. */
   readonly rucActivo = signal<string | undefined>(undefined);
+
+  /** Código del color principal de la empresa activa; null = el de la plataforma. */
+  readonly claseColor = signal<string | null>(null);
 
   async restaurar(): Promise<void> {
     this.sesion.set(await this.servicioSesion.restaurarSesion());
@@ -51,6 +56,7 @@ export class EstadoShell {
     this.errorMenu.set(undefined);
     this.rucActivo.set(undefined);
     this.tokenEmpresa = null;
+    this.claseColor.set(null);
     this.pendiente = null;
     this.sesion.set(null);
   }
@@ -89,6 +95,25 @@ export class EstadoShell {
     return { ruc, token: token.token };
   }
 
+  /** El color es solo apariencia: si no se puede leer, se deja el de la plataforma sin molestar al usuario. */
+  async cargarApariencia(): Promise<void> {
+    if (!this.configuracion.rutaApariencia) {
+      return;
+    }
+    const ruc = this.rucActivo();
+    let color: string | null = null;
+    try {
+      const credencial = await this.obtenerCredencialEmpresa();
+      color = credencial ? await this.fuenteApariencia.obtener(credencial.ruc, credencial.token) : null;
+    } catch {
+      color = null;
+    }
+    // Si entretanto se cambió de empresa o se cerró la sesión, esta respuesta ya no vale.
+    if (this.sesion() && this.rucActivo() === ruc) {
+      this.claseColor.set(color);
+    }
+  }
+
   /** Cambia la empresa activa y vuelve a calcular el menú y los permisos con su rol allí. */
   async elegirEmpresa(ruc: string): Promise<void> {
     const sesion = this.sesion();
@@ -104,6 +129,7 @@ export class EstadoShell {
     try {
       const ruc = this.rucActivo() ?? sesion.empresas?.[0]?.ruc;
       this.rucActivo.set(ruc);
+      void this.cargarApariencia();
       const { menu, permisos } = await this.fuenteMenu.cargarMenu(sesion.permisos, ruc);
       this.errorMenu.set(undefined);
       this.menu.set(menu);

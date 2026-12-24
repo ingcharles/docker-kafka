@@ -28,7 +28,8 @@ public enum Catalogo {
     TIPO_ITEM("tipo_item"),
     TIPO_MOVIMIENTO("tipo_movimiento"),
     EFECTO_PERMISO("efecto_permiso"),
-    AGRUPACION_REPORTE("agrupacion_reporte");
+    AGRUPACION_REPORTE("agrupacion_reporte"),
+    COLOR_INTERFAZ("color_interfaz");
 
     private final String nombre;
 

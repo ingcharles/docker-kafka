@@ -1,3 +1,4 @@
+import type { ColoresEmpresa } from '../../dominio/empresa/interfaces/colores-empresa';
 import type { DatosEmpresa } from '../../dominio/empresa/tipos/datos-empresa';
 import type { Empresa } from '../../dominio/empresa/interfaces/empresa';
 
@@ -5,7 +6,8 @@ import type { Empresa } from '../../dominio/empresa/interfaces/empresa';
 export interface RepositorioEmpresa {
   obtenerActiva(): Promise<Empresa | null>;
   actualizar(id: string, datos: DatosEmpresa): Promise<void>;
-  /** Color de marca del RIDE (`#rrggbb`); vacío si no se configuró. */
-  obtenerColor(id: string): Promise<string>;
-  guardarColor(id: string, color: string): Promise<void>;
+  /** Color del RIDE y de la interfaz; vacíos si no se configuraron. */
+  obtenerColores(id: string): Promise<ColoresEmpresa>;
+  guardarColorRide(id: string, color: string): Promise<void>;
+  guardarColorInterfaz(id: string, codigo: string): Promise<void>;
 }

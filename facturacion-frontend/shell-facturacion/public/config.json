@@ -3,6 +3,7 @@
   "rutaLogin": "/identidad/api/v1/usuarios/login",
   "rutaPerfil": "/identidad/api/v1/usuarios/me",
   "rutaMenu": "/identidad/api/v1/usuarios/me/menu",
+  "rutaApariencia": "http://localhost:8091/empresas/api/v1/apariencia/{ruc}",
   "rutaTokenEmpresa": "/identidad/api/v1/usuarios/me/empresas/{ruc}/token",
   "pantallaInicial": "portada",
   "camposLogin": {

@@ -9,6 +9,7 @@ import type { RepositorioCertificado } from './interfaces/repositorio-certificad
 import type { Shell } from './interfaces/shell';
 
 import type { CatalogoTiposEstablecimiento } from './interfaces/catalogo-tipos-establecimiento';
+import type { CatalogoColoresInterfaz } from './interfaces/catalogo-colores-interfaz';
 
 export const CATALOGO_TIPOS_ESTABLECIMIENTO = new InjectionToken<CatalogoTiposEstablecimiento>('CatalogoTiposEstablecimiento');
 export const REPOSITORIO_EMPRESA = new InjectionToken<RepositorioEmpresa>('RepositorioEmpresa');
@@ -19,3 +20,4 @@ export const CATALOGO_AMBIENTES = new InjectionToken<CatalogoAmbientes>('Catalog
 export const CATALOGO_REGIMENES_RIMPE = new InjectionToken<CatalogoRegimenesRimpe>('CatalogoRegimenesRimpe');
 
 export const SHELL = new InjectionToken<Shell>('Shell');
+export const CATALOGO_COLORES_INTERFAZ = new InjectionToken<CatalogoColoresInterfaz>('CatalogoColoresInterfaz');

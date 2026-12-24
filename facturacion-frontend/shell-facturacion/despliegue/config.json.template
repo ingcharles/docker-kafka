@@ -9,6 +9,7 @@
   },
   "permisosPorRol": ${PERMISOS_POR_ROL},
   "colorMarca": "${COLOR_MARCA}",
+  "rutaApariencia": "${RUTA_APARIENCIA}",
   "telemetria": {
     "url": "${TELEMETRIA_URL}",
     "aplicacion": "${NOMBRE_APP}",

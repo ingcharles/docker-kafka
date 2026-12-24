@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import {
-  AlmacenTokenEnMemoria, ClienteAutenticacionEnMemoria, CONFIGURACION_DE_PRUEBA, crearToken, FuenteMenuEnMemoria, FuenteTokenEmpresaEnMemoria,
+  AlmacenTokenEnMemoria, ClienteAutenticacionEnMemoria, CONFIGURACION_DE_PRUEBA, crearToken, FuenteMenuEnMemoria, FuenteTokenEmpresaEnMemoria, FuenteAparienciaEnMemoria,
 } from '../dobles-en-memoria';
 import type { TokenEmpresa } from '../../dominio/sesion/interfaces/token-empresa';
 import { EstadoShell } from './estado-shell';
-import { ALMACEN_TOKEN, CLIENTE_AUTENTICACION, CONFIGURACION_SHELL, FUENTE_MENU, FUENTE_TOKEN_EMPRESA } from '../puertos';
+import { ALMACEN_TOKEN, CLIENTE_AUTENTICACION, CONFIGURACION_SHELL, FUENTE_APARIENCIA, FUENTE_MENU, FUENTE_TOKEN_EMPRESA } from '../puertos';
 import type { FuenteTokenEmpresa } from '../interfaces/fuente-token-empresa';
 
 const TOKEN = crearToken({ sub: 'ana' });
@@ -22,6 +22,7 @@ function crearEstado(
       { provide: CONFIGURACION_SHELL, useValue: CONFIGURACION_DE_PRUEBA },
       { provide: FUENTE_MENU, useValue: fuente },
       { provide: FUENTE_TOKEN_EMPRESA, useValue: tokens },
+      { provide: FUENTE_APARIENCIA, useValue: new FuenteAparienciaEnMemoria() },
     ],
   });
   return TestBed.inject(EstadoShell);
@@ -154,5 +155,50 @@ describe('EstadoShell', () => {
     await estado.obtenerCredencialEmpresa();
 
     expect(tokens.pedidos).toHaveLength(2);
+  });
+});
+
+describe('EstadoShell y el color de la empresa', () => {
+  async function crearConColores(colores: Record<string, string>, rutaApariencia = '/apariencia/{ruc}') {
+    const apariencia = new FuenteAparienciaEnMemoria(colores);
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: CLIENTE_AUTENTICACION, useValue: new ClienteAutenticacionEnMemoria('clave', TOKEN, { usuario: { nombre: 'Ana' }, permisos: [], roles: [] }) },
+        { provide: ALMACEN_TOKEN, useValue: new AlmacenTokenEnMemoria() },
+        { provide: CONFIGURACION_SHELL, useValue: { ...CONFIGURACION_DE_PRUEBA, rutaApariencia } },
+        { provide: FUENTE_MENU, useValue: new FuenteMenuEnMemoria(MENU) },
+        { provide: FUENTE_TOKEN_EMPRESA, useValue: new FuenteTokenEmpresaEnMemoria() },
+        { provide: FUENTE_APARIENCIA, useValue: apariencia },
+      ],
+    });
+    const estado = TestBed.inject(EstadoShell);
+    await estado.iniciarSesion('ana', 'clave');
+    return { estado, apariencia };
+  }
+
+  it('deberia tomar el color de la empresa activa y quitarlo al cerrar sesion', async () => {
+    const { estado } = await crearConColores({ '1710034065001': 'VERDE' });
+    estado.rucActivo.set('1710034065001');
+
+    await estado.cargarApariencia();
+    expect(estado.claseColor()).toBe('VERDE');
+
+    estado.rucActivo.set('1790000000001');
+    await estado.cargarApariencia();
+    expect(estado.claseColor()).toBeNull();
+
+    estado.rucActivo.set('1710034065001');
+    await estado.cargarApariencia();
+    estado.cerrarSesion();
+    expect(estado.claseColor()).toBeNull();
+  });
+
+  it('deberia no pedir nada si no hay ruta configurada', async () => {
+    const { estado, apariencia } = await crearConColores({}, '');
+    estado.rucActivo.set('1710034065001');
+
+    await estado.cargarApariencia();
+
+    expect(apariencia.pedidos).toEqual([]);
   });
 });

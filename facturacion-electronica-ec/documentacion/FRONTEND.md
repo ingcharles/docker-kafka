@@ -201,3 +201,12 @@ Todos los tipos de comprobante del backend tienen pantalla de emisión. Cada tip
 - **Sin sesión:** `/recuperar-password` pide el enlace o, con `?token=`, define la contraseña.
 - **Tablero de decisiones:** gráficos con Chart.js (`presentacion/grafico`) y comparación de la venta neta con el período anterior de igual duración.
 - **`ui-avisos`:** pinta el resultado y los errores de cada pantalla.
+
+## Colores de la empresa
+Se configuran en "Datos de la empresa" (ajustes de `configuracion_empresa`):
+- `empresa.color1` (`#RRGGBB`): el color del número del documento en el RIDE.
+- `empresa.color_clase`: el color principal de la aplicación. Es un código del catálogo `color_interfaz` (pantalla de
+  catálogos del super administrador). El shell lo lee con `GET /empresas/api/v1/apariencia/{ruc}` (`rutaApariencia` en
+  `config.json`, variable `RUTA_APARIENCIA` en el contenedor) y pone la clase `color-<código>` en `<html>`.
+
+Un color nuevo necesita su fila en el catálogo y su clase en `ui/src/estilos/colores.css`.

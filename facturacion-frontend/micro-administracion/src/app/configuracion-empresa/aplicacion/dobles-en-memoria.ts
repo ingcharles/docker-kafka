@@ -5,6 +5,7 @@ import type { ConsultaPagina, ElementoCatalogo, Pagina } from '@facturacion-fron
 import type { Certificado } from '../dominio/certificado/interfaces/certificado';
 import type { DatosEmpresa } from '../dominio/empresa/tipos/datos-empresa';
 import type { Empresa } from '../dominio/empresa/interfaces/empresa';
+import type { ColoresEmpresa } from '../dominio/empresa/interfaces/colores-empresa';
 import type { DatosEstablecimiento } from '../dominio/establecimiento/interfaces/datos-establecimiento';
 import type { DatosPuntoEmision } from '../dominio/establecimiento/interfaces/datos-punto-emision';
 import type { Establecimiento } from '../dominio/establecimiento/interfaces/establecimiento';
@@ -39,6 +40,7 @@ export class RepositorioEmpresaEnMemoria implements RepositorioEmpresa {
   lecturas = 0;
   readonly cambios: DatosEmpresa[] = [];
   color = '';
+  colorInterfaz = '';
   constructor(private empresa: Empresa | null) {}
   async obtenerActiva(): Promise<Empresa | null> {
     this.lecturas += 1;
@@ -50,11 +52,14 @@ export class RepositorioEmpresaEnMemoria implements RepositorioEmpresa {
       this.empresa = { ...this.empresa, ...datos };
     }
   }
-  async obtenerColor(): Promise<string> {
-    return this.color;
+  async obtenerColores(): Promise<ColoresEmpresa> {
+    return { ride: this.color, interfaz: this.colorInterfaz };
   }
-  async guardarColor(_id: string, color: string): Promise<void> {
+  async guardarColorRide(_id: string, color: string): Promise<void> {
     this.color = color;
+  }
+  async guardarColorInterfaz(_id: string, codigo: string): Promise<void> {
+    this.colorInterfaz = codigo;
   }
 }
 
@@ -120,6 +125,7 @@ export class RepositorioCertificadoEnMemoria implements RepositorioCertificado {
 }
 
 export class ShellEnMemoria implements Shell {
+  avisosDeApariencia = 0;
   readonly navegaciones: string[] = [];
   readonly migas: (readonly { label: string }[])[] = [];
   constructor(private readonly permisos: readonly string[] | null = null) {}
@@ -128,6 +134,9 @@ export class ShellEnMemoria implements Shell {
   }
   navegar(ruta: string): void {
     this.navegaciones.push(ruta);
+  }
+  avisarAparienciaCambiada(): void {
+    this.avisosDeApariencia += 1;
   }
   ponerMigas(migas: readonly { label: string }[]): void {
     this.migas.push(migas);

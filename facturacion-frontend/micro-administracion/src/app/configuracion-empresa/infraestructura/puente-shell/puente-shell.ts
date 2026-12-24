@@ -16,6 +16,10 @@ export class ShellNavegador implements Shell {
     emitir('mfe:navigate', { mfe: MICRO, path: ruta });
   }
 
+  avisarAparienciaCambiada(): void {
+    emitir('mfe:appearance-changed');
+  }
+
   ponerMigas(migas: readonly { label: string; href?: string }[]): void {
     emitir('mfe:breadcrumb', { mfe: MICRO, items: migas });
   }
