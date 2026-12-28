@@ -30,6 +30,8 @@ export class FachadaListadoPaginado<T, F = Record<string, never>> {
   readonly limite = signal(LIMITE_POR_DEFECTO);
   readonly orden = signal<string | undefined>(undefined);
   readonly filtros = signal<F>({} as F);
+  /** Todas las filas que cumplen los filtros, para los totales; `null` si el listado no los pide o aún no llegan. */
+  readonly filasTotales = signal<readonly T[] | null>(null);
   readonly exportando = signal(false);
   readonly avanceExportacion = signal<AvanceExportacion | null>(null);
 
@@ -40,6 +42,7 @@ export class FachadaListadoPaginado<T, F = Record<string, never>> {
   });
 
   private secuencia = 0;
+  private readonly conTotales: boolean;
   private cancelacion: AbortController | null = null;
 
   constructor(
@@ -52,6 +55,7 @@ export class FachadaListadoPaginado<T, F = Record<string, never>> {
     }
     this.limite.set(opciones.limite ?? LIMITE_POR_DEFECTO);
     this.orden.set(opciones.orden);
+    this.conTotales = opciones.conTotales ?? false;
     this.recargarAlCambiarDeEmpresa();
   }
 
@@ -63,6 +67,7 @@ export class FachadaListadoPaginado<T, F = Record<string, never>> {
       const pagina = await this.cargarPagina(this.armarConsulta(page), this.filtros());
       if (actual === this.secuencia) {
         this.pagina.set(pagina);
+        await this.reunirFilasTotales(pagina, actual);
       }
     } catch (error) {
       if (actual === this.secuencia) {
@@ -157,6 +162,18 @@ export class FachadaListadoPaginado<T, F = Record<string, never>> {
       inject(DestroyRef).onDestroy(() => window.removeEventListener(EVENTO_EMPRESA_CAMBIADA, alCambiar));
     } catch {
       // Fuera de un contexto de inyección (pruebas): no hay quién lo destruya.
+    }
+  }
+
+  /** La primera página trae una consulta nueva (filtros, orden o empresa): ahí se vuelven a reunir las filas. */
+  private async reunirFilasTotales(pagina: Pagina<T>, actual: number): Promise<void> {
+    if (!this.conTotales || pagina.page !== PRIMERA_PAGINA) {
+      return;
+    }
+    this.filasTotales.set(null);
+    const filas = pagina.total <= pagina.items.length ? pagina.items : await recorrerPaginas<T>((consulta) => this.cargarPagina(consulta, this.filtros()));
+    if (actual === this.secuencia) {
+      this.filasTotales.set(filas);
     }
   }
 

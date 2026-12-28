@@ -140,3 +140,19 @@ describe('FachadaListadoPaginado', () => {
     expect(fachada.error()).toBeTruthy();
   });
 });
+
+describe('FachadaListadoPaginado con totales', () => {
+  it('deberia reunir todas las filas, no solo las de la pagina', async () => {
+    const filas = [1, 2, 3];
+    const fachada = new FachadaListadoPaginado<number>(
+      async ({ page, limit }) => ({ items: filas.slice(page * limit, (page + 1) * limit), page, limit, total: filas.length, totalPages: Math.ceil(filas.length / limit) }),
+      undefined,
+      { limite: 2, conTotales: true },
+    );
+
+    await fachada.cargar();
+
+    expect(fachada.items()).toEqual([1, 2]);
+    expect(fachada.filasTotales()).toEqual([1, 2, 3]);
+  });
+});

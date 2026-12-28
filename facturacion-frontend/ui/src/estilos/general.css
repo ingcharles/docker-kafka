@@ -61,6 +61,7 @@ td.nota { text-align: center; }
 
 /* Acciones por fila y formularios de alta */
 td.acciones-fila { white-space: nowrap; }
+.fila-totales td { font-weight: 700; border-top: 2px solid var(--border, #d9dcec); border-bottom: 0; background: var(--brand-soft, #e7e8fb); font-variant-numeric: tabular-nums; }
 ui-acciones-fila { display: inline-flex; gap: 0.25rem; align-items: center; }
 
 /* Acciones de fila: botón de solo icono con el texto como tooltip, y menú de los tres puntos */

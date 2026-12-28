@@ -38,6 +38,7 @@ export class TablaPaginada<T> {
   /** Parte propia de los `id` de la tabla (`tbl-…`) y de sus botones y selector; si no se indica se genera uno único. */
   readonly identificador = input<string>();
 
+  protected readonly hayTotales = computed(() => this.columnas().some((columna) => columna.total));
   private readonly generado = generarSufijo('tbl');
   protected readonly base = computed(() => this.identificador() ?? this.generado);
   protected readonly etiquetaTabla = computed(() => this.titulo() || this.nombreArchivo());

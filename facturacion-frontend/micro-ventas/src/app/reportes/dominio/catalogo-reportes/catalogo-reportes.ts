@@ -45,14 +45,14 @@ export const REPORTES: readonly DefinicionReporte[] = [
     ruta: '/reportes/ventas-por-item',
     columnas: [
       columna('Código', 'codigo'), columna('Descripción', 'descripcion'), columna('Cantidad', 'cantidad', 'cantidad'),
-      columna('Total sin impuestos', 'totalSinImpuestos', 'dinero'), columna('Comprobantes', 'comprobantes', 'entero'),
+      columna('Total sin impuestos', 'totalSinImpuestos', 'dinero'), { ...columna('Comprobantes', 'comprobantes', 'entero'), sinTotal: true },
     ],
   },
   {
     ...COMPROBANTES, ...CON_RANGO_Y_SEDE, usaTipo: true,
     id: 'ventas-por-forma-pago', etiqueta: 'Ventas por forma de pago', descripcion: 'Cómo se cobra (Tabla 24 del SRI).',
     ruta: '/reportes/ventas-por-forma-pago',
-    columnas: [columna('Código', 'formaPago'), columna('Forma de pago', 'descripcion'), columna('Comprobantes', 'comprobantes', 'entero'), columna('Total', 'total', 'dinero')],
+    columnas: [columna('Código', 'formaPago'), columna('Forma de pago', 'descripcion'), { ...columna('Comprobantes', 'comprobantes', 'entero'), sinTotal: true }, columna('Total', 'total', 'dinero')],
   },
   {
     ...COMPROBANTES, ...CON_RANGO_Y_SEDE, usaTipo: true,
@@ -78,7 +78,7 @@ export const REPORTES: readonly DefinicionReporte[] = [
     ruta: '/reportes/impuestos',
     columnas: [
       columna('Impuesto', 'codigo'), columna('Código de porcentaje', 'codigoPorcentaje'), columna('Tarifa', 'tarifa', 'porcentaje'),
-      columna('Base imponible', 'baseImponible', 'dinero'), columna('Valor', 'valor', 'dinero'), columna('Comprobantes', 'comprobantes', 'entero'),
+      columna('Base imponible', 'baseImponible', 'dinero'), columna('Valor', 'valor', 'dinero'), { ...columna('Comprobantes', 'comprobantes', 'entero'), sinTotal: true },
     ],
   },
   {
@@ -87,7 +87,7 @@ export const REPORTES: readonly DefinicionReporte[] = [
     ruta: '/reportes/retenciones',
     columnas: [
       columna('Impuesto', 'codigo'), columna('Código de retención', 'codigoRetencion'), columna('Porcentaje', 'porcentaje', 'porcentaje'),
-      columna('Base imponible', 'baseImponible', 'dinero'), columna('Valor retenido', 'valorRetenido', 'dinero'), columna('Comprobantes', 'comprobantes', 'entero'),
+      columna('Base imponible', 'baseImponible', 'dinero'), columna('Valor retenido', 'valorRetenido', 'dinero'), { ...columna('Comprobantes', 'comprobantes', 'entero'), sinTotal: true },
     ],
   },
   {
@@ -97,7 +97,7 @@ export const REPORTES: readonly DefinicionReporte[] = [
     ruta: '/reportes/valoracion',
     columnas: [
       columna('Código', 'codigoPrincipal'), columna('Descripción', 'descripcion'), columna('Unidad', 'unidadMedida'),
-      columna('Disponible', 'cantidadDisponible', 'cantidad'), columna('Costo promedio', 'costoPromedio', 'dinero'), columna('Valor', 'valorTotal', 'dinero'),
+      columna('Disponible', 'cantidadDisponible', 'cantidad'), { ...columna('Costo promedio', 'costoPromedio', 'dinero'), sinTotal: true }, columna('Valor', 'valorTotal', 'dinero'),
     ],
   },
   {

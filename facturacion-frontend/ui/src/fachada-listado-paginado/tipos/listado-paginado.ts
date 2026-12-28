@@ -5,6 +5,7 @@ export type ListadoPaginado<T> = Pick<
   FachadaListadoPaginado<T, unknown>,
   | 'pagina'
   | 'items'
+  | 'filasTotales'
   | 'resumen'
   | 'cargando'
   | 'error'

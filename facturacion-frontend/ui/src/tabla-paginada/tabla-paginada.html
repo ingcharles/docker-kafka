@@ -65,6 +65,18 @@
           </tr>
         }
       </tbody>
+      @if (hayTotales() && fachada().filasTotales()?.length) {
+        <tfoot>
+          <tr class="fila-totales">
+            @for (columna of columnas(); track columna.titulo) {
+              <td>{{ columna.total ? columna.total(fachada().filasTotales()!) : $first ? 'Total' : '' }}</td>
+            }
+            @if (acciones().length) {
+              <td></td>
+            }
+          </tr>
+        </tfoot>
+      }
     </table>
   </div>
 

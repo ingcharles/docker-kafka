@@ -12,7 +12,10 @@
     </button>
     <a class="brand" routerLink="/" (click)="menuAbierto.set(false)">
       <span class="brand-mark" aria-hidden="true">F</span>
-      <span class="brand-name">facturacion-frontend</span>
+      <span class="brand-texto">
+        <span class="brand-name">Facturación electrónica</span>
+        <span class="brand-lema">Comprobantes SRI · Ecuador</span>
+      </span>
     </a>
     @if (opcionesEmpresa().length > 0) {
       <ui-selector class="empresa-activa" identificador="empresa-activa" etiqueta="Empresa" [opciones]="opcionesEmpresa()" [formControl]="empresaActiva" />
@@ -21,6 +24,7 @@
       <span class="avatar" aria-hidden="true">{{ inicial() }}</span>
       <span class="user-name">{{ usuario().nombre }}</span>
     </div>
+    <span class="topbar-separador" aria-hidden="true"></span>
     <button class="icon-btn size-btn" type="button" [attr.aria-label]="etiquetaTamano()" [title]="etiquetaTamano()" (click)="cambiarTamano()">
       <span class="size-icon" aria-hidden="true" [attr.data-tamano]="tamano()">Aa</span>
     </button>
@@ -32,7 +36,7 @@
     >
       <span class="theme-icon" aria-hidden="true"></span>
     </button>
-    <button class="btn-ghost logout-btn" type="button" (click)="estado.cerrarSesion()">Salir</button>
+    <button class="btn-ghost logout-btn" type="button" (click)="estado.cerrarSesion()"><ui-icono nombre="salir" /><span>Salir</span></button>
   </header>
 
   <div class="scrim" aria-hidden="true" (click)="menuAbierto.set(false)"></div>

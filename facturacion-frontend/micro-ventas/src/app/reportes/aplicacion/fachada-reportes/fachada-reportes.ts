@@ -40,6 +40,7 @@ export class FachadaReportes {
   readonly listado = new FachadaListadoPaginado<FilaReporte, FiltrosReporte>(
     (consulta, filtros) => this.lectura.listar(this.definicion(), filtros, consulta),
     armarFiltrosIniciales(obtenerHoyEcuador()),
+    { conTotales: true },
   );
 
   async cargarSedes(): Promise<void> {
