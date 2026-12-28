@@ -52,8 +52,8 @@ public class ReporteInventarioRepositoryImpl implements ReporteInventarioReposit
     public Uni<ResultadoPagina<ValoracionItem>> listarValoracion(String empresaRuc, int page, int limit) {
         String seleccion = "select new " + ValoracionItem.class.getName() + "(i.id, i.codigoPrincipal, i.descripcion, "
             + "i.unidadMedida, coalesce(sum(e.cantidadDisponible), " + DECIMAL_CERO + "), " + VALOR_DE_EXISTENCIA + ")";
-        return consultas.paginarAgrupado(seleccion, DE_VALORACION, " group by i.id, i.codigoPrincipal, i.descripcion, i.unidadMedida",
-            " order by " + VALOR_DE_EXISTENCIA + " desc, i.descripcion", "i.id", ValoracionItem.class,
+        return consultas.paginarAgrupado(seleccion, DE_VALORACION, " group by i.id, i.codigoPrincipal, i.descripcion, i.unidadMedida, i.creadoEn",
+            " order by i.creadoEn desc, i.id desc", "i.id", ValoracionItem.class,
             parametrosDeEmpresa(empresaRuc), page, limit);
     }
 

@@ -1,13 +1,8 @@
-import type { RegimenRimpe } from './tipos/regimen-rimpe';
+import type { OpcionCatalogo } from '../emitido/interfaces/opcion-catalogo';
 import type { EmpresaEmisora } from './interfaces/empresa-emisora';
 import type { PuntoVenta } from './interfaces/punto-venta';
 // El emisor: la empresa activa (firma-electronica-service) y el punto de venta desde el que se emite.
 
-/** Leyendas del SRI (Anexo 22), las mismas que pone comprobantes-service en el XML y el RIDE. */
-export const LEYENDA_RIMPE: Readonly<Record<RegimenRimpe, string>> = {
-  RIMPE: 'CONTRIBUYENTE RÉGIMEN RIMPE',
-  NEGOCIO_POPULAR: 'CONTRIBUYENTE NEGOCIO POPULAR - RÉGIMEN RIMPE',
-};
 export const PREFIJO_AGENTE_RETENCION = 'Agente de Retención Resolución No. ';
 
 export const AMBIENTE_PRODUCCION = 'PRODUCCION';
@@ -20,13 +15,14 @@ export function elegirPorCodigo<T extends { readonly codigo: string }>(opciones:
 }
 
 /** Lo que el comprobante dirá del emisor además de sus datos (agente de retención y régimen RIMPE). */
-export function armarLeyendasEmisor(empresa: EmpresaEmisora): string[] {
+export function armarLeyendasEmisor(empresa: EmpresaEmisora, leyendasRimpe: readonly OpcionCatalogo[]): string[] {
   const leyendas: string[] = [];
   if (empresa.agenteRetencion) {
     leyendas.push(PREFIJO_AGENTE_RETENCION + empresa.agenteRetencion);
   }
-  if (empresa.regimenRimpe) {
-    leyendas.push(LEYENDA_RIMPE[empresa.regimenRimpe]);
+  const rimpe = leyendasRimpe.find((leyenda) => leyenda.codigo === empresa.regimenRimpe);
+  if (rimpe) {
+    leyendas.push(rimpe.descripcion);
   }
   return leyendas;
 }

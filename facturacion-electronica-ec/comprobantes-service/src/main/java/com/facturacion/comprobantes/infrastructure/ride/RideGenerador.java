@@ -81,7 +81,7 @@ public class RideGenerador implements GeneradorRide {
     private static final float ANCHO_ETIQUETA_TOTAL = 130f;
     private static final float ALTO_FILA_TOTAL = 14f;
 
-    private static final float[] COLOR_NUMERO_POR_DEFECTO = {0.85f, 0.15f, 0.15f};
+    private static final float[] COLOR_NUMERO_POR_DEFECTO = {67 / 255f, 56 / 255f, 202 / 255f}; // #4338ca, el de la plataforma
 
     private final PDFont fuenteNormal = new PDType1Font(Standard14Fonts.FontName.HELVETICA);
     private final PDFont fuenteNegrita = new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD);

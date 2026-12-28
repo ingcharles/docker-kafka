@@ -1,4 +1,4 @@
-import { describirPaso } from '@facturacion-frontend/comun';
+import { describirPaso, type NombresSaga } from '@facturacion-frontend/comun';
 import type { EventoSaga } from './interfaces/evento-saga';
 import type { FiltroSagas } from './interfaces/filtro-sagas';
 import type { Saga } from './interfaces/saga';
@@ -30,8 +30,8 @@ export function validarFiltros(filtros: FiltroSagas): string[] {
 }
 
 /** Los pasos de la saga en orden de fecha, con su nombre en español. */
-export function armarLineaDeTiempo(saga: Saga): EventoSaga[] {
+export function armarLineaDeTiempo(saga: Saga, nombres: NombresSaga): EventoSaga[] {
   return [...saga.steps]
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
-    .map((paso) => ({ fecha: paso.createdAt, texto: describirPaso(paso.stepName, paso.status) }));
+    .map((paso) => ({ fecha: paso.createdAt, texto: describirPaso(paso.stepName, paso.status, nombres) }));
 }

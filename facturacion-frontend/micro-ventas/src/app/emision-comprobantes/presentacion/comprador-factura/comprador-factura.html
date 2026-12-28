@@ -8,6 +8,10 @@
     }
   </form>
 
+  @if (fachada.avisoClientes(); as mensaje) {
+    <ui-alerta tipo="advertencia">{{ mensaje }}</ui-alerta>
+  }
+
   @if (fachada.clientesEncontrados().length > 0) {
     <ul class="resultados-busqueda" aria-label="Clientes encontrados">
       @for (cliente of fachada.clientesEncontrados(); track cliente.id) {

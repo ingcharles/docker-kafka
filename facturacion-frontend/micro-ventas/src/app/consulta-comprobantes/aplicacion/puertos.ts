@@ -2,6 +2,7 @@
 // y se conectan en app.config.ts. Puertos pequeños, uno por necesidad.
 import type { CatalogoEstadosComprobante } from './interfaces/catalogo-estados-comprobante';
 import { InjectionToken } from '@angular/core';
+import type { CatalogosHistorial } from './interfaces/catalogos-historial';
 import type { LecturaComprobantes } from './interfaces/lectura-comprobantes';
 import type { LecturaHistorial } from './interfaces/lectura-historial';
 import type { DescargaComprobantes } from './interfaces/descarga-comprobantes';
@@ -15,5 +16,7 @@ export const LECTURA_COMPROBANTES = new InjectionToken<LecturaComprobantes>('Lec
 export const LECTURA_HISTORIAL = new InjectionToken<LecturaHistorial>('LecturaHistorial');
 export const DESCARGA_COMPROBANTES = new InjectionToken<DescargaComprobantes>('DescargaComprobantes');
 export const ACCIONES_COMPROBANTE = new InjectionToken<AccionesComprobante>('AccionesComprobante');
+
+export const CATALOGOS_HISTORIAL = new InjectionToken<CatalogosHistorial>('CatalogosHistorial');
 
 export const SHELL = new InjectionToken<Shell>('Shell');

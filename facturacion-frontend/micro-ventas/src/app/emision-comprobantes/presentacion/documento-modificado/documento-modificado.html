@@ -1,5 +1,6 @@
 <fieldset id="sec-nota-documento" class="seccion-factura">
   <legend>{{ conMotivo() ? 'Factura que se corrige' : 'Factura que se recarga' }}</legend>
+  <micro-emision-comprobantes-buscador-factura prefijo="nota-factura" (elegida)="fachada.usarFactura($event)" />
   <div class="formulario formulario-rejilla" [formGroup]="formulario">
     <ui-campo-texto identificador="nota-documento-numero" columnas="6" etiqueta="Número de la factura" marcador="001-001-000000123" formControlName="numero" />
     <ui-campo-texto identificador="nota-documento-fecha" columnas="6" etiqueta="Fecha de emisión de la factura" tipo="date" formControlName="fecha" />

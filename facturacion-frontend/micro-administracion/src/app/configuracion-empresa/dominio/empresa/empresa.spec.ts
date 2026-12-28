@@ -1,4 +1,4 @@
-import { ERROR_AGENTE_RETENCION, ERROR_AMBIENTE, ERROR_CODIGO_DEFECTO, ERROR_COLOR, ERROR_CONTRIBUYENTE_ESPECIAL, ERROR_DIRECCION_MATRIZ, ERROR_GRAN_CONTRIBUYENTE, ERROR_RAZON_SOCIAL, validarColor, validarEmpresa } from './empresa';
+import { armarOpcionesColorRide, ERROR_AGENTE_RETENCION, ERROR_AMBIENTE, ERROR_CODIGO_DEFECTO, ERROR_COLOR, ERROR_CONTRIBUYENTE_ESPECIAL, ERROR_DIRECCION_MATRIZ, ERROR_GRAN_CONTRIBUYENTE, ERROR_RAZON_SOCIAL, validarColor, validarEmpresa } from './empresa';
 import type { DatosEmpresa } from './tipos/datos-empresa';
 
 const VALIDA: DatosEmpresa = {
@@ -48,5 +48,17 @@ describe('validarColor', () => {
     expect(validarColor('#1a73E8')).toEqual([]);
     expect(validarColor('azul')).toEqual([ERROR_COLOR]);
     expect(validarColor('#12345')).toEqual([ERROR_COLOR]);
+  });
+});
+
+describe('armarOpcionesColorRide', () => {
+  const COLORES = [{ valor: '#1d4ed8', texto: 'Azul' }];
+
+  it('deberia ofrecer el de la plataforma y los del catalogo', () => {
+    expect(armarOpcionesColorRide(COLORES, '#1d4ed8').map((color) => color.texto)).toEqual(['El de la plataforma (índigo)', 'Azul']);
+  });
+
+  it('deberia conservar un tono guardado que no esta en el catalogo', () => {
+    expect(armarOpcionesColorRide(COLORES, '#123456').at(-1)).toEqual({ valor: '#123456', texto: 'Personalizado (#123456)' });
   });
 });

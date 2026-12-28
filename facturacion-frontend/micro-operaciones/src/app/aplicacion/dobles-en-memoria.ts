@@ -4,6 +4,7 @@ import { armarPaginaEnMemoria, type ConsultaPagina, type ElementoCatalogo, type 
 import type { FiltroSagas } from '../dominio/saga/interfaces/filtro-sagas';
 import type { Saga } from '../dominio/saga/interfaces/saga';
 import type { AccionesSagas } from './interfaces/acciones-sagas';
+import type { CatalogosPasosSaga } from './interfaces/catalogos-pasos-saga';
 import type { CatalogoEstadosSaga } from './interfaces/catalogo-estados-saga';
 import type { LecturaSagas } from './interfaces/lectura-sagas';
 import type { Shell } from './interfaces/shell';
@@ -57,5 +58,17 @@ export class ShellEnMemoria implements Shell {
   }
   ponerMigas(migas: readonly { label: string; href?: string }[]): void {
     this.migas.push(migas);
+  }
+}
+
+export class CatalogosPasosSagaEnMemoria implements CatalogosPasosSaga {
+  constructor(private readonly pasos: readonly ElementoCatalogo[] = [], private readonly estados: readonly ElementoCatalogo[] = []) {}
+
+  async listarPasos(): Promise<readonly ElementoCatalogo[]> {
+    return this.pasos;
+  }
+
+  async listarEstadosPaso(): Promise<readonly ElementoCatalogo[]> {
+    return this.estados;
   }
 }

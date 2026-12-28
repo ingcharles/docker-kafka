@@ -2,14 +2,13 @@ import { Component, computed, effect, inject, input, signal } from '@angular/cor
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ANCHOS_TICKET_MM, formatearDinero, formatearFechaHora, tieneTicket } from '@facturacion-frontend/comun';
 import { Alerta, Avisos,
-  AreaTexto, Boton, CampoTexto, descargarArchivo, imprimirPdf, imprimirTexto, obligatorio, ServicioConfirmacion, TablaPaginada, ValidarEnvio, VisorPdf, type ColumnaTabla, } from '@facturacion-frontend/ui';
+  AreaTexto, Boton, CampoTexto, descargarArchivo, imprimirTexto, obligatorio, ServicioConfirmacion, TablaPaginada, ValidarEnvio, VisorPdf, type ColumnaTabla, } from '@facturacion-frontend/ui';
 import { FachadaDetalle } from '../../aplicacion/fachada-detalle/fachada-detalle';
 import type { Archivo } from '../../aplicacion/interfaces/archivo';
 import { MOTIVO_ANULACION_MAXIMO, armarNumero, calcularIvaLinea, calcularTotalLinea, puedeAnular, puedeReenviarCorreo, puedeReintentar, tieneRide } from '../../dominio/comprobante/comprobante';
 import type { DetalleComprobante as Comprobante } from '../../dominio/comprobante/interfaces/detalle-comprobante';
 import type { LineaComprobante } from '../../dominio/comprobante/interfaces/linea-comprobante';
 import { obtenerNombreOrigen, puedeReabrirConsulta } from '../../dominio/historial/historial';
-import { describirEstadoCorreo } from '../../dominio/historial/nombres-historial';
 
 const FILAS_MOTIVO = 3;
 
@@ -26,7 +25,6 @@ export class DetalleComprobante {
 
   protected readonly dinero = formatearDinero;
   protected readonly fecha = formatearFechaHora;
-  protected readonly nombreEstadoCorreo = describirEstadoCorreo;
   protected readonly nombreOrigen = obtenerNombreOrigen;
   protected readonly filasMotivo = FILAS_MOTIVO;
   protected readonly motivoMaximo = MOTIVO_ANULACION_MAXIMO;
@@ -86,22 +84,11 @@ export class DetalleComprobante {
   protected readonly anchosTicket = ANCHOS_TICKET_MM;
   protected readonly conTicket = computed(() => tieneTicket(this.fachada.comprobante()?.tipoComprobante ?? ''));
 
-  protected async imprimirRide(): Promise<void> {
-    const archivo = await this.fachada.descargarRide();
-    if (archivo) {
-      imprimirPdf(archivo.contenido);
-    }
-  }
-
   protected async imprimirTicket(anchoMm: number): Promise<void> {
     const archivo = await this.fachada.descargarTicket(anchoMm);
     if (archivo) {
       imprimirTexto(await archivo.contenido.text(), anchoMm);
     }
-  }
-
-  protected descargarRide(): void {
-    void this.entregar(this.fachada.descargarRide());
   }
 
   protected descargarXml(): void {

@@ -1,0 +1,16 @@
+<form class="filtros" [attr.aria-label]="etiqueta()" (submit)="$event.preventDefault(); buscar()">
+  <ui-campo-texto [identificador]="prefijo() + '-buscar'" [etiqueta]="etiqueta()" tipo="search" [formControl]="texto" />
+  <ui-boton [identificador]="prefijo() + '-buscar'" etiqueta="Buscar" tipo="submit" variante="secundario">Buscar</ui-boton>
+</form>
+@if (buscador.aviso(); as mensaje) {
+  <ui-alerta [tipo]="buscador.fallo() ? 'error' : 'advertencia'">{{ mensaje }}</ui-alerta>
+}
+@if (buscador.encontrados().length > 0) {
+  <ul class="resultados-busqueda" aria-label="Coincidencias">
+    @for (encontrado of buscador.encontrados(); track encontrado.id) {
+      <li>
+        <ui-boton [identificador]="prefijo() + '-resultado-' + encontrado.id" [etiqueta]="'Elegir ' + describir(encontrado)" variante="secundario" (pulsado)="elegir(encontrado)">{{ describir(encontrado) }}</ui-boton>
+      </li>
+    }
+  </ul>
+}

@@ -1,6 +1,8 @@
 import { Component, ElementRef, effect, input, output, signal, viewChild } from '@angular/core';
 import { obtenerMensajeDeError } from '@facturacion-frontend/comun';
 import { Boton } from '../boton/boton';
+import { descargarArchivo } from '../descarga/descarga';
+import { imprimirPdf } from '../descarga/imprimir';
 import { DialogoFormulario } from '../dialogo-formulario/dialogo-formulario';
 import { dibujarPaginas } from './dibujar-paginas';
 import { Alerta } from '../alerta/alerta';
@@ -9,10 +11,12 @@ const ZOOM_INICIAL = 1;
 const ZOOM_MINIMO = 0.5;
 const ZOOM_MAXIMO = 3;
 const PASO_ZOOM = 0.25;
+const NOMBRE_POR_DEFECTO = 'documento.pdf';
+const TIPO_PDF = 'application/pdf';
 
 /**
  * Visor de PDF común (PDF.js, la librería de Mozilla): muestra en un diálogo el PDF que se le entrega, página por página,
- * con acercar y alejar, sin descargarlo ni depender del visor del navegador. Sirve para el RIDE de un comprobante y para
+ * con acercar, alejar, imprimir y descargar, sin depender del visor del navegador. Sirve para el RIDE de un comprobante y para
  * cualquier otro PDF: quien lo usa le pasa `contenido` (el `Blob` que devolvió la API) y decide cuándo `abierto`.
  */
 @Component({
@@ -24,6 +28,8 @@ export class VisorPdf {
   readonly abierto = input.required<boolean>();
   readonly titulo = input.required<string>();
   readonly contenido = input<Blob | null>(null);
+  /** Nombre con el que se guarda al descargar. */
+  readonly nombreArchivo = input<string>();
   /** Parte propia del `id` del diálogo (`dlg-`). */
   readonly identificador = input<string>();
   readonly cerrado = output<void>();
@@ -61,6 +67,20 @@ export class VisorPdf {
 
   protected restablecer(): void {
     this.zoom.set(ZOOM_INICIAL);
+  }
+
+  protected imprimir(): void {
+    const contenido = this.contenido();
+    if (contenido) {
+      imprimirPdf(contenido);
+    }
+  }
+
+  protected descargar(): void {
+    const contenido = this.contenido();
+    if (contenido) {
+      descargarArchivo(this.nombreArchivo() ?? NOMBRE_POR_DEFECTO, contenido, TIPO_PDF);
+    }
   }
 
   protected describirZoom(): string {

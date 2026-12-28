@@ -1,3 +1,4 @@
+import type { ElementoCatalogo } from '@facturacion-frontend/comun';
 import type { DatosEmpresa } from './tipos/datos-empresa';
 // Modelo y reglas de la empresa emisora. Dominio puro: sin Angular ni acceso a la API.
 export const ERROR_RAZON_SOCIAL = 'La razón social es obligatoria.';
@@ -40,6 +41,18 @@ export function validarEmpresa(datos: DatosEmpresa): string[] {
 }
 
 /** El color vacío es válido: se usa el de la plataforma. */
+/** Sin color propio, el RIDE (RideGenerador) y la aplicación usan el mismo índigo. */
+export const TONO_RIDE_PLATAFORMA = '#4338ca';
+export const CODIGO_COLOR_PLATAFORMA = 'INDIGO';
+export const TEXTO_RIDE_PLATAFORMA = 'El de la plataforma (índigo)';
+export const TEXTO_INTERFAZ_PLATAFORMA = 'El de la plataforma (índigo)';
+
+/** Los colores del catálogo, precedidos del de la plataforma; un tono guardado que no está en el catálogo se conserva como opción. */
+export function armarOpcionesColorRide(colores: readonly ElementoCatalogo[], actual: string): readonly ElementoCatalogo[] {
+  const propio = actual !== '' && !colores.some((color) => color.valor === actual) ? [{ valor: actual, texto: `Personalizado (${actual})` }] : [];
+  return [{ valor: '', texto: TEXTO_RIDE_PLATAFORMA }, ...colores, ...propio];
+}
+
 export function validarColor(color: string): string[] {
   return color === '' || COLOR_HEX.test(color) ? [] : [ERROR_COLOR];
 }

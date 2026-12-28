@@ -14,4 +14,7 @@ public class ColorInterfazEntity extends CatalogoEntity {
 
     @Column
     public String descripcion;
+
+    @Column
+    public String hex;
 }

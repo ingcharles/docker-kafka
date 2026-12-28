@@ -23,6 +23,8 @@ export class DetalleSaga implements OnInit {
     this.fachada.mostrarMigas('Detalle de la saga');
     void this.fachada.cargarPermisos();
     void this.fachada.estados.cargar();
+    void this.fachada.pasos.cargar();
+    void this.fachada.estadosPaso.cargar();
     void this.fachada.cargar(this.id());
   }
 

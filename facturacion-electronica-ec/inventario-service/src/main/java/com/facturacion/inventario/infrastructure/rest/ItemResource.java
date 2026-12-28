@@ -72,7 +72,7 @@ public class ItemResource {
 
     private static final Set<String> CAMPOS_ORDENABLES_ITEMS = Set.of("descripcion", "codigoPrincipal", "precioUnitario",
         "cantidadDisponible", "creadoEn", "actualizadoEn");
-    private static final Orden ORDEN_ITEMS_POR_DEFECTO = new Orden("descripcion", true);
+    private static final Orden ORDEN_ITEMS_POR_DEFECTO = new Orden("creadoEn", false);
     private static final Set<String> CAMPOS_ORDENABLES_KARDEX = Set.of("creadoEn", "cantidad");
     private static final Orden ORDEN_KARDEX_POR_DEFECTO = new Orden("creadoEn", false);
 

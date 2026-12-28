@@ -54,6 +54,8 @@ izquierda (`EstadoComprobante.AUTORIZADO.equals(estado)`, `!Rol.ADMIN.equals(rol
 `Objects.equals(a, b)` cuando los dos lados son variables que pueden ser `null`. `==`/`!=` quedan solo para `null` (`x == null`) y
 primitivos (`int`, `long`, `char`, `boolean`).
 
+**Catálogos.** Un catálogo nuevo de comprobantes es: tabla con sus filas (migración), valor en `Catalogo`, definición en `CatalogoDef`, entidad registrada en `CatalogoRepositoryImpl` y su opción de menú en `identidad` (bajo «Catálogos del SRI»). El texto de un catálogo que va en el XML o el RIDE (p. ej. la leyenda RIMPE) se copia al comprobante al emitirlo: editar el catálogo no cambia un comprobante ya emitido.
+
 **Base de datos.** El nombre de una tabla que relaciona otras se arma con los nombres de las tablas relacionadas (`usuario_empresa_rol`, `usuario_empresa_rol_permiso`), no con un nombre de concepto aparte. Todo `id` nuevo es UUID v7 (`UuidV7.generar()` en código y `generar_uuid_v7()` como default en SQL), nunca `UUID.randomUUID()` para una fila ni una clave compuesta como PK: la clave natural va en un `UNIQUE`. Esto incluye los catálogos (`rol`, `modulo`, `permiso`, `forma_pago`…) y las tablas de control (`limite_uso`, `processed_message`): también llevan `id`, y su código va en un `UNIQUE` (las claves foráneas apuntan a ese código). Las migraciones Flyway ya aplicadas no se editan: un cambio es una migración nueva. Toda tabla o columna nueva lleva su
 `COMMENT ON TABLE/COLUMN` en la misma migración (qué guarda, valores posibles, unidades).
 

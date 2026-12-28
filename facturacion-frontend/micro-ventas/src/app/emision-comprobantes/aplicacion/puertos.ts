@@ -11,6 +11,8 @@ import type { SolicitudNotaDebito } from './interfaces/solicitud-nota-debito';
 import type { SolicitudRetencion } from './interfaces/solicitud-retencion';
 import type { SolicitudGuiaRemision } from './interfaces/solicitud-guia-remision';
 import type { EmisionComprobante } from './interfaces/emision-comprobante';
+import type { LecturaRide } from './interfaces/lectura-ride';
+import type { BusquedaFacturas } from './interfaces/busqueda-facturas';
 import type { ImpresionTicket } from './interfaces/impresion-ticket';
 import type { Shell } from './interfaces/shell';
 
@@ -25,5 +27,7 @@ export const EMISION_RETENCION = new InjectionToken<EmisionComprobante<Solicitud
 export const EMISION_NOTA_DEBITO = new InjectionToken<EmisionComprobante<SolicitudNotaDebito>>('EmisionNotaDebito');
 export const EMISION_GUIA_REMISION = new InjectionToken<EmisionComprobante<SolicitudGuiaRemision>>('EmisionGuiaRemision');
 
+export const LECTURA_RIDE = new InjectionToken<LecturaRide>('LecturaRide');
+export const BUSQUEDA_FACTURAS = new InjectionToken<BusquedaFacturas>('BusquedaFacturas');
 export const IMPRESION_TICKET = new InjectionToken<ImpresionTicket>('ImpresionTicket');
 export const SHELL = new InjectionToken<Shell>('Shell');

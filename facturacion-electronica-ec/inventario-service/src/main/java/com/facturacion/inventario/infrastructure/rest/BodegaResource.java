@@ -50,7 +50,7 @@ import com.facturacion.inventario.infrastructure.security.AccesoEmpresa;
 public class BodegaResource {
 
     private static final Set<String> CAMPOS_ORDENABLES = Set.of("codigo", "nombre", "creadoEn");
-    private static final Orden ORDEN_POR_DEFECTO = new Orden("codigo", true);
+    private static final Orden ORDEN_POR_DEFECTO = new Orden("creadoEn", false);
 
     private final BodegaService bodegaService;
     private final TokenPrincipal tokenPrincipal;

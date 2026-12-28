@@ -6,6 +6,10 @@
     <ui-boton identificador="factura-linea-manual" etiqueta="Agregar una línea escrita a mano" variante="secundario" (pulsado)="abrirNueva()">Línea manual</ui-boton>
   </form>
 
+  @if (fachada.avisoItems(); as mensaje) {
+    <ui-alerta tipo="advertencia">{{ mensaje }}</ui-alerta>
+  }
+
   @if (fachada.itemsEncontrados().length > 0) {
     <ul class="resultados-busqueda" aria-label="Ítems encontrados">
       @for (item of fachada.itemsEncontrados(); track item.id) {

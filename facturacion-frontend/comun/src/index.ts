@@ -3,6 +3,7 @@ export { crearErrorApi, ErrorApi, ESTADO_SIN_CONEXION, ESTADO_NO_AUTORIZADO, obt
 export { crearTraceparent } from './trazas';
 export { puede, PERMISO_TOTAL } from './permisos';
 export { describirPaso } from './nombres-saga';
+export type { NombresSaga } from './interfaces/nombres-saga';
 export { armarNumeroDesdeClaveAcceso } from './numero-comprobante';
 export { convertirAElementosCatalogo, obtenerTextoCatalogo } from './catalogo';
 export type { ElementoCatalogo } from './interfaces/elemento-catalogo';

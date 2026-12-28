@@ -1,3 +1,4 @@
+import type { FacturaEmitida } from '../../dominio/factura-emitida/interfaces/factura-emitida';
 import { Injectable, inject, signal } from '@angular/core';
 import { obtenerHoyEcuador } from '@facturacion-frontend/comun';
 import type { ComprobanteEmitido } from '../../dominio/emitido/interfaces/comprobante-emitido';
@@ -25,6 +26,14 @@ export class FachadaNotaCredito extends FachadaFactura {
 
   cambiarDocumento(documento: DocumentoModificado): void {
     this.documento.set(documento);
+  }
+
+  /** La factura elegida llena qué se corrige y a quién: la nota va al mismo comprador. */
+  usarFactura(factura: FacturaEmitida): void {
+    this.documento.update((documento) => ({ ...documento, numero: factura.numero, fecha: factura.fecha }));
+    this.comprador.set({
+      tipoIdentificacion: factura.tipoIdentificacion, identificacion: factura.identificacion, razonSocial: factura.razonSocial, direccion: factura.direccion, correo: factura.correo,
+    });
   }
 
   /** La nota tal como se enviaría. */

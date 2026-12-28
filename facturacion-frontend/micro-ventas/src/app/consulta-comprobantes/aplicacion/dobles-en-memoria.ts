@@ -1,4 +1,5 @@
 // Dobles en memoria de los puertos, SOLO para pruebas (no los importa la app). Cumplen el mismo contrato.
+import type { CatalogosHistorial } from './interfaces/catalogos-historial';
 import type { CatalogoEstadosComprobante } from './interfaces/catalogo-estados-comprobante';
 import { ErrorApi, armarPaginaEnMemoria, type ConsultaPagina, type ElementoCatalogo, type Pagina } from '@facturacion-frontend/comun';
 import type { DatosAnulacion } from '../dominio/comprobante/interfaces/datos-anulacion';
@@ -129,5 +130,25 @@ export class ShellEnMemoria implements Shell {
   }
   ponerMigas(migas: readonly { label: string }[]): void {
     this.migas.push(migas);
+  }
+}
+
+export class CatalogosHistorialEnMemoria implements CatalogosHistorial {
+  constructor(private readonly pasos: readonly ElementoCatalogo[] = []) {}
+
+  async listarPasos(): Promise<readonly ElementoCatalogo[]> {
+    return this.pasos;
+  }
+
+  async listarEstadosPaso(): Promise<readonly ElementoCatalogo[]> {
+    return [];
+  }
+
+  async listarEstadosEnvio(): Promise<readonly ElementoCatalogo[]> {
+    return [];
+  }
+
+  async listarEstadosCorreo(): Promise<readonly ElementoCatalogo[]> {
+    return [];
   }
 }

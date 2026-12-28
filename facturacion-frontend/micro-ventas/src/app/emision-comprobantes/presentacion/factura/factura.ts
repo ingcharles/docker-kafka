@@ -1,3 +1,4 @@
+import { VerRide } from '../ver-ride/ver-ride';
 import { ImpresionTicket } from '../impresion-ticket/impresion-ticket';
 import { Component, type OnInit, computed, inject } from '@angular/core';
 import { formatearDinero } from '@facturacion-frontend/comun';
@@ -16,7 +17,7 @@ const ETIQUETA_MIGA = 'Nueva factura';
 // como los calculará el servidor y emite tras confirmar.
 @Component({
   selector: 'micro-emision-comprobantes-factura',
-  imports: [Alerta, Avisos, AdicionalesComprobante, Boton, CompradorFactura, EmisorComprobante, LineasFactura, PagosComprobante, ImpresionTicket],
+  imports: [Alerta, Avisos, AdicionalesComprobante, Boton, CompradorFactura, EmisorComprobante, LineasFactura, PagosComprobante, ImpresionTicket, VerRide],
   templateUrl: './factura.html',
 })
 export class Factura implements OnInit {

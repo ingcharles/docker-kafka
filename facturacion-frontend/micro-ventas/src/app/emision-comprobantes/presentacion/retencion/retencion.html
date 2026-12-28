@@ -5,6 +5,7 @@
     <ui-alerta tipo="exito">{{ fachada.aviso() }}</ui-alerta>
     <p>Retención <strong>{{ emitido.numero }}</strong> por <strong>{{ dinero(emitido.importeTotal) }}</strong> · estado {{ emitido.estado }}.</p>
     <div class="acciones">
+      <micro-emision-comprobantes-ver-ride [comprobanteId]="emitido.id" [numero]="emitido.numero" />
       <ui-boton identificador="retencion-ver-consulta" etiqueta="Ver la retención en la consulta de comprobantes" (pulsado)="fachada.verEnConsulta()">Ver en la consulta</ui-boton>
       <ui-boton identificador="retencion-nueva" etiqueta="Empezar otra retención" variante="secundario" (pulsado)="fachada.nuevoComprobante()">Nueva retención</ui-boton>
     </div>
@@ -23,7 +24,10 @@
   } @empty {
     <p class="nota">Agrega el documento de compra (factura, liquidación...) sobre el que se retiene.</p>
   }
-  <ui-boton identificador="retencion-agregar-documento" etiqueta="Agregar un documento sustento" variante="secundario" (pulsado)="fachada.agregarDocumento()">Agregar documento</ui-boton>
+  <div class="acciones">
+    <ui-boton identificador="retencion-agregar-documento" etiqueta="Agregar un documento sustento" variante="secundario" (pulsado)="fachada.agregarDocumento()">Agregar documento</ui-boton>
+
+  </div>
 
   <micro-emision-comprobantes-adicionales-comprobante prefijo="retencion" />
 

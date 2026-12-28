@@ -81,9 +81,9 @@ import com.facturacion.comprobantes.shared.constant.ConstantesApi;
 @PermisoDeModulo("emision-comprobantes")
 public class ComprobanteResource {
 
-    private static final Set<String> CAMPOS_ORDENABLES = Set.of("fechaEmision", "importeTotal", "estado", "tipoComprobante",
+    private static final Set<String> CAMPOS_ORDENABLES = Set.of("creadoEn", "fechaEmision", "importeTotal", "estado", "tipoComprobante",
         "secuencial", "compradorRazonSocial");
-    private static final Orden ORDEN_POR_DEFECTO = new Orden("fechaEmision", false);
+    private static final Orden ORDEN_POR_DEFECTO = new Orden("creadoEn", false);
 
     /** Parte de la cabecera Content-Disposition del ticket: nombre del archivo con la clave de acceso y la extensión. */
     private static final String NOMBRE_ARCHIVO = "; filename=\"ticket-%s%s\"";

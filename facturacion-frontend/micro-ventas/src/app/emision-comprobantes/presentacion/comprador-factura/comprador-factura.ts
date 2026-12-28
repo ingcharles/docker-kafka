@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { Boton, CampoTexto, obligatorio, Selector, type OpcionSelector } from '@facturacion-frontend/ui';
+import { Alerta, Boton, CampoTexto, obligatorio, Selector, type OpcionSelector } from '@facturacion-frontend/ui';
 import { FachadaFactura } from '../../aplicacion/fachada-factura/fachada-factura';
 import type { Cliente } from '../../dominio/cliente/interfaces/cliente';
 import type { Comprador } from '../../dominio/factura/interfaces/comprador';
@@ -19,7 +19,7 @@ function esMismoComprador(a: Comprador, b: Comprador): boolean {
 // Comprador de la factura (o proveedor de la liquidación de compra): buscar un cliente guardado, consumidor final o escribirlo a mano.
 @Component({
   selector: 'micro-emision-comprobantes-comprador-factura',
-  imports: [Boton, CampoTexto, ReactiveFormsModule, Selector],
+  imports: [Alerta, Boton, CampoTexto, ReactiveFormsModule, Selector],
   templateUrl: './comprador-factura.html',
 })
 export class CompradorFactura {

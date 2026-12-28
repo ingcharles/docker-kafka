@@ -1,8 +1,8 @@
 # Flujo común de cada ambiente (lo invocan desarrollo.yml, pruebas.yml y produccion.yml; no se ejecuta solo).
 #
 #   pruebas ...... mvn test de los 8 módulos.
-#   pruebas-frontend  lint, pruebas y build de comun, ui, el shell y los 4 micros (npm).
-#   imagenes ..... docker build + push a Harbor de los 7 servicios, el job de tópicos y las 5 imágenes del frontend (en paralelo); cada imagen
+#   pruebas-frontend  lint, pruebas y build de comun, ui, el shell y los 5 micros (npm).
+#   imagenes ..... docker build + push a Harbor de los 7 servicios, el job de tópicos y las 6 imágenes del frontend (en paralelo); cada imagen
 #                  queda con su digest.
 #   promover ..... escribe los digests en overlays/<ambiente>/kustomization.yaml de la rama <ambiente> del REPOSITORIO DE DESPLIEGUE.
 #                  ArgoCD ve ese commit y sincroniza. Este job usa el "environment" de GitHub del mismo nombre: en produccion exige
@@ -105,6 +105,7 @@ jobs:
           - { imagen: micro-inventario, contexto: facturacion-frontend, dockerfile: facturacion-frontend/micro-inventario/Dockerfile }
           - { imagen: micro-ventas, contexto: facturacion-frontend, dockerfile: facturacion-frontend/micro-ventas/Dockerfile }
           - { imagen: micro-super-administracion, contexto: facturacion-frontend, dockerfile: facturacion-frontend/micro-super-administracion/Dockerfile }
+          - { imagen: micro-operaciones, contexto: facturacion-frontend, dockerfile: facturacion-frontend/micro-operaciones/Dockerfile }
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3

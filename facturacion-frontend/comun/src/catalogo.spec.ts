@@ -14,6 +14,10 @@ describe('convertirAElementosCatalogo', () => {
       { valor: 'NOTA_CREDITO', texto: 'Nota de crédito' },
     ]);
   });
+
+  it('deberia dejar fuera las filas que no traen la columna del valor', () => {
+    expect(convertirAElementosCatalogo(FILAS, 'hex', 'descripcion')).toEqual([]);
+  });
 });
 
 describe('obtenerTextoCatalogo', () => {

@@ -16,6 +16,8 @@ h2 { margin: 0 0 0.75rem; font-size: 1.25rem; }
 
 /* Botones */
 .acciones { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1rem; }
+/* Los botones van en una fila .acciones: tras una tabla o una lista se separa de ella. */
+:is(.contenedor, ul, dl) + .acciones { margin-top: 0.75rem; }
 .boton {
   padding: 0.5rem 1rem; font: inherit; font-weight: 600; cursor: pointer; border: 0;
   color: var(--brand-contrast, #fff); background: var(--brand, #4338ca); border-radius: var(--radius-sm, 9px);
@@ -44,7 +46,7 @@ select option:disabled { color: var(--text-muted, #5a6180); }
 
 /* Tabla paginada común (ui-tabla-paginada) */
 .tabla { display: grid; gap: 0.75rem; }
-.barra { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.barra { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.6rem; }
 .barra h2 { margin: 0; }
 .exportar { display: flex; align-items: center; gap: 0.5rem; }
 .contenedor { overflow-x: auto; background: var(--surface, #fff); border: 1px solid var(--border, #d9dcec); border-radius: var(--radius-sm, 9px); }
@@ -54,7 +56,7 @@ th { background: var(--brand-soft, #e7e8fb); font-weight: 600; white-space: nowr
 tbody tr:last-child td { border-bottom: 0; }
 td.nota { text-align: center; }
 .orden { all: unset; cursor: pointer; font-weight: 600; }
-.paginador { display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem; flex-wrap: wrap; }
+.paginador { display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.6rem; }
 .paginador label { display: flex; align-items: center; gap: 0.4rem; }
 
 /* Acciones por fila y formularios de alta */

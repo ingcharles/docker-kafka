@@ -4,7 +4,7 @@ import type { DatosEmpresa } from '../../dominio/empresa/tipos/datos-empresa';
 import type { Empresa } from '../../dominio/empresa/interfaces/empresa';
 import { EmpresaActiva } from '../empresa-activa/empresa-activa';
 import { CatalogoEnMemoria, RepositorioEmpresaEnMemoria, ShellEnMemoria } from '../dobles-en-memoria';
-import { CATALOGO_AMBIENTES, CATALOGO_COLORES_INTERFAZ, CATALOGO_REGIMENES_RIMPE, REPOSITORIO_EMPRESA, SHELL } from '../puertos';
+import { CATALOGO_AMBIENTES, CATALOGO_COLORES_INTERFAZ, CATALOGO_COLORES_RIDE, CATALOGO_REGIMENES_RIMPE, REPOSITORIO_EMPRESA, SHELL } from '../puertos';
 import { AVISO_EMPRESA_GUARDADA, ERROR_SIN_EMPRESA, FachadaEmpresa } from './fachada-empresa';
 
 const DATOS: DatosEmpresa = {
@@ -26,6 +26,7 @@ function crear(empresa: Empresa | null = EMPRESA, permisos: readonly string[] = 
       { provide: REPOSITORIO_EMPRESA, useValue: repositorio },
       { provide: CATALOGO_AMBIENTES, useValue: new CatalogoEnMemoria(AMBIENTES) },
       { provide: CATALOGO_REGIMENES_RIMPE, useValue: new CatalogoEnMemoria(REGIMENES) },
+      { provide: CATALOGO_COLORES_RIDE, useValue: new CatalogoEnMemoria() },
       { provide: CATALOGO_COLORES_INTERFAZ, useValue: new CatalogoEnMemoria() },
       { provide: SHELL, useValue: shell },
     ],

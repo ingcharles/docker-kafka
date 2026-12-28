@@ -31,7 +31,10 @@
     <section id="sec-tablero-ventas" class="tarjeta ancho-tablero">
       <h3>Venta neta por período</h3>
       <micro-reportes-grafico titulo="Venta neta por período" tipo="linea" [posiciones]="ventas()" />
-      <ui-boton identificador="tablero-ver-ventas" etiqueta="Ver el reporte de ventas netas" variante="secundario" (pulsado)="fachada.abrirReporte('ventas-netas')">Ver reporte</ui-boton>
+      <div class="acciones">
+        <ui-boton identificador="tablero-ver-ventas" etiqueta="Ver el reporte de ventas netas" variante="secundario" (pulsado)="fachada.abrirReporte('ventas-netas')">Ver reporte</ui-boton>
+
+      </div>
     </section>
 
     <section id="sec-tablero-estados" class="tarjeta">
@@ -52,25 +55,37 @@
           <li class="nota">No hay comprobantes por revisar.</li>
         }
       </ul>
-      <ui-boton identificador="tablero-ver-observados" etiqueta="Ver todos los comprobantes por revisar" variante="secundario" (pulsado)="fachada.abrirReporte('observados')">Ver todos</ui-boton>
+      <div class="acciones">
+        <ui-boton identificador="tablero-ver-observados" etiqueta="Ver todos los comprobantes por revisar" variante="secundario" (pulsado)="fachada.abrirReporte('observados')">Ver todos</ui-boton>
+
+      </div>
     </section>
 
     <section id="sec-tablero-clientes" class="tarjeta">
       <h3>Clientes que más compran</h3>
       <micro-reportes-grafico titulo="Clientes que más compran" tipo="barras" [posiciones]="datos.clientes" />
-      <ui-boton identificador="tablero-ver-clientes" etiqueta="Ver el reporte por cliente" variante="secundario" (pulsado)="fachada.abrirReporte('ventas-por-cliente')">Ver reporte</ui-boton>
+      <div class="acciones">
+        <ui-boton identificador="tablero-ver-clientes" etiqueta="Ver el reporte por cliente" variante="secundario" (pulsado)="fachada.abrirReporte('ventas-por-cliente')">Ver reporte</ui-boton>
+
+      </div>
     </section>
 
     <section id="sec-tablero-items" class="tarjeta">
       <h3>Productos y servicios más vendidos</h3>
       <micro-reportes-grafico titulo="Productos y servicios más vendidos" tipo="barras" [posiciones]="datos.items" />
-      <ui-boton identificador="tablero-ver-items" etiqueta="Ver el reporte por producto o servicio" variante="secundario" (pulsado)="fachada.abrirReporte('ventas-por-item')">Ver reporte</ui-boton>
+      <div class="acciones">
+        <ui-boton identificador="tablero-ver-items" etiqueta="Ver el reporte por producto o servicio" variante="secundario" (pulsado)="fachada.abrirReporte('ventas-por-item')">Ver reporte</ui-boton>
+
+      </div>
     </section>
 
     <section id="sec-tablero-pagos" class="tarjeta">
       <h3>Formas de pago</h3>
       <micro-reportes-grafico titulo="Formas de pago" tipo="dona" [posiciones]="datos.formasPago" />
-      <ui-boton identificador="tablero-ver-pagos" etiqueta="Ver el reporte por forma de pago" variante="secundario" (pulsado)="fachada.abrirReporte('ventas-por-forma-pago')">Ver reporte</ui-boton>
+      <div class="acciones">
+        <ui-boton identificador="tablero-ver-pagos" etiqueta="Ver el reporte por forma de pago" variante="secundario" (pulsado)="fachada.abrirReporte('ventas-por-forma-pago')">Ver reporte</ui-boton>
+
+      </div>
     </section>
   </div>
 }

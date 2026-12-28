@@ -8,7 +8,7 @@ const COLUMNA_ACTIVO = 'activo';
 /** Toma de cada fila activa la columna del valor y la del texto, en el orden en que llegan. */
 export function convertirAElementosCatalogo(filas: readonly FilaCatalogo[], columnaValor: string, columnaTexto: string): readonly ElementoCatalogo[] {
   return filas
-    .filter((fila) => fila[COLUMNA_ACTIVO] !== false)
+    .filter((fila) => fila[COLUMNA_ACTIVO] !== false && fila[columnaValor] != null)
     .map((fila) => ({ valor: String(fila[columnaValor]), texto: String(fila[columnaTexto]) }));
 }
 

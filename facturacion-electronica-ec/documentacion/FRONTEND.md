@@ -119,8 +119,8 @@ ESLint hace cumplir las capas y que ninguna `interface` ni `type` de nivel super
 - **`ui`:** `ui-boton`, `ui-campo-texto`, `ui-area-texto`, `ui-campo-archivo`, `ui-campo-contrasena`, `ui-selector`, `ui-tabla-paginada` con `FachadaListadoPaginado`, `ui-acciones-fila`, `ui-icono`, `ui-confirmacion` + `ServicioConfirmacion`, `descargarArchivo`, `ListaCatalogo`. Todo control lleva `id` y `aria-label` (prefijos `btn-`, `txt-`, `sel-`, …). Los formularios de varios campos usan `.formulario-rejilla`: rejilla de 12 columnas; cada campo acepta `columnas` (1 a 12, por defecto 6) y el formulario puede cambiar el ancho por defecto con `columnas-1`, `columnas-3` o `columnas-4`. En pantallas de hasta 40 rem todo pasa a una columna. Los estilos son propios (`ui/src/estilos/general.css`, sin librería de CSS), con anchos relativos, columnas `minmax(0, 1fr)`, tablas que se desplazan dentro de su contenedor, listas desplegables que recortan opciones largas y controles de alto cómodo en pantallas táctiles. **Validación de formularios** (`ui/src/validacion`): `obligatorio`, `obligatorioSi` y `conFormato` son validadores de `@angular/forms` con el mensaje en la propia señal de error; los componentes de campo muestran el borde rojo y el mensaje cuando el control es inválido y fue tocado o se intentó enviar; la directiva `uiValidar` de un `<form [formGroup]>` marca todos los campos y no emite `uiEnviar` hasta que el formulario sea válido. **Núcleo de los micros** (`ui/src/nucleo`): `crearInterceptorAutenticacion` (token de la sesión o de la empresa, fijo o elegido por URL), `interceptorTrazas`, `interceptorErrores`, `ManejadorErrores` y el puente de eventos `mfe:*`.
 
 **Componentes y patrones de `ui`:**
-- **`ui-visor-pdf`:** visor de PDF con PDF.js (sin hilo aparte, empaquetado en cada micro; `pdfjs-dist` está fuera de lo compartido por Native Federation porque su worker es un subpath). Muestra el RIDE por página, con acercar y alejar.
-- **Imprimir:** `imprimirPdf` (RIDE) e `imprimirTexto` (ticket de 80 o 58 mm, `GET /comprobantes/{id}/ticket?formato=texto&ancho=`) abren el diálogo de impresión del navegador. Están en la tabla de comprobantes, en el detalle y al terminar de emitir factura, notas y liquidación (la guía y la retención no tienen ticket).
+- **`ui-visor-pdf`:** visor de PDF con PDF.js (sin hilo aparte, empaquetado en cada micro; `pdfjs-dist` está fuera de lo compartido por Native Federation porque su worker es un subpath). Muestra el RIDE por página, con acercar, alejar, imprimir y descargar; en el detalle del comprobante el único botón del RIDE es «Ver RIDE».
+- **Imprimir:** `imprimirPdf` (RIDE) e `imprimirTexto` (ticket de 80 o 58 mm, `GET /comprobantes/{id}/ticket?formato=texto&ancho=`) abren el diálogo de impresión del navegador. Están en la tabla de comprobantes, en el detalle y al terminar de emitir factura, notas y liquidación (la guía y la retención no tienen ticket). Al terminar de emitir cualquier comprobante, «Ver RIDE» lo abre en el visor; si el SRI todavía no lo autoriza, avisa que hay que reintentar. En las notas de crédito y débito se busca la factura autorizada que se corrige (número, cédula/RUC o nombre) y llena número, fecha y comprador; en la guía de remisión, cada destinatario puede buscar un cliente guardado y la factura que sustenta el traslado.
 - **Altas y filas de una lista:** una tabla, un botón «Agregar» encima y los campos en `ui-dialogo-formulario`; el error de guardar sale dentro del diálogo y no en la pantalla de fondo. Quedan con filas editables en línea retención (documentos, impuestos, retenciones), guía de remisión (destinatarios, bienes) y las líneas manuales de factura.
 - **Errores de validación:** `obtenerMensajeDeError` agrega el campo y el motivo de `details` (`Falló la validación: costoUnitario: debe ser mayor que 0.0 (GEN-400-001)`).
 - **Constantes en lugar de textos sueltos:** `ROL` en `comun`; `TIPO_ITEM`, `TIPO_MOVIMIENTO`, `AGRUPACION` y `ESTADO_COMPROBANTE` en el dominio de cada micro.
@@ -140,15 +140,18 @@ Un combo muestra un nombre legible en `texto` y el código del servicio en `valo
 | Tipo de identificación | `tipo_identificacion` | clientes, emisión |
 | Formas de pago, tarifas e impuestos | `forma_pago`, `tarifa_impuesto`, `impuesto` | emisión, inventario |
 | Unidad de medida | `unidad_medida` | inventario (formulario de ítems) |
-| Ambiente y régimen RIMPE | `ambiente`, `regimen_rimpe` | configuración de la empresa (datos de la empresa) |
+| Ambiente y régimen RIMPE | `ambiente`, `regimen_rimpe` | configuración de la empresa; emisión (leyenda RIMPE) |
 | Estado de la saga | `estado_saga` | operaciones (filtro y nombre del estado de cada saga) |
+| Pasos de la saga y sus estados | `paso_saga`, `estado_paso_saga` | operaciones y consulta de comprobantes (historial) |
+| Estado del envío al SRI y del correo | `estado_envio_sri`, `estado_correo` | consulta de comprobantes (historial) |
+| Color de la interfaz | `color_interfaz` | color de la aplicación y del RIDE por empresa |
 | Estados del comprobante | `estado_comprobante` | consulta de comprobantes (filtro, tabla y detalle) |
 | Tipo de establecimiento | `tipo_establecimiento` | configuración de la empresa |
 | Tipo de ítem y de movimiento | `tipo_item`, `tipo_movimiento` | inventario (ítems, kárdex y sentido del ajuste) |
 | Efecto de un permiso | `efecto_permiso` | usuarios y permisos |
 | Agrupación de un reporte | `agrupacion_reporte` | reportes |
 
-Siguen escritos en el código porque no tienen tabla: la lista de reportes, los estados del envío al SRI y del correo del historial y los nombres de los pasos de la saga. Los combos Sí/No, Activo/Inactivo y «Todos» son de interfaz y no son catálogo.
+La lista de reportes queda en el código: cada reporte es una opción de menú en la base y lo que hay en `catalogo-reportes.ts` (columnas, filtros y ruta) es parte de la pantalla. Los combos Sí/No, Activo/Inactivo y «Todos» son de interfaz y no son catálogo.
 
 La primera fila de un combo la decide `ui` (`calcularMarcador`): «Seleccione...» en gris y sin poder volver a elegirla cuando no hay nada elegido, ninguna cuando la lista ya trae su fila vacía («Todos») y el texto de `marcador` como fila elegible cuando dejar el campo vacío es una respuesta válida («Sin unidad»). Los combos de bodega (ítem y kárdex) listan solo las bodegas activas de la empresa y dejan elegida la principal.
 
@@ -186,7 +189,6 @@ Todos los tipos de comprobante del backend tienen pantalla de emisión. Cada tip
 
 **No existe:**
 - Recorrido en el navegador de: emitir desde las tablas con diálogo hasta `AUTORIZADO`, cambiar y cancelar una fila existente, y guardar un impuesto o una retención (falta elegir sus catálogos).
-- Catálogos en la base para la lista de reportes y los nombres del historial (sección 8).
 - Clientes generados del OpenAPI y prueba de contrato.
 
 ## 11. Decisiones abiertas
@@ -203,7 +205,7 @@ Todos los tipos de comprobante del backend tienen pantalla de emisión. Cada tip
 
 ## Colores de la empresa
 Se configuran en "Datos de la empresa" (ajustes de `configuracion_empresa`):
-- `empresa.color1` (`#RRGGBB`): el color del número del documento en el RIDE.
+- `empresa.color1` (`#RRGGBB`): el color del número del documento en el RIDE; se elige del catálogo `color_interfaz` (su columna `hex`).
 - `empresa.color_clase`: el color principal de la aplicación. Es un código del catálogo `color_interfaz` (pantalla de
   catálogos del super administrador). El shell lo lee con `GET /empresas/api/v1/apariencia/{ruc}` (`rutaApariencia` en
   `config.json`, variable `RUTA_APARIENCIA` en el contenedor) y pone la clase `color-<código>` en `<html>`.

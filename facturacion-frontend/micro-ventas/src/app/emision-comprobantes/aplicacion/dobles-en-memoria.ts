@@ -1,4 +1,7 @@
 // Dobles en memoria de los puertos, SOLO para pruebas (no los importa la app). Cumplen el mismo contrato.
+import type { BusquedaFacturas } from './interfaces/busqueda-facturas';
+import type { FacturaEmitida } from '../dominio/factura-emitida/interfaces/factura-emitida';
+import type { LecturaRide } from './interfaces/lectura-ride';
 import type { Cliente } from '../dominio/cliente/interfaces/cliente';
 import type { EmpresaEmisora } from '../dominio/emisor/interfaces/empresa-emisora';
 import type { Establecimiento } from '../dominio/emisor/interfaces/establecimiento';
@@ -71,6 +74,10 @@ export const CODIGOS_RETENCION: readonly CodigoRetencion[] = [
 ];
 
 export class CatalogosEnMemoria implements CatalogosSri {
+  async listarLeyendasRimpe() {
+    return [];
+  }
+
   async listarTarifas(): Promise<readonly TarifaImpuesto[]> {
     return TARIFAS;
   }
@@ -104,6 +111,19 @@ export class ItemsEnMemoria implements BusquedaItems {
   async buscar(texto: string): Promise<readonly ItemVendible[]> {
     this.textos.push(texto);
     return this.items.filter((item) => contiene(item.descripcion, texto));
+  }
+}
+
+export class RideEnMemoria implements LecturaRide {
+  async obtener(): Promise<Blob> {
+    return new Blob(['%PDF'], { type: 'application/pdf' });
+  }
+}
+
+export class FacturasEnMemoria implements BusquedaFacturas {
+  constructor(private readonly facturas: readonly FacturaEmitida[] = []) {}
+  async buscar(texto: string): Promise<readonly FacturaEmitida[]> {
+    return this.facturas.filter((factura) => factura.numero.includes(texto));
   }
 }
 

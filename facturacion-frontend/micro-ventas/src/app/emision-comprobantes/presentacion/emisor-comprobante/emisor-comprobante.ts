@@ -24,7 +24,7 @@ export class EmisorComprobante {
   protected readonly opcionesPunto = computed<readonly OpcionSelector[]>(() =>
     this.fachada.puntos().map((opcion) => ({ valor: opcion.id, texto: opcion.descripcion ? `${opcion.codigo} · ${opcion.descripcion}` : opcion.codigo })),
   );
-  protected readonly leyendas = computed(() => armarLeyendasEmisor(this.empresa()));
+  protected readonly leyendas = computed(() => armarLeyendasEmisor(this.empresa(), this.fachada.leyendasRimpe()));
 
   constructor() {
     // La fachada manda: al cargar o al cambiar de establecimiento, los combos reflejan su elección sin volver a avisar el cambio.

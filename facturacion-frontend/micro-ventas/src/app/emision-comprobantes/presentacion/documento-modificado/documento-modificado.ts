@@ -1,3 +1,4 @@
+import { BuscadorFactura } from '../buscador/buscador';
 import { Component, effect, inject, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
@@ -8,7 +9,7 @@ import { ERROR_NUMERO_DOCUMENTO, PATRON_NUMERO_DOCUMENTO } from '../../dominio/n
 // La factura que corrige la nota de crédito: su número, la fecha en que se emitió y el motivo de la nota.
 @Component({
   selector: 'micro-emision-comprobantes-documento-modificado',
-  imports: [CampoTexto, ReactiveFormsModule],
+  imports: [BuscadorFactura, CampoTexto, ReactiveFormsModule],
   templateUrl: './documento-modificado.html',
 })
 export class DocumentoCorregido {

@@ -4,7 +4,7 @@ import { ListaCatalogo } from '@facturacion-frontend/ui';
 import type { Saga } from '../../dominio/saga/interfaces/saga';
 import { armarLineaDeTiempo, puedeReintentar } from '../../dominio/saga/saga';
 import { EstadoAcciones } from '../estado-acciones/estado-acciones';
-import { ACCIONES_SAGAS, CATALOGO_ESTADOS_SAGA, LECTURA_SAGAS } from '../puertos';
+import { ACCIONES_SAGAS, CATALOGOS_PASOS_SAGA, CATALOGO_ESTADOS_SAGA, LECTURA_SAGAS } from '../puertos';
 
 export const AVISO_REINTENTO = 'Se volvió a enviar el último paso de la saga. Actualiza en unos segundos para ver el avance.';
 const RUTA_SAGAS = 'sagas';
@@ -17,13 +17,16 @@ export class FachadaDetalleSaga extends EstadoAcciones {
   private readonly catalogoEstados = inject(CATALOGO_ESTADOS_SAGA);
 
   readonly estados = new ListaCatalogo(() => this.catalogoEstados.listar());
+  private readonly catalogosPasos = inject(CATALOGOS_PASOS_SAGA);
+  readonly pasos = new ListaCatalogo(() => this.catalogosPasos.listarPasos());
+  readonly estadosPaso = new ListaCatalogo(() => this.catalogosPasos.listarEstadosPaso());
   readonly saga = signal<Saga | null>(null);
   readonly cargando = signal(false);
   readonly errorCarga = signal<string | undefined>(undefined);
 
   readonly lineaDeTiempo = computed(() => {
     const saga = this.saga();
-    return saga ? armarLineaDeTiempo(saga) : [];
+    return saga ? armarLineaDeTiempo(saga, { pasos: this.pasos.elementos(), estados: this.estadosPaso.elementos() }) : [];
   });
   /** Reintentar es de quien puede escribir en operaciones, y solo tiene sentido en una saga detenida. */
   readonly reintentable = computed(() => {

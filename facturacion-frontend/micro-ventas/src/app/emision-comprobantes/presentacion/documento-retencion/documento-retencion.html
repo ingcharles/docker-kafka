@@ -36,7 +36,10 @@
   } @else {
     <p class="nota">Agrega el IVA (u otro impuesto) con el que se emitió el documento.</p>
   }
-  <ui-boton [identificador]="prefijo() + '-agregar-impuesto'" etiqueta="Agregar un impuesto del documento" variante="secundario" (pulsado)="abrirNuevoImpuesto()">Agregar impuesto</ui-boton>
+  <div class="acciones">
+    <ui-boton [identificador]="prefijo() + '-agregar-impuesto'" etiqueta="Agregar un impuesto del documento" variante="secundario" (pulsado)="abrirNuevoImpuesto()">Agregar impuesto</ui-boton>
+
+  </div>
 
   <h3 class="subtitulo">Retenciones</h3>
   @if (documento().retenciones.length > 0) {

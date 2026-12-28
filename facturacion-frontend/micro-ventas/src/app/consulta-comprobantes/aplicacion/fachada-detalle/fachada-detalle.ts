@@ -10,7 +10,7 @@ import { armarLineaDeTiempo } from '../../dominio/historial/historial';
 import type { Historial } from '../../dominio/historial/interfaces/historial';
 import { RUTA_LISTADO } from '../fachada-comprobantes/fachada-comprobantes';
 import { EstadoAcciones } from '../estado-acciones/estado-acciones';
-import { ACCIONES_COMPROBANTE, CATALOGO_ESTADOS_COMPROBANTE, CATALOGO_TIPOS_COMPROBANTE, DESCARGA_COMPROBANTES, LECTURA_COMPROBANTES, LECTURA_HISTORIAL } from '../puertos';
+import { ACCIONES_COMPROBANTE, CATALOGOS_HISTORIAL, CATALOGO_ESTADOS_COMPROBANTE, CATALOGO_TIPOS_COMPROBANTE, DESCARGA_COMPROBANTES, LECTURA_COMPROBANTES, LECTURA_HISTORIAL } from '../puertos';
 import type { Archivo } from '../interfaces/archivo';
 
 export const ERROR_NO_EXISTE = 'El comprobante no existe o no es de la empresa activa.';
@@ -36,12 +36,23 @@ export class FachadaDetalle extends EstadoAcciones {
 
   readonly estados = new ListaCatalogo(() => this.catalogoEstados.listar());
 
+  private readonly catalogosHistorial = inject(CATALOGOS_HISTORIAL);
+  readonly pasos = new ListaCatalogo(() => this.catalogosHistorial.listarPasos());
+  readonly estadosPaso = new ListaCatalogo(() => this.catalogosHistorial.listarEstadosPaso());
+  readonly estadosEnvio = new ListaCatalogo(() => this.catalogosHistorial.listarEstadosEnvio());
+  readonly estadosCorreo = new ListaCatalogo(() => this.catalogosHistorial.listarEstadosCorreo());
+
   readonly cargando = signal(false);
   readonly errorCarga = signal<string | undefined>(undefined);
   readonly errorHistorial = signal<string | undefined>(undefined);
   readonly comprobante = signal<DetalleComprobante | null>(null);
   readonly historial = signal<Historial>(HISTORIAL_VACIO);
-  readonly lineaDeTiempo = computed(() => armarLineaDeTiempo(this.historial()));
+  readonly lineaDeTiempo = computed(() =>
+    armarLineaDeTiempo(this.historial(), {
+      pasos: this.pasos.elementos(), estados: this.estadosPaso.elementos(),
+      estadosEnvio: this.estadosEnvio.elementos(), estadosCorreo: this.estadosCorreo.elementos(),
+    }),
+  );
 
   /** Las líneas llegan con el comprobante; se muestran y exportan con la misma tabla paginada que los listados. */
   readonly lineas = new FachadaListadoPaginado<LineaComprobante, Record<string, never>>(async (consulta) =>
@@ -54,6 +65,9 @@ export class FachadaDetalle extends EstadoAcciones {
 
   async cargar(id: string): Promise<void> {
     void this.estados.cargar();
+    for (const catalogo of [this.pasos, this.estadosPaso, this.estadosEnvio, this.estadosCorreo]) {
+      void catalogo.cargar();
+    }
     this.cargando.set(true);
     this.errorCarga.set(undefined);
     this.limpiarMensajes();

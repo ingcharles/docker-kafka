@@ -3,7 +3,7 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Alerta, Avisos,
   Boton, CampoTexto, conFormato, obligatorio, obligatorioSi, Selector, ValidarEnvio, type OpcionSelector, } from '@facturacion-frontend/ui';
 import { FachadaEmpresa } from '../../aplicacion/fachada-empresa/fachada-empresa';
-import { COLOR_HEX, ERROR_AGENTE_RETENCION, ERROR_CODIGO_DEFECTO, ERROR_COLOR, RESOLUCION_AGENTE, TRES_DIGITOS } from '../../dominio/empresa/empresa';
+import { CODIGO_COLOR_PLATAFORMA, COLOR_HEX, TEXTO_INTERFAZ_PLATAFORMA, TONO_RIDE_PLATAFORMA, armarOpcionesColorRide, ERROR_AGENTE_RETENCION, ERROR_CODIGO_DEFECTO, ERROR_COLOR, RESOLUCION_AGENTE, TRES_DIGITOS } from '../../dominio/empresa/empresa';
 import type { Empresa } from '../../dominio/empresa/interfaces/empresa';
 
 const SI = 'si';
@@ -33,9 +33,13 @@ export class DatosEmpresa implements OnInit {
   ]);
 
   protected readonly opcionesColor = computed<readonly OpcionSelector[]>(() => [
-    { valor: '', texto: 'El de la plataforma' },
+    { valor: '', texto: TEXTO_INTERFAZ_PLATAFORMA },
     ...this.fachada.coloresInterfaz.opciones(),
   ]);
+
+  protected readonly opcionesColorRide = computed<readonly OpcionSelector[]>(() =>
+    armarOpcionesColorRide(this.fachada.coloresRide.elementos(), this.fachada.color().toLowerCase()),
+  );
 
   // Los selectores Sí/No se crean antes del formulario: los validadores de los números se evalúan al construir cada control,
   // cuando `this.formulario` todavía no existe.
@@ -125,7 +129,12 @@ export class DatosEmpresa implements OnInit {
   /** Clases de la muestra junto al selector: enseña el color elegido antes de guardarlo. */
   protected get claseMuestra(): string {
     const codigo = this.formulario.controls.colorInterfaz.value;
-    return codigo ? `muestra color-${codigo.toLowerCase()}` : 'muestra';
+    return `muestra color-${(codigo || CODIGO_COLOR_PLATAFORMA).toLowerCase()}`;
+  }
+
+  /** El tono con el que saldrá el RIDE: el elegido o el de la plataforma. */
+  protected get tonoRide(): string {
+    return this.formulario.controls.color.value || TONO_RIDE_PLATAFORMA;
   }
 
   protected get esContribuyenteEspecial(): boolean {
@@ -156,7 +165,7 @@ export class DatosEmpresa implements OnInit {
       regimenRimpe: empresa.regimenRimpe ?? SIN_RIMPE,
       establecimientoDefecto: empresa.establecimientoDefecto,
       puntoEmisionDefecto: empresa.puntoEmisionDefecto,
-      color,
+      color: color.toLowerCase(),
       colorInterfaz,
     });
   }

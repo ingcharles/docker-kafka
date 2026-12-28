@@ -1,17 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { describirPaso } from './nombres-saga';
 
-describe('nombres-saga', () => {
-  it('deberia traducir los eventos y comandos de la saga', () => {
-    expect(describirPaso('COMPROBANTE_CREADO', 'RECIBIDO')).toBe('Comprobante creado');
-    expect(describirPaso('FIRMAR_COMPROBANTE', 'ENVIADO')).toBe('Se pidió firmar el comprobante');
-    expect(describirPaso('MARCAR_AUTORIZADO', 'ENVIADO')).toBe('Se registró el comprobante como autorizado');
-    expect(describirPaso('ORQ-201', 'NOTA')).toBe('Reintento automático del proceso');
+const NOMBRES = {
+  pasos: [{ valor: 'COMPROBANTE_CREADO', texto: 'Comprobante creado' }],
+  estados: [{ valor: 'ENVIADO', texto: 'enviado' }],
+};
+
+describe('describirPaso', () => {
+  it('deberia usar el nombre del catalogo', () => {
+    expect(describirPaso('COMPROBANTE_CREADO', 'RECIBIDO', NOMBRES)).toBe('Comprobante creado');
   });
 
-  it('deberia mostrar un paso desconocido con su estado en español', () => {
-    expect(describirPaso('PasoNuevo', 'ENVIADO')).toBe('PasoNuevo (enviado)');
-    expect(describirPaso('PasoNuevo', 'RECIBIDO')).toBe('PasoNuevo (recibido)');
-    expect(describirPaso('PasoNuevo', 'OTRO')).toBe('PasoNuevo (OTRO)');
+  it('deberia mostrar el codigo y el estado de un paso que el catalogo no trae', () => {
+    expect(describirPaso('PasoNuevo', 'ENVIADO', NOMBRES)).toBe('PasoNuevo (enviado)');
+    expect(describirPaso('PasoNuevo', 'OTRO', NOMBRES)).toBe('PasoNuevo (OTRO)');
   });
 });

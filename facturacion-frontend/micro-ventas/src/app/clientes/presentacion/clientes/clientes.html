@@ -12,13 +12,13 @@
     <ui-boton
       identificador="clientes-nuevo"
       etiqueta="Agregar un cliente"
-      (pulsado)="alternarFormulario()"
+      (pulsado)="abrirNuevo()"
       >Agregar cliente</ui-boton
     >
   </div>
 }
 
-<ui-dialogo-formulario identificador="clientes-datos" titulo="Datos del cliente" [abierto]="mostrandoFormulario()" (cerrado)="alternarFormulario()">
+<ui-dialogo-formulario identificador="clientes-datos" titulo="Datos del cliente" [abierto]="mostrandoFormulario()" (cerrado)="cancelar()">
     <form
       class="formulario formulario-rejilla"
       id="frm-clientes-datos"

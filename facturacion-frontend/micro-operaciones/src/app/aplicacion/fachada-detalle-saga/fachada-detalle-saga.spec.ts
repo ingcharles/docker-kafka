@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import type { Saga } from '../../dominio/saga/interfaces/saga';
-import { AccionesSagasEnMemoria, CatalogoEstadosSagaEnMemoria, LecturaSagasEnMemoria, ShellEnMemoria } from '../dobles-en-memoria';
-import { ACCIONES_SAGAS, CATALOGO_ESTADOS_SAGA, LECTURA_SAGAS, SHELL } from '../puertos';
+import { AccionesSagasEnMemoria, CatalogoEstadosSagaEnMemoria, CatalogosPasosSagaEnMemoria, LecturaSagasEnMemoria, ShellEnMemoria } from '../dobles-en-memoria';
+import { ACCIONES_SAGAS, CATALOGOS_PASOS_SAGA, CATALOGO_ESTADOS_SAGA, LECTURA_SAGAS, SHELL } from '../puertos';
 import { AVISO_REINTENTO, FachadaDetalleSaga } from './fachada-detalle-saga';
 
 const SAGA: Saga = {
@@ -19,6 +19,7 @@ function crear(permisos: readonly string[] | null, saga: Saga = SAGA) {
       { provide: LECTURA_SAGAS, useValue: new LecturaSagasEnMemoria([saga]) },
       { provide: ACCIONES_SAGAS, useValue: acciones },
       { provide: CATALOGO_ESTADOS_SAGA, useValue: new CatalogoEstadosSagaEnMemoria() },
+      { provide: CATALOGOS_PASOS_SAGA, useValue: new CatalogosPasosSagaEnMemoria([{ valor: 'COMPROBANTE_CREADO', texto: 'Comprobante creado' }]) },
       { provide: SHELL, useValue: shell },
     ],
   });
@@ -29,6 +30,7 @@ describe('FachadaDetalleSaga', () => {
   it('deberia cargar la saga y armar su linea de tiempo', async () => {
     const { fachada } = crear(['operaciones:read']);
 
+    await fachada.pasos.cargar();
     await fachada.cargar('c-1');
 
     expect(fachada.saga()).toEqual(SAGA);

@@ -9,6 +9,7 @@ import type { TarifaImpuesto } from '../../dominio/tarifa/interfaces/tarifa-impu
 import { obtenerConfiguracion } from '../configuracion/configuracion';
 import type { FilaTarifa } from './interfaces/fila-tarifa';
 import type { FilaCodigo } from './interfaces/fila-codigo';
+import type { FilaRegimenRimpe } from './interfaces/fila-regimen-rimpe';
 import type { FilaRetencion } from './interfaces/fila-retencion';
 
 const CATALOGO_TARIFAS = 'tarifa_impuesto';
@@ -18,6 +19,7 @@ const CATALOGO_IMPUESTOS_RETENCION = 'impuesto_retencion';
 const CATALOGO_RETENCIONES = 'retencion';
 const CATALOGO_SUSTENTOS = 'sustento_tributario';
 const CATALOGO_TIPOS_COMPROBANTE = 'tipo_comprobante';
+const CATALOGO_REGIMENES_RIMPE = 'regimen_rimpe';
 
 // Adaptador HTTP de los catálogos del SRI (comprobantes-service): solo las filas activas y vigentes hoy.
 @Injectable()
@@ -60,6 +62,11 @@ export class CatalogosSriHttp implements CatalogosSri {
 
   async listarSustentos(): Promise<readonly OpcionCatalogo[]> {
     return this.listarCodigos(CATALOGO_SUSTENTOS);
+  }
+
+  async listarLeyendasRimpe(): Promise<readonly OpcionCatalogo[]> {
+    const filas = await this.listarVigentes<FilaRegimenRimpe>(CATALOGO_REGIMENES_RIMPE);
+    return filas.map((fila) => ({ codigo: fila.codigo, descripcion: fila.leyenda }));
   }
 
   async listarTiposComprobante(): Promise<readonly OpcionCatalogo[]> {

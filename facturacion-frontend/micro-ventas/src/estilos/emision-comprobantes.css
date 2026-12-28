@@ -7,6 +7,10 @@
 .seccion-factura { border: 1px solid var(--border); border-radius: var(--radius); padding: 0.75rem 1rem 1rem; margin: 0 0 1rem; }
 .seccion-factura legend { font-weight: 600; padding: 0 0.25rem; }
 
+/* Los botones de ver el RIDE y de imprimir ticket son parte de la fila de acciones que los contiene, con su misma separación. */
+micro-emision-comprobantes-ver-ride,
+micro-emision-comprobantes-impresion-ticket { display: contents; }
+
 .subtitulo { font-size: 1rem; margin: 1rem 0 0.25rem; }
 .subtotal-fila { text-align: right; font-variant-numeric: tabular-nums; }
 

@@ -2,6 +2,8 @@
   "apiUrl": "${API_URL}",
   "rutaLogin": "${RUTA_LOGIN}",
   "rutaPerfil": "${RUTA_PERFIL}",
+  "rutaMenu": "${RUTA_MENU}",
+  "rutaTokenEmpresa": "${RUTA_TOKEN_EMPRESA}",
   "pantallaInicial": "${PANTALLA_INICIAL}",
   "camposLogin": {
     "usuario": "${CAMPO_USUARIO}",

@@ -11,10 +11,12 @@ import { CATALOGO_TIPOS_IDENTIFICACION, ESCRITURA_CLIENTES, LECTURA_CLIENTES, SH
 import { CatalogoTiposIdentificacionHttp } from './clientes/infraestructura/catalogo-tipos-identificacion-http/catalogo-tipos-identificacion-http';
 import { ShellNavegador as ShellNavegadorClientes } from './clientes/infraestructura/puente-shell/puente-shell';
 import { RepositorioClientesHttp } from './clientes/infraestructura/repositorio-clientes-http/repositorio-clientes-http';
-import { BUSQUEDA_CLIENTES, BUSQUEDA_ITEMS, CATALOGOS_SRI, EMISION_FACTURA, EMISION_GUIA_REMISION, EMISION_NOTA_CREDITO, EMISION_LIQUIDACION_COMPRA, EMISION_NOTA_DEBITO, EMISION_RETENCION, IMPRESION_TICKET, LECTURA_EMISOR, SHELL as SHELL_EMISION_COMPROBANTES } from './emision-comprobantes/aplicacion/puertos';
+import { BUSQUEDA_CLIENTES, BUSQUEDA_FACTURAS, BUSQUEDA_ITEMS, CATALOGOS_SRI, EMISION_FACTURA, EMISION_GUIA_REMISION, EMISION_NOTA_CREDITO, EMISION_LIQUIDACION_COMPRA, EMISION_NOTA_DEBITO, EMISION_RETENCION, IMPRESION_TICKET, LECTURA_EMISOR, LECTURA_RIDE, SHELL as SHELL_EMISION_COMPROBANTES } from './emision-comprobantes/aplicacion/puertos';
 import { BusquedaClientesHttp, BusquedaItemsHttp } from './emision-comprobantes/infraestructura/busqueda-http/busqueda-http';
 import { CatalogosSriHttp } from './emision-comprobantes/infraestructura/catalogos-sri-http/catalogos-sri-http';
 import { EmisionFacturaHttp } from './emision-comprobantes/infraestructura/emision-factura-http/emision-factura-http';
+import { LecturaRideHttp } from './emision-comprobantes/infraestructura/lectura-ride-http/lectura-ride-http';
+import { BusquedaFacturasHttp } from './emision-comprobantes/infraestructura/busqueda-facturas-http/busqueda-facturas-http';
 import { ImpresionTicketHttp } from './emision-comprobantes/infraestructura/impresion-ticket-http/impresion-ticket-http';
 import { EmisionGuiaRemisionHttp } from './emision-comprobantes/infraestructura/emision-guia-remision-http/emision-guia-remision-http';
 import { EmisionLiquidacionCompraHttp } from './emision-comprobantes/infraestructura/emision-liquidacion-compra-http/emision-liquidacion-compra-http';
@@ -25,7 +27,8 @@ import { ShellNavegador as ShellNavegadorEmisionComprobantes } from './emision-c
 import { RepositorioEmisorHttp } from './emision-comprobantes/infraestructura/repositorio-emisor-http/repositorio-emisor-http';
 import { CatalogoEstadosComprobanteHttp } from './consulta-comprobantes/infraestructura/catalogo-estados-comprobante-http/catalogo-estados-comprobante-http';
 import { CatalogoAgrupacionesHttp } from './reportes/infraestructura/catalogo-agrupaciones-http/catalogo-agrupaciones-http';
-import { ACCIONES_COMPROBANTE, CATALOGO_ESTADOS_COMPROBANTE, CATALOGO_TIPOS_COMPROBANTE as CATALOGO_TIPOS_COMPROBANTE_CONSULTA_COMPROBANTES, DESCARGA_COMPROBANTES, LECTURA_COMPROBANTES, LECTURA_HISTORIAL, SHELL as SHELL_CONSULTA_COMPROBANTES } from './consulta-comprobantes/aplicacion/puertos';
+import { CatalogosHistorialHttp } from './consulta-comprobantes/infraestructura/catalogos-historial-http/catalogos-historial-http';
+import { ACCIONES_COMPROBANTE, CATALOGOS_HISTORIAL, CATALOGO_ESTADOS_COMPROBANTE, CATALOGO_TIPOS_COMPROBANTE as CATALOGO_TIPOS_COMPROBANTE_CONSULTA_COMPROBANTES, DESCARGA_COMPROBANTES, LECTURA_COMPROBANTES, LECTURA_HISTORIAL, SHELL as SHELL_CONSULTA_COMPROBANTES } from './consulta-comprobantes/aplicacion/puertos';
 import { AccionesComprobanteHttp } from './consulta-comprobantes/infraestructura/acciones-comprobante-http/acciones-comprobante-http';
 import { CatalogoTiposComprobanteHttp as CatalogoTiposComprobanteHttpConsultaComprobantes } from './consulta-comprobantes/infraestructura/catalogo-tipos-comprobante-http/catalogo-tipos-comprobante-http';
 import { HistorialHttp } from './consulta-comprobantes/infraestructura/historial-http/historial-http';
@@ -61,6 +64,8 @@ export const configuracionMicro: ApplicationConfig = {
     { provide: BUSQUEDA_ITEMS, useClass: BusquedaItemsHttp },
     { provide: BUSQUEDA_CLIENTES, useClass: BusquedaClientesHttp },
     { provide: EMISION_FACTURA, useClass: EmisionFacturaHttp },
+    { provide: LECTURA_RIDE, useClass: LecturaRideHttp },
+    { provide: BUSQUEDA_FACTURAS, useClass: BusquedaFacturasHttp },
     { provide: IMPRESION_TICKET, useClass: ImpresionTicketHttp },
     { provide: EMISION_NOTA_CREDITO, useClass: EmisionNotaCreditoHttp },
     { provide: EMISION_NOTA_DEBITO, useClass: EmisionNotaDebitoHttp },
@@ -74,6 +79,7 @@ export const configuracionMicro: ApplicationConfig = {
     { provide: DESCARGA_COMPROBANTES, useExisting: RepositorioComprobantesHttp },
     { provide: LECTURA_HISTORIAL, useClass: HistorialHttp },
     { provide: ACCIONES_COMPROBANTE, useClass: AccionesComprobanteHttp },
+    { provide: CATALOGOS_HISTORIAL, useClass: CatalogosHistorialHttp },
     { provide: CATALOGO_ESTADOS_COMPROBANTE, useClass: CatalogoEstadosComprobanteHttp },
     { provide: CATALOGO_TIPOS_COMPROBANTE_CONSULTA_COMPROBANTES, useClass: CatalogoTiposComprobanteHttpConsultaComprobantes },
     { provide: SHELL_CONSULTA_COMPROBANTES, useClass: ShellNavegadorConsultaComprobantes },

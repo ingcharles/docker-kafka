@@ -5,6 +5,7 @@
     <ui-alerta tipo="exito">{{ fachada.aviso() }}</ui-alerta>
     <p>Guía de remisión <strong>{{ emitido.numero }}</strong> · estado {{ emitido.estado }}.</p>
     <div class="acciones">
+      <micro-emision-comprobantes-ver-ride [comprobanteId]="emitido.id" [numero]="emitido.numero" />
       <ui-boton identificador="guia-ver-consulta" etiqueta="Ver la guía de remisión en la consulta de comprobantes" (pulsado)="fachada.verEnConsulta()">Ver en la consulta</ui-boton>
       <ui-boton identificador="guia-nueva" etiqueta="Empezar otra guía de remisión" variante="secundario" (pulsado)="fachada.nuevoComprobante()">Nueva guía</ui-boton>
     </div>
@@ -22,7 +23,10 @@
   } @empty {
     <p class="nota">Agrega a quien recibe los bienes: una guía lleva uno o más destinatarios.</p>
   }
-  <ui-boton identificador="guia-agregar-destinatario" etiqueta="Agregar un destinatario" variante="secundario" (pulsado)="fachada.agregarDestinatario()">Agregar destinatario</ui-boton>
+  <div class="acciones">
+    <ui-boton identificador="guia-agregar-destinatario" etiqueta="Agregar un destinatario" variante="secundario" (pulsado)="fachada.agregarDestinatario()">Agregar destinatario</ui-boton>
+
+  </div>
 
   <micro-emision-comprobantes-adicionales-comprobante prefijo="guia" />
 

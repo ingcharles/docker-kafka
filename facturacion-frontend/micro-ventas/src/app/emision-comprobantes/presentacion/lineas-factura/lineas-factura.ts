@@ -1,7 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { formatearDinero } from '@facturacion-frontend/comun';
-import { AccionesFila, Boton, CampoTexto, DialogoFormulario, type AccionTabla } from '@facturacion-frontend/ui';
+import { AccionesFila, Alerta, Boton, CampoTexto, DialogoFormulario, type AccionTabla } from '@facturacion-frontend/ui';
 import { FachadaFactura } from '../../aplicacion/fachada-factura/fachada-factura';
 import { calcularSubtotalLinea } from '../../dominio/calculo/calculo';
 import type { LineaComprobante } from '../../dominio/linea/interfaces/linea-comprobante';
@@ -13,7 +13,7 @@ import { LineaFactura } from '../linea-factura/linea-factura';
 // Detalle del comprobante: una tabla con las líneas; se agregan ítems de inventario o líneas escritas a mano y se editan en un diálogo.
 @Component({
   selector: 'micro-emision-comprobantes-lineas-factura',
-  imports: [AccionesFila, Boton, CampoTexto, DialogoFormulario, LineaFactura, ReactiveFormsModule],
+  imports: [AccionesFila, Alerta, Boton, CampoTexto, DialogoFormulario, LineaFactura, ReactiveFormsModule],
   templateUrl: './lineas-factura.html',
 })
 export class LineasFactura {

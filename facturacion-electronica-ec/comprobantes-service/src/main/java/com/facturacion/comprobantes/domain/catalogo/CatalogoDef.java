@@ -173,6 +173,7 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
         new CatalogoDef(Catalogo.COLOR_INTERFAZ, List.of(
             Columna.texto("codigo", 30, true),
             Columna.texto("descripcion", 100, false),
+            Columna.texto("hex", 7, false),
             Columna.activo())),
         new CatalogoDef(Catalogo.TIPO_ITEM, List.of(
             Columna.texto("codigo", 20, true),

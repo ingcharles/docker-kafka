@@ -3,6 +3,8 @@
     <ui-boton [identificador]="(identificador() ?? 'visor') + '-alejar'" etiqueta="Alejar" variante="secundario" [deshabilitado]="cargando()" (pulsado)="alejar()">−</ui-boton>
     <ui-boton [identificador]="(identificador() ?? 'visor') + '-zoom'" etiqueta="Tamaño original" variante="secundario" [deshabilitado]="cargando()" (pulsado)="restablecer()">{{ describirZoom() }}</ui-boton>
     <ui-boton [identificador]="(identificador() ?? 'visor') + '-acercar'" etiqueta="Acercar" variante="secundario" [deshabilitado]="cargando()" (pulsado)="acercar()">+</ui-boton>
+    <ui-boton [identificador]="(identificador() ?? 'visor') + '-imprimir'" etiqueta="Imprimir el documento" variante="secundario" [deshabilitado]="!contenido()" (pulsado)="imprimir()">Imprimir</ui-boton>
+    <ui-boton [identificador]="(identificador() ?? 'visor') + '-descargar'" etiqueta="Descargar el documento en PDF" variante="secundario" [deshabilitado]="!contenido()" (pulsado)="descargar()">Descargar</ui-boton>
     @if (paginas() > 0) {
       <span class="nota" aria-live="polite">{{ paginas() }} {{ paginas() === 1 ? 'página' : 'páginas' }}</span>
     }

@@ -13,12 +13,14 @@ export abstract class CatalogoSriHttp {
   private readonly http = inject(HttpClient);
 
   protected abstract readonly catalogo: string;
+  /** La columna que viaja como valor; por defecto el código. */
+  protected readonly columnaValor: string = COLUMNA_VALOR;
 
   async listar(): Promise<readonly ElementoCatalogo[]> {
     const { apiCatalogosUrl } = await obtenerConfiguracion();
     const filas = await recorrerPaginas((consulta) =>
       firstValueFrom(this.http.get<Pagina<FilaCatalogo>>(`${apiCatalogosUrl}/catalogos/${this.catalogo}`, { params: Object.fromEntries(armarParametros(consulta, { activo: true })) })),
     );
-    return convertirAElementosCatalogo(filas, COLUMNA_VALOR, COLUMNA_TEXTO);
+    return convertirAElementosCatalogo(filas, this.columnaValor, COLUMNA_TEXTO);
   }
 }

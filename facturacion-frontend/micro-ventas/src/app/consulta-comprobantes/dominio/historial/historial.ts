@@ -3,8 +3,8 @@ import type { Notificacion } from './interfaces/notificacion';
 import type { Historial } from './interfaces/historial';
 import type { OrigenEvento } from './tipos/origen-evento';
 import type { EventoHistorial } from './interfaces/evento-historial';
-import { describirPaso } from '@facturacion-frontend/comun';
-import { describirEstadoCorreo, describirEstadoEnvio } from './nombres-historial';
+import { describirPaso, obtenerTextoCatalogo } from '@facturacion-frontend/comun';
+import type { NombresHistorial } from './interfaces/nombres-historial';
 // Lo que pasó con un comprobante después de emitirlo, según cada servicio: la saga (orquestador), el envío al SRI
 // (sri-conector) y el correo (notificación). Se junta en una sola línea de tiempo ordenada por fecha.
 
@@ -25,7 +25,7 @@ function obtenerMasReciente(a: string, b: string): string {
   return Date.parse(a) >= Date.parse(b) ? a : b;
 }
 
-function describirEnvio(envio: EnvioSri): EventoHistorial[] {
+function describirEnvio(envio: EnvioSri, nombres: NombresHistorial): EventoHistorial[] {
   const eventos: EventoHistorial[] = [
     { fecha: envio.creadoEn, origen: 'sri', texto: `Enviado a Recepción${envio.mensajesRecepcion ? `: ${envio.mensajesRecepcion}` : ''}` },
   ];
@@ -37,31 +37,31 @@ function describirEnvio(envio: EnvioSri): EventoHistorial[] {
     eventos.push({
       fecha: envio.ultimaConsultaEn,
       origen: 'sri',
-      texto: `${describirEstadoEnvio(envio.estado)} tras ${envio.intentosAutorizacion} consultas de autorización${detalle}`,
+      texto: `${obtenerTextoCatalogo(nombres.estadosEnvio, envio.estado)} tras ${envio.intentosAutorizacion} consultas de autorización${detalle}`,
     });
   }
   return eventos;
 }
 
-function describirNotificacion(notificacion: Notificacion): EventoHistorial[] {
+function describirNotificacion(notificacion: Notificacion, nombres: NombresHistorial): EventoHistorial[] {
   if (!notificacion.enviadoEn) {
     return [];
   }
   const detalle = notificacion.motivoError ? `: ${notificacion.motivoError}` : '';
-  return [{ fecha: notificacion.enviadoEn, origen: 'correo', texto: `Correo ${describirEstadoCorreo(notificacion.estado)} a ${notificacion.destinatario}${detalle}` }];
+  return [{ fecha: notificacion.enviadoEn, origen: 'correo', texto: `Correo ${obtenerTextoCatalogo(nombres.estadosCorreo, notificacion.estado)} a ${notificacion.destinatario}${detalle}` }];
 }
 
 /** Línea de tiempo de los tres servicios, de lo más antiguo a lo más reciente. */
-export function armarLineaDeTiempo(historial: Historial): EventoHistorial[] {
+export function armarLineaDeTiempo(historial: Historial, nombres: NombresHistorial): EventoHistorial[] {
   const pasos: EventoHistorial[] = (historial.saga?.steps ?? []).map((paso) => ({
     fecha: paso.createdAt,
     origen: 'proceso',
-    texto: describirPaso(paso.stepName, paso.status),
+    texto: describirPaso(paso.stepName, paso.status, nombres),
   }));
   const eventos = [
     ...pasos,
-    ...(historial.envio ? describirEnvio(historial.envio) : []),
-    ...(historial.notificacion ? describirNotificacion(historial.notificacion) : []),
+    ...(historial.envio ? describirEnvio(historial.envio, nombres) : []),
+    ...(historial.notificacion ? describirNotificacion(historial.notificacion, nombres) : []),
   ];
   return eventos.sort((a, b) => Date.parse(a.fecha) - Date.parse(b.fecha)); // con o sin fracción de segundo
 }

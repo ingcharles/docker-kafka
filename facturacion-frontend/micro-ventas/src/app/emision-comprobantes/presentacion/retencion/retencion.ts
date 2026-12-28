@@ -1,3 +1,4 @@
+import { VerRide } from '../ver-ride/ver-ride';
 import { Component, type OnInit, computed, inject } from '@angular/core';
 import { formatearDinero } from '@facturacion-frontend/comun';
 import { Alerta, Avisos, Boton, ServicioConfirmacion } from '@facturacion-frontend/ui';
@@ -16,7 +17,7 @@ const ETIQUETA_MIGA = 'Nueva retención';
 // también en lugar de la de la factura para que los componentes compartidos (emisor, sujeto, adicionales) usen la suya.
 @Component({
   selector: 'micro-emision-comprobantes-retencion',
-  imports: [Alerta, Avisos, AdicionalesComprobante, Boton, CompradorFactura, DatosRetencion, DocumentoDeRetencion, EmisorComprobante],
+  imports: [Alerta, Avisos, AdicionalesComprobante, Boton, CompradorFactura, DatosRetencion, DocumentoDeRetencion, EmisorComprobante, VerRide],
   providers: [FachadaRetencion, { provide: FachadaFactura, useExisting: FachadaRetencion }],
   templateUrl: './retencion.html',
 })

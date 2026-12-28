@@ -1,0 +1,5 @@
+<ui-boton identificador="ride-ver" etiqueta="Ver el RIDE en pantalla" variante="secundario" (pulsado)="ver()">Ver RIDE</ui-boton>
+@if (aviso(); as mensaje) {
+  <ui-alerta class="ancho-completo" [tipo]="pendiente() ? 'advertencia' : 'error'">{{ mensaje }}</ui-alerta>
+}
+<ui-visor-pdf identificador="ride-visor" titulo="RIDE del comprobante" [abierto]="contenido() !== null" [contenido]="contenido()" [nombreArchivo]="numero() + '.pdf'" (cerrado)="contenido.set(null)" />

@@ -52,7 +52,7 @@ import com.facturacion.comprobantes.domain.model.vo.FiltroClientes;
 public class ClienteResource {
 
     private static final Set<String> CAMPOS_ORDENABLES = Set.of("razonSocial", "identificacion", "creadoEn", "actualizadoEn");
-    private static final Orden ORDEN_POR_DEFECTO = new Orden("razonSocial", true);
+    private static final Orden ORDEN_POR_DEFECTO = new Orden("creadoEn", false);
 
     private final ClienteService service;
     private final TokenPrincipal tokenPrincipal;

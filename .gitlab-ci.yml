@@ -54,7 +54,7 @@ pruebas:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - !reference [.solo_rama_de_ambiente, rules]
 
-# Frontend: instala (npm ci) y corre lint, pruebas y build de comun, ui, el shell y los 4 micros.
+# Frontend: instala (npm ci) y corre lint, pruebas y build de comun, ui, el shell y los 5 micros.
 pruebas-frontend:
   stage: validar
   image: node:24-alpine
@@ -152,6 +152,9 @@ imagenes:
         CONTEXTO: facturacion-frontend
       - NOMBRE: micro-super-administracion
         DOCKERFILE: facturacion-frontend/micro-super-administracion/Dockerfile
+        CONTEXTO: facturacion-frontend
+      - NOMBRE: micro-operaciones
+        DOCKERFILE: facturacion-frontend/micro-operaciones/Dockerfile
         CONTEXTO: facturacion-frontend
 
 # Escribe los digests en la rama del ambiente del repositorio de despliegue (el nombre de la rama de ambiente es el del ambiente).

@@ -41,7 +41,8 @@ export class LecturaTableroHttp implements LecturaTablero {
     ]);
     return {
       resumen,
-      ventas,
+      // La API los entrega del más reciente al más antiguo; el gráfico va en el orden del tiempo.
+      ventas: [...ventas].reverse(),
       ventaNetaAnterior: sumarVentaNeta(anteriores),
       clientes: clientes.items.map((fila) => ({ nombre: fila.razonSocial, valor: fila.importeTotal })),
       items: items.items.map((fila) => ({ nombre: fila.descripcion, valor: fila.totalSinImpuestos })),

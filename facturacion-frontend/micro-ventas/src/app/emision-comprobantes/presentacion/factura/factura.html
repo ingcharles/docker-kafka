@@ -5,6 +5,7 @@
     <ui-alerta tipo="exito">{{ fachada.aviso() }}</ui-alerta>
     <p>Factura <strong>{{ emitido.numero }}</strong> por <strong>{{ dinero(emitido.importeTotal) }}</strong> · estado {{ emitido.estado }}.</p>
     <div class="acciones">
+      <micro-emision-comprobantes-ver-ride [comprobanteId]="emitido.id" [numero]="emitido.numero" />
       <micro-emision-comprobantes-impresion-ticket [comprobanteId]="emitido.id" />
       <ui-boton identificador="factura-ver-consulta" etiqueta="Ver la factura en la consulta de comprobantes" (pulsado)="fachada.verEnConsulta()">Ver en la consulta</ui-boton>
       <ui-boton identificador="factura-nueva" etiqueta="Empezar otra factura" variante="secundario" (pulsado)="fachada.nuevoComprobante()">Nueva factura</ui-boton>

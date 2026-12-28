@@ -1,5 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { ErrorApi, obtenerMensajeDeError } from '@facturacion-frontend/comun';
+import { AVISO_SIN_CLIENTES, AVISO_SIN_ITEMS } from '../../dominio/busqueda/busqueda';
 import { COMPRADOR_VACIO, CONSUMIDOR_FINAL, aComprador } from '../../dominio/cliente/cliente';
 import type { Cliente } from '../../dominio/cliente/interfaces/cliente';
 import { ERROR_SIN_EMPRESA, ERROR_SIN_PUNTO_VENTA, elegirPorCodigo } from '../../dominio/emisor/emisor';
@@ -70,6 +71,7 @@ export class FachadaFactura extends EstadoAcciones {
   readonly puntoEmision = signal<PuntoEmision | null>(null);
 
   readonly tarifas = signal<readonly TarifaImpuesto[]>([]);
+  readonly leyendasRimpe = signal<readonly OpcionCatalogo[]>([]);
   readonly formasPago = signal<readonly OpcionCatalogo[]>([]);
   readonly tiposIdentificacion = signal<readonly OpcionCatalogo[]>([]);
   readonly tarifasIva = computed(() => filtrarTarifasIva(this.tarifas()));
@@ -81,6 +83,8 @@ export class FachadaFactura extends EstadoAcciones {
 
   readonly itemsEncontrados = signal<readonly ItemVendible[]>([]);
   readonly clientesEncontrados = signal<readonly Cliente[]>([]);
+  readonly avisoClientes = signal<string | undefined>(undefined);
+  readonly avisoItems = signal<string | undefined>(undefined);
   readonly emitido = signal<ComprobanteEmitido | null>(null);
 
   readonly totales = computed(() => calcularTotalesFactura(this.lineas()));
@@ -103,14 +107,16 @@ export class FachadaFactura extends EstadoAcciones {
   async cargar(): Promise<void> {
     this.errorCarga.set(undefined);
     try {
-      const [empresa, tarifas, formasPago, tiposIdentificacion] = await Promise.all([
+      const [empresa, tarifas, formasPago, tiposIdentificacion, leyendasRimpe] = await Promise.all([
         this.emisor.obtenerEmpresa(),
         this.catalogos.listarTarifas(),
         this.catalogos.listarFormasPago(),
         this.catalogos.listarTiposIdentificacion(),
+        this.catalogos.listarLeyendasRimpe(),
       ]);
       this.tarifas.set(tarifas);
       this.formasPago.set(formasPago);
+      this.leyendasRimpe.set(leyendasRimpe);
       this.tiposIdentificacion.set(tiposIdentificacion);
       this.empresa.set(empresa);
       if (!empresa) {
@@ -154,19 +160,21 @@ export class FachadaFactura extends EstadoAcciones {
   usarConsumidorFinal(): void {
     this.comprador.set(CONSUMIDOR_FINAL);
     this.clientesEncontrados.set([]);
+    this.avisoClientes.set(undefined);
   }
 
   usarCliente(cliente: Cliente): void {
     this.comprador.set(aComprador(cliente));
     this.clientesEncontrados.set([]);
+    this.avisoClientes.set(undefined);
   }
 
   async buscarClientes(texto: string): Promise<void> {
-    await this.buscar(texto, (limpio) => this.clientes.buscar(limpio), this.clientesEncontrados);
+    await this.buscar(texto, (limpio) => this.clientes.buscar(limpio), this.clientesEncontrados, this.avisoClientes, AVISO_SIN_CLIENTES);
   }
 
   async buscarItems(texto: string): Promise<void> {
-    await this.buscar(texto, (limpio) => this.items.buscar(limpio), this.itemsEncontrados);
+    await this.buscar(texto, (limpio) => this.items.buscar(limpio), this.itemsEncontrados, this.avisoItems, AVISO_SIN_ITEMS);
   }
 
   agregarItem(item: ItemVendible): void {
@@ -175,6 +183,7 @@ export class FachadaFactura extends EstadoAcciones {
   }
 
   agregarLineaManual(): void {
+    this.avisoItems.set(undefined);
     const ivaPorDefecto = this.tarifasIva()[0]?.codigoPorcentaje ?? '';
     this.lineas.update((lineas) => [...lineas, crearLineaManual(this.siguienteClave++, ivaPorDefecto, this.tarifas())]);
   }
@@ -295,14 +304,19 @@ export class FachadaFactura extends EstadoAcciones {
     this.limpiarMensajes();
   }
 
-  private async buscar<T>(texto: string, consultar: (limpio: string) => Promise<readonly T[]>, destino: { set(valor: readonly T[]): void }): Promise<void> {
+  private async buscar<T>(texto: string, consultar: (limpio: string) => Promise<readonly T[]>, destino: { set(valor: readonly T[]): void }, aviso: { set(valor: string | undefined): void }, sinResultados: string): Promise<void> {
     const limpio = texto.trim();
+    aviso.set(undefined);
     if (!limpio) {
       destino.set([]);
       return;
     }
     try {
-      destino.set(await consultar(limpio));
+      const encontrados = await consultar(limpio);
+      destino.set(encontrados);
+      if (encontrados.length === 0) {
+        aviso.set(sinResultados);
+      }
     } catch (error) {
       this.errorAccion.set(obtenerMensajeDeError(error));
     }

@@ -1,3 +1,7 @@
+import { BuscadorCliente, BuscadorFactura } from '../buscador/buscador';
+import type { Cliente } from '../../dominio/cliente/interfaces/cliente';
+import { CODIGO_FACTURA } from '../../dominio/factura-emitida/factura-emitida';
+import type { FacturaEmitida } from '../../dominio/factura-emitida/interfaces/factura-emitida';
 import { Component, DestroyRef, type OnInit, computed, effect, inject, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
@@ -19,7 +23,7 @@ const MENSAJE_ESTABLECIMIENTO = 'El establecimiento de destino tiene 3 dígitos.
 // Un destinatario de la guía: quién recibe, por qué, el comprobante que sustenta el traslado (opcional) y los bienes que se le llevan.
 @Component({
   selector: 'micro-emision-comprobantes-destinatario-guia',
-  imports: [AccionesFila, Boton, CampoTexto, DetalleDeGuia, DialogoFormulario, ReactiveFormsModule, Selector],
+  imports: [AccionesFila, Boton, BuscadorCliente, BuscadorFactura, CampoTexto, DetalleDeGuia, DialogoFormulario, ReactiveFormsModule, Selector],
   templateUrl: './destinatario-guia.html',
 })
 export class DestinatarioDeGuia implements OnInit {
@@ -54,6 +58,27 @@ export class DestinatarioDeGuia implements OnInit {
     { etiqueta: 'Cambiar el bien', icono: 'editar', ejecutar: (detalle) => this.abrirEdicion(detalle) },
     { etiqueta: 'Quitar el bien', icono: 'eliminar', ejecutar: (detalle) => this.fachada.quitarDetalle(this.destinatario().clave, detalle.clave) },
   ];
+
+  protected usarCliente(cliente: Cliente): void {
+    this.formulario.patchValue({
+      identificacion: cliente.identificacion, razonSocial: cliente.razonSocial, direccion: cliente.direccion ?? '', correo: cliente.correo ?? '',
+    });
+  }
+
+  /** La factura llena el sustento y, si el destinatario está vacío, también quién recibe. */
+  protected usarFactura(factura: FacturaEmitida): void {
+    const actual = this.formulario.getRawValue();
+    this.formulario.patchValue({
+      identificacion: actual.identificacion || factura.identificacion,
+      razonSocial: actual.razonSocial || factura.razonSocial,
+      direccion: actual.direccion || factura.direccion,
+      correo: actual.correo || factura.correo,
+      tipoDocumentoSustento: CODIGO_FACTURA,
+      numeroDocumentoSustento: factura.numero,
+      autorizacionDocumentoSustento: factura.autorizacion,
+      fechaDocumentoSustento: factura.fecha,
+    });
+  }
 
   protected abrirNuevoBien(): void {
     const destinatario = this.destinatario().clave;

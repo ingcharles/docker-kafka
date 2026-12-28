@@ -88,7 +88,7 @@ public class ReporteRepositoryImpl implements ReporteRepository {
         String donde = armarCondiciones(conTipo, EstadoComprobante.obtenerEstadosAutorizados(), parametros);
         String seleccion = "select new " + VentaPeriodo.class.getName() + "(" + periodo + ", count(*), " + SUMA_SUBTOTAL
             + ", coalesce(sum(c.totalDescuento), " + DECIMAL_CERO + "), " + SUMA_IMPORTE + ")";
-        return consultas.paginarAgrupado(seleccion, DE_COMPROBANTE + donde, " group by " + periodo, " order by " + periodo,
+        return consultas.paginarAgrupado(seleccion, DE_COMPROBANTE + donde, " group by " + periodo, " order by " + periodo + " desc",
             periodo, VentaPeriodo.class, parametros, page, limit);
     }
 
@@ -104,7 +104,7 @@ public class ReporteRepositoryImpl implements ReporteRepository {
         String seleccion = "select new " + VentaNetaPeriodo.class.getName() + "(" + periodo + ", "
             + sumarTipo(TipoComprobante.FACTURA) + ", " + sumarTipo(TipoComprobante.NOTA_DEBITO) + ", "
             + sumarTipo(TipoComprobante.NOTA_CREDITO) + ")";
-        return consultas.paginarAgrupado(seleccion, DE_COMPROBANTE + donde, " group by " + periodo, " order by " + periodo,
+        return consultas.paginarAgrupado(seleccion, DE_COMPROBANTE + donde, " group by " + periodo, " order by " + periodo + " desc",
             periodo, VentaNetaPeriodo.class, parametros, page, limit);
     }
 
@@ -198,7 +198,7 @@ public class ReporteRepositoryImpl implements ReporteRepository {
         String seleccion = "select new " + ComprobanteObservado.class.getName() + "(c.id, c.tipoComprobante, "
             + "concat(c.establecimiento, '-', c.puntoEmision, '-', c.secuencial), c.fechaEmision, c.estado, "
             + "c.motivoRechazo, c.compradorRazonSocial, c.importeTotal)";
-        return consultas.paginar(seleccion, DE_COMPROBANTE + donde, " order by c.fechaEmision desc, c.id",
+        return consultas.paginar(seleccion, DE_COMPROBANTE + donde, " order by c.creadoEn desc, c.id desc",
             ComprobanteObservado.class, parametros, page, limit);
     }
 

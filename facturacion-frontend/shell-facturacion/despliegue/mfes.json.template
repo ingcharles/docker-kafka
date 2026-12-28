@@ -17,7 +17,9 @@
       "clientes",
       "emision-comprobantes",
       "consulta-comprobantes",
-      "reportes"
+      "reportes-ventas",
+      "reportes-tributarios",
+      "reportes-inventario"
     ],
     "remoteEntry": "${URL_MICRO_VENTAS}/remoteEntry.json"
   },

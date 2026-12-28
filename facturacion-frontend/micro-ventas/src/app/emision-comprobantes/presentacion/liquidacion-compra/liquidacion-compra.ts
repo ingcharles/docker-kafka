@@ -1,3 +1,4 @@
+import { VerRide } from '../ver-ride/ver-ride';
 import { ImpresionTicket } from '../impresion-ticket/impresion-ticket';
 import { Component, type OnInit, computed, inject } from '@angular/core';
 import { formatearDinero } from '@facturacion-frontend/comun';
@@ -17,7 +18,7 @@ const ETIQUETA_MIGA = 'Nueva liquidación de compra';
 // entrega también en lugar de la de la factura para que los componentes compartidos usen la suya.
 @Component({
   selector: 'micro-emision-comprobantes-liquidacion-compra',
-  imports: [Alerta, Avisos, AdicionalesComprobante, Boton, CompradorFactura, EmisorComprobante, LineasFactura, PagosComprobante, ImpresionTicket],
+  imports: [Alerta, Avisos, AdicionalesComprobante, Boton, CompradorFactura, EmisorComprobante, LineasFactura, PagosComprobante, ImpresionTicket, VerRide],
   providers: [FachadaLiquidacionCompra, { provide: FachadaFactura, useExisting: FachadaLiquidacionCompra }],
   templateUrl: './liquidacion-compra.html',
 })

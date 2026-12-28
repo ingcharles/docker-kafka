@@ -1,5 +1,6 @@
 <fieldset class="seccion-factura" [attr.aria-label]="'Destinatario ' + numero()">
   <legend>Destinatario {{ numero() }}</legend>
+  <micro-emision-comprobantes-buscador-cliente [prefijo]="prefijo() + '-cliente'" (elegida)="usarCliente($event)" />
   <div class="formulario formulario-rejilla" [formGroup]="formulario">
     <ui-campo-texto [identificador]="prefijo() + '-identificacion'" columnas="4" etiqueta="Identificación" formControlName="identificacion" />
     <ui-campo-texto [identificador]="prefijo() + '-razon-social'" columnas="8" etiqueta="Razón social o nombre" formControlName="razonSocial" />
@@ -12,6 +13,7 @@
   </div>
 
   <h3 class="subtitulo">Comprobante que sustenta el traslado (opcional)</h3>
+  <micro-emision-comprobantes-buscador-factura [prefijo]="prefijo() + '-factura'" (elegida)="usarFactura($event)" />
   <div class="formulario formulario-rejilla" [formGroup]="formulario">
     <ui-selector [identificador]="prefijo() + '-sustento-tipo'" columnas="4" etiqueta="Tipo de comprobante" [opciones]="opcionesTipo()" marcador="Sin comprobante" formControlName="tipoDocumentoSustento" />
     <ui-campo-texto [identificador]="prefijo() + '-sustento-numero'" columnas="4" etiqueta="Número" marcador="001-001-000000123" formControlName="numeroDocumentoSustento" />

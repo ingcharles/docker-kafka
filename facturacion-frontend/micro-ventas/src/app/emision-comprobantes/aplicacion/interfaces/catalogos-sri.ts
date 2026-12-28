@@ -13,6 +13,8 @@ export interface CatalogosSri {
   listarCodigosRetencion(): Promise<readonly CodigoRetencion[]>;
   /** Sustentos tributarios del ATS. */
   listarSustentos(): Promise<readonly OpcionCatalogo[]>;
+  /** Leyenda de cada régimen RIMPE (código = régimen, descripción = leyenda). */
+  listarLeyendasRimpe(): Promise<readonly OpcionCatalogo[]>;
   /** Tipos de comprobante. */
   listarTiposComprobante(): Promise<readonly OpcionCatalogo[]>;
 }

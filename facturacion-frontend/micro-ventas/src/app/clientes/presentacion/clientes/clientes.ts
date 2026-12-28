@@ -88,13 +88,12 @@ export class Clientes implements OnInit {
     void this.fachada.filtrar(this.armarFiltros());
   }
 
-  protected alternarFormulario(): void {
-    const visible = !this.mostrandoFormulario() || this.editando() !== null;
+  protected abrirNuevo(): void {
     this.editando.set(null);
     this.formulario.reset({ tipoIdentificacion: TIPO_INICIAL });
     this.formulario.controls.identificacion.enable();
     this.fachada.mostrarMigas(null);
-    this.mostrandoFormulario.set(visible);
+    this.mostrandoFormulario.set(true);
   }
 
   protected async guardar(): Promise<void> {

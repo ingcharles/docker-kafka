@@ -9,6 +9,7 @@ framework) y `ui/` (componentes comunes de Angular) los comparten. Generado y am
 - Node `^24.15.0` (`nvm use 24.15.0`). `npm start` levanta shell y micros (http://localhost:4200); `npm run lint`, `npm test`
   y `npm run build` corren en `comun`, `ui` y cada app; deben quedar en verde antes de dar algo por terminado.
 - Micro nuevo: `node tools/mfe.mjs add <nombre>` (sin prefijo `micro-`). Un módulo nuevo del menú dentro de un micro existente es un corte `src/app/<modulo>/` más su nombre en `modulos` de `mfe.config.json` y de `mfes.json`; la base no guarda qué micro lo dibuja.
+- Un micro nuevo no termina en el código: necesita su `Dockerfile` y `despliegue/`, la imagen en el CI (`.github/workflows` y `.gitlab-ci.yml`) y, en el repositorio `facturacion-despliegue`, `base/frontend/<micro>`, su host, `ORIGENES_MICROS`, `URL_MICRO_*`, ConfigMap e imagen en los tres overlays, `flujo-local.sh` y la descripción de Harbor.
 
 ## Estructura (obligatoria)
 - **Micros y módulos.** El menú, los módulos y los permisos están en la base (`modulo`, `opcion_menu`, `/usuarios/me/menu`) y no conocen a los micros: `mfes.json` del shell dice qué micro atiende cada módulo (`modulos`). La URL `/<modulo>/<pantalla>` abre ese micro con los atributos `modulo` y `path`. En un micro con varios módulos cada uno es un corte `src/app/<modulo>/{dominio,aplicacion,infraestructura,presentacion}` con su propia hoja `src/estilos/<modulo>.css`, y `src/app/raiz` elige la raíz del módulo; los eventos `mfe:navigate` y `mfe:breadcrumb` usan el código del módulo, no el nombre del micro. Interceptores, manejador de errores y puente `mfe:*` salen de `ui` (`ui/src/nucleo`), no se copian.
@@ -54,6 +55,7 @@ framework) y `ui/` (componentes comunes de Angular) los comparten. Generado y am
 ## Seguridad y configuración
 - El shell guarda el token; los micros lo piden por eventos `mfe:*`. Ocultar un botón no es seguridad: la API valida.
 - Nada de URLs en el código: `public/config.json` (en el contenedor se genera desde variables de entorno).
+- Una clave nueva en `public/config.json` o un módulo nuevo en `mfes.json` van también en la plantilla de `despliegue/` (`*.json.template`), en `05-valores-por-defecto.envsh` y en el ConfigMap del despliegue; si no, funciona en local y falla en el contenedor. En el `.envsh` no se usa `${VAR:-{}}`: agrega una llave de más.
 - Todo error visible pasa por `obtenerMensajeDeError` (texto del catálogo y su código).
 - Versiones exactas (`.npmrc` con `save-exact=true`) y `package-lock.json` versionado.
 

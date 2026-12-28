@@ -1,3 +1,4 @@
+import { AVISO_SIN_CLIENTES, AVISO_SIN_ITEMS } from '../../dominio/busqueda/busqueda';
 import { TestBed } from '@angular/core/testing';
 import { ErrorApi } from '@facturacion-frontend/comun';
 import { CONSUMIDOR_FINAL } from '../../dominio/cliente/cliente';
@@ -95,6 +96,19 @@ describe('FachadaFactura', () => {
     fachada.quitarPago(primero.clave);
     expect(fachada.pagos()).toHaveLength(1);
     expect(fachada.validar()).toBe(true);
+  });
+
+  it('deberia avisar cuando la busqueda no encuentra nada', async () => {
+    const { fachada } = crear();
+
+    await fachada.buscarClientes('zzzz');
+    await fachada.buscarItems('zzzz');
+
+    expect(fachada.avisoClientes()).toBe(AVISO_SIN_CLIENTES);
+    expect(fachada.avisoItems()).toBe(AVISO_SIN_ITEMS);
+
+    await fachada.buscarClientes('  ');
+    expect(fachada.avisoClientes()).toBeUndefined();
   });
 
   it('deberia buscar items y clientes y usar el cliente como comprador', async () => {

@@ -41,7 +41,8 @@ describe('validarFiltros', () => {
 
 describe('armarLineaDeTiempo', () => {
   it('deberia ordenar los pasos por fecha y ponerles su nombre en español', () => {
-    const linea = armarLineaDeTiempo(SAGA);
+    const pasos = [{ valor: 'COMPROBANTE_CREADO', texto: 'Comprobante creado' }, { valor: 'FIRMAR_COMPROBANTE', texto: 'Se pidió firmar el comprobante' }];
+    const linea = armarLineaDeTiempo(SAGA, { pasos, estados: [] });
 
     expect(linea.map((evento) => evento.texto)).toEqual(['Comprobante creado', 'Se pidió firmar el comprobante']);
   });

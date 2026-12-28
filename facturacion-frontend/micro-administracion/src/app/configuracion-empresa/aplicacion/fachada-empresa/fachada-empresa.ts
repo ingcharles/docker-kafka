@@ -6,7 +6,7 @@ import type { DatosEmpresa } from '../../dominio/empresa/tipos/datos-empresa';
 import type { Empresa } from '../../dominio/empresa/interfaces/empresa';
 import { EmpresaActiva } from '../empresa-activa/empresa-activa';
 import { EstadoAcciones } from '../estado-acciones/estado-acciones';
-import { CATALOGO_AMBIENTES, CATALOGO_COLORES_INTERFAZ, CATALOGO_REGIMENES_RIMPE, REPOSITORIO_EMPRESA } from '../puertos';
+import { CATALOGO_AMBIENTES, CATALOGO_COLORES_INTERFAZ, CATALOGO_COLORES_RIDE, CATALOGO_REGIMENES_RIMPE, REPOSITORIO_EMPRESA } from '../puertos';
 
 export const AVISO_EMPRESA_GUARDADA = 'Datos de la empresa guardados.';
 export const ERROR_SIN_EMPRESA = 'No hay una empresa activa. Elige una en la barra superior.';
@@ -19,11 +19,13 @@ export class FachadaEmpresa extends EstadoAcciones {
   private readonly catalogoAmbientes = inject(CATALOGO_AMBIENTES);
   private readonly catalogoRegimenes = inject(CATALOGO_REGIMENES_RIMPE);
   private readonly catalogoColores = inject(CATALOGO_COLORES_INTERFAZ);
+  private readonly catalogoColoresRide = inject(CATALOGO_COLORES_RIDE);
 
   /** Los ambientes y los regímenes RIMPE salen del catálogo de la base de datos, no de una lista en el código. */
   readonly ambientes = new ListaCatalogo(() => this.catalogoAmbientes.listar());
   readonly regimenes = new ListaCatalogo(() => this.catalogoRegimenes.listar());
   readonly coloresInterfaz = new ListaCatalogo(() => this.catalogoColores.listar());
+  readonly coloresRide = new ListaCatalogo(() => this.catalogoColoresRide.listar());
 
   readonly empresa = signal<Empresa | null>(null);
   readonly color = signal('');
@@ -35,6 +37,7 @@ export class FachadaEmpresa extends EstadoAcciones {
     void this.ambientes.cargar();
     void this.regimenes.cargar();
     void this.coloresInterfaz.cargar();
+    void this.coloresRide.cargar();
     this.cargando.set(true);
     this.errorCarga.set(undefined);
     try {
