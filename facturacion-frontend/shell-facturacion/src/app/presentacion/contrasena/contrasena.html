@@ -1,6 +1,6 @@
 <app-tarjeta-acceso [titulo]="token ? 'Define tu contraseña' : 'Recupera tu contraseña'">
   @if (fachada.error(); as error) {
-    <p class="alert" role="alert">{{ error }}</p>
+    <ui-alerta>{{ error }}</ui-alerta>
   }
   @if (fachada.aviso(); as aviso) {
     <p class="lead" role="status">{{ aviso }}</p>

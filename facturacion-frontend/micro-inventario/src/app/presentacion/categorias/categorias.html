@@ -21,7 +21,7 @@
       }
       <ui-campo-texto identificador="categoria-descripcion" columnas="12" etiqueta="Descripción (opcional)" formControlName="descripcion" />
       @if (fachada.errorAccion(); as errorDialogo) {
-        <p class="alerta ancho-completo" role="alert">{{ errorDialogo }}</p>
+        <ui-alerta class="ancho-completo">{{ errorDialogo }}</ui-alerta>
       }
       <div class="acciones">
         <ui-boton identificador="categoria-guardar" etiqueta="Guardar la categoría" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar categoría</ui-boton>

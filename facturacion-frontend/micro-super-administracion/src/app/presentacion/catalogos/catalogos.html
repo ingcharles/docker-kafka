@@ -33,7 +33,7 @@
             }
           }
           @if (fachada.errorAccion(); as errorDialogo) {
-            <p class="alerta ancho-completo" role="alert">{{ errorDialogo }}</p>
+            <ui-alerta class="ancho-completo">{{ errorDialogo }}</ui-alerta>
           }
           <div class="acciones">
             <ui-boton identificador="catalogos-guardar" etiqueta="Guardar la fila" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar fila</ui-boton>

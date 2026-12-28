@@ -20,7 +20,7 @@
         <ui-selector identificador="empresas-estado" columnas="6" etiqueta="Estado" [opciones]="opcionesEstado" formControlName="activo" />
       }
       @if (fachada.errorAccion(); as errorDialogo) {
-        <p class="alerta ancho-completo" role="alert">{{ errorDialogo }}</p>
+        <ui-alerta class="ancho-completo">{{ errorDialogo }}</ui-alerta>
       }
       <div class="acciones">
         <ui-boton identificador="empresas-crear" etiqueta="Guardar la empresa" tipo="submit" [deshabilitado]="fachada.ocupado()">{{ editando() === null ? 'Crear empresa' : 'Guardar cambios' }}</ui-boton>

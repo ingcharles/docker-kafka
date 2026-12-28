@@ -32,7 +32,7 @@
         <ui-boton identificador="empresa-guardar" etiqueta="Guardar los datos de la empresa" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar</ui-boton>
       </div>
     } @else {
-      <p class="nota">Tu rol solo puede consultar estos datos.</p>
+      <ui-alerta tipo="informacion">Tu rol solo puede consultar estos datos.</ui-alerta>
     }
   </form>
 } @else if (fachada.cargando()) {

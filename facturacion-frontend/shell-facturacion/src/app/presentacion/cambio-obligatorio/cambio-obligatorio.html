@@ -1,6 +1,6 @@
 <app-tarjeta-acceso titulo="Cambia tu contraseña" texto="Es tu primer ingreso: elige una contraseña propia para continuar.">
   @if (fachada.error(); as error) {
-    <p class="alert" role="alert">{{ error }}</p>
+    <ui-alerta>{{ error }}</ui-alerta>
   }
   <form id="frm-cambio-obligatorio" (submit)="guardar($event)">
     <app-campo-clave identificador="cambio-actual" etiqueta="Contraseña actual" autocompletar="current-password" [(valor)]="actual" />

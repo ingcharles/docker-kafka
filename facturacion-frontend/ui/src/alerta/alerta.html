@@ -1,0 +1,5 @@
+<div class="alerta" [class]="'alerta-' + tipo()" [attr.role]="aspecto().rol">
+  <ui-icono [nombre]="aspecto().icono" />
+  <span class="solo-lectores">{{ aspecto().nombre }}:</span>
+  <div class="alerta-texto"><ng-content /></div>
+</div>

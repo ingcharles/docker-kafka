@@ -9,13 +9,13 @@
       {{ certificado.fechaExpiracionCertificado | date: 'dd/MM/yyyy' }}.
     </p>
     @if (porVencer()) {
-      <p class="alerta" role="alert">
+      <ui-alerta [tipo]="(diasRestantes() ?? 0) < 0 ? 'error' : 'advertencia'">
         @if ((diasRestantes() ?? 0) < 0) {
           El certificado venció: no se pueden firmar comprobantes. Sube uno nuevo.
         } @else {
           El certificado vence en {{ diasRestantes() }} días. Sube uno nuevo antes de esa fecha.
         }
-      </p>
+      </ui-alerta>
     }
     @if (fachada.puedeEscribir()) {
       <div class="acciones">
@@ -23,7 +23,7 @@
       </div>
     }
   } @else if (!fachada.cargando()) {
-    <p class="alerta" role="alert">La empresa no tiene certificado: no se pueden firmar comprobantes.</p>
+    <ui-alerta tipo="advertencia">La empresa no tiene certificado: no se pueden firmar comprobantes.</ui-alerta>
   }
 
   @if (fachada.puedeEscribir()) {
@@ -62,5 +62,5 @@
 </section>
 
 @if (!fachada.puedeEscribir()) {
-  <p class="nota">Tu rol solo puede consultar el certificado y el logo.</p>
+  <ui-alerta tipo="informacion">Tu rol solo puede consultar el certificado y el logo.</ui-alerta>
 }

@@ -2,11 +2,13 @@ import { Component, type ElementRef, computed, effect, inject, input, signal, un
 import { EstadoShell } from '../../aplicacion/estado-shell/estado-shell';
 import { tieneModulo } from '../../dominio/menu/menu';
 import { buscarMicroDelModulo, cargarMicro, obtenerManifiesto } from '../../infraestructura/cargador-micros/cargador-micros';
+import { Alerta } from '@facturacion-frontend/ui';
 
 // Abre la pantalla de la URL (/:modulo/<pantalla>) si el usuario tiene permiso: busca en mfes.json el micro que atiende al módulo
 // y le pasa el módulo y la pantalla en los atributos "modulo" y "path".
 @Component({
   selector: 'app-contenedor-micro',
+  imports: [Alerta],
   templateUrl: './contenedor-micro.html',
 })
 export class ContenedorMicro {

@@ -11,6 +11,7 @@ import { generarSufijo } from '../identificador/identificador';
 import { Selector } from '../selector/selector';
 import type { OpcionSelector } from '../selector/interfaces/opcion-selector';
 import type { ColumnaTabla } from './interfaces/columna-tabla';
+import { Alerta } from '../alerta/alerta';
 
 const TIPO_CSV = 'text/csv;charset=utf-8';
 const EXTENSION_CSV = '.csv';
@@ -23,7 +24,7 @@ const TAMANOS_PAGINA = [10, 20, 50, 100, LIMITE_MAXIMO];
  */
 @Component({
   selector: 'ui-tabla-paginada',
-  imports: [AccionesFila, Boton, ReactiveFormsModule, Selector],
+  imports: [Alerta, AccionesFila, Boton, ReactiveFormsModule, Selector],
   templateUrl: './tabla-paginada.html',
 })
 export class TablaPaginada<T> {

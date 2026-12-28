@@ -1,10 +1,8 @@
 import { Component, computed, effect, inject, input, type OnInit, signal, untracked } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators, type ValidatorFn } from '@angular/forms';
-import {
-  Avisos,
+import { Alerta, Avisos,
   DialogoFormulario, Boton, CampoTexto, obligatorio, Selector, ServicioConfirmacion, TablaPaginada, ValidarEnvio,
-  type AccionTabla, type ColumnaTabla, type OpcionSelector,
-} from '@facturacion-frontend/ui';
+  type AccionTabla, type ColumnaTabla, type OpcionSelector, } from '@facturacion-frontend/ui';
 import { FachadaCatalogos } from '../../aplicacion/fachada-catalogos/fachada-catalogos';
 import { COLUMNA_ACTIVO, OPCIONES_BOOLEANO, armarValoresIniciales, describirNombre, describirValor, esColumnaObligatoria } from '../../dominio/catalogos/catalogos';
 import type { ColumnaCatalogo } from '../../dominio/catalogos/interfaces/columna-catalogo';
@@ -28,7 +26,7 @@ const CONFIRMAR_BAJA = 'La fila deja de aceptarse al emitir en toda la plataform
 // formulario salen de las columnas que describe la API; cambiarlos solo lo permite la API a un super administrador.
 @Component({
   selector: 'micro-super-administracion-catalogos',
-  imports: [Avisos, DialogoFormulario, Boton, CampoTexto, Selector, TablaPaginada, ReactiveFormsModule, ValidarEnvio],
+  imports: [Alerta, Avisos, DialogoFormulario, Boton, CampoTexto, Selector, TablaPaginada, ReactiveFormsModule, ValidarEnvio],
   templateUrl: './catalogos.html',
 })
 export class Catalogos implements OnInit {

@@ -51,6 +51,10 @@ import com.facturacion.comprobantes.infrastructure.persistence.entity.FormaPagoE
 import com.facturacion.comprobantes.infrastructure.persistence.entity.ImpuestoEntity;
 import com.facturacion.comprobantes.infrastructure.persistence.entity.ImpuestoRetencionEntity;
 import com.facturacion.comprobantes.infrastructure.persistence.entity.RegimenRimpeEntity;
+import com.facturacion.comprobantes.infrastructure.persistence.entity.EstadoPasoSagaEntity;
+import com.facturacion.comprobantes.infrastructure.persistence.entity.PasoSagaEntity;
+import com.facturacion.comprobantes.infrastructure.persistence.entity.EstadoCorreoEntity;
+import com.facturacion.comprobantes.infrastructure.persistence.entity.EstadoEnvioSriEntity;
 import com.facturacion.comprobantes.infrastructure.persistence.entity.RetencionEntity;
 import com.facturacion.comprobantes.infrastructure.persistence.entity.SustentoTributarioEntity;
 import com.facturacion.comprobantes.infrastructure.persistence.entity.TarifaImpuestoEntity;
@@ -95,6 +99,10 @@ public class CatalogoRepositoryImpl implements CatalogoRepository {
         ENTIDADES.put(Catalogo.AMBIENTE, AmbienteEntity.class);
         ENTIDADES.put(Catalogo.REGIMEN_RIMPE, RegimenRimpeEntity.class);
         ENTIDADES.put(Catalogo.ESTADO_SAGA, EstadoSagaEntity.class);
+        ENTIDADES.put(Catalogo.ESTADO_ENVIO_SRI, EstadoEnvioSriEntity.class);
+        ENTIDADES.put(Catalogo.ESTADO_CORREO, EstadoCorreoEntity.class);
+        ENTIDADES.put(Catalogo.PASO_SAGA, PasoSagaEntity.class);
+        ENTIDADES.put(Catalogo.ESTADO_PASO_SAGA, EstadoPasoSagaEntity.class);
         ENTIDADES.put(Catalogo.ESTADO_COMPROBANTE, EstadoComprobanteCatalogoEntity.class);
         ENTIDADES.put(Catalogo.TIPO_ESTABLECIMIENTO, TipoEstablecimientoEntity.class);
         ENTIDADES.put(Catalogo.TIPO_ITEM, TipoItemEntity.class);

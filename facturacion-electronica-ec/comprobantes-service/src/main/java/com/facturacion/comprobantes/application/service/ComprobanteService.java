@@ -197,6 +197,8 @@ public class ComprobanteService {
                             comprobante.setProveedorRuc(
                                 configuracionProveedor == null ? null : configuracionProveedor.getValor());
                             comprobante.setEmitidoPor(emitidoPor);
+                            comprobante.setEmpresaLeyendaRimpe(
+                                par.catalogos().obtenerLeyendaRimpe(comprobante.getEmpresaRegimenRimpe()).orElse(null));
                             // El XML se genera ya con la clave de acceso, los totales y el detalle
                             // completos — es este texto el que queda guardado en xml_generado y el
                             // que viaja, sin cambios, hasta firma-electronica-service.

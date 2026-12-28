@@ -3,6 +3,7 @@
    cuando el micro corre solo. Cada micro la importa desde su src/estilos/general.css. */
 
 @import './colores.css';
+@import './alertas.css';
 
 :host {
   display: block;
@@ -23,12 +24,6 @@ h2 { margin: 0 0 0.75rem; font-size: 1.25rem; }
 .boton:disabled { opacity: 0.6; cursor: not-allowed; }
 .boton:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, .orden:focus-visible {
   outline: 2px solid var(--brand, #4338ca); outline-offset: 2px;
-}
-
-/* Avisos */
-.alerta {
-  margin: 0; padding: 0.6rem 0.9rem; border-radius: var(--radius-sm, 9px);
-  color: var(--danger, #b42318); background: var(--danger-soft, #fdecea);
 }
 
 /* Formularios y filtros */
@@ -124,7 +119,6 @@ label.invalido input:focus-visible, label.invalido select:focus-visible, label.i
   .formulario.formulario-rejilla > :not(ui-boton, ui-campo-texto, ui-area-texto, ui-campo-archivo, ui-campo-contrasena, ui-selector),
   .formulario.formulario-rejilla > :is(ui-boton, ui-campo-texto, ui-area-texto, ui-campo-archivo, ui-campo-contrasena, ui-selector) > * { grid-column: 1 / -1; }
 }
-.exito { margin: 0 0 1rem; padding: 0.6rem 0.9rem; border-radius: var(--radius-sm, 9px); color: var(--success, #05603a); background: var(--success-soft, #e6f4ea); }
 .clave-secreta { display: block; margin-top: 0.4rem; padding: 0.5rem; overflow-wrap: anywhere; font-family: ui-monospace, monospace; background: var(--surface, #fff); border-radius: var(--radius-sm, 9px); }
 
 /* Campo de contraseña y su fortaleza */

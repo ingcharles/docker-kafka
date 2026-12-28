@@ -78,6 +78,9 @@ public class ComprobanteEntity extends PanacheEntityBase {
     @Column(name = "empresa_regimen_rimpe")
     public String empresaRegimenRimpe;
 
+    @Column(name = "empresa_leyenda_rimpe")
+    public String empresaLeyendaRimpe;
+
     @Column(name = "empresa_proveedor_ruc")
     public String proveedorRuc;
 

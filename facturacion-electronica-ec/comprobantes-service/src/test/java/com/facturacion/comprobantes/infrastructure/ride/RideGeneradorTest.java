@@ -132,6 +132,7 @@ class RideGeneradorTest {
         Comprobante comprobante = factura(List.of(linea));
         comprobante.setEmpresaAgenteRetencion("3257");
         comprobante.setEmpresaRegimenRimpe(RegimenRimpe.NEGOCIO_POPULAR);
+        comprobante.setEmpresaLeyendaRimpe("CONTRIBUYENTE NEGOCIO POPULAR - RÉGIMEN RIMPE");
         comprobante.setEmpresaEsGranContribuyente(true);
         comprobante.setEmpresaNumeroResolucionGranContribuyente("NAC-GCFOIOC21-00000868-E");
 

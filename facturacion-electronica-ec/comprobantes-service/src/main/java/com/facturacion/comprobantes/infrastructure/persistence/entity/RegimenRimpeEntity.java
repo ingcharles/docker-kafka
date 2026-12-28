@@ -14,4 +14,7 @@ public class RegimenRimpeEntity extends CatalogoEntity {
 
     @Column
     public String descripcion;
+
+    @Column
+    public String leyenda;
 }

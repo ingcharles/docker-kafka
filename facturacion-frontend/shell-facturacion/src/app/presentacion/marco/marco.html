@@ -44,7 +44,7 @@
         <p class="menu-note loading" role="status">Cargando menú…</p>
       }
       @if (estado.errorMenu()) {
-        <p class="alert" role="alert">{{ estado.errorMenu() }}</p>
+        <ui-alerta>{{ estado.errorMenu() }}</ui-alerta>
       }
       @if (estado.menu()?.length === 0) {
         <p class="menu-note">No tienes accesos asignados.</p>

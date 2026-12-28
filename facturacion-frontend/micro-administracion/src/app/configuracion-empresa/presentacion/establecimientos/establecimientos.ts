@@ -1,9 +1,7 @@
 import { Component, computed, effect, inject, type OnInit, signal, untracked } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import {
-  Avisos,
-  DialogoFormulario, Boton, CampoTexto, conFormato, obligatorio, Selector, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector,
-} from '@facturacion-frontend/ui';
+import { Alerta, Avisos,
+  DialogoFormulario, Boton, CampoTexto, conFormato, obligatorio, Selector, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector, } from '@facturacion-frontend/ui';
 import { FachadaEstablecimientos } from '../../aplicacion/fachada-establecimientos/fachada-establecimientos';
 import { ERROR_CODIGO, TRES_DIGITOS } from '../../dominio/establecimiento/establecimiento';
 import type { Establecimiento } from '../../dominio/establecimiento/interfaces/establecimiento';
@@ -16,7 +14,7 @@ const INACTIVO = 'no';
 // Pantalla "Establecimientos": los de la empresa y, al elegir uno, sus puntos de emisión. El código no se cambia una vez creado.
 @Component({
   selector: 'micro-configuracion-empresa-establecimientos',
-  imports: [Avisos, DialogoFormulario, Boton, CampoTexto, Selector, TablaPaginada, ReactiveFormsModule, ValidarEnvio],
+  imports: [Alerta, Avisos, DialogoFormulario, Boton, CampoTexto, Selector, TablaPaginada, ReactiveFormsModule, ValidarEnvio],
   templateUrl: './establecimientos.html',
 })
 export class Establecimientos implements OnInit {

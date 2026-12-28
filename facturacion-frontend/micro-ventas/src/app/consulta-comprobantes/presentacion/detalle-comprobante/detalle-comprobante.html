@@ -83,7 +83,7 @@
   <section id="sec-detalle-historial" aria-label="Historial del comprobante">
     <h2>Historial</h2>
     @if (fachada.errorHistorial(); as error) {
-      <p class="alerta" role="alert">No se pudo leer todo el historial: {{ error }}</p>
+      <ui-alerta tipo="advertencia">No se pudo leer todo el historial: {{ error }}</ui-alerta>
     }
     @if (fachada.historial().notificacion; as notificacion) {
       <p class="nota">Correo: {{ nombreEstadoCorreo(notificacion.estado) }} a {{ notificacion.destinatario }}@if (notificacion.motivoError) { · {{ notificacion.motivoError }}}</p>

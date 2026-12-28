@@ -2,7 +2,7 @@ import { Component, DestroyRef, computed, effect, inject, signal } from '@angula
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { emitir, EVENTO_EMPRESA_CAMBIADA, Icono, Selector, type OpcionSelector } from '@facturacion-frontend/ui';
+import { Alerta, emitir, EVENTO_EMPRESA_CAMBIADA, Icono, Selector, type OpcionSelector } from '@facturacion-frontend/ui';
 import { filter } from 'rxjs';
 import { EstadoShell } from '../../aplicacion/estado-shell/estado-shell';
 import { CONFIGURACION_SHELL } from '../../aplicacion/puertos';
@@ -21,7 +21,7 @@ import { NodoMenu } from '../nodo-menu/nodo-menu';
 // Marco de la aplicación: barra superior, menú lateral (deslizable en móvil) y el contenido del micro.
 @Component({
   selector: 'app-marco',
-  imports: [Icono, MigasPan, NodoMenu, ReactiveFormsModule, RouterLink, RouterLinkActive, RouterOutlet, Selector],
+  imports: [Alerta, Icono, MigasPan, NodoMenu, ReactiveFormsModule, RouterLink, RouterLinkActive, RouterOutlet, Selector],
   host: { '(document:keydown.escape)': 'menuAbierto.set(false)' },
   templateUrl: './marco.html',
 })

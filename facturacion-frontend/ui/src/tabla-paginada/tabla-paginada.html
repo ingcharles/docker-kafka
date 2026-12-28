@@ -18,7 +18,7 @@
   </header>
 
   @if (fachada().error()) {
-    <p class="alerta" role="alert">{{ fachada().error() }}</p>
+    <ui-alerta>{{ fachada().error() }}</ui-alerta>
   }
 
   <div class="contenedor" [attr.aria-busy]="fachada().cargando()">

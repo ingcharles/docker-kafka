@@ -3,11 +3,12 @@ import { EstadoShell } from '../../aplicacion/estado-shell/estado-shell';
 import { FachadaContrasena, LONGITUD_MINIMA_CONTRASENA } from '../../aplicacion/fachada-contrasena/fachada-contrasena';
 import { CampoClave } from '../campo-clave/campo-clave';
 import { TarjetaAcceso } from '../tarjeta-acceso/tarjeta-acceso';
+import { Alerta } from '@facturacion-frontend/ui';
 
 // Primer ingreso: la cuenta usa su contraseña inicial y no puede entrar hasta cambiarla.
 @Component({
   selector: 'app-cambio-obligatorio',
-  imports: [CampoClave, TarjetaAcceso],
+  imports: [Alerta, CampoClave, TarjetaAcceso],
   templateUrl: './cambio-obligatorio.html',
   providers: [FachadaContrasena],
 })

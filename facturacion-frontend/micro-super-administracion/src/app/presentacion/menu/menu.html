@@ -15,7 +15,7 @@
       <ui-campo-texto identificador="menu-modulo-orden" etiqueta="Orden" tipo="number" formControlName="orden" />
       <ui-selector identificador="menu-modulo-icono" etiqueta="Icono" marcador="Sin icono" [opciones]="opcionesIcono" formControlName="icono" />
       @if (fachada.errorAccion(); as errorDialogo) {
-        <p class="alerta ancho-completo" role="alert">{{ errorDialogo }}</p>
+        <ui-alerta class="ancho-completo">{{ errorDialogo }}</ui-alerta>
       }
       <div class="acciones">
         <ui-boton identificador="menu-modulo-guardar" etiqueta="Guardar el módulo" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar módulo</ui-boton>
@@ -62,7 +62,7 @@
         <ui-campo-texto identificador="menu-opcion-ruta" columnas="4" etiqueta="Ruta dentro del micro (vacío en una carpeta)" formControlName="ruta" />
         <ui-campo-texto identificador="menu-opcion-permiso" columnas="4" etiqueta="Permiso para verla (del módulo)" marcador="modulo:read" formControlName="permiso" />
         @if (fachada.errorAccion(); as errorDialogo) {
-          <p class="alerta ancho-completo" role="alert">{{ errorDialogo }}</p>
+          <ui-alerta class="ancho-completo">{{ errorDialogo }}</ui-alerta>
         }
         <div class="acciones">
           <ui-boton identificador="menu-opcion-guardar" etiqueta="Guardar la opción" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar opción</ui-boton>

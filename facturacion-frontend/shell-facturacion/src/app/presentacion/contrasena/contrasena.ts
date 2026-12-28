@@ -2,6 +2,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FachadaContrasena, LONGITUD_MINIMA_CONTRASENA } from '../../aplicacion/fachada-contrasena/fachada-contrasena';
 import { CampoClave } from '../campo-clave/campo-clave';
 import { TarjetaAcceso } from '../tarjeta-acceso/tarjeta-acceso';
+import { Alerta } from '@facturacion-frontend/ui';
 
 /** Ruta pública a la que apunta el enlace del correo (`?token=…`). */
 export const RUTA_CONTRASENA = '/recuperar-password';
@@ -9,7 +10,7 @@ export const RUTA_CONTRASENA = '/recuperar-password';
 // Sin token pide el correo; con token deja definir la contraseña.
 @Component({
   selector: 'app-contrasena',
-  imports: [CampoClave, TarjetaAcceso],
+  imports: [Alerta, CampoClave, TarjetaAcceso],
   templateUrl: './contrasena.html',
   providers: [FachadaContrasena],
 })

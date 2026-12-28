@@ -1,13 +1,15 @@
 <ui-avisos [aviso]="fachada.aviso()" [errores]="[mostrandoFormulario() ? undefined : fachada.errorAccion()]" />
 
 @if (fachada.apiKeyCreada(); as creada) {
-  <section class="exito" role="status" id="sec-api-keys-creada" aria-label="Api-key creada">
+  <section id="sec-api-keys-creada" aria-label="Api-key creada">
+  <ui-alerta tipo="exito">
     <strong>{{ creada.nombre }}</strong>: copia este valor ahora, no se vuelve a mostrar.
     <code class="clave-secreta">{{ creada.valor }}</code>
     <div class="acciones">
       <ui-boton identificador="api-keys-copiar" etiqueta="Copiar la api-key" (pulsado)="copiarClave(creada.valor)">{{ copiada() ? 'Copiada' : 'Copiar' }}</ui-boton>
       <ui-boton identificador="api-keys-guardada" etiqueta="Ya guardé la api-key" variante="secundario" (pulsado)="fachada.descartarClave()">Ya la guardé</ui-boton>
     </div>
+  </ui-alerta>
   </section>
 }
 
@@ -25,7 +27,7 @@
       <ui-campo-texto identificador="api-keys-establecimiento" columnas="4" etiqueta="Establecimiento (opcional)" modoEntrada="numeric" [maximoCaracteres]="3" marcador="001" formControlName="establecimiento" />
       <ui-campo-texto identificador="api-keys-punto-emision" columnas="4" etiqueta="Punto de emisión (opcional)" modoEntrada="numeric" [maximoCaracteres]="3" marcador="001" formControlName="puntoEmision" />
       @if (fachada.errorAccion(); as errorDialogo) {
-        <p class="alerta ancho-completo" role="alert">{{ errorDialogo }}</p>
+        <ui-alerta class="ancho-completo">{{ errorDialogo }}</ui-alerta>
       }
       <div class="acciones">
         <ui-boton identificador="api-keys-crear" etiqueta="Crear api-key" tipo="submit" [deshabilitado]="fachada.ocupado()">Crear api-key</ui-boton>

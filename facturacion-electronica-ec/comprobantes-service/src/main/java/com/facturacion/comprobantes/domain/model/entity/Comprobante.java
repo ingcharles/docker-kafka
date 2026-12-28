@@ -46,6 +46,7 @@ public class Comprobante {
     private String empresaAgenteRetencion;
     /** Anexo 22: régimen RIMPE del emisor; {@code null} si no aplica. */
     private RegimenRimpe empresaRegimenRimpe;
+    private String empresaLeyendaRimpe;
     /** RUC del proveedor de software/servicio de facturación electrónica (Anexo 26, Res. NAC-DGERCGC26-00000027) — {@code configuracion_empresa}, clave {@code sri.proveedor.ruc}; {@code null} si la empresa no la configuró. */
     private String proveedorRuc;
     /** Usuario que emitió el comprobante (el del token de la llamada); null en los anteriores a este dato. */
@@ -257,6 +258,14 @@ public class Comprobante {
 
     public void setEmpresaAgenteRetencion(String empresaAgenteRetencion) {
         this.empresaAgenteRetencion = empresaAgenteRetencion;
+    }
+
+    public String getEmpresaLeyendaRimpe() {
+        return empresaLeyendaRimpe;
+    }
+
+    public void setEmpresaLeyendaRimpe(String empresaLeyendaRimpe) {
+        this.empresaLeyendaRimpe = empresaLeyendaRimpe;
     }
 
     public RegimenRimpe getEmpresaRegimenRimpe() {

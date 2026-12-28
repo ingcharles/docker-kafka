@@ -1,11 +1,11 @@
 @if (permitido() === false) {
-  <p class="alert" role="alert">No tienes acceso al módulo «{{ modulo() }}» o no existe.</p>
+  <ui-alerta tipo="advertencia">No tienes acceso al módulo «{{ modulo() }}» o no existe.</ui-alerta>
 } @else {
   @if (cargando() || permitido() === undefined) {
     <p class="loading" role="status">Cargando…</p>
   }
   @if (error()) {
-    <p class="alert" role="alert">{{ error() }}</p>
+    <ui-alerta>{{ error() }}</ui-alerta>
   }
 }
 <div #caja></div>

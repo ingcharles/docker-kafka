@@ -64,6 +64,7 @@ class GeneradorXmlFacturaTest {
         Comprobante comprobante = factura();
         comprobante.setEmpresaAgenteRetencion("3257");
         comprobante.setEmpresaRegimenRimpe(RegimenRimpe.RIMPE);
+        comprobante.setEmpresaLeyendaRimpe("CONTRIBUYENTE RÉGIMEN RIMPE");
 
         String xml = generador.generar(comprobante);
 
@@ -79,6 +80,7 @@ class GeneradorXmlFacturaTest {
     void testDeberiaUsarLaLeyendaPropiaDeNegocioPopularYValidarContraElXsd() {
         Comprobante comprobante = factura();
         comprobante.setEmpresaRegimenRimpe(RegimenRimpe.NEGOCIO_POPULAR);
+        comprobante.setEmpresaLeyendaRimpe("CONTRIBUYENTE NEGOCIO POPULAR - RÉGIMEN RIMPE");
 
         String xml = generador.generar(comprobante);
 

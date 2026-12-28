@@ -2,7 +2,7 @@
 
 @if (fachada.emitido(); as emitido) {
   <section id="sec-guia-emitida" aria-label="Guía de remisión emitida">
-    <p class="exito" role="status">{{ fachada.aviso() }}</p>
+    <ui-alerta tipo="exito">{{ fachada.aviso() }}</ui-alerta>
     <p>Guía de remisión <strong>{{ emitido.numero }}</strong> · estado {{ emitido.estado }}.</p>
     <div class="acciones">
       <ui-boton identificador="guia-ver-consulta" etiqueta="Ver la guía de remisión en la consulta de comprobantes" (pulsado)="fachada.verEnConsulta()">Ver en la consulta</ui-boton>
@@ -11,7 +11,7 @@
   </section>
 } @else if (fachada.empresa(); as empresa) {
   @if (!fachada.puedeEscribir()) {
-    <p class="alerta" role="alert">Tu acceso a esta empresa no permite emitir comprobantes.</p>
+    <ui-alerta tipo="informacion">Tu acceso a esta empresa no permite emitir comprobantes.</ui-alerta>
   }
 
   <micro-emision-comprobantes-emisor [empresa]="empresa" />

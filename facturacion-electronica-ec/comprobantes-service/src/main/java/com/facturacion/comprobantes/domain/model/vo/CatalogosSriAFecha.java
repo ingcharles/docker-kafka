@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 
+import com.facturacion.comprobantes.domain.model.enums.RegimenRimpe;
 import com.facturacion.comprobantes.domain.model.enums.TipoTarifa;
 
 /**
@@ -52,6 +53,9 @@ public final class CatalogosSriAFecha {
     public record SustentoRow(String codigo, String descripcion, boolean activo) {
     }
 
+    public record RegimenRimpeRow(String codigo, String leyenda) {
+    }
+
     private final LocalDate fecha;
     private final List<FormaPagoRow> formasPago;
     private final List<ImpuestoRow> impuestos;
@@ -60,10 +64,17 @@ public final class CatalogosSriAFecha {
     private final List<ImpuestoRow> impuestosRetencion;
     private final List<RetencionRow> retenciones;
     private final List<SustentoRow> sustentos;
+    private final List<RegimenRimpeRow> regimenesRimpe;
 
     public CatalogosSriAFecha(LocalDate fecha, List<FormaPagoRow> formasPago, List<ImpuestoRow> impuestos,
             List<TarifaRow> tarifas, List<TipoIdentificacionRow> tiposIdentificacion,
             List<ImpuestoRow> impuestosRetencion, List<RetencionRow> retenciones, List<SustentoRow> sustentos) {
+        this(fecha, formasPago, impuestos, tarifas, tiposIdentificacion, impuestosRetencion, retenciones, sustentos, List.of());
+    }
+
+    public CatalogosSriAFecha(LocalDate fecha, List<FormaPagoRow> formasPago, List<ImpuestoRow> impuestos,
+            List<TarifaRow> tarifas, List<TipoIdentificacionRow> tiposIdentificacion, List<ImpuestoRow> impuestosRetencion,
+            List<RetencionRow> retenciones, List<SustentoRow> sustentos, List<RegimenRimpeRow> regimenesRimpe) {
         this.fecha = fecha;
         this.formasPago = List.copyOf(formasPago);
         this.impuestos = List.copyOf(impuestos);
@@ -72,6 +83,7 @@ public final class CatalogosSriAFecha {
         this.impuestosRetencion = List.copyOf(impuestosRetencion);
         this.retenciones = List.copyOf(retenciones);
         this.sustentos = List.copyOf(sustentos);
+        this.regimenesRimpe = List.copyOf(regimenesRimpe);
     }
 
     public LocalDate obtenerFecha() {
@@ -194,6 +206,17 @@ public final class CatalogosSriAFecha {
         return retenciones.stream().filter(retencion -> retencion.impuestoCodigo().equals(impuestoCodigo)
                 && esVigente(retencion.activo(), retencion.desde(), retencion.hasta()))
             .map(RetencionRow::codigo).collect(Collectors.toCollection(TreeSet::new));
+    }
+
+    // ---- Anexo 22: régimen RIMPE ----
+
+    /** La leyenda del régimen; vacío si la empresa no es RIMPE. Cada régimen admitido tiene su fila en el catálogo. */
+    public Optional<String> obtenerLeyendaRimpe(RegimenRimpe regimen) {
+        if (regimen == null) {
+            return Optional.empty();
+        }
+        return Optional.of(regimenesRimpe.stream().filter(fila -> fila.codigo().equals(regimen.name())).map(RegimenRimpeRow::leyenda)
+            .findFirst().orElseThrow(() -> new IllegalStateException("El catálogo regimen_rimpe no tiene " + regimen)));
     }
 
     // ---- codSustento ----

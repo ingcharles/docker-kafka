@@ -140,9 +140,26 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
         new CatalogoDef(Catalogo.REGIMEN_RIMPE, List.of(
             Columna.texto("codigo", 30, true),
             Columna.texto("descripcion", 100, false),
+            Columna.texto("leyenda", 100, false),
             Columna.activo())),
         new CatalogoDef(Catalogo.ESTADO_SAGA, List.of(
             Columna.texto("codigo", 40, true),
+            Columna.texto("descripcion", 100, false),
+            Columna.activo())),
+        new CatalogoDef(Catalogo.ESTADO_ENVIO_SRI, List.of(
+            Columna.texto("codigo", 30, true),
+            Columna.texto("descripcion", 100, false),
+            Columna.activo())),
+        new CatalogoDef(Catalogo.ESTADO_CORREO, List.of(
+            Columna.texto("codigo", 30, true),
+            Columna.texto("descripcion", 100, false),
+            Columna.activo())),
+        new CatalogoDef(Catalogo.PASO_SAGA, List.of(
+            Columna.texto("codigo", 40, true),
+            Columna.texto("descripcion", 100, false),
+            Columna.activo())),
+        new CatalogoDef(Catalogo.ESTADO_PASO_SAGA, List.of(
+            Columna.texto("codigo", 20, true),
             Columna.texto("descripcion", 100, false),
             Columna.activo())),
         new CatalogoDef(Catalogo.ESTADO_COMPROBANTE, List.of(

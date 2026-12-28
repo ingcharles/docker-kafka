@@ -15,7 +15,7 @@
       <ui-selector identificador="establecimiento-tipo" etiqueta="Tipo" [opciones]="opcionesTipo()" formControlName="tipo" />
       <ui-selector identificador="establecimiento-activo" etiqueta="Estado" [opciones]="opcionesActivo" formControlName="activo" />
       @if (fachada.errorAccion(); as errorDialogo) {
-        <p class="alerta ancho-completo" role="alert">{{ errorDialogo }}</p>
+        <ui-alerta class="ancho-completo">{{ errorDialogo }}</ui-alerta>
       }
       <div class="acciones">
         <ui-boton identificador="establecimiento-guardar" etiqueta="Guardar el establecimiento" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar establecimiento</ui-boton>
@@ -49,7 +49,7 @@
           <ui-campo-texto identificador="punto-descripcion" columnas="6" etiqueta="Descripción (por ejemplo, Caja 2)" formControlName="descripcion" />
           <ui-selector identificador="punto-activo" columnas="3" etiqueta="Estado" [opciones]="opcionesActivo" formControlName="activo" />
           @if (fachada.errorAccion(); as errorDialogo) {
-            <p class="alerta ancho-completo" role="alert">{{ errorDialogo }}</p>
+            <ui-alerta class="ancho-completo">{{ errorDialogo }}</ui-alerta>
           }
           <div class="acciones">
             <ui-boton identificador="punto-guardar" etiqueta="Guardar el punto de emisión" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar punto de emisión</ui-boton>

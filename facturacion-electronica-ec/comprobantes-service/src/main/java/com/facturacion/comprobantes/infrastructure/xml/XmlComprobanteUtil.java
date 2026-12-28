@@ -127,8 +127,8 @@ final class XmlComprobanteUtil {
         if (comprobante.getEmpresaAgenteRetencion() != null && !comprobante.getEmpresaAgenteRetencion().isBlank()) {
             agregarTexto(documento, info, "agenteRetencion", comprobante.getEmpresaAgenteRetencion());
         }
-        if (comprobante.getEmpresaRegimenRimpe() != null) {
-            agregarTexto(documento, info, "contribuyenteRimpe", comprobante.getEmpresaRegimenRimpe().leyenda());
+        if (comprobante.getEmpresaLeyendaRimpe() != null) {
+            agregarTexto(documento, info, "contribuyenteRimpe", comprobante.getEmpresaLeyendaRimpe());
         }
     }
 

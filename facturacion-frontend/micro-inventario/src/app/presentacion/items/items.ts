@@ -2,10 +2,8 @@ import { Component, computed, effect, ElementRef, inject, type OnInit, signal, u
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { formatearDinero } from '@facturacion-frontend/comun';
-import {
-  Avisos,
-  DialogoFormulario, Boton, CampoTexto, obligatorio, Selector, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector,
-} from '@facturacion-frontend/ui';
+import { Alerta, Avisos,
+  DialogoFormulario, Boton, CampoTexto, obligatorio, Selector, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector, } from '@facturacion-frontend/ui';
 import { FachadaItems } from '../../aplicacion/fachada-items/fachada-items';
 import { FachadaKardex } from '../../aplicacion/fachada-kardex/fachada-kardex';
 import { SIN_BODEGA, describirBodega, obtenerIdBodegaPrincipal } from '../../dominio/bodega/bodega';
@@ -26,7 +24,7 @@ const IDENTIFICADOR_FORMULARIO = '#frm-items-datos';
 // Pantalla "Ítems": listado con filtros, alta y edición, y el kárdex del producto elegido.
 @Component({
   selector: 'micro-inventario-items',
-  imports: [Avisos, DialogoFormulario, Boton, CampoTexto, Kardex, ReactiveFormsModule, Selector, TablaPaginada, ValidarEnvio],
+  imports: [Alerta, Avisos, DialogoFormulario, Boton, CampoTexto, Kardex, ReactiveFormsModule, Selector, TablaPaginada, ValidarEnvio],
   templateUrl: './items.html',
 })
 export class Items implements OnInit {

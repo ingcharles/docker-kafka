@@ -40,7 +40,6 @@ Cubre los dos repositorios: `docker-kafka` (código, este) y `facturacion-despli
 - **Mensajes de validación en español:** `quarkus.default-locale=es` está en los 7 servicios; solo inventario e identidad se reconstruyeron con él.
 - **Sin recorrer en el navegador:** Ver RIDE (se corrigió el import del worker de PDF.js), impresión del RIDE y del ticket, alta de empresas, submenú de catálogos, columnas IVA y Total del detalle, el diálogo con el error propio.
 
-- **Frontend:** el nombre de los roles en el selector del shell y pruebas de punta a punta (`FRONTEND.md`, secciones 10 y 11).
 - **Listas que siguen escritas en el código** por no tener tabla: la lista de reportes, los estados del envío al SRI y del correo del historial de un comprobante y los nombres de los pasos de la saga.
 - **Contabilidad Fase 1 en adelante:** `contabilidad-service` (plan de cuentas, periodos, asientos y reversos, reglas, libros y estados, conciliación), `compras-service`, `impuestos-service`, `cartera-service`, `tesoreria-service`, `activos-fijos-service`, `nomina-service`. Contabilidad no entra a la saga: consume eventos con inbox. Antes de la Fase 1 hay preguntas abiertas para el dueño del producto (sección 7 del diseño) y una validación de las reglas de cuentas con un contador.
 - **OpenTelemetry** (necesita un colector).
@@ -76,7 +75,7 @@ Detalle en `AUDITORIA_15_FACTORES_SOLID.md`.
 - **Super administración:** ver `FRONTEND.md`, sección 11. Quién es super administrador sale de la base (`identidad.usuario_rol_plataforma`, V41); en desarrollo no hay ninguno: `./scripts/rol-plataforma.sh otorgar <correo>` para ver el módulo.
 - **Códigos de renta (`comprobantes.retencion`, migración V35):** los 127 códigos son los de la tabla de porcentajes del SRI que entregó el dueño del producto y no hay que contrastarlos. Donde el SRI publica varios porcentajes (lista por convenio, «varios porcentajes», rangos) la fila lleva un mínimo y un máximo (`porcentaje_maximo`, V34) y se admite cualquier valor entre ambos, más permisivo que el SRI; exigir solo los valores publicados pide una fila por cada uno.
 - **Alta de empresas:** solo la hace el super administrador (`POST /empresas` es `@SoloSuperAdmin`); no se verifica la propiedad del RUC porque nadie más puede registrarlo. Después da acceso al administrador del cliente.
-- **Descartados:** webhooks de Harbor, tags inmutables, Argo Rollouts y réplicas o balanceador en Compose (la alta disponibilidad ya está en Kafka y Postgres). El proyecto `library` de Harbor viene por defecto y está vacío; se borra solo con confirmación.
+- **Descartados:** webhooks de Harbor, tags inmutables, Argo Rollouts y réplicas o balanceador en Compose (la alta disponibilidad ya está en Kafka y Postgres); mostrar el nombre de los roles en el selector del shell (sigue mostrando el código) y las pruebas de punta a punta del frontend con Playwright. El proyecto `library` de Harbor viene por defecto y está vacío; se borra solo con confirmación.
 
 ## 8. Levantar y probar en otra computadora
 

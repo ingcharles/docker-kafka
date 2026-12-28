@@ -1,7 +1,7 @@
 <app-tarjeta-acceso titulo="Bienvenido" texto="Inicia sesión para continuar.">
   <form id="frm-inicio-sesion" (submit)="enviar($event, usuario.value, clave())">
     @if (error()) {
-      <p class="alert" role="alert">{{ error() }}</p>
+      <ui-alerta>{{ error() }}</ui-alerta>
     }
     <div class="field">
       <label for="usuario">Usuario</label>

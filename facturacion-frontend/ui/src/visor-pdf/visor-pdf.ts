@@ -3,6 +3,7 @@ import { obtenerMensajeDeError } from '@facturacion-frontend/comun';
 import { Boton } from '../boton/boton';
 import { DialogoFormulario } from '../dialogo-formulario/dialogo-formulario';
 import { dibujarPaginas } from './dibujar-paginas';
+import { Alerta } from '../alerta/alerta';
 
 const ZOOM_INICIAL = 1;
 const ZOOM_MINIMO = 0.5;
@@ -16,7 +17,7 @@ const PASO_ZOOM = 0.25;
  */
 @Component({
   selector: 'ui-visor-pdf',
-  imports: [Boton, DialogoFormulario],
+  imports: [Alerta, Boton, DialogoFormulario],
   templateUrl: './visor-pdf.html',
 })
 export class VisorPdf {

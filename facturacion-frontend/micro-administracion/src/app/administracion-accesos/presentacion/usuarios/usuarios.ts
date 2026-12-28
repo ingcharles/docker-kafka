@@ -2,10 +2,8 @@ import { Component, computed, effect, inject, type OnInit, signal, untracked } f
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ROL } from '@facturacion-frontend/comun';
-import {
-  Avisos,
-  DialogoFormulario, Boton, CampoTexto, obligatorio, Selector, ServicioConfirmacion, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector,
-} from '@facturacion-frontend/ui';
+import { Alerta, Avisos,
+  DialogoFormulario, Boton, CampoTexto, obligatorio, Selector, ServicioConfirmacion, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector, } from '@facturacion-frontend/ui';
 import { FachadaUsuarios } from '../../aplicacion/fachada-usuarios/fachada-usuarios';
 import { TEXTO_SIN_RESTRICCION, describirAlcance, obtenerAlcance } from '../../dominio/accesos/accesos';
 import type { Excepcion } from '../../dominio/accesos/interfaces/excepcion';
@@ -19,7 +17,7 @@ const CONFIRMAR_QUITAR_EXCEPCION = '¿Quitar esta excepción? El usuario vuelve 
 // Pantalla contenedora: empresa, alta de usuarios, cambio de rol y excepciones; la paginación, el orden y la exportación son comunes.
 @Component({
   selector: 'micro-administracion-accesos-usuarios',
-  imports: [Avisos, DialogoFormulario, Boton, CampoTexto, Selector, TablaPaginada, ReactiveFormsModule, ValidarEnvio],
+  imports: [Alerta, Avisos, DialogoFormulario, Boton, CampoTexto, Selector, TablaPaginada, ReactiveFormsModule, ValidarEnvio],
   templateUrl: './usuarios.html',
 })
 export class Usuarios implements OnInit {

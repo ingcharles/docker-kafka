@@ -1,9 +1,7 @@
 import { Component, type OnInit, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import {
-  Avisos,
-  Boton, CampoTexto, conFormato, DialogoFormulario, obligatorio, Selector, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector,
-} from '@facturacion-frontend/ui';
+import { Alerta, Avisos,
+  Boton, CampoTexto, conFormato, DialogoFormulario, obligatorio, Selector, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector, } from '@facturacion-frontend/ui';
 import { FachadaEmpresas } from '../../aplicacion/fachada-empresas/fachada-empresas';
 import { ERROR_RUC, PATRON_RUC } from '../../dominio/empresas/empresas';
 import type { EmpresaRegistrada } from '../../dominio/empresas/interfaces/empresa-registrada';
@@ -15,7 +13,7 @@ const NO = 'no';
 // Pantalla "Empresas": el super administrador ve las registradas, da de alta una o cambia sus datos (el RUC no cambia).
 @Component({
   selector: 'micro-super-administracion-empresas',
-  imports: [Avisos, Boton, CampoTexto, DialogoFormulario, ReactiveFormsModule, Selector, TablaPaginada, ValidarEnvio],
+  imports: [Alerta, Avisos, Boton, CampoTexto, DialogoFormulario, ReactiveFormsModule, Selector, TablaPaginada, ValidarEnvio],
   templateUrl: './empresas.html',
 })
 export class Empresas implements OnInit {

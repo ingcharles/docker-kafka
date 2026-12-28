@@ -1,13 +1,13 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { ANCHOS_TICKET_MM } from '@facturacion-frontend/comun';
-import { Boton, imprimirTexto } from '@facturacion-frontend/ui';
+import { Alerta, Boton, imprimirTexto } from '@facturacion-frontend/ui';
 import { obtenerMensajeDeError } from '@facturacion-frontend/comun';
 import { IMPRESION_TICKET } from '../../aplicacion/puertos';
 
 // Botones para imprimir el ticket de un comprobante recién emitido, uno por ancho de papel. El ticket se puede pedir en cualquier estado.
 @Component({
   selector: 'micro-emision-comprobantes-impresion-ticket',
-  imports: [Boton],
+  imports: [Alerta, Boton],
   templateUrl: './impresion-ticket.html',
 })
 export class ImpresionTicket {

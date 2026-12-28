@@ -219,8 +219,8 @@ public class RideGenerador implements GeneradorRide {
         if (comprobante.getEmpresaAgenteRetencion() != null && !comprobante.getEmpresaAgenteRetencion().isBlank()) {
             datos.add(new Fila("Agente de Retención Resolución No. " + comprobante.getEmpresaAgenteRetencion(), ""));
         }
-        if (comprobante.getEmpresaRegimenRimpe() != null) {
-            datos.add(new Fila(comprobante.getEmpresaRegimenRimpe().leyenda(), ""));
+        if (comprobante.getEmpresaLeyendaRimpe() != null) {
+            datos.add(new Fila(comprobante.getEmpresaLeyendaRimpe(), ""));
         }
         for (Fila dato : datos) {
             List<String> lineas = ajustar(dato.valor(), fuenteNormal, 7, ANCHO_COLUMNA_IZQUIERDA - 16 - ANCHO_ETIQUETA_EMISOR);

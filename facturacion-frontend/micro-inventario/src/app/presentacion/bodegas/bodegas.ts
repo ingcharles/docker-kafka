@@ -1,10 +1,8 @@
 import { Component, computed, effect, inject, type OnInit, signal, untracked } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { formatearFecha } from '@facturacion-frontend/comun';
-import {
-  Avisos,
-  DialogoFormulario, Boton, CampoTexto, obligatorio, Selector, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector,
-} from '@facturacion-frontend/ui';
+import { Alerta, Avisos,
+  DialogoFormulario, Boton, CampoTexto, obligatorio, Selector, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector, } from '@facturacion-frontend/ui';
 import { FachadaBodegas } from '../../aplicacion/fachada-bodegas/fachada-bodegas';
 import type { Bodega } from '../../dominio/bodega/interfaces/bodega';
 import type { FiltrosBodegas } from '../../dominio/bodega/interfaces/filtros-bodegas';
@@ -16,7 +14,7 @@ const NO = 'no';
 // Pantalla "Bodegas": los lugares donde se guarda la existencia de los productos; la principal es la de por defecto.
 @Component({
   selector: 'micro-inventario-bodegas',
-  imports: [Avisos, DialogoFormulario, Boton, CampoTexto, ReactiveFormsModule, Selector, TablaPaginada, ValidarEnvio],
+  imports: [Alerta, Avisos, DialogoFormulario, Boton, CampoTexto, ReactiveFormsModule, Selector, TablaPaginada, ValidarEnvio],
   templateUrl: './bodegas.html',
 })
 export class Bodegas implements OnInit {

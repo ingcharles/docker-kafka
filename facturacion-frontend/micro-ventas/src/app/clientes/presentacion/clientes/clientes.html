@@ -33,7 +33,7 @@
       <ui-campo-texto identificador="cliente-telefono" columnas="6" etiqueta="Teléfono (opcional)" tipo="tel" formControlName="telefono" />
       <ui-campo-texto identificador="cliente-direccion" columnas="12" etiqueta="Dirección (opcional)" formControlName="direccion" />
       @if (fachada.errorAccion(); as errorDialogo) {
-        <p class="alerta ancho-completo" role="alert">{{ errorDialogo }}</p>
+        <ui-alerta class="ancho-completo">{{ errorDialogo }}</ui-alerta>
       }
       <div class="acciones">
         <ui-boton identificador="cliente-guardar" etiqueta="Guardar el cliente" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar cliente</ui-boton>

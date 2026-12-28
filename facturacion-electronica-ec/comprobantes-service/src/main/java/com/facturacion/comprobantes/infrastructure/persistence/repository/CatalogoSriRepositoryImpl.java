@@ -12,6 +12,7 @@ import com.facturacion.comprobantes.domain.model.enums.TipoTarifa;
 import com.facturacion.comprobantes.domain.model.vo.CatalogosSriAFecha;
 import com.facturacion.comprobantes.domain.model.vo.CatalogosSriAFecha.FormaPagoRow;
 import com.facturacion.comprobantes.domain.model.vo.CatalogosSriAFecha.ImpuestoRow;
+import com.facturacion.comprobantes.domain.model.vo.CatalogosSriAFecha.RegimenRimpeRow;
 import com.facturacion.comprobantes.domain.model.vo.CatalogosSriAFecha.RetencionRow;
 import com.facturacion.comprobantes.domain.model.vo.CatalogosSriAFecha.SustentoRow;
 import com.facturacion.comprobantes.domain.model.vo.CatalogosSriAFecha.TarifaRow;
@@ -20,6 +21,7 @@ import com.facturacion.comprobantes.domain.repository.CatalogoSriRepository;
 import com.facturacion.comprobantes.infrastructure.persistence.entity.FormaPagoEntity;
 import com.facturacion.comprobantes.infrastructure.persistence.entity.ImpuestoEntity;
 import com.facturacion.comprobantes.infrastructure.persistence.entity.ImpuestoRetencionEntity;
+import com.facturacion.comprobantes.infrastructure.persistence.entity.RegimenRimpeEntity;
 import com.facturacion.comprobantes.infrastructure.persistence.entity.RetencionEntity;
 import com.facturacion.comprobantes.infrastructure.persistence.entity.SustentoTributarioEntity;
 import com.facturacion.comprobantes.infrastructure.persistence.entity.TarifaImpuestoEntity;
@@ -30,7 +32,7 @@ import com.facturacion.comprobantes.infrastructure.persistence.entity.TipoIdenti
  * valor actual de la tabla, así que un cambio hecho con {@code PUT /catalogos/...} (p. ej. el IVA) aplica a la
  * siguiente factura, con una o con varias instancias del servicio.
  * <p>
- * Las siete lecturas se encadenan, no se lanzan en paralelo: dos consultas concurrentes sobre la misma sesión
+ * Las ocho lecturas se encadenan, no se lanzan en paralelo: dos consultas concurrentes sobre la misma sesión
  * reactiva la rompen (ver el comentario de {@code ComprobanteService.emitir}). Hay que llamar a {@link #cargar}
  * dentro de una sesión/transacción reactiva, como ya hacen los métodos de {@code ComprobanteService}.
  * <p>
@@ -48,7 +50,8 @@ public class CatalogoSriRepositoryImpl implements CatalogoSriRepository {
                         .flatMap(tipos -> ImpuestoRetencionEntity.<ImpuestoRetencionEntity>listAll()
                             .flatMap(impuestosRetencion -> RetencionEntity.<RetencionEntity>listAll()
                                 .flatMap(retenciones -> SustentoTributarioEntity.<SustentoTributarioEntity>listAll()
-                                    .map(sustentos -> new CatalogosSriAFecha(fecha,
+                                    .flatMap(sustentos -> RegimenRimpeEntity.<RegimenRimpeEntity>listAll()
+                                    .map(regimenes -> new CatalogosSriAFecha(fecha,
                                         mapear(formasPago, CatalogoSriRepositoryImpl::convertirFormaPago),
                                         mapear(impuestos, entidad -> new ImpuestoRow(entidad.codigo, entidad.descripcion, entidad.activo)),
                                         mapear(tarifas, CatalogoSriRepositoryImpl::convertirTarifa),
@@ -57,7 +60,8 @@ public class CatalogoSriRepositoryImpl implements CatalogoSriRepository {
                                         mapear(impuestosRetencion,
                                             entidad -> new ImpuestoRow(entidad.codigo, entidad.descripcion, entidad.activo)),
                                         mapear(retenciones, CatalogoSriRepositoryImpl::convertirRetencion),
-                                        mapear(sustentos, entidad -> new SustentoRow(entidad.codigo, entidad.descripcion, entidad.activo))))))))));
+                                        mapear(sustentos, entidad -> new SustentoRow(entidad.codigo, entidad.descripcion, entidad.activo)),
+                                        mapear(regimenes, entidad -> new RegimenRimpeRow(entidad.codigo, entidad.leyenda)))))))))));
     }
 
     private static <E, R> List<R> mapear(List<E> entidades, Function<E, R> mapeo) {

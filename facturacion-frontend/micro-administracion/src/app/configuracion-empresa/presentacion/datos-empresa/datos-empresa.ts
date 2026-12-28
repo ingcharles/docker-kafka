@@ -1,9 +1,7 @@
 import { Component, type OnInit, computed, effect, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import {
-  Avisos,
-  Boton, CampoTexto, conFormato, obligatorio, obligatorioSi, Selector, ValidarEnvio, type OpcionSelector,
-} from '@facturacion-frontend/ui';
+import { Alerta, Avisos,
+  Boton, CampoTexto, conFormato, obligatorio, obligatorioSi, Selector, ValidarEnvio, type OpcionSelector, } from '@facturacion-frontend/ui';
 import { FachadaEmpresa } from '../../aplicacion/fachada-empresa/fachada-empresa';
 import { COLOR_HEX, ERROR_AGENTE_RETENCION, ERROR_CODIGO_DEFECTO, ERROR_COLOR, RESOLUCION_AGENTE, TRES_DIGITOS } from '../../dominio/empresa/empresa';
 import type { Empresa } from '../../dominio/empresa/interfaces/empresa';
@@ -17,7 +15,7 @@ const SIN_RIMPE = '';
 // El RUC es de la empresa y no se cambia. Escribir exige configuracion-empresa:write; la API lo valida igual.
 @Component({
   selector: 'micro-configuracion-empresa-datos-empresa',
-  imports: [Avisos, Boton, CampoTexto, Selector, ReactiveFormsModule, ValidarEnvio],
+  imports: [Alerta, Avisos, Boton, CampoTexto, Selector, ReactiveFormsModule, ValidarEnvio],
   templateUrl: './datos-empresa.html',
 })
 export class DatosEmpresa implements OnInit {

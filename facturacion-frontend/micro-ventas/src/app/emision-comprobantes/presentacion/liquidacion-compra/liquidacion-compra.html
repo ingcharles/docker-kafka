@@ -2,7 +2,7 @@
 
 @if (fachada.emitido(); as emitido) {
   <section id="sec-liquidacion-emitida" aria-label="Liquidación de compra emitida">
-    <p class="exito" role="status">{{ fachada.aviso() }}</p>
+    <ui-alerta tipo="exito">{{ fachada.aviso() }}</ui-alerta>
     <p>Liquidación de compra <strong>{{ emitido.numero }}</strong> por <strong>{{ dinero(emitido.importeTotal) }}</strong> · estado {{ emitido.estado }}.</p>
     <div class="acciones">
       <micro-emision-comprobantes-impresion-ticket [comprobanteId]="emitido.id" />
@@ -12,7 +12,7 @@
   </section>
 } @else if (fachada.empresa(); as empresa) {
   @if (!fachada.puedeEscribir()) {
-    <p class="alerta" role="alert">Tu acceso a esta empresa no permite emitir comprobantes.</p>
+    <ui-alerta tipo="informacion">Tu acceso a esta empresa no permite emitir comprobantes.</ui-alerta>
   }
 
   <micro-emision-comprobantes-emisor [empresa]="empresa" />

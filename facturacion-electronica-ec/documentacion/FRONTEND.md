@@ -186,9 +186,8 @@ Todos los tipos de comprobante del backend tienen pantalla de emisión. Cada tip
 
 **No existe:**
 - Recorrido en el navegador de: emitir desde las tablas con diálogo hasta `AUTORIZADO`, cambiar y cancelar una fila existente, y guardar un impuesto o una retención (falta elegir sus catálogos).
-- Nombre para mostrar de los roles en el selector de empresa del shell: `identidad.rol.nombre` (V32) viaja en `GET /accesos/roles` (con `?asignable=true` solo los de empresa) y ya lo usan la pantalla de roles, el combo y la tabla de usuarios, mis empresas y las api-keys; el selector del shell sigue mostrando el código.
 - Catálogos en la base para la lista de reportes y los nombres del historial (sección 8).
-- Pruebas de punta a punta (Playwright), clientes generados del OpenAPI y prueba de contrato.
+- Clientes generados del OpenAPI y prueba de contrato.
 
 ## 11. Decisiones abiertas
 

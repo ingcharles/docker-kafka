@@ -15,6 +15,8 @@ export type { NombreIcono } from './icono/tipos/nombre-icono';
 export { CampoContrasena } from './campo-contrasena/campo-contrasena';
 export { DialogoFormulario } from './dialogo-formulario/dialogo-formulario';
 export { Avisos } from './avisos/avisos';
+export { Alerta } from './alerta/alerta';
+export type { TipoAlerta } from './alerta/tipos/tipo-alerta';
 export { Confirmacion } from './confirmacion/confirmacion';
 export { ServicioConfirmacion } from './confirmacion/servicio-confirmacion';
 export type { OpcionesConfirmacion } from './confirmacion/interfaces/opciones-confirmacion';

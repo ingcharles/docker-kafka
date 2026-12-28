@@ -2,12 +2,13 @@ import { Component, inject, signal } from '@angular/core';
 import { obtenerMensajeDeError } from '@facturacion-frontend/comun';
 import { EstadoShell } from '../../aplicacion/estado-shell/estado-shell';
 import { CONFIGURACION_SHELL, ErrorAutenticacion } from '../../aplicacion/puertos';
+import { Alerta } from '@facturacion-frontend/ui';
 
 import { CampoClave } from '../campo-clave/campo-clave';
 import { TarjetaAcceso } from '../tarjeta-acceso/tarjeta-acceso';
 @Component({
   selector: 'app-inicio-sesion',
-  imports: [CampoClave, TarjetaAcceso],
+  imports: [Alerta, CampoClave, TarjetaAcceso],
   templateUrl: './inicio-sesion.html',
 })
 export class InicioSesion {

@@ -11,7 +11,7 @@
     <p class="nota" role="status">Cargando el documento…</p>
   }
   @if (error(); as mensaje) {
-    <p class="alerta" role="alert">{{ mensaje }}</p>
+    <ui-alerta>{{ mensaje }}</ui-alerta>
   }
   <div #lienzo class="visor-pdf-hojas" tabindex="0" aria-label="Páginas del documento"></div>
 </ui-dialogo-formulario>
