@@ -13,4 +13,6 @@ export interface LineaComprobante {
   /** IVA elegido (Tabla 17); los demás impuestos salen del ítem. */
   readonly codigoPorcentajeIva: string;
   readonly impuestos: readonly ImpuestoLinea[];
+  /** Nota de crédito: la mercadería de la línea vuelve al inventario cuando el SRI autorice. */
+  readonly devuelveInventario?: boolean;
 }

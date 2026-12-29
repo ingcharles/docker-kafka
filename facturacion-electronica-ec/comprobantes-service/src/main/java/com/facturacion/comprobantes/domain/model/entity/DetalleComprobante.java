@@ -26,6 +26,9 @@ public class DetalleComprobante {
     /** Solo para Guía de Remisión: a qué {@link DestinatarioGuiaRemision} pertenece esta línea. Null en el resto de tipos. */
     private UUID destinatarioId;
 
+    /** Solo nota de crédito: la mercadería de la línea vuelve al inventario. */
+    private boolean devuelveInventario;
+
     public DetalleComprobante() {
     }
 
@@ -54,6 +57,14 @@ public class DetalleComprobante {
 
     public void setDetallesAdicionales(List<CampoAdicional> detallesAdicionales) {
         this.detallesAdicionales = detallesAdicionales;
+    }
+
+    public boolean isDevuelveInventario() {
+        return devuelveInventario;
+    }
+
+    public void setDevuelveInventario(boolean devuelveInventario) {
+        this.devuelveInventario = devuelveInventario;
     }
 
     public UUID getId() {

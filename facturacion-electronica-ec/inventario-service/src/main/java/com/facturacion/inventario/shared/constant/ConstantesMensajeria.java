@@ -7,6 +7,9 @@ public final class ConstantesMensajeria {
     public static final String COMANDO_RESERVAR = "RESERVAR";
     public static final String COMANDO_CONFIRMAR = "CONFIRMAR";
     public static final String COMANDO_LIBERAR = "LIBERAR";
+    public static final String COMANDO_DEVOLVER = "DEVOLVER";
+    public static final String COMANDO_INGRESAR = "INGRESAR";
+    public static final String COMANDO_REVERSAR = "REVERSAR";
 
     public static final String EVENT_TYPE_STOCK_RESERVADO = "StockReservado";
     public static final String EVENT_TYPE_STOCK_NO_DISPONIBLE = "StockNoDisponible";

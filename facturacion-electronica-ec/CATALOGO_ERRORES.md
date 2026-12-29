@@ -109,6 +109,10 @@ Toda respuesta de error de los microservicios tiene el mismo cuerpo (`ApiErrorRe
 | `COMP-400-863` | 400 | El documento que modifica ({0}) está {1}: solo se puede modificar un comprobante autorizado por el SRI |
 | `COMP-400-864` | 400 | docModificadoFecha ({0}) no coincide con la fecha de emisión del documento {1}, que es {2} |
 | `COMP-400-865` | 400 | La nota de crédito por {0}, sumada a las ya emitidas sobre el documento {1} ({2}), supera el valor del documento ({3}) |
+| `COMP-400-866` | 400 | Para devolver mercadería al inventario, la factura {0} tiene que haberse emitido en este sistema |
+| `COMP-400-867` | 400 | La línea "{0}" no es un producto del inventario y no se puede devolver |
+| `COMP-400-868` | 400 | De "{0}" se quiere devolver {1}, pero solo quedan {2} por devolver de la factura {3} |
+| `COMP-400-869` | 400 | La factura {0} es a consumidor final: no se le puede emitir una nota de crédito. |
 | `COMP-404-001` | 404 | Comprobante no encontrado: {0} |
 | `COMP-404-701` | 404 | No existe el catálogo '{0}'. Disponibles: {1}. |
 | `COMP-500-001` | 500 | No se pudo serializar los campos adicionales del comprobante |
@@ -131,6 +135,10 @@ Toda respuesta de error de los microservicios tiene el mismo cuerpo (`ApiErrorRe
 | `COMP-409-801` | 409 | Ya existe un cliente con la identificación {0} en esta empresa. |
 | `COMP-409-931` | 409 | El comprobante está {0}: solo se anula un comprobante autorizado por el SRI. |
 | `COMP-400-931` | 400 | La fecha de anulación {0} no puede ser posterior a hoy. |
+| `COMP-400-932` | 400 | Una factura a consumidor final no se puede anular ni corregir con nota de crédito. |
+| `COMP-400-933` | 400 | El plazo para anular ante el SRI terminó el {0}. |
+| `COMP-400-934` | 400 | El receptor debe aceptar la anulación en el portal del SRI antes de registrarla. |
+| `COMP-400-935` | 400 | La fecha de anulación {0} es anterior a la de emisión {1}. |
 | `COMP-400-941` | 400 | El rango {0} a {1} no es válido: desde y hasta son obligatorios (yyyy-MM-dd), hasta no puede ser anterior a desde y el rango no puede pasar de {2} días. |
 | `COMP-400-711` | 400 | '{0}' es obligatorio |
 | `COMP-400-712` | 400 | '{0}' debe tener entre 1 y {1} caracteres |
@@ -209,6 +217,8 @@ Toda respuesta de error de los microservicios tiene el mismo cuerpo (`ApiErrorRe
 | `IDE-400-004` | 400 | El permiso {0} no es del módulo {1}: una pantalla solo pide permisos de su propio módulo |
 | `IDE-400-005` | 400 | La opción {0} no puede quedar dentro de {1}: el padre debe ser una carpeta (sin módulo, ruta ni permiso) y una opción no puede estar dentro de sí misma ni de una de las suyas |
 | `IDE-400-006` | 400 | La opción {0} no es válida: una pantalla lleva módulo, ruta, permiso y carpeta padre, y una carpeta no lleva módulo, ruta ni permiso |
+| `IDE-400-007` | 400 | La contraseña no puede ser igual al correo |
+| `IDE-400-008` | 400 | Esa contraseña es demasiado común; elija una más difícil de adivinar |
 | `IDE-401-001` | 401 | Email o contraseña incorrectos |
 | `IDE-401-002` | 401 | La contraseña actual no es correcta |
 | `IDE-429-001` | 429 | Hay demasiadas autenticaciones en curso: reintenta en unos segundos |
@@ -345,6 +355,8 @@ Todo log del código propio lleva un código estable: `[FIR-401] texto (comproba
 | `INV-201` | INFO | Se descarta el comando {0}: ya se procesó antes |
 | `INV-301` | WARN | No hay stock para el comprobante: faltan {0} ítem(s) y la saga lo cancela |
 | `INV-302` | WARN | Tipo de comando de stock desconocido: {0} |
+| `INV-303` | WARN | La factura de la devolución no tiene salida de inventario: no se devuelve nada |
+| `INV-304` | WARN | No hay existencia para sacar el ítem {0} del comprobante anulado: hay que ajustarlo a mano |
 | `INV-401` | ERROR | No se pudo publicar el evento del outbox en Kafka; se reintenta en el siguiente ciclo |
 
 ### identidad-service — `IDE`

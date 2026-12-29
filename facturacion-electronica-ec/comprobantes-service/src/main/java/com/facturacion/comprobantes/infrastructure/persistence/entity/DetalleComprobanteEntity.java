@@ -53,6 +53,9 @@ public class DetalleComprobanteEntity extends PanacheEntityBase {
     @Column(nullable = false)
     public BigDecimal descuento;
 
+    @Column(name = "devuelve_inventario", nullable = false)
+    public boolean devuelveInventario;
+
     @Column(name = "precio_sin_subsidio")
     public BigDecimal precioSinSubsidio;
 

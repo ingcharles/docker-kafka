@@ -59,6 +59,7 @@ export function armarDetalles(lineas: readonly LineaComprobante[]) {
     descripcion: linea.descripcion.trim(),
     cantidad: linea.cantidad,
     precioUnitario: linea.precioUnitario,
+    ...(linea.devuelveInventario ? { devuelveInventario: true } : {}),
     descuento: linea.descuento ?? 0,
     impuestos: linea.impuestos.map((impuesto) => ({
       codigo: impuesto.codigo,

@@ -27,9 +27,11 @@ public record ComprobanteCreadoEventMessage(
     String xmlGenerado,
     /** Si el comprobante tiene correo del receptor: solo entonces se publicará ComprobanteAutorizado y habrá notificación. */
     Boolean notificacionEsperada,
-    /** Tipo de comprobante: el orquestador solo descuenta inventario de las FACTURA (ventas). */
+    /** Tipo de comprobante: decide qué hace el orquestador con el inventario. */
     String tipoComprobante,
     /** Líneas del detalle que referencian un ítem de inventario (itemId) con su cantidad; vacío si ninguna. */
     List<ItemCantidadEvento> items,
+    /** Nota de crédito que devuelve mercadería: la factura de la que salió. */
+    UUID comprobanteOrigenId,
     Instant occurredAt) {
 }

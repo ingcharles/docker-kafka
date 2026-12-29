@@ -264,6 +264,9 @@ export class FachadaFactura extends EstadoAcciones {
     return this.emision.emitir({ emisor, puntoVenta, borrador: this.armarBorrador() }, clave);
   }
 
+  /** Solo la nota de crédito puede marcar líneas como mercadería devuelta. */
+  readonly permiteDevolver: boolean = false;
+
   protected readonly avisoEmitido: string = AVISO_EMITIDA;
   protected readonly avisoRepetido: string = AVISO_REPETIDA;
 

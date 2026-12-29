@@ -34,6 +34,7 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
     public static final String COL_PORCENTAJE = "porcentaje";
     public static final String COL_PORCENTAJE_MAXIMO = "porcentaje_maximo";
     public static final String COL_TIPO_TARIFA = "tipo_tarifa";
+    public static final String COL_FECHA = "fecha";
 
     /** "La ficha no publica fecha de inicio" — mismo valor por defecto que las tablas. */
     public static final LocalDate SIN_FECHA_INICIO = LocalDate.of(1900, 1, 1);
@@ -55,6 +56,10 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
 
         static Columna decimal(String nombre) {
             return new Columna(nombre, Tipo.DECIMAL, false, true, 0, null);
+        }
+
+        static Columna fecha(String nombre) {
+            return new Columna(nombre, Tipo.FECHA, true, true, 0, null);
         }
 
         static Columna decimalOpcional(String nombre) {
@@ -128,6 +133,8 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
             Columna.texto("codigo", 2, true),
             Columna.texto("clave", 30, false),
             Columna.texto("descripcion", 100, false),
+            Columna.decimalOpcional("dia_limite_anulacion"),
+            Columna.booleano("requiere_aceptacion_anulacion", false),
             Columna.activo())),
         new CatalogoDef(Catalogo.UNIDAD_MEDIDA, List.of(
             Columna.texto("codigo", 30, true),
@@ -174,6 +181,10 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
             Columna.texto("codigo", 30, true),
             Columna.texto("descripcion", 100, false),
             Columna.texto("hex", 7, false),
+            Columna.activo())),
+        new CatalogoDef(Catalogo.FERIADO, List.of(
+            Columna.fecha(COL_FECHA),
+            Columna.texto("descripcion", 100, false),
             Columna.activo())),
         new CatalogoDef(Catalogo.ANCHO_TICKET, List.of(
             Columna.texto("codigo", 3, true),

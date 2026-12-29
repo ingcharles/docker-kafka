@@ -15,7 +15,7 @@ describe('kardex', () => {
   });
 
   it('deberia conocer los seis tipos de movimiento', () => {
-    expect(TIPOS_MOVIMIENTO).toHaveLength(6);
+    expect(TIPOS_MOVIMIENTO).toHaveLength(9);
   });
 });
 

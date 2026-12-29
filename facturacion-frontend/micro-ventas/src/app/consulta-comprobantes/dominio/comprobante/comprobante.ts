@@ -1,6 +1,7 @@
 import type { EstadoComprobante } from './tipos/estado-comprobante';
 import type { ResumenComprobante } from './interfaces/resumen-comprobante';
 import type { EtapaXml } from './tipos/etapa-xml';
+import type { CondicionAnulacion } from './interfaces/condicion-anulacion';
 import type { DatosAnulacion } from './interfaces/datos-anulacion';
 import type { LineaComprobante } from './interfaces/linea-comprobante';
 // Comprobante emitido tal como lo devuelve comprobantes-service, y qué se puede hacer con él según su estado.
@@ -69,13 +70,17 @@ export const MOTIVO_ANULACION_MAXIMO = 300;
 export const ERROR_MOTIVO_ANULACION = 'Escribe el motivo de la anulación.';
 export const ERROR_MOTIVO_ANULACION_LARGO = `El motivo admite hasta ${MOTIVO_ANULACION_MAXIMO} caracteres.`;
 export const ERROR_FECHA_ANULACION_FUTURA = 'La fecha de anulación no puede ser posterior a hoy.';
+export const ERROR_ANULACION_SIN_ACEPTACION = 'El receptor debe aceptar la anulación en el portal del SRI antes de registrarla.';
+export const ERROR_ANULACION_FUERA_DE_PLAZO = 'La fecha de anulación es posterior al plazo del SRI.';
 
 /** hoy en aaaa-mm-dd (de Ecuador); las fechas en ese formato se comparan como texto. */
-export function validarAnulacion(datos: DatosAnulacion, hoy: string): string[] {
+export function validarAnulacion(datos: DatosAnulacion, hoy: string, condicion: CondicionAnulacion | null = null): string[] {
   const errores: string[] = [];
   const motivo = datos.motivo.trim();
   if (!motivo) errores.push(ERROR_MOTIVO_ANULACION);
   if (motivo.length > MOTIVO_ANULACION_MAXIMO) errores.push(ERROR_MOTIVO_ANULACION_LARGO);
   if (datos.fechaAnulacion && datos.fechaAnulacion > hoy) errores.push(ERROR_FECHA_ANULACION_FUTURA);
+  if (condicion?.fechaLimite && (datos.fechaAnulacion || hoy) > condicion.fechaLimite) errores.push(ERROR_ANULACION_FUERA_DE_PLAZO);
+  if (condicion?.requiereAceptacion && !datos.aceptadaPorReceptor) errores.push(ERROR_ANULACION_SIN_ACEPTACION);
   return errores;
 }

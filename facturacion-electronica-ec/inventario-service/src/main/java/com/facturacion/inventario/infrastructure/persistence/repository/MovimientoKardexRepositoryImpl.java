@@ -16,6 +16,7 @@ import com.facturacion.commons.paging.Orden;
 import com.facturacion.commons.paging.ResultadoPagina;
 import com.facturacion.inventario.domain.model.entity.MovimientoKardex;
 import com.facturacion.inventario.domain.model.vo.FiltroKardex;
+import com.facturacion.inventario.domain.model.enums.TipoMovimientoKardex;
 import com.facturacion.inventario.domain.repository.MovimientoKardexRepository;
 import com.facturacion.inventario.infrastructure.persistence.entity.MovimientoKardexEntity;
 import com.facturacion.inventario.infrastructure.persistence.mapper.MovimientoKardexMapper;
@@ -41,6 +42,14 @@ public class MovimientoKardexRepositoryImpl implements MovimientoKardexRepositor
     @Override
     public Uni<MovimientoKardex> findUltimoByItemIdYBodegaId(UUID itemId, UUID bodegaId) {
         return repository.find("itemId = ?1 and bodegaId = ?2", Sort.descending("creadoEn"), itemId, bodegaId)
+            .<MovimientoKardexEntity>firstResult()
+            .map(entity -> entity == null ? null : mapper.toDomain(entity));
+    }
+
+    @Override
+    public Uni<MovimientoKardex> findSalida(UUID itemId, UUID bodegaId, String referencia) {
+        return repository.find("itemId = ?1 and bodegaId = ?2 and tipoMovimiento = ?3 and referenciaDocumento like ?4",
+                Sort.descending("creadoEn"), itemId, bodegaId, TipoMovimientoKardex.SALIDA.name(), "%" + referencia)
             .<MovimientoKardexEntity>firstResult()
             .map(entity -> entity == null ? null : mapper.toDomain(entity));
     }

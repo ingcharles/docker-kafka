@@ -62,11 +62,11 @@ class SagaInventarioTest {
 
     private ComprobanteEventMessage creado(UUID id, String tipo, List<ItemCantidad> items) {
         return new ComprobanteEventMessage(UUID.randomUUID(), id, ConstantesMensajeria.EVENT_TYPE_COMPROBANTE_CREADO,
-            "1722039953001", "1".repeat(49), "PRUEBAS", "<factura/>", true, tipo, items, Instant.now());
+            "1722039953001", "1".repeat(49), "PRUEBAS", "<factura/>", true, tipo, items, null, Instant.now());
     }
 
     private List<ItemCantidad> unItem() {
-        return List.of(new ItemCantidad(item, new BigDecimal("2")));
+        return List.of(new ItemCantidad(item, new BigDecimal("2"), null));
     }
 
     private static <T> T esperar(Uni<T> uni) {
@@ -89,6 +89,30 @@ class SagaInventarioTest {
 
     private boolean salioComando(String tipoComando) {
         return salientes.eventos.stream().anyMatch(evento -> evento.payload().contains("\"tipoComando\":\"" + tipoComando + "\""));
+    }
+
+    @Test
+    void testDeberiaDevolverLaMercaderiaDeUnaNotaDeCreditoSoloCuandoElSriAutorice() {
+        UUID id = UUID.randomUUID();
+        OrquestadorSagaService servicio = servicio(true);
+
+        esperar(servicio.procesarEventoComprobante(creado(id, "NOTA_CREDITO", unItem())));
+        firmado(servicio, id);
+        assertFalse(salioComando("DEVOLVER"));
+        sri(servicio, id, ConstantesMensajeria.EVENT_TYPE_SRI_AUTORIZADO);
+
+        assertTrue(salioComando("DEVOLVER"));
+    }
+
+    @Test
+    void testDeberiaPedirElReversoDelInventarioAlAnularUnComprobante() {
+        UUID id = UUID.randomUUID();
+
+        esperar(servicio(true).procesarEventoComprobante(new ComprobanteEventMessage(UUID.randomUUID(), id,
+            ConstantesMensajeria.EVENT_TYPE_COMPROBANTE_ANULADO, "1722039953001", "1".repeat(49), null, null, null,
+            "FACTURA", null, null, Instant.now())));
+
+        assertTrue(salioComando("REVERSAR"));
     }
 
     @Test
@@ -249,7 +273,7 @@ class SagaInventarioTest {
     void testDeberiaIgnorarPorSuTipoUnEventoQueNoMueveLaSaga() {
         ComprobanteEventMessage autorizado = new ComprobanteEventMessage(UUID.randomUUID(), UUID.randomUUID(),
             ConstantesMensajeria.EVENT_TYPE_COMPROBANTE_AUTORIZADO, "1722039953001", "1".repeat(49), "PRUEBAS", null,
-            true, "FACTURA", null, Instant.now());
+            true, "FACTURA", null, null, Instant.now());
 
         assertEquals(ResultadoEvento.IGNORADO_TIPO, esperar(servicio(true).procesarEventoComprobante(autorizado)));
         assertTrue(salientes.eventos.isEmpty());

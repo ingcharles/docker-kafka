@@ -5,6 +5,9 @@
   <ui-campo-texto [identificador]="prefijo() + '-precio'" etiqueta="Precio unitario" tipo="number" modoEntrada="decimal" formControlName="precioUnitario" />
   <ui-campo-texto [identificador]="prefijo() + '-descuento'" etiqueta="Descuento (USD)" tipo="number" modoEntrada="decimal" formControlName="descuento" />
   <ui-selector [identificador]="prefijo() + '-iva'" etiqueta="IVA" [opciones]="opcionesIva()" formControlName="codigoPorcentajeIva" />
+  @if (fachada.permiteDevolver && linea().itemId) {
+    <ui-selector [identificador]="prefijo() + '-devolucion'" columnas="12" etiqueta="¿La mercadería vuelve al inventario?" [opciones]="opcionesDevolucion" formControlName="devolucion" />
+  }
   <output class="subtotal-fila ancho-completo" [attr.aria-label]="'Subtotal de la línea ' + numero()">{{ subtotal() }}</output>
   <div class="acciones">
     <ui-boton [identificador]="prefijo() + '-guardar'" etiqueta="Guardar la línea" tipo="submit">Guardar línea</ui-boton>

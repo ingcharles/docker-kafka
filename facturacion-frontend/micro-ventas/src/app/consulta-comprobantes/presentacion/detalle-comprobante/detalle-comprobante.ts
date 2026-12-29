@@ -1,21 +1,25 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { formatearDinero, formatearFechaHora, tieneTicket } from '@facturacion-frontend/comun';
+import { formatearDinero, formatearFecha, formatearFechaHora, obtenerHoyEcuador, tieneTicket } from '@facturacion-frontend/comun';
 import { Alerta, Avisos,
-  AreaTexto, Boton, CampoTexto, descargarArchivo, imprimirTexto, obligatorio, ServicioConfirmacion, TablaPaginada, ValidarEnvio, VisorPdf, type ColumnaTabla, } from '@facturacion-frontend/ui';
+  AreaTexto, Boton, CampoTexto, Selector, descargarArchivo, imprimirTexto, obligatorio, ServicioConfirmacion, TablaPaginada, ValidarEnvio, VisorPdf, type ColumnaTabla, } from '@facturacion-frontend/ui';
 import { FachadaDetalle } from '../../aplicacion/fachada-detalle/fachada-detalle';
 import type { Archivo } from '../../aplicacion/interfaces/archivo';
 import { MOTIVO_ANULACION_MAXIMO, armarNumero, calcularIvaLinea, calcularTotalLinea, puedeAnular, puedeReenviarCorreo, puedeReintentar, tieneRide } from '../../dominio/comprobante/comprobante';
+import type { DatosAnulacion } from '../../dominio/comprobante/interfaces/datos-anulacion';
 import type { DetalleComprobante as Comprobante } from '../../dominio/comprobante/interfaces/detalle-comprobante';
 import type { LineaComprobante } from '../../dominio/comprobante/interfaces/linea-comprobante';
 import { obtenerNombreOrigen, puedeReabrirConsulta } from '../../dominio/historial/historial';
 
 const FILAS_MOTIVO = 3;
+const ACEPTADA = 'SI';
+// Mediodía en Ecuador: una fecha sin hora no se corre al día anterior al mostrarla.
+const MEDIODIA_ECUADOR = 'T12:00:00-05:00';
 
 // Pantalla "Detalle del comprobante": datos, líneas, línea de tiempo (proceso, SRI, correo) y acciones de recuperación.
 @Component({
   selector: 'micro-consulta-comprobantes-detalle-comprobante',
-  imports: [Alerta, Avisos, AreaTexto, Boton, CampoTexto, ReactiveFormsModule, TablaPaginada, ValidarEnvio, VisorPdf],
+  imports: [Alerta, Avisos, AreaTexto, Boton, CampoTexto, Selector, ReactiveFormsModule, TablaPaginada, ValidarEnvio, VisorPdf],
   templateUrl: './detalle-comprobante.html',
 })
 export class DetalleComprobante {
@@ -42,7 +46,17 @@ export class DetalleComprobante {
   protected readonly anulando = signal(false);
   protected readonly anulacion = new FormGroup({
     motivo: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
-    fechaAnulacion: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
+    fechaAnulacion: new FormControl('', { nonNullable: true }),
+    aceptadaPorReceptor: new FormControl('', { nonNullable: true }),
+  });
+
+  protected readonly opcionesAceptacion = [{ valor: ACEPTADA, texto: 'Sí, la aceptó' }, { valor: 'NO', texto: 'Todavía no' }];
+  protected readonly prohibidaAnulacion = computed(() => this.anulable() && this.fachada.condicionAnulacion()?.permitida === false);
+  protected readonly fechaLimite = computed(() => this.fachada.condicionAnulacion()?.fechaLimite ?? null);
+  protected readonly plazoVencido = computed(() => (this.fechaLimite() ?? obtenerHoyEcuador()) < obtenerHoyEcuador());
+  protected readonly textoFechaLimite = computed(() => {
+    const limite = this.fechaLimite();
+    return limite ? formatearFecha(limite + MEDIODIA_ECUADOR) : '';
   });
 
   protected readonly columnasLineas: readonly ColumnaTabla<LineaComprobante>[] = [
@@ -125,10 +139,15 @@ export class DetalleComprobante {
       etiquetaConfirmar: 'Registrar la anulación',
       peligro: true,
     });
-    if (confirmado && (await this.fachada.anular(this.anulacion.getRawValue()))) {
+    if (confirmado && (await this.fachada.anular(this.obtenerDatosAnulacion()))) {
       this.anulando.set(false);
       this.anulacion.reset();
     }
+  }
+
+  private obtenerDatosAnulacion(): DatosAnulacion {
+    const valores = this.anulacion.getRawValue();
+    return { ...valores, aceptadaPorReceptor: valores.aceptadaPorReceptor === ACEPTADA };
   }
 
   private cumple(regla: (comprobante: Comprobante) => boolean): boolean {

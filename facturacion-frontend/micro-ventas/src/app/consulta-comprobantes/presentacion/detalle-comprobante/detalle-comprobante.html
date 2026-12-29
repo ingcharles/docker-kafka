@@ -50,17 +50,31 @@
       @if (reabrible()) {
         <ui-boton identificador="detalle-reabrir" etiqueta="Reabrir la consulta de autorización en el SRI" variante="secundario" [deshabilitado]="fachada.ocupado()" (pulsado)="reabrirConsulta()">Reabrir consulta SRI</ui-boton>
       }
-      @if (anulable()) {
+      @if (anulable() && !prohibidaAnulacion()) {
         <ui-boton identificador="detalle-anular" etiqueta="Registrar la anulación" variante="peligro" (pulsado)="anulando.set(!anulando())">Registrar anulación</ui-boton>
       }
     }
   </div>
 
+  @if (prohibidaAnulacion()) {
+    <ui-alerta tipo="informacion">{{ fachada.condicionAnulacion()?.motivo }}</ui-alerta>
+  }
+
   @if (anulando()) {
+    @if (fechaLimite()) {
+      @if (plazoVencido()) {
+        <ui-alerta tipo="advertencia">El plazo para anular ante el SRI terminó el {{ textoFechaLimite() }}. Registra la anulación solo si en el portal se hizo hasta ese día; si no, corrige con una nota de crédito.</ui-alerta>
+      } @else {
+        <ui-alerta tipo="informacion">Se puede anular ante el SRI hasta el {{ textoFechaLimite() }}. No se anulan los comprobantes que sustentan una devolución de impuestos ni las facturas comerciales negociadas.</ui-alerta>
+      }
+    }
     <form class="formulario formulario-rejilla" id="frm-detalle-anulacion" aria-label="Anulación del comprobante" [formGroup]="anulacion" uiValidar (uiEnviar)="anular()">
-      <p class="nota">Primero anula el comprobante en el portal del SRI (con la aceptación del comprador); aquí solo se deja constancia.</p>
+      <p class="nota">Primero anula el comprobante en el portal del SRI; aquí se deja constancia y se deshace el movimiento de inventario que haya hecho.</p>
       <ui-area-texto identificador="anulacion-motivo" etiqueta="Motivo" [filas]="filasMotivo" [maximoCaracteres]="motivoMaximo" formControlName="motivo" />
       <ui-campo-texto identificador="anulacion-fecha" etiqueta="Fecha de anulación en el SRI (vacío = hoy)" tipo="date" formControlName="fechaAnulacion" />
+      @if (fachada.condicionAnulacion()?.requiereAceptacion) {
+        <ui-selector identificador="anulacion-aceptacion" etiqueta="¿El receptor aceptó la anulación en el SRI?" [opciones]="opcionesAceptacion" formControlName="aceptadaPorReceptor" />
+      }
       <div class="acciones">
         <ui-boton identificador="anulacion-guardar" etiqueta="Guardar la anulación" tipo="submit" variante="peligro" [deshabilitado]="fachada.ocupado()">Guardar anulación</ui-boton>
       </div>

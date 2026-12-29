@@ -16,5 +16,11 @@ public enum TipoMovimientoKardex {
     /** Entrada a la bodega de destino de un traspaso: conserva el costo que tenía en la de origen. */
     TRASPASO_ENTRADA,
     /** Salida de la bodega de origen de un traspaso. */
-    TRASPASO_SALIDA
+    TRASPASO_SALIDA,
+    /** Mercadería que vuelve de una venta (nota de crédito o factura anulada), al costo con que salió. */
+    DEVOLUCION_VENTA,
+    /** Mercadería comprada con una liquidación de compra. */
+    INGRESO_COMPRA,
+    /** Sale lo que había ingresado un comprobante que se anuló. */
+    ANULACION_ENTRADA
 }

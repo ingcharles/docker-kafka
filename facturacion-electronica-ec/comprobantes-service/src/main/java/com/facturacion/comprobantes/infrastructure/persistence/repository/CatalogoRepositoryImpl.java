@@ -48,6 +48,7 @@ import com.facturacion.comprobantes.infrastructure.persistence.entity.ColorInter
 import com.facturacion.comprobantes.infrastructure.persistence.entity.TipoMovimientoEntity;
 import com.facturacion.comprobantes.infrastructure.persistence.entity.EfectoPermisoEntity;
 import com.facturacion.comprobantes.infrastructure.persistence.entity.AgrupacionReporteEntity;
+import com.facturacion.comprobantes.infrastructure.persistence.entity.FeriadoEntity;
 import com.facturacion.comprobantes.infrastructure.persistence.entity.FormaPagoEntity;
 import com.facturacion.comprobantes.infrastructure.persistence.entity.ImpuestoEntity;
 import com.facturacion.comprobantes.infrastructure.persistence.entity.ImpuestoRetencionEntity;
@@ -107,6 +108,7 @@ public class CatalogoRepositoryImpl implements CatalogoRepository {
         ENTIDADES.put(Catalogo.ESTADO_COMPROBANTE, EstadoComprobanteCatalogoEntity.class);
         ENTIDADES.put(Catalogo.TIPO_ESTABLECIMIENTO, TipoEstablecimientoEntity.class);
         ENTIDADES.put(Catalogo.TIPO_ITEM, TipoItemEntity.class);
+        ENTIDADES.put(Catalogo.FERIADO, FeriadoEntity.class);
         ENTIDADES.put(Catalogo.ANCHO_TICKET, AnchoTicketEntity.class);
         ENTIDADES.put(Catalogo.COLOR_INTERFAZ, ColorInterfazEntity.class);
         ENTIDADES.put(Catalogo.TIPO_MOVIMIENTO, TipoMovimientoEntity.class);

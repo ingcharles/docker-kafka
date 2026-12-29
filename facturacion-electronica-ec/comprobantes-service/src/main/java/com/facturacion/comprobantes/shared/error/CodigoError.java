@@ -88,6 +88,10 @@ public enum CodigoError implements ErrorCatalogo {
     CLIENTE_DUPLICADO("COMP-409-801", 409, "cliente.duplicado"),
     ANULACION_NO_PERMITIDA("COMP-409-931", 409, "anulacion.no_permitida"),
     ANULACION_FECHA_FUTURA("COMP-400-931", 400, "anulacion.fecha_futura"),
+    ANULACION_CONSUMIDOR_FINAL("COMP-400-932", 400, "anulacion.consumidor_final"),
+    ANULACION_FUERA_DE_PLAZO("COMP-400-933", 400, "anulacion.fuera_de_plazo"),
+    ANULACION_SIN_ACEPTACION("COMP-400-934", 400, "anulacion.sin_aceptacion"),
+    ANULACION_ANTES_DE_EMITIR("COMP-400-935", 400, "anulacion.antes_de_emitir"),
     REPORTE_RANGO_INVALIDO("COMP-400-941", 400, "reporte.rango_invalido"),
     // Detalles individuales de un CAMPOS_INVALIDOS
     CAMPO_OBLIGATORIO("COMP-400-711", 400, "campo.obligatorio"),
@@ -124,7 +128,11 @@ public enum CodigoError implements ErrorCatalogo {
     DOCUMENTO_MODIFICADO_FECHA_FUTURA("COMP-400-862", 400, "documento_modificado.fecha_futura"),
     DOCUMENTO_MODIFICADO_NO_AUTORIZADO("COMP-400-863", 400, "documento_modificado.no_autorizado"),
     DOCUMENTO_MODIFICADO_FECHA_NO_COINCIDE("COMP-400-864", 400, "documento_modificado.fecha_no_coincide"),
-    NC_EXCEDE_VALOR_DEL_DOCUMENTO("COMP-400-865", 400, "nc.excede_valor_del_documento");
+    NC_EXCEDE_VALOR_DEL_DOCUMENTO("COMP-400-865", 400, "nc.excede_valor_del_documento"),
+    DEVOLUCION_SIN_FACTURA_EN_EL_SISTEMA("COMP-400-866", 400, "devolucion.sin_factura_en_el_sistema"),
+    DEVOLUCION_LINEA_SIN_ITEM("COMP-400-867", 400, "devolucion.linea_sin_item"),
+    DEVOLUCION_EXCEDE_LO_VENDIDO("COMP-400-868", 400, "devolucion.excede_lo_vendido"),
+    NOTA_CREDITO_A_CONSUMIDOR_FINAL("COMP-400-869", 400, "nota_credito.consumidor_final");
 
     private final String codigo;
     private final int estadoHttp;

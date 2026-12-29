@@ -132,6 +132,40 @@ public class KardexService {
         });
     }
 
+    /** Costo unitario con el que salió la venta de esa referencia; { null} si no quedó su salida. */
+    public Uni<BigDecimal> obtenerCostoDeSalida(UUID itemId, UUID bodegaId, String referencia) {
+        return kardexRepository.findSalida(itemId, bodegaId, referencia)
+            .map(salida -> salida == null ? null : salida.getCostoUnitario());
+    }
+
+    /** Entrada causada por un comprobante; sin costo indicado entra al costo promedio vigente. */
+    public Uni<MovimientoKardex> registrarIngresoDeComprobante(UUID itemId, UUID bodegaId, BigDecimal cantidad,
+            BigDecimal costoUnitario, TipoMovimientoKardex tipo, String referencia, String motivo) {
+        return obtenerSaldoActual(itemId, bodegaId).chain(saldo -> {
+            BigDecimal costo = costoUnitario == null ? saldo.costoPromedioSaldo() : costoUnitario;
+            KardexCalculador.ResultadoMovimiento resultado = KardexCalculador.calcularEntrada(
+                saldo.cantidadSaldo(), saldo.costoPromedioSaldo(), cantidad, costo);
+            return sumarDisponible(itemId, bodegaId, cantidad)
+                .chain(ignorado -> persistirMovimiento(itemId, bodegaId, tipo, cantidad, costo, resultado, referencia, motivo));
+        });
+    }
+
+    /** { false}, sin escribir nada, si la bodega ya no tiene esa cantidad. */
+    public Uni<Boolean> registrarReversoDeIngreso(UUID itemId, UUID bodegaId, BigDecimal cantidad, String referencia,
+            String motivo) {
+        return restarDisponible(itemId, bodegaId, cantidad).chain(restado -> {
+            if (!restado) {
+                return Uni.createFrom().item(false);
+            }
+            return obtenerSaldoActual(itemId, bodegaId).chain(saldo -> {
+                KardexCalculador.ResultadoMovimiento resultado = KardexCalculador.calcularSalida(
+                    saldo.cantidadSaldo(), saldo.costoPromedioSaldo(), cantidad);
+                return persistirMovimiento(itemId, bodegaId, TipoMovimientoKardex.ANULACION_ENTRADA, cantidad,
+                    saldo.costoPromedioSaldo(), resultado, referencia, motivo).replaceWith(true);
+            });
+        });
+    }
+
     @WithSession
     public Uni<PaginadoResponse<MovimientoKardexResponse>> listarMovimientos(FiltroKardex filtro, int page, int limit,
             List<Orden> orden) {

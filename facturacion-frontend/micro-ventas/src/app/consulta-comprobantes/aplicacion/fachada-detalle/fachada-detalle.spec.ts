@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ErrorApi } from '@facturacion-frontend/comun';
-import { ERROR_MOTIVO_ANULACION } from '../../dominio/comprobante/comprobante';
+import { ERROR_ANULACION_FUERA_DE_PLAZO, ERROR_ANULACION_SIN_ACEPTACION, ERROR_MOTIVO_ANULACION } from '../../dominio/comprobante/comprobante';
 import type { Historial } from '../../dominio/historial/interfaces/historial';
 import { CatalogoEstadosComprobanteEnMemoria, CatalogosHistorialEnMemoria, CatalogoTiposComprobanteEnMemoria, ComprobantesEnMemoria, HistorialEnMemoria, ShellEnMemoria, crearComprobante } from '../dobles-en-memoria';
 import { ACCIONES_COMPROBANTE, CATALOGOS_HISTORIAL, CATALOGO_ESTADOS_COMPROBANTE, CATALOGO_TIPOS_COMPROBANTE, DESCARGA_COMPROBANTES, LECTURA_COMPROBANTES, LECTURA_HISTORIAL, SHELL } from '../puertos';
@@ -77,16 +77,27 @@ describe('FachadaDetalle', () => {
   it('deberia anular validando antes y reflejar el nuevo estado', async () => {
     const { fachada, comprobantes } = crear();
     await fachada.cargar('1');
-    expect(await fachada.anular({ motivo: '', fechaAnulacion: '' }, '2026-12-08')).toBe(false);
+    expect(await fachada.anular({ motivo: '', fechaAnulacion: '', aceptadaPorReceptor: false }, '2026-12-08')).toBe(false);
     expect(fachada.errorAccion()).toBe(ERROR_MOTIVO_ANULACION);
 
-    expect(await fachada.anular({ motivo: 'Valor errado', fechaAnulacion: '2026-12-08' }, '2026-12-08')).toBe(true);
+    expect(await fachada.anular({ motivo: 'Valor errado', fechaAnulacion: '2026-12-08', aceptadaPorReceptor: false }, '2026-12-08')).toBe(true);
     expect(fachada.aviso()).toBe(AVISO_ANULADO);
     expect(fachada.comprobante()?.estado).toBe('ANULADO');
     expect(comprobantes.llamadas).toEqual(['anular:1:Valor errado']);
 
-    expect(await fachada.anular({ motivo: 'Otra vez', fechaAnulacion: '' })).toBe(false);
+    expect(await fachada.anular({ motivo: 'Otra vez', fechaAnulacion: '', aceptadaPorReceptor: false })).toBe(false);
     expect(fachada.errorAccion()).toContain('no está autorizado');
+  });
+
+  it('deberia respetar el plazo y la aceptacion del receptor que informa el servidor', async () => {
+    const { fachada, comprobantes } = crear();
+    comprobantes.condicionAnulacion = { permitida: true, motivo: null, fechaLimite: '2027-01-07', requiereAceptacion: true };
+    await fachada.cargar('1');
+    const datos = { motivo: 'Valor errado', fechaAnulacion: '2027-01-08', aceptadaPorReceptor: false };
+
+    expect(await fachada.anular(datos, '2027-01-10')).toBe(false);
+    expect(fachada.errorAccion()).toBe(`${ERROR_ANULACION_FUERA_DE_PLAZO} ${ERROR_ANULACION_SIN_ACEPTACION}`);
+    expect(comprobantes.llamadas).toEqual([]);
   });
 
   it('deberia volver al listado', () => {

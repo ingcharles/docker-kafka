@@ -161,6 +161,9 @@ public class ComprobanteEntity extends PanacheEntityBase {
     @Column(name = "doc_modificado_numero")
     public String docModificadoNumero;
 
+    @Column(name = "doc_modificado_id")
+    public UUID docModificadoId;
+
     @Column(name = "doc_modificado_fecha")
     public Instant docModificadoFecha;
 

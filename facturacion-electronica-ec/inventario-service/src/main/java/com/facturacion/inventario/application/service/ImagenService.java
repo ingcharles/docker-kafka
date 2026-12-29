@@ -2,7 +2,7 @@ package com.facturacion.inventario.application.service;
 
 import java.time.Instant;
 import java.util.List;
-import java.util.Set;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -21,6 +21,7 @@ import com.facturacion.commons.paging.PaginadoResponse;
 import com.facturacion.inventario.application.dto.ImagenItemResponse;
 import com.facturacion.inventario.application.mapper.ImagenItemResponseMapper;
 import com.facturacion.inventario.domain.model.entity.ImagenItem;
+import com.facturacion.inventario.domain.model.enums.FormatoImagen;
 import com.facturacion.inventario.domain.repository.ImagenItemRepository;
 import com.facturacion.inventario.domain.repository.ItemRepository;
 import com.facturacion.inventario.shared.error.CodigoError;
@@ -47,8 +48,6 @@ import com.facturacion.inventario.shared.error.CodigoError;
 public class ImagenService {
 
     private static final long TAMANO_MAXIMO_BYTES = 5L * 1024 * 1024; // 5 MB por imagen
-    private static final Set<String> TIPOS_MIME_PERMITIDOS = Set.of(
-        "image/jpeg", "image/png", "image/webp", "image/gif");
 
     private final ItemRepository itemRepository;
     private final ImagenItemRepository imagenRepository;
@@ -72,9 +71,10 @@ public class ImagenService {
             return Uni.createFrom().failure(new ErrorNegocioException(
                 CodigoError.IMAGEN_MUY_GRANDE, TAMANO_MAXIMO_BYTES / 1024 / 1024));
         }
-        if (tipoMime == null || !TIPOS_MIME_PERMITIDOS.contains(tipoMime.toLowerCase())) {
+        Optional<FormatoImagen> formato = FormatoImagen.detectar(contenido);
+        if (formato.isEmpty()) {
             return Uni.createFrom().failure(new ErrorNegocioException(
-                CodigoError.IMAGEN_TIPO_NO_ADMITIDO, tipoMime, TIPOS_MIME_PERMITIDOS));
+                CodigoError.IMAGEN_TIPO_NO_ADMITIDO, tipoMime, FormatoImagen.listarTiposContenido()));
         }
 
         return itemRepository.findById(itemId)
@@ -84,7 +84,7 @@ public class ImagenService {
                     ? imagenRepository.desmarcarPrincipal(itemId)
                     : Uni.createFrom().item(0);
                 return desmarcar.chain(ignorado -> {
-                    ImagenItem imagen = new ImagenItem(UuidV7.generar(), itemId, nombreArchivo, tipoMime,
+                    ImagenItem imagen = new ImagenItem(UuidV7.generar(), itemId, nombreArchivo, formato.get().tipoContenido(),
                         contenido.length, contenido, esPrincipal, orden, Instant.now());
                     return imagenRepository.persist(imagen);
                 });

@@ -8,6 +8,8 @@ public enum OperacionLimitada {
 
     /** Intentos de inicio de sesión sin éxito de una misma cuenta. */
     LOGIN("login"),
+    /** Intentos de inicio de sesión desde una misma dirección IP, sea cual sea la cuenta (cuentan también los correctos). */
+    LOGIN_POR_ORIGEN("login-origen"),
     CREACION_API_KEY("creacion-api-key"),
     EMISION("emision"),
     CARGA_CERTIFICADO("carga-certificado"),

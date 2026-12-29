@@ -29,6 +29,7 @@ import com.facturacion.identidad.domain.port.HashDeContrasena;
 import com.facturacion.identidad.domain.port.RecuperacionPasswordPublicador;
 import com.facturacion.identidad.domain.repository.RecuperacionPasswordRepository;
 import com.facturacion.identidad.domain.repository.UsuarioRepository;
+import com.facturacion.identidad.domain.service.PoliticaContrasena;
 import com.facturacion.identidad.shared.error.CodigoLog;
 import com.facturacion.identidad.shared.error.IdentidadError;
 
@@ -137,6 +138,9 @@ public class RecuperacionPasswordService {
                 }
                 if (usuario.getEmail().equalsIgnoreCase(passwordNueva.trim())) {
                     return Uni.createFrom().<Void>failure(new ErrorNegocioException(IdentidadError.CONTRASENA_IGUAL_AL_CORREO));
+                }
+                if (PoliticaContrasena.esComun(passwordNueva)) {
+                    return Uni.createFrom().<Void>failure(new ErrorNegocioException(IdentidadError.CONTRASENA_COMUN));
                 }
                 return hashDeContrasena.generar(passwordNueva).onItem().transformToUni(nuevoHash -> {
                     usuario.setPasswordHash(nuevoHash);

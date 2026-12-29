@@ -98,6 +98,7 @@ public class ConstructorDetalles {
         detalle.setPrecioUnitario(request.getPrecioUnitario());
         detalle.setDescuento(request.getDescuento() == null ? BigDecimal.ZERO : request.getDescuento());
         detalle.setPrecioSinSubsidio(request.getPrecioSinSubsidio());
+        detalle.setDevuelveInventario(request.isDevuelveInventario());
 
         BigDecimal baseImponible = detalle.calcularPrecioTotalSinImpuesto();
         List<Impuesto> impuestos;

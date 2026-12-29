@@ -42,6 +42,7 @@ import com.facturacion.identidad.domain.port.HashDeContrasena;
 import com.facturacion.identidad.domain.repository.EmpresaLocalRepository;
 import com.facturacion.identidad.domain.repository.UsuarioEmpresaRolRepository;
 import com.facturacion.identidad.domain.repository.UsuarioRepository;
+import com.facturacion.identidad.domain.service.PoliticaContrasena;
 import com.facturacion.identidad.shared.error.IdentidadError;
 import com.facturacion.identidad.shared.exception.EmailDuplicadoException;
 import com.facturacion.identidad.shared.exception.RolInsuficienteException;
@@ -96,6 +97,9 @@ public class UsuarioService {
     @WithTransaction
     public Uni<UsuarioResponse> crear(@Valid CrearUsuarioRequest request) {
         String email = normalizarEmail(request.getEmail());
+        if (PoliticaContrasena.esComun(request.getPassword())) {
+            return Uni.createFrom().failure(new ErrorNegocioException(IdentidadError.CONTRASENA_COMUN));
+        }
         return usuarioRepository.existsByEmail(email)
             .onItem().transformToUni(existe -> {
                 if (Boolean.TRUE.equals(existe)) {
@@ -161,6 +165,9 @@ public class UsuarioService {
                         if (usuario.getEmail().equalsIgnoreCase(request.getPasswordNueva().trim())) {
                             return Uni.createFrom().<Usuario>failure(
                                 new ErrorNegocioException(IdentidadError.CONTRASENA_IGUAL_AL_CORREO));
+                        }
+                        if (PoliticaContrasena.esComun(request.getPasswordNueva())) {
+                            return Uni.createFrom().<Usuario>failure(new ErrorNegocioException(IdentidadError.CONTRASENA_COMUN));
                         }
                         return hashDeContrasena.generar(request.getPasswordNueva())
                             .onItem().transformToUni(nuevoHash -> {

@@ -55,6 +55,17 @@ public class DetalleComprobanteRequest {
     @Size(max = 3, message = "una línea admite como máximo 3 detalles adicionales")
     private List<@Valid CampoAdicionalRequest> detallesAdicionales;
 
+    /** Nota de crédito: la mercadería de la línea vuelve al inventario cuando el SRI autorice. Por defecto no. */
+    private boolean devuelveInventario;
+
+    public boolean isDevuelveInventario() {
+        return devuelveInventario;
+    }
+
+    public void setDevuelveInventario(boolean devuelveInventario) {
+        this.devuelveInventario = devuelveInventario;
+    }
+
     public List<CampoAdicionalRequest> getDetallesAdicionales() {
         return detallesAdicionales;
     }

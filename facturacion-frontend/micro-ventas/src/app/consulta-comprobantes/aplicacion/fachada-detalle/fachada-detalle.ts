@@ -1,7 +1,8 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { armarPaginaEnMemoria, obtenerHoyEcuador, obtenerMensajeDeError } from '@facturacion-frontend/comun';
 import { FachadaListadoPaginado, ListaCatalogo } from '@facturacion-frontend/ui';
-import { elegirEtapaXml, validarAnulacion } from '../../dominio/comprobante/comprobante';
+import { elegirEtapaXml, puedeAnular, validarAnulacion } from '../../dominio/comprobante/comprobante';
+import type { CondicionAnulacion } from '../../dominio/comprobante/interfaces/condicion-anulacion';
 import type { DatosAnulacion } from '../../dominio/comprobante/interfaces/datos-anulacion';
 import type { DetalleComprobante } from '../../dominio/comprobante/interfaces/detalle-comprobante';
 import type { EtapaXml } from '../../dominio/comprobante/tipos/etapa-xml';
@@ -48,6 +49,7 @@ export class FachadaDetalle extends EstadoAcciones {
   readonly errorHistorial = signal<string | undefined>(undefined);
   readonly comprobante = signal<DetalleComprobante | null>(null);
   readonly historial = signal<Historial>(HISTORIAL_VACIO);
+  readonly condicionAnulacion = signal<CondicionAnulacion | null>(null);
   readonly lineaDeTiempo = computed(() =>
     armarLineaDeTiempo(this.historial(), {
       pasos: this.pasos.elementos(), estados: this.estadosPaso.elementos(),
@@ -72,6 +74,7 @@ export class FachadaDetalle extends EstadoAcciones {
     this.cargando.set(true);
     this.errorCarga.set(undefined);
     this.limpiarMensajes();
+    this.condicionAnulacion.set(null);
     try {
       const comprobante = await this.lectura.obtener(id);
       this.comprobante.set(comprobante);
@@ -79,7 +82,7 @@ export class FachadaDetalle extends EstadoAcciones {
         this.errorCarga.set(ERROR_NO_EXISTE);
         return;
       }
-      await Promise.all([this.lineas.cargar(0), this.cargarHistorial(id)]);
+      await Promise.all([this.lineas.cargar(0), this.cargarHistorial(id), this.cargarCondicionAnulacion(comprobante)]);
     } catch (error) {
       this.errorCarga.set(obtenerMensajeDeError(error));
     } finally {
@@ -115,11 +118,23 @@ export class FachadaDetalle extends EstadoAcciones {
   }
 
   async anular(datos: DatosAnulacion, hoy: string = obtenerHoyEcuador()): Promise<boolean> {
-    const errores = validarAnulacion(datos, hoy);
+    const errores = validarAnulacion(datos, hoy, this.condicionAnulacion());
     if (errores.length > 0) {
       return this.fallar(errores);
     }
     return this.actuar(AVISO_ANULADO, (id) => this.acciones.anular(id, datos));
+  }
+
+  /** Sin la condición, la pantalla deja intentar y el servidor decide. */
+  private async cargarCondicionAnulacion(comprobante: DetalleComprobante): Promise<void> {
+    if (!puedeAnular(comprobante)) {
+      return;
+    }
+    try {
+      this.condicionAnulacion.set(await this.acciones.consultarAnulacion(comprobante.id));
+    } catch {
+      this.condicionAnulacion.set(null);
+    }
   }
 
   /** Tras cada acción se vuelven a leer el comprobante y su historial: el estado lo decide el servidor. */

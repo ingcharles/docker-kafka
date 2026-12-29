@@ -39,7 +39,12 @@
           @for (linea of fachada.lineas(); track linea.clave) {
             <tr>
               <td>{{ linea.codigoPrincipal }}</td>
-              <td>{{ linea.descripcion }}</td>
+              <td>
+                {{ linea.descripcion }}
+                @if (linea.devuelveInventario) {
+                  <small class="nota">Vuelve al inventario</small>
+                }
+              </td>
               <td>{{ linea.cantidad }}</td>
               <td>{{ dinero(linea.precioUnitario ?? 0) }}</td>
               <td>{{ dinero(linea.descuento ?? 0) }}</td>

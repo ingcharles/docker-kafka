@@ -5,6 +5,7 @@ import java.nio.file.Files;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -58,6 +59,9 @@ import com.facturacion.inventario.shared.error.CodigoError;
 @PermisoDeModulo("inventario")
 public class ImagenResource {
 
+    private static final Pattern CARACTERES_NO_SEGUROS = Pattern.compile("[^A-Za-z0-9._ -]");
+    private static final String REEMPLAZO = "_";
+    private static final String NOMBRE_POR_DEFECTO = "imagen";
     private static final Set<String> CAMPOS_ORDENABLES = Set.of("orden", "nombreArchivo", "creadoEn");
     private static final Orden ORDEN_POR_DEFECTO = new Orden("orden", true);
 
@@ -121,8 +125,13 @@ public class ImagenResource {
             .chain(() -> imagenService.obtenerParaDescarga(id))
             .map((ImagenItem imagen) -> Response.ok(imagen.getContenido())
                 .type(imagen.getTipoMime())
-                .header("Content-Disposition", "inline; filename=\"" + imagen.getNombreArchivo() + "\"")
+                .header("Content-Disposition", "inline; filename=\"" + limpiarNombre(imagen.getNombreArchivo()) + "\"")
                 .build());
+    }
+
+    /** El nombre lo puso quien subió el archivo: a la cabecera solo pasan caracteres que no la rompen. */
+    static String limpiarNombre(String nombre) {
+        return nombre == null ? NOMBRE_POR_DEFECTO : CARACTERES_NO_SEGUROS.matcher(nombre).replaceAll(REEMPLAZO);
     }
 
     @DELETE

@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import type { AccionesComprobante } from '../../aplicacion/interfaces/acciones-comprobante';
+import type { CondicionAnulacion } from '../../dominio/comprobante/interfaces/condicion-anulacion';
 import type { DatosAnulacion } from '../../dominio/comprobante/interfaces/datos-anulacion';
 import { obtenerConfiguracion } from '../configuracion/configuracion';
 import type { RespuestaReenvioMasivo } from './interfaces/respuesta-reenvio-masivo';
@@ -18,9 +19,14 @@ export class AccionesComprobanteHttp implements AccionesComprobante {
     await firstValueFrom(this.http.post<unknown>(`${apiUrl}/comprobantes/${encodeURIComponent(id)}/reenviar-correo`, SIN_CUERPO));
   }
 
+  async consultarAnulacion(id: string): Promise<CondicionAnulacion> {
+    const { apiUrl } = await obtenerConfiguracion();
+    return firstValueFrom(this.http.get<CondicionAnulacion>(`${apiUrl}/comprobantes/${encodeURIComponent(id)}/anulacion`));
+  }
+
   async anular(id: string, datos: DatosAnulacion): Promise<void> {
     const { apiUrl } = await obtenerConfiguracion();
-    const cuerpo = { motivo: datos.motivo.trim(), fechaAnulacion: datos.fechaAnulacion || null };
+    const cuerpo = { motivo: datos.motivo.trim(), fechaAnulacion: datos.fechaAnulacion || null, aceptadaPorReceptor: datos.aceptadaPorReceptor };
     await firstValueFrom(this.http.post<unknown>(`${apiUrl}/comprobantes/${encodeURIComponent(id)}/anulacion`, cuerpo));
   }
 

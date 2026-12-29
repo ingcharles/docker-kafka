@@ -85,6 +85,7 @@ public class Comprobante {
     // Nota de Crédito / Nota de Débito: comprobante que se modifica.
     private String docModificadoTipo;
     private String docModificadoNumero;
+    private UUID docModificadoId;
     private Instant docModificadoFecha;
 
     // Nota de Crédito: motivo general de la modificación — obligatorio
@@ -466,6 +467,14 @@ public class Comprobante {
 
     public void setDocModificadoTipo(String docModificadoTipo) {
         this.docModificadoTipo = docModificadoTipo;
+    }
+
+    public UUID getDocModificadoId() {
+        return docModificadoId;
+    }
+
+    public void setDocModificadoId(UUID docModificadoId) {
+        this.docModificadoId = docModificadoId;
     }
 
     public String getDocModificadoNumero() {

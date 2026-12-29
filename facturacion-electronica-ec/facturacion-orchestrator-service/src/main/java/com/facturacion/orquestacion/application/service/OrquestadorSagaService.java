@@ -73,6 +73,8 @@ public class OrquestadorSagaService {
 
     /** Código de la nota que guarda el comando de firma mientras se espera la reserva de stock. */
     private static final String NOTA_FIRMA_PENDIENTE = "FIRMA_PENDIENTE";
+    /** Nota con el movimiento de inventario que sale cuando el SRI autorice. */
+    private static final String NOTA_MOVIMIENTO_PENDIENTE = "MOVIMIENTO_PENDIENTE";
 
     private final InstanciaSagaRepository instanciaSagaRepository;
     private final PasoSagaRepository pasoSagaRepository;
@@ -98,6 +100,9 @@ public class OrquestadorSagaService {
     public Uni<ResultadoEvento> procesarEventoComprobante(ComprobanteEventMessage event) {
         // ComprobanteAutorizado también viaja por este tópico, pero lo
         // consume directo notificacion-service — acá se ignora sin más.
+        if (ConstantesMensajeria.EVENT_TYPE_COMPROBANTE_ANULADO.equals(event.eventType())) {
+            return procesarAnulacion(event);
+        }
         if (!ConstantesMensajeria.EVENT_TYPE_COMPROBANTE_CREADO.equals(event.eventType())) {
             return Uni.createFrom().item(ResultadoEvento.IGNORADO_TIPO);
         }
@@ -113,6 +118,7 @@ public class OrquestadorSagaService {
                 event.ambiente(), notificacionEsperada);
             return instanciaSagaRepository.persist(saga)
                 .chain(() -> registrarRecibido(event.comprobanteId(), ConstantesMensajeria.EVENT_TYPE_COMPROBANTE_CREADO))
+                .chain(() -> guardarMovimientoPendiente(event))
                 .chain(() -> emitir(event.comprobanteId(), "FirmarComprobante", ConstantesMensajeria.FIRMA_COMMANDS_TOPIC,
                     firmar))
                 .replaceWith(ResultadoEvento.APLICADO);
@@ -129,6 +135,59 @@ public class OrquestadorSagaService {
     }
 
     /**
+     * La nota de crédito (mercadería devuelta) y la liquidación de compra (mercadería que entra) mueven inventario solo
+     * cuando el SRI autoriza: el comando queda guardado como nota de la saga hasta entonces.
+     */
+    private Uni<Void> guardarMovimientoPendiente(ComprobanteEventMessage event) {
+        String tipoComando = obtenerComandoAlAutorizar(event.tipoComprobante());
+        if (!descuentoInventarioHabilitado || tipoComando == null || event.items() == null || event.items().isEmpty()) {
+            return Uni.createFrom().voidItem();
+        }
+        StockCommandMessage movimiento = new StockCommandMessage(UUID.randomUUID(), tipoComando, event.comprobanteId(),
+            event.empresaRuc(), event.items(), NumeroComprobante.desdeClaveAcceso(event.claveAcceso()),
+            event.comprobanteOrigenId(), Instant.now());
+        return pasoSagaRepository.persist(PasoSaga.crearNota(event.comprobanteId(), NOTA_MOVIMIENTO_PENDIENTE,
+            SerializadorJson.serializarAJson(objectMapper, movimiento))).replaceWithVoid();
+    }
+
+    private static String obtenerComandoAlAutorizar(String tipoComprobante) {
+        if (ConstantesMensajeria.TIPO_COMPROBANTE_NOTA_CREDITO.equals(tipoComprobante)) {
+            return ConstantesMensajeria.COMANDO_STOCK_DEVOLVER;
+        }
+        return ConstantesMensajeria.TIPO_COMPROBANTE_LIQUIDACION_COMPRA.equals(tipoComprobante)
+            ? ConstantesMensajeria.COMANDO_STOCK_INGRESAR
+            : null;
+    }
+
+    private Uni<Void> emitirMovimientoPendiente(UUID comprobanteId) {
+        return pasoSagaRepository.findUltimaNota(comprobanteId, NOTA_MOVIMIENTO_PENDIENTE)
+            .onItem().transformToUni(nota -> {
+                if (nota == null) {
+                    return Uni.createFrom().voidItem();
+                }
+                StockCommandMessage movimiento = leerJson(nota.getPayload(), StockCommandMessage.class);
+                return emitir(comprobanteId, "Stock" + movimiento.tipoComando(),
+                    ConstantesMensajeria.INVENTARIO_COMMANDS_TOPIC, movimiento);
+            });
+    }
+
+    /** Comprobante anulado: inventario deshace lo que ese comprobante haya movido (si no movió nada, no hace nada). */
+    private Uni<ResultadoEvento> procesarAnulacion(ComprobanteEventMessage event) {
+        if (!descuentoInventarioHabilitado) {
+            return Uni.createFrom().item(ResultadoEvento.IGNORADO_TIPO);
+        }
+        return ejecutarSiNoProcesado(event.eventId(), () -> {
+            StockCommandMessage reversar = new StockCommandMessage(UUID.randomUUID(),
+                ConstantesMensajeria.COMANDO_STOCK_REVERSAR, event.comprobanteId(), event.empresaRuc(), List.of(),
+                NumeroComprobante.desdeClaveAcceso(event.claveAcceso()), null, Instant.now());
+            return registrarRecibido(event.comprobanteId(), ConstantesMensajeria.EVENT_TYPE_COMPROBANTE_ANULADO)
+                .chain(() -> emitir(event.comprobanteId(), "StockREVERSAR",
+                    ConstantesMensajeria.INVENTARIO_COMMANDS_TOPIC, reversar))
+                .replaceWith(ResultadoEvento.APLICADO);
+        });
+    }
+
+    /**
      * Empieza por RESERVAR el stock. El comando de firma ya armado queda guardado como nota de la saga y sale cuando
      * inventario confirma la reserva ({@link #procesarStockReservado}): así el XML no hace falta volver a pedirlo.
      */
@@ -138,7 +197,7 @@ public class OrquestadorSagaService {
             event.claveAcceso(), event.ambiente(), notificacionEsperada);
         StockCommandMessage reservar = new StockCommandMessage(UUID.randomUUID(),
             ConstantesMensajeria.COMANDO_STOCK_RESERVAR, event.comprobanteId(), event.empresaRuc(), event.items(),
-            NumeroComprobante.desdeClaveAcceso(event.claveAcceso()), Instant.now());
+            NumeroComprobante.desdeClaveAcceso(event.claveAcceso()), null, Instant.now());
         return instanciaSagaRepository.persist(saga)
             .chain(() -> registrarRecibido(event.comprobanteId(), ConstantesMensajeria.EVENT_TYPE_COMPROBANTE_CREADO))
             .chain(() -> pasoSagaRepository.persist(PasoSaga.crearNota(event.comprobanteId(), NOTA_FIRMA_PENDIENTE,
@@ -206,7 +265,7 @@ public class OrquestadorSagaService {
             return Uni.createFrom().voidItem();
         }
         StockCommandMessage command = new StockCommandMessage(UUID.randomUUID(), tipoComando, saga.getId(),
-            saga.getEmpresaRuc(), List.of(), NumeroComprobante.desdeClaveAcceso(saga.getClaveAcceso()), Instant.now());
+            saga.getEmpresaRuc(), List.of(), NumeroComprobante.desdeClaveAcceso(saga.getClaveAcceso()), null, Instant.now());
         return emitir(saga.getId(), "Stock" + tipoComando, ConstantesMensajeria.INVENTARIO_COMMANDS_TOPIC, command);
     }
 
@@ -496,6 +555,7 @@ public class OrquestadorSagaService {
                 return emitir(event.comprobanteId(), ConstantesMensajeria.COMANDO_MARCAR_AUTORIZADO,
                     ConstantesMensajeria.COMPROBANTE_COMMANDS_TOPIC, command)
                     .chain(() -> emitirComandoDeStock(saga, ConstantesMensajeria.COMANDO_STOCK_CONFIRMAR))
+                    .chain(() -> emitirMovimientoPendiente(event.comprobanteId()))
                     // Sin correo del receptor no habrá notificación: la saga termina aquí en vez de esperar para siempre.
                     .chain(() -> saga.isNotificacionEsperada()
                         ? Uni.createFrom().voidItem()

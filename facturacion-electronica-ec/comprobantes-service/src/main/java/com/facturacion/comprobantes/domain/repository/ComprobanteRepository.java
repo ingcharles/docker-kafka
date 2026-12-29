@@ -3,6 +3,7 @@ package com.facturacion.comprobantes.domain.repository;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import io.smallrye.mutiny.Uni;
@@ -32,6 +33,9 @@ public interface ComprobanteRepository {
 
     /** Suma del importe de las notas de crédito vigentes (no falladas ni rechazadas) emitidas sobre un documento. */
     Uni<BigDecimal> sumarNotasCreditoVigentes(String ruc, String docModificadoTipo, String docModificadoNumero);
+
+    /** Cantidad por ítem que ya devuelven al inventario las notas de crédito vigentes de ese documento. */
+    Uni<Map<UUID, BigDecimal>> sumarCantidadesDevueltas(String ruc, String docModificadoTipo, String docModificadoNumero);
 
     Uni<ResultadoPagina<Comprobante>> findPaged(int page, int limit, FiltroComprobantes filtro, List<Orden> orden);
 

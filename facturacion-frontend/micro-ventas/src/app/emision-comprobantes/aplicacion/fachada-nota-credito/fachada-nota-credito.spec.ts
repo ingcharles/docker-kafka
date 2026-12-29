@@ -99,4 +99,16 @@ describe('FachadaNotaCredito', () => {
     expect(fachada.lineas()).toHaveLength(1);
     expect(fachada.lineas()[0]).toMatchObject({ itemId: 'item-1', cantidad: 2, precioUnitario: 5, descuento: null, codigoPorcentajeIva: '4' });
   });
+
+  it('deberia marcar una linea como mercaderia devuelta sin tocar las demas', async () => {
+    const { fachada } = crear();
+    await fachada.cargar();
+    await fachada.usarFactura({ id: 'f1', numero: '001-001-000000001', fecha: '2026-12-01', autorizacion: '', tipoIdentificacion: '05', identificacion: '1710034065', razonSocial: 'Ana', direccion: '', correo: '', importeTotal: 11.5 });
+    const linea = fachada.lineas()[0];
+
+    fachada.cambiarLinea(linea.clave, { codigoPrincipal: 'P1', descripcion: 'Producto', cantidad: 1, precioUnitario: 5, descuento: null, codigoPorcentajeIva: '4', devuelveInventario: true });
+
+    expect(fachada.permiteDevolver).toBe(true);
+    expect(fachada.lineas()[0].devuelveInventario).toBe(true);
+  });
 });

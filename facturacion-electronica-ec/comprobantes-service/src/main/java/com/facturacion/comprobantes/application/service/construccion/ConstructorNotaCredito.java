@@ -10,8 +10,12 @@ import jakarta.inject.Inject;
 
 import io.smallrye.mutiny.Uni;
 
+import com.facturacion.commons.exception.ErrorNegocioException;
 import com.facturacion.commons.time.FechasSri;
 import com.facturacion.comprobantes.application.dto.CrearNotaCreditoRequest;
+import com.facturacion.comprobantes.shared.error.CodigoError;
+import com.facturacion.comprobantes.domain.service.AnulacionValidador;
+import com.facturacion.comprobantes.domain.service.DevolucionValidador;
 import com.facturacion.comprobantes.domain.model.entity.Comprobante;
 import com.facturacion.comprobantes.domain.model.entity.DetalleComprobante;
 import com.facturacion.comprobantes.domain.model.enums.TipoComprobante;
@@ -87,12 +91,39 @@ public class ConstructorNotaCredito implements ConstructorComprobante<CrearNotaC
     /** Si el documento lo emitió este sistema, comprueba estado, fecha y valor; si no, no hay nada que comprobar. */
     private Uni<Void> comprobarContraElDocumento(CrearNotaCreditoRequest request, NumeroDocumento numero,
             LocalDate fechaIndicada, Comprobante nota) {
+        boolean hayDevolucion = nota.getDetalles().stream().anyMatch(DetalleComprobante::isDevuelveInventario);
+        nota.getDetalles().stream().filter(linea -> linea.isDevuelveInventario() && linea.getItemId() == null).findFirst()
+            .ifPresent(linea -> {
+                throw new ErrorNegocioException(CodigoError.DEVOLUCION_LINEA_SIN_ITEM, linea.getDescripcion());
+            });
         return buscadorDocumento.buscar(request.getEmpresa().getRuc(), request.getDocModificadoTipo(), numero)
-            .onItem().ifNotNull().transformToUni(original -> comprobanteRepository
-                .sumarNotasCreditoVigentes(request.getEmpresa().getRuc(), request.getDocModificadoTipo(),
-                    request.getDocModificadoNumero())
-                .invoke(yaEmitido -> NotaCreditoValidador.validarContraDocumento(original,
-                    request.getDocModificadoNumero(), fechaIndicada, nota.getImporteTotal(), yaEmitido)))
+            .onItem().transformToUni(original -> {
+                if (original == null) {
+                    return hayDevolucion
+                        ? Uni.createFrom().<Void>failure(new ErrorNegocioException(
+                            CodigoError.DEVOLUCION_SIN_FACTURA_EN_EL_SISTEMA, request.getDocModificadoNumero()))
+                        : Uni.createFrom().voidItem();
+                }
+                if (AnulacionValidador.esDeConsumidorFinal(original)) {
+                    return Uni.createFrom().<Void>failure(new ErrorNegocioException(
+                        CodigoError.NOTA_CREDITO_A_CONSUMIDOR_FINAL, request.getDocModificadoNumero()));
+                }
+                nota.setDocModificadoId(original.getId());
+                return comprobanteRepository
+                    .sumarNotasCreditoVigentes(request.getEmpresa().getRuc(), request.getDocModificadoTipo(),
+                        request.getDocModificadoNumero())
+                    .invoke(yaEmitido -> NotaCreditoValidador.validarContraDocumento(original,
+                        request.getDocModificadoNumero(), fechaIndicada, nota.getImporteTotal(), yaEmitido))
+                    .chain(() -> hayDevolucion ? comprobarCantidades(request, original, nota) : Uni.createFrom().voidItem());
+            });
+    }
+
+    private Uni<Void> comprobarCantidades(CrearNotaCreditoRequest request, Comprobante original, Comprobante nota) {
+        return comprobanteRepository
+            .sumarCantidadesDevueltas(request.getEmpresa().getRuc(), request.getDocModificadoTipo(),
+                request.getDocModificadoNumero())
+            .invoke(yaDevuelto -> DevolucionValidador.validar(original, nota.getDetalles(), yaDevuelto,
+                request.getDocModificadoNumero()))
             .replaceWithVoid();
     }
 }

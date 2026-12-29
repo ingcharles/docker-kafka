@@ -12,6 +12,8 @@ public enum CodigoLog implements MensajeCatalogo {
     COMANDO_DUPLICADO_DESCARTADO("INV-201", "log.comando_duplicado_descartado"),
     STOCK_NO_DISPONIBLE("INV-301", "log.stock_no_disponible"),
     COMANDO_STOCK_DESCONOCIDO("INV-302", "log.comando_stock_desconocido"),
+    DEVOLUCION_SIN_SALIDA("INV-303", "log.devolucion_sin_salida"),
+    REVERSO_SIN_STOCK("INV-304", "log.reverso_sin_stock"),
     OUTBOX_PUBLICACION_FALLIDA("INV-401", "log.outbox_publicacion_fallida");
 
     private final String codigo;

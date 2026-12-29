@@ -22,6 +22,7 @@ export class FachadaNotaCredito extends FachadaFactura {
 
   readonly documento = signal<DocumentoModificado>(DOCUMENTO_VACIO);
 
+  override readonly permiteDevolver = true;
   protected override readonly avisoEmitido: string = AVISO_NOTA_EMITIDA;
   protected override readonly avisoRepetido: string = AVISO_NOTA_REPETIDA;
 

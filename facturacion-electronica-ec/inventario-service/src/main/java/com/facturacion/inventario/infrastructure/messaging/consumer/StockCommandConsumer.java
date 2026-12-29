@@ -20,6 +20,7 @@ import com.facturacion.commons.interceptor.LogFallosMensajeria;
 import com.facturacion.commons.json.SerializadorJson;
 import com.facturacion.inventario.application.event.StockCommandMessage;
 import com.facturacion.inventario.application.event.StockEventMessage;
+import com.facturacion.inventario.application.service.IngresoStockService;
 import com.facturacion.inventario.application.service.ReservaStockService;
 import com.facturacion.inventario.infrastructure.inbox.MensajeProcesadoEntity;
 import com.facturacion.inventario.infrastructure.inbox.MensajeProcesadoRepository;
@@ -40,15 +41,17 @@ public class StockCommandConsumer {
     private static final Logger LOG = Logger.getLogger(StockCommandConsumer.class);
 
     private final ReservaStockService reservaStockService;
+    private final IngresoStockService ingresoStockService;
     private final MensajeProcesadoRepository mensajeProcesadoRepository;
     private final OutboxEventRepository outboxRepository;
     private final ObjectMapper objectMapper;
 
     @Inject
-    public StockCommandConsumer(ReservaStockService reservaStockService,
+    public StockCommandConsumer(ReservaStockService reservaStockService, IngresoStockService ingresoStockService,
             MensajeProcesadoRepository mensajeProcesadoRepository, OutboxEventRepository outboxRepository,
             ObjectMapper objectMapper) {
         this.reservaStockService = reservaStockService;
+        this.ingresoStockService = ingresoStockService;
         this.mensajeProcesadoRepository = mensajeProcesadoRepository;
         this.outboxRepository = outboxRepository;
         this.objectMapper = objectMapper;
@@ -94,6 +97,12 @@ public class StockCommandConsumer {
                 .liberarTodos(command.comprobanteId())
                 .chain(() -> registrarEvento(command.comprobanteId(),
                     ConstantesMensajeria.EVENT_TYPE_STOCK_LIBERADO, List.of()));
+            case ConstantesMensajeria.COMANDO_DEVOLVER -> ingresoStockService.devolver(command.comprobanteId(),
+                command.comprobanteOrigenId(), command.items(), command.numeroDocumento());
+            case ConstantesMensajeria.COMANDO_INGRESAR -> ingresoStockService.ingresarCompra(command.comprobanteId(),
+                command.empresaRuc(), command.items(), command.numeroDocumento());
+            case ConstantesMensajeria.COMANDO_REVERSAR -> ingresoStockService.reversar(command.comprobanteId(),
+                command.numeroDocumento());
             default -> {
                 LogCodificado.warn(LOG, CodigoLog.COMANDO_STOCK_DESCONOCIDO, "comprobanteId=" + command.comprobanteId(), command.tipoComando());
                 yield Uni.createFrom().voidItem();

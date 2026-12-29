@@ -45,6 +45,12 @@ public final class ConstantesMensajeria {
     public static final String COMANDO_STOCK_RESERVAR = "RESERVAR";
     public static final String COMANDO_STOCK_CONFIRMAR = "CONFIRMAR";
     public static final String COMANDO_STOCK_LIBERAR = "LIBERAR";
+    public static final String COMANDO_STOCK_DEVOLVER = "DEVOLVER";
+    public static final String COMANDO_STOCK_INGRESAR = "INGRESAR";
+    public static final String COMANDO_STOCK_REVERSAR = "REVERSAR";
+    public static final String EVENT_TYPE_COMPROBANTE_ANULADO = "ComprobanteAnulado";
+    public static final String TIPO_COMPROBANTE_NOTA_CREDITO = "NOTA_CREDITO";
+    public static final String TIPO_COMPROBANTE_LIQUIDACION_COMPRA = "LIQUIDACION_COMPRA";
     public static final String EVENT_TYPE_STOCK_RESERVADO = "StockReservado";
     public static final String EVENT_TYPE_STOCK_NO_DISPONIBLE = "StockNoDisponible";
     public static final String TIPO_COMPROBANTE_FACTURA = "FACTURA";

@@ -26,9 +26,9 @@ describe('comprobante', () => {
 
   it('deberia validar la anulacion', () => {
     const hoy = '2026-12-08';
-    expect(validarAnulacion({ motivo: 'Error en el valor', fechaAnulacion: '' }, hoy)).toEqual([]);
-    expect(validarAnulacion({ motivo: ' ', fechaAnulacion: '2026-12-09' }, hoy)).toEqual([ERROR_MOTIVO_ANULACION, ERROR_FECHA_ANULACION_FUTURA]);
-    expect(validarAnulacion({ motivo: 'x'.repeat(MOTIVO_ANULACION_MAXIMO + 1), fechaAnulacion: hoy }, hoy)).toEqual([ERROR_MOTIVO_ANULACION_LARGO]);
+    expect(validarAnulacion({ motivo: 'Error en el valor', fechaAnulacion: '', aceptadaPorReceptor: false }, hoy)).toEqual([]);
+    expect(validarAnulacion({ motivo: ' ', fechaAnulacion: '2026-12-09', aceptadaPorReceptor: false }, hoy)).toEqual([ERROR_MOTIVO_ANULACION, ERROR_FECHA_ANULACION_FUTURA]);
+    expect(validarAnulacion({ motivo: 'x'.repeat(MOTIVO_ANULACION_MAXIMO + 1), fechaAnulacion: hoy, aceptadaPorReceptor: false }, hoy)).toEqual([ERROR_MOTIVO_ANULACION_LARGO]);
   });
 });
 

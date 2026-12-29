@@ -31,6 +31,8 @@ import org.eclipse.microprofile.openapi.annotations.tags.Tag;
 
 import io.smallrye.mutiny.Uni;
 
+import io.vertx.core.http.HttpServerRequest;
+
 import com.facturacion.commons.paging.Orden;
 import com.facturacion.commons.paging.PaginaRequest;
 import com.facturacion.commons.paging.PaginadoResponse;
@@ -103,9 +105,10 @@ public class UsuarioResource {
     @APIResponse(responseCode = "200", description = "Token de sesión",
         content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = TokenResponse.class)))
     @APIResponse(responseCode = "401", description = "Email o contraseña incorrectos")
-    @APIResponse(responseCode = "429", description = "Demasiados intentos sin éxito en la cuenta; ver Retry-After")
-    public Uni<Response> iniciarSesion(@NotNull @Valid LoginRequest request) {
-        return limiteDeLogin.proteger(request.getEmail(), () -> usuarioService.iniciarSesion(request))
+    @APIResponse(responseCode = "429", description = "Demasiados intentos sin éxito en la cuenta o desde la dirección IP; ver Retry-After")
+    public Uni<Response> iniciarSesion(@NotNull @Valid LoginRequest request, @Context HttpServerRequest peticion) {
+        String direccionIp = peticion.remoteAddress().hostAddress();
+        return limiteDeLogin.proteger(request.getEmail(), direccionIp, () -> usuarioService.iniciarSesion(request))
             .map(Respuestas::actualizado);
     }
 

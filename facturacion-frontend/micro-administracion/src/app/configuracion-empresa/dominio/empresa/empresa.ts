@@ -40,21 +40,17 @@ export function validarEmpresa(datos: DatosEmpresa): string[] {
   return errores;
 }
 
-/** El color vacío es válido: se usa el de la plataforma. */
 /** Sin color propio, el RIDE (RideGenerador) y la aplicación usan el mismo índigo. */
 export const TONO_RIDE_PLATAFORMA = '#4338ca';
 export const CODIGO_COLOR_PLATAFORMA = 'INDIGO';
-export const TEXTO_RIDE_PLATAFORMA = 'El de la plataforma (índigo)';
-export const TEXTO_INTERFAZ_PLATAFORMA = 'El de la plataforma (índigo)';
-/** Sin ancho propio, el servidor arma el ticket de 80 mm. */
-export const TEXTO_ANCHO_PLATAFORMA = 'El habitual (80 mm)';
 
-/** Los colores del catálogo, precedidos del de la plataforma; un tono guardado que no está en el catálogo se conserva como opción. */
+/** Los colores del catálogo; un tono guardado que no está en el catálogo se conserva como opción. */
 export function armarOpcionesColorRide(colores: readonly ElementoCatalogo[], actual: string): readonly ElementoCatalogo[] {
   const propio = actual !== '' && !colores.some((color) => color.valor === actual) ? [{ valor: actual, texto: `Personalizado (${actual})` }] : [];
-  return [{ valor: '', texto: TEXTO_RIDE_PLATAFORMA }, ...colores, ...propio];
+  return [...colores, ...propio];
 }
 
+/** El color vacío es válido: se usa el de la plataforma. */
 export function validarColor(color: string): string[] {
   return color === '' || COLOR_HEX.test(color) ? [] : [ERROR_COLOR];
 }

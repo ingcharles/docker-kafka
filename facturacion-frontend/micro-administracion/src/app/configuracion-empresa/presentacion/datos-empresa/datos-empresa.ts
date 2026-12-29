@@ -1,9 +1,10 @@
 import { Component, type OnInit, computed, effect, inject } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { ANCHO_TICKET_POR_DEFECTO_MM } from '@facturacion-frontend/comun';
 import { Alerta, Avisos,
   Boton, CampoTexto, conFormato, obligatorio, obligatorioSi, Selector, ValidarEnvio, type OpcionSelector, } from '@facturacion-frontend/ui';
 import { FachadaEmpresa } from '../../aplicacion/fachada-empresa/fachada-empresa';
-import { CODIGO_COLOR_PLATAFORMA, COLOR_HEX, TEXTO_ANCHO_PLATAFORMA, TEXTO_INTERFAZ_PLATAFORMA, TONO_RIDE_PLATAFORMA, armarOpcionesColorRide, ERROR_AGENTE_RETENCION, ERROR_CODIGO_DEFECTO, ERROR_COLOR, RESOLUCION_AGENTE, TRES_DIGITOS } from '../../dominio/empresa/empresa';
+import { CODIGO_COLOR_PLATAFORMA, COLOR_HEX, TONO_RIDE_PLATAFORMA, armarOpcionesColorRide, ERROR_AGENTE_RETENCION, ERROR_CODIGO_DEFECTO, ERROR_COLOR, RESOLUCION_AGENTE, TRES_DIGITOS } from '../../dominio/empresa/empresa';
 import type { Empresa } from '../../dominio/empresa/interfaces/empresa';
 
 const SI = 'si';
@@ -32,18 +33,12 @@ export class DatosEmpresa implements OnInit {
     ...this.fachada.regimenes.opciones(),
   ]);
 
-  protected readonly opcionesColor = computed<readonly OpcionSelector[]>(() => [
-    { valor: '', texto: TEXTO_INTERFAZ_PLATAFORMA },
-    ...this.fachada.coloresInterfaz.opciones(),
-  ]);
+  protected readonly opcionesColor = computed<readonly OpcionSelector[]>(() => this.fachada.coloresInterfaz.opciones());
 
-  protected readonly opcionesAnchoTicket = computed<readonly OpcionSelector[]>(() => [
-    { valor: '', texto: TEXTO_ANCHO_PLATAFORMA },
-    ...this.fachada.anchosTicket.opciones(),
-  ]);
+  protected readonly opcionesAnchoTicket = computed<readonly OpcionSelector[]>(() => this.fachada.anchosTicket.opciones());
 
   protected readonly opcionesColorRide = computed<readonly OpcionSelector[]>(() =>
-    armarOpcionesColorRide(this.fachada.coloresRide.elementos(), this.fachada.color().toLowerCase()),
+    armarOpcionesColorRide(this.fachada.coloresRide.elementos(), (this.fachada.color() || TONO_RIDE_PLATAFORMA).toLowerCase()),
   );
 
   // Los selectores Sí/No se crean antes del formulario: los validadores de los números se evalúan al construir cada control,
@@ -136,12 +131,12 @@ export class DatosEmpresa implements OnInit {
   /** Clases de la muestra junto al selector: enseña el color elegido antes de guardarlo. */
   protected get claseMuestra(): string {
     const codigo = this.formulario.controls.colorInterfaz.value;
-    return `muestra color-${(codigo || CODIGO_COLOR_PLATAFORMA).toLowerCase()}`;
+    return `muestra color-${codigo.toLowerCase()}`;
   }
 
-  /** El tono con el que saldrá el RIDE: el elegido o el de la plataforma. */
+  /** El tono con el que saldrá el RIDE. */
   protected get tonoRide(): string {
-    return this.formulario.controls.color.value || TONO_RIDE_PLATAFORMA;
+    return this.formulario.controls.color.value;
   }
 
   protected get esContribuyenteEspecial(): boolean {
@@ -172,9 +167,10 @@ export class DatosEmpresa implements OnInit {
       regimenRimpe: empresa.regimenRimpe ?? SIN_RIMPE,
       establecimientoDefecto: empresa.establecimientoDefecto,
       puntoEmisionDefecto: empresa.puntoEmisionDefecto,
-      color: color.toLowerCase(),
-      colorInterfaz,
-      anchoTicket,
+      // Sin valor propio se muestra, ya elegido, el que se aplica.
+      color: (color || TONO_RIDE_PLATAFORMA).toLowerCase(),
+      colorInterfaz: colorInterfaz || CODIGO_COLOR_PLATAFORMA,
+      anchoTicket: anchoTicket || String(ANCHO_TICKET_POR_DEFECTO_MM),
     });
   }
 }

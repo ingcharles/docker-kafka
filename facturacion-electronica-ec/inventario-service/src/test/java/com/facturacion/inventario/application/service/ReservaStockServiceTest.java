@@ -69,7 +69,7 @@ class ReservaStockServiceTest {
 
     @Test
     void testDeberiaRechazarUnItemInexistente() {
-        ItemCantidadPayload inexistente = new ItemCantidadPayload(UuidV7.generar(), UNO, null);
+        ItemCantidadPayload inexistente = new ItemCantidadPayload(UuidV7.generar(), UNO, null, null);
 
         ResultadoReserva resultado = crearServicio(List.of())
             .reservarTodos(UuidV7.generar(), RUC_PROPIO, List.of(inexistente)).await().indefinitely();
@@ -119,7 +119,7 @@ class ReservaStockServiceTest {
         Bodega secundaria = crearBodega(RUC_PROPIO, false, true);
 
         ResultadoReserva resultado = crearServicio(List.of(item)).reservarTodos(UuidV7.generar(), RUC_PROPIO,
-            List.of(new ItemCantidadPayload(item.getId(), UNO, secundaria.getId()))).await().indefinitely();
+            List.of(new ItemCantidadPayload(item.getId(), UNO, secundaria.getId(), null))).await().indefinitely();
 
         assertTrue(resultado.exitoso());
         assertEquals(List.of(secundaria.getId()), bodegasReservadas);
@@ -131,7 +131,7 @@ class ReservaStockServiceTest {
         Bodega ajena = crearBodega(RUC_AJENO, true, true);
 
         ResultadoReserva resultado = crearServicio(List.of(item)).reservarTodos(UuidV7.generar(), RUC_PROPIO,
-            List.of(new ItemCantidadPayload(item.getId(), UNO, ajena.getId()))).await().indefinitely();
+            List.of(new ItemCantidadPayload(item.getId(), UNO, ajena.getId(), null))).await().indefinitely();
 
         assertFalse(resultado.exitoso());
         assertEquals(List.of(item.getId()), resultado.itemsInsuficientes());
@@ -145,7 +145,7 @@ class ReservaStockServiceTest {
         Bodega inactiva = crearBodega(RUC_PROPIO, false, false);
 
         ResultadoReserva resultado = crearServicio(List.of(item)).reservarTodos(UuidV7.generar(), RUC_PROPIO,
-            List.of(new ItemCantidadPayload(item.getId(), UNO, inactiva.getId()))).await().indefinitely();
+            List.of(new ItemCantidadPayload(item.getId(), UNO, inactiva.getId(), null))).await().indefinitely();
 
         assertFalse(resultado.exitoso());
         assertTrue(reservasGuardadas.isEmpty());
@@ -175,7 +175,7 @@ class ReservaStockServiceTest {
     private Uni<ResultadoReserva> reservar(String empresaRuc, Item... items) {
         List<ItemCantidadPayload> pedidos = new ArrayList<>();
         for (Item item : items) {
-            pedidos.add(new ItemCantidadPayload(item.getId(), UNO, null));
+            pedidos.add(new ItemCantidadPayload(item.getId(), UNO, null, null));
         }
         return crearServicio(List.of(items)).reservarTodos(UuidV7.generar(), empresaRuc, pedidos);
     }

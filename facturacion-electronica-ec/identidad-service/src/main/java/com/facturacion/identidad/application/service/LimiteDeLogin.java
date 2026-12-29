@@ -19,6 +19,9 @@ import com.facturacion.commons.limite.OperacionLimitada;
  * El intento se cuenta antes de verificar, así una ráfaga en paralelo no se salta el límite. No hay bloqueo permanente:
  * al terminar la ventana la cuenta vuelve a admitir intentos. Se cuenta igual un correo sin cuenta (no delata cuáles
  * existen) y solo se guarda su huella.
+ * <p>
+ * Aparte se limitan los intentos de cada dirección IP, para que no se pueda probar una contraseña en muchas cuentas.
+ * Ese contador no vuelve a cero al entrar: quien tiene una cuenta propia lo reiniciaría a voluntad.
  */
 @ApplicationScoped
 public class LimiteDeLogin {
@@ -32,10 +35,11 @@ public class LimiteDeLogin {
         this.limitador = limitador;
     }
 
-    /** Ejecuta el inicio de sesión si a la cuenta le quedan intentos; si no, 429. */
-    public <T> Uni<T> proteger(String email, Supplier<Uni<T>> iniciarSesion) {
+    /** Ejecuta el inicio de sesión si a la dirección y a la cuenta les quedan intentos; si no, 429. */
+    public <T> Uni<T> proteger(String email, String direccionIp, Supplier<Uni<T>> iniciarSesion) {
         String huella = calcularHuella(UsuarioService.normalizarEmail(email));
-        return limitador.exigir(OperacionLimitada.LOGIN, huella, null)
+        return limitador.exigir(OperacionLimitada.LOGIN_POR_ORIGEN, calcularHuella(direccionIp), null)
+            .chain(() -> limitador.exigir(OperacionLimitada.LOGIN, huella, null))
             .chain(() -> iniciarSesion.get())
             .call(() -> limitador.reiniciar(OperacionLimitada.LOGIN, huella, null));
     }

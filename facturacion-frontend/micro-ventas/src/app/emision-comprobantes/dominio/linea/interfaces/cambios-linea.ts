@@ -6,4 +6,5 @@ export interface CambiosLinea {
   readonly precioUnitario: number | null;
   readonly descuento: number | null;
   readonly codigoPorcentajeIva: string;
+  readonly devuelveInventario?: boolean;
 }

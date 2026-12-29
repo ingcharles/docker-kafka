@@ -2,6 +2,7 @@
 import type { CatalogosHistorial } from './interfaces/catalogos-historial';
 import type { CatalogoEstadosComprobante } from './interfaces/catalogo-estados-comprobante';
 import { ErrorApi, armarPaginaEnMemoria, type ConsultaPagina, type ElementoCatalogo, type Pagina } from '@facturacion-frontend/comun';
+import type { CondicionAnulacion } from '../dominio/comprobante/interfaces/condicion-anulacion';
 import type { DatosAnulacion } from '../dominio/comprobante/interfaces/datos-anulacion';
 import type { DetalleComprobante } from '../dominio/comprobante/interfaces/detalle-comprobante';
 import type { EtapaXml } from '../dominio/comprobante/tipos/etapa-xml';
@@ -88,6 +89,12 @@ export class ComprobantesEnMemoria implements LecturaComprobantes, DescargaCompr
 
   async reenviarCorreo(id: string): Promise<void> {
     this.llamadas.push(`correo:${id}`);
+  }
+
+  condicionAnulacion: CondicionAnulacion = { permitida: true, motivo: null, fechaLimite: null, requiereAceptacion: false };
+
+  async consultarAnulacion(): Promise<CondicionAnulacion> {
+    return this.condicionAnulacion;
   }
 
   async anular(id: string, datos: DatosAnulacion): Promise<void> {

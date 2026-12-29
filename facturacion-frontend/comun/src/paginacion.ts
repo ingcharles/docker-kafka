@@ -14,6 +14,10 @@ const SEPARADOR_CSV = ',';
 const COMILLAS_CSV = '"';
 const SALTO_CSV = '\r\n';
 const MARCA_UTF8 = '﻿';
+/** Inicios con los que una hoja de cálculo toma la celda como fórmula. */
+const INICIO_DE_FORMULA = /^[=+\-@\t\r]/;
+const NUMERO = /^-?\d+([.,]\d+)?$/;
+const PREFIJO_DE_TEXTO = "'";
 
 /** Deja la consulta dentro de lo que la API acepta (página ≥ 0, límite entre 1 y 200). */
 export function normalizarConsulta(consulta: Partial<ConsultaPagina>): ConsultaPagina {
@@ -105,7 +109,12 @@ export function escaparValorCsv(valor: unknown): string {
   if (valor === null || valor === undefined) {
     return '';
   }
-  const texto = valor instanceof Date ? valor.toISOString() : String(valor);
+  const texto = neutralizarFormula(valor instanceof Date ? valor.toISOString() : String(valor));
   const requiereComillas = /[",\r\n]/.test(texto);
   return requiereComillas ? COMILLAS_CSV + texto.replaceAll(COMILLAS_CSV, COMILLAS_CSV + COMILLAS_CSV) + COMILLAS_CSV : texto;
+}
+
+/** Antepone un apóstrofo a lo que Excel ejecutaría como fórmula; los números negativos no cambian. */
+function neutralizarFormula(texto: string): string {
+  return INICIO_DE_FORMULA.test(texto) && !NUMERO.test(texto) ? PREFIJO_DE_TEXTO + texto : texto;
 }

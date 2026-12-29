@@ -27,5 +27,7 @@ public record ComprobanteEventMessage(
     String tipoComprobante,
     /** Líneas del detalle con ítem de inventario; null o vacío si no hay (eventos anteriores, o texto libre). */
     List<ItemCantidad> items,
+    /** Nota de crédito que devuelve mercadería: la factura de la que salió; null en el resto. */
+    UUID comprobanteOrigenId,
     Instant occurredAt) {
 }

@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -45,6 +46,11 @@ public class ComprobanteRepositoryImpl implements ComprobanteRepository {
     private static final String SUMA_NOTAS_CREDITO = "select sum(c.importeTotal) from ComprobanteEntity c "
         + "where c.empresaRuc = :ruc and c.tipoComprobante = :tipo and c.docModificadoTipo = :docTipo "
         + "and c.docModificadoNumero = :docNumero and c.estado in :estados";
+
+    private static final String SUMA_DEVOLUCIONES = "select d.itemId, sum(d.cantidad) from DetalleComprobanteEntity d "
+        + "join d.comprobante c where d.devuelveInventario = true and c.empresaRuc = :ruc and c.tipoComprobante = :tipo "
+        + "and c.docModificadoTipo = :docTipo and c.docModificadoNumero = :docNumero and c.estado in :estados "
+        + "group by d.itemId";
 
     private final ComprobantePanacheRepository repository;
     private final SecuencialComprobantePanacheRepository secuencialRepository;
@@ -105,17 +111,34 @@ public class ComprobanteRepositoryImpl implements ComprobanteRepository {
 
     @Override
     public Uni<BigDecimal> sumarNotasCreditoVigentes(String ruc, String docModificadoTipo, String docModificadoNumero) {
-        List<String> estadosVigentes = Arrays.stream(EstadoComprobante.values())
-            .filter(EstadoComprobante::esContadoComoEmitido).map(EstadoComprobante::name).collect(Collectors.toList());
         return Panache.getSession()
             .chain(sesion -> sesion.createQuery(SUMA_NOTAS_CREDITO, BigDecimal.class)
                 .setParameter("ruc", ruc)
                 .setParameter("tipo", TipoComprobante.NOTA_CREDITO.name())
                 .setParameter("docTipo", docModificadoTipo)
                 .setParameter("docNumero", docModificadoNumero)
-                .setParameter("estados", estadosVigentes)
+                .setParameter("estados", obtenerEstadosVigentes())
                 .getSingleResult())
             .map(suma -> suma == null ? BigDecimal.ZERO : suma);
+    }
+
+    @Override
+    public Uni<Map<UUID, BigDecimal>> sumarCantidadesDevueltas(String ruc, String docModificadoTipo,
+            String docModificadoNumero) {
+        return Panache.getSession()
+            .chain(sesion -> sesion.createQuery(SUMA_DEVOLUCIONES, Object[].class)
+                .setParameter("ruc", ruc)
+                .setParameter("tipo", TipoComprobante.NOTA_CREDITO.name())
+                .setParameter("docTipo", docModificadoTipo)
+                .setParameter("docNumero", docModificadoNumero)
+                .setParameter("estados", obtenerEstadosVigentes())
+                .getResultList())
+            .map(filas -> filas.stream().collect(Collectors.toMap(fila -> (UUID) fila[0], fila -> (BigDecimal) fila[1])));
+    }
+
+    private static List<String> obtenerEstadosVigentes() {
+        return Arrays.stream(EstadoComprobante.values())
+            .filter(EstadoComprobante::esContadoComoEmitido).map(EstadoComprobante::name).collect(Collectors.toList());
     }
 
     @Override

@@ -46,6 +46,7 @@ import com.facturacion.commons.security.TokenPrincipal;
 import com.facturacion.commons.time.FechasSri;
 import com.facturacion.comprobantes.application.dto.AnularComprobanteRequest;
 import com.facturacion.comprobantes.application.dto.ComprobanteResponse;
+import com.facturacion.comprobantes.application.dto.CondicionAnulacionResponse;
 import com.facturacion.comprobantes.application.dto.CrearFacturaRequest;
 import com.facturacion.comprobantes.application.dto.CrearGuiaRemisionRequest;
 import com.facturacion.comprobantes.application.dto.CrearLiquidacionCompraRequest;
@@ -377,13 +378,26 @@ public class ComprobanteResource {
             .map(resultadoVacio -> Respuestas.aceptado());
     }
 
+    @GET
+    @Path("/comprobantes/{id}/anulacion")
+    @PermisoDeModulo("consulta-comprobantes")
+    @Operation(summary = "Consultar si un comprobante se puede anular",
+        description = "Si la norma permite anularlo, hasta qué día y si el receptor debe aceptarlo.")
+    @APIResponse(responseCode = "200", description = "Condición de anulación",
+        content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = CondicionAnulacionResponse.class)))
+    @APIResponse(responseCode = "404", description = "Comprobante no encontrado")
+    public Uni<CondicionAnulacionResponse> consultarAnulacion(
+            @Parameter(description = "Id del comprobante", required = true) @PathParam("id") UUID id) {
+        return anulacionService.consultarCondicion(id, tokenPrincipal.getRuc());
+    }
+
     @POST
     @Path("/comprobantes/{id}/anulacion")
     @PermisoDeModulo("consulta-comprobantes")
     @Consumes(MediaType.APPLICATION_JSON)
     @Operation(summary = "Registrar la anulación de un comprobante",
         description = "Deja constancia (estado ANULADO, fecha y motivo) de que el comprobante autorizado se anuló en el portal del SRI; "
-            + "no lo anula ante el SRI. Solo el rol ADMIN. Un comprobante anulado deja de contar en los reportes. No devuelve el stock.")
+            + "no lo anula ante el SRI. Solo el rol ADMIN. Un comprobante anulado deja de contar en los reportes y deshace su movimiento de inventario. Se rechaza fuera de plazo, a consumidor final o sin la aceptación del receptor cuando se exige.")
     @APIResponse(responseCode = "200", description = "Anulación registrada",
         content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = ComprobanteResponse.class)))
     @APIResponse(responseCode = "404", description = "Comprobante no encontrado")

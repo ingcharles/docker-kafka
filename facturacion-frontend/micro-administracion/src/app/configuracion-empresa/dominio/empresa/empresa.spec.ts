@@ -54,8 +54,8 @@ describe('validarColor', () => {
 describe('armarOpcionesColorRide', () => {
   const COLORES = [{ valor: '#1d4ed8', texto: 'Azul' }];
 
-  it('deberia ofrecer el de la plataforma y los del catalogo', () => {
-    expect(armarOpcionesColorRide(COLORES, '#1d4ed8').map((color) => color.texto)).toEqual(['El de la plataforma (índigo)', 'Azul']);
+  it('deberia ofrecer solo los colores del catalogo', () => {
+    expect(armarOpcionesColorRide(COLORES, '#1d4ed8').map((color) => color.texto)).toEqual(['Azul']);
   });
 
   it('deberia conservar un tono guardado que no esta en el catalogo', () => {

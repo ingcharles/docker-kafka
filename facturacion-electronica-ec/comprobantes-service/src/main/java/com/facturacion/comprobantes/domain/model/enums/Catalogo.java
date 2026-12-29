@@ -34,7 +34,8 @@ public enum Catalogo {
     EFECTO_PERMISO("efecto_permiso"),
     AGRUPACION_REPORTE("agrupacion_reporte"),
     COLOR_INTERFAZ("color_interfaz"),
-    ANCHO_TICKET("ancho_ticket");
+    ANCHO_TICKET("ancho_ticket"),
+    FERIADO("feriado");
 
     private final String nombre;
 

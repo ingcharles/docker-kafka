@@ -8,6 +8,8 @@ import { calcularSubtotalLinea } from '../../dominio/calculo/calculo';
 import { aCalculable } from '../../dominio/linea/linea';
 import type { LineaComprobante } from '../../dominio/linea/interfaces/linea-comprobante';
 
+const DEVUELTA = 'SI';
+
 // Una línea editable de la factura. El formulario empieza con los datos de la línea y avisa cada cambio a la fachada.
 @Component({
   selector: 'micro-emision-comprobantes-linea-factura',
@@ -28,7 +30,12 @@ export class LineaFactura implements OnInit {
     precioUnitario: new FormControl<number | null>(null, [obligatorio]),
     descuento: new FormControl<number | null>(null),
     codigoPorcentajeIva: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
+    devolucion: new FormControl('', { nonNullable: true }),
   });
+  protected readonly opcionesDevolucion: readonly OpcionSelector[] = [
+    { valor: '', texto: 'No: es un descuento o una corrección' },
+    { valor: DEVUELTA, texto: 'Sí: el cliente la devolvió' },
+  ];
   protected readonly opcionesIva = computed<readonly OpcionSelector[]>(() =>
     this.fachada.tarifasIva().map((tarifa) => ({ valor: tarifa.codigoPorcentaje, texto: tarifa.descripcion })),
   );
@@ -53,6 +60,7 @@ export class LineaFactura implements OnInit {
       precioUnitario: linea.precioUnitario,
       descuento: linea.descuento,
       codigoPorcentajeIva: linea.codigoPorcentajeIva,
+      devolucion: linea.devuelveInventario ? DEVUELTA : '',
     });
     if (linea.itemId) {
       // El código y la clasificación de IVA son del ítem de inventario; se cambian allá.
@@ -61,6 +69,9 @@ export class LineaFactura implements OnInit {
     }
     this.formulario.valueChanges
       .pipe(takeUntilDestroyed(this.destruccion))
-      .subscribe(() => this.fachada.cambiarLinea(linea.clave, this.formulario.getRawValue()));
+      .subscribe(() => {
+        const { devolucion, ...cambios } = this.formulario.getRawValue();
+        this.fachada.cambiarLinea(linea.clave, { ...cambios, devuelveInventario: devolucion === DEVUELTA });
+      });
   }
 }
