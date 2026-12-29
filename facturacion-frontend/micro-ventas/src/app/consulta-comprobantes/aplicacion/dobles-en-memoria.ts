@@ -10,6 +10,7 @@ import type { ResumenComprobante } from '../dominio/comprobante/interfaces/resum
 import type { Historial } from '../dominio/historial/interfaces/historial';
 import type { AccionesComprobante } from './interfaces/acciones-comprobante';
 import type { Archivo } from './interfaces/archivo';
+import type { ArchivoTicket } from './interfaces/archivo-ticket';
 import type { CatalogoTiposComprobante } from './interfaces/catalogo-tipos-comprobante';
 import type { DescargaComprobantes } from './interfaces/descarga-comprobantes';
 import type { LecturaComprobantes } from './interfaces/lectura-comprobantes';
@@ -75,9 +76,9 @@ export class ComprobantesEnMemoria implements LecturaComprobantes, DescargaCompr
     return { nombre: `${id}.pdf`, tipo: 'application/pdf', contenido: new Blob(['%PDF']) };
   }
 
-  async descargarTicket(id: string, anchoMm: number): Promise<Archivo> {
-    this.llamadas.push(`ticket:${id}:${anchoMm}`);
-    return { nombre: `${id}.txt`, tipo: 'text/plain', contenido: new Blob(['TICKET']) };
+  async descargarTicket(id: string): Promise<ArchivoTicket> {
+    this.llamadas.push(`ticket:${id}`);
+    return { nombre: `${id}.txt`, tipo: 'text/plain', contenido: new Blob(['TICKET']), anchoMm: 80 };
   }
 
   async reenviarCorreosFallidos(limite: number): Promise<number> {

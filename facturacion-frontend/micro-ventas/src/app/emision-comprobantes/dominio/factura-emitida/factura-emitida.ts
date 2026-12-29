@@ -8,12 +8,16 @@ const ESTADOS_AUTORIZADOS: readonly string[] = ['AUTORIZADO', 'NOTIFICADO'];
 const IDENTIFICACION = /^\d{10,13}$/;
 const PARTE_DE_NUMERO = /^[\d-]+$/;
 
-/** El filtro de la API según lo escrito: cédula o RUC, número de factura o nombre del comprador. */
-export function elegirFiltroFactura(texto: string): Record<string, string> {
-  if (IDENTIFICACION.test(texto)) {
-    return { identificacionComprador: texto };
+/**
+ * Los filtros de la API según lo escrito. Dígitos y guiones son cualquier parte del número de factura; si además pueden ser una
+ * cédula o un RUC, se consulta por las dos cosas. Lo demás busca por el nombre del comprador.
+ */
+export function elegirFiltrosFactura(texto: string): readonly Record<string, string>[] {
+  if (!PARTE_DE_NUMERO.test(texto)) {
+    return [{ q: texto }];
   }
-  return PARTE_DE_NUMERO.test(texto) ? { numero: texto } : { q: texto };
+  const porNumero = { numero: texto };
+  return IDENTIFICACION.test(texto) ? [porNumero, { identificacionComprador: texto }] : [porNumero];
 }
 
 export function convertirAFacturasEmitidas(filas: readonly ComprobanteListado[]): readonly FacturaEmitida[] {

@@ -1,5 +1,7 @@
-/** Los colores de una empresa: el del RIDE (`#rrggbb`) y el código del de la interfaz. Vacío = el de la plataforma. */
+/** Cómo se ven los documentos y la aplicación de la empresa. Vacío = lo de la plataforma: índigo y ticket de 80 mm. */
 export interface ColoresEmpresa {
   ride: string;
   interfaz: string;
+  /** Ancho (mm) del papel del ticket. */
+  anchoTicket: string;
 }

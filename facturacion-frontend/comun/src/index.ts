@@ -64,4 +64,4 @@ export {
   validarIdentificacion,
 } from './identificacion';
 export { ROL } from './roles';
-export { ANCHOS_TICKET_MM, tieneTicket } from './ticket';
+export { ANCHO_TICKET_POR_DEFECTO_MM, CABECERA_ANCHO_TICKET, leerAnchoTicket, tieneTicket } from './ticket';

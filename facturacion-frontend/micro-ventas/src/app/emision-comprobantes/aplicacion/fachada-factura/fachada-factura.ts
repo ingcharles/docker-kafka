@@ -17,8 +17,9 @@ import type { Comprador } from '../../dominio/factura/interfaces/comprador';
 import type { DatosAdicional } from '../../dominio/factura/interfaces/datos-adicional';
 import type { DatosPago } from '../../dominio/factura/interfaces/datos-pago';
 import type { PagoComprobante } from '../../dominio/factura/interfaces/pago-comprobante';
-import { cambiarLinea, crearLineaDesdeItem, crearLineaManual } from '../../dominio/linea/linea';
+import { cambiarLinea, crearLineaDesdeFactura, crearLineaDesdeItem, crearLineaManual } from '../../dominio/linea/linea';
 import type { CambiosLinea } from '../../dominio/linea/interfaces/cambios-linea';
+import type { LineaFacturada } from '../../dominio/factura-emitida/interfaces/linea-facturada';
 import type { ItemVendible } from '../../dominio/linea/interfaces/item-vendible';
 import type { LineaComprobante } from '../../dominio/linea/interfaces/linea-comprobante';
 import { filtrarTarifasIva } from '../../dominio/tarifa/tarifa';
@@ -182,7 +183,12 @@ export class FachadaFactura extends EstadoAcciones {
     this.itemsEncontrados.set([]);
   }
 
-  agregarLineaManual(): void {
+  /** Cambia el detalle por el de una factura ya emitida. */
+  protected reemplazarLineas(lineas: readonly LineaFacturada[]): void {
+    this.lineas.set(lineas.map((linea) => crearLineaDesdeFactura(this.siguienteClave++, linea, this.tarifas())));
+  }
+
+    agregarLineaManual(): void {
     this.avisoItems.set(undefined);
     const ivaPorDefecto = this.tarifasIva()[0]?.codigoPorcentaje ?? '';
     this.lineas.update((lineas) => [...lineas, crearLineaManual(this.siguienteClave++, ivaPorDefecto, this.tarifas())]);

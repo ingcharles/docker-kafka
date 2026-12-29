@@ -32,6 +32,8 @@ import com.facturacion.comprobantes.infrastructure.persistence.mapper.Comprobant
 public class ComprobanteRepositoryImpl implements ComprobanteRepository {
 
     private static final String EXPRESION_NUMERO = "concat(establecimiento, '-', puntoEmision, '-', secuencial)";
+    /** El mismo número escrito sin guiones. */
+    private static final String EXPRESION_NUMERO_SIN_GUIONES = "concat(establecimiento, puntoEmision, secuencial)";
     private static final List<String> CAMPOS_TEXTO = List.of("compradorRazonSocial", "claveAcceso", "numeroAutorizacion");
 
     private static final String CONSULTA_POR_NUMERO = "empresaRuc = ?1 and tipoComprobante = ?2 and establecimiento = ?3 "
@@ -139,7 +141,7 @@ public class ComprobanteRepositoryImpl implements ComprobanteRepository {
             .desde("fechaEmision", filtro.desde())
             .antesDe("fechaEmision", filtro.hasta())
             .empiezaCon("compradorIdentificacion", filtro.identificacionComprador())
-            .cualquieraContiene(List.of(EXPRESION_NUMERO), filtro.numero())
+            .cualquieraContiene(List.of(EXPRESION_NUMERO, EXPRESION_NUMERO_SIN_GUIONES), filtro.numero())
             .cualquieraContiene(CAMPOS_TEXTO, filtro.texto());
 
         var panacheQuery = repository.find(consulta.consulta(orden), consulta.parametros()).page(Page.of(page, limit));

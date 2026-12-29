@@ -31,6 +31,11 @@ export class FachadaNotaDebito extends FachadaNotaCredito {
   protected override readonly avisoEmitido = AVISO_DEBITO_EMITIDA;
   protected override readonly avisoRepetido = AVISO_DEBITO_REPETIDA;
 
+  /** Una nota de débito cobra motivos, no productos: de la factura solo toma la cabecera. */
+  protected override async copiarLineas(): Promise<void> {
+    return;
+  }
+
   agregarMotivo(datos: DatosMotivo): void {
     this.motivos.update((motivos) => [...motivos, { ...datos, clave: this.siguienteMotivo++ }]);
   }

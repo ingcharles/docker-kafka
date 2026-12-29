@@ -4,6 +4,7 @@ import type { LineaCalculable } from '../calculo/interfaces/linea-calculable';
 import { resolverImpuesto } from '../tarifa/tarifa';
 import type { TarifaImpuesto } from '../tarifa/interfaces/tarifa-impuesto';
 import type { ItemVendible } from './interfaces/item-vendible';
+import type { LineaFacturada } from '../factura-emitida/interfaces/linea-facturada';
 import type { LineaComprobante } from './interfaces/linea-comprobante';
 import type { CambiosLinea } from './interfaces/cambios-linea';
 
@@ -29,6 +30,24 @@ export function crearLineaDesdeItem(clave: number, item: ItemVendible, tarifas: 
     descuento: null,
     codigoPorcentajeIva: item.codigoPorcentajeIva,
     impuestos: resolverImpuestos(tarifas, item.codigoPorcentajeIva, item.codigoIce, item.codigoIrbpnr),
+  };
+}
+
+/** Línea copiada de una factura: mismos datos e impuestos, para quitar o rebajar lo que no se acredita. */
+export function crearLineaDesdeFactura(clave: number, linea: LineaFacturada, tarifas: readonly TarifaImpuesto[]): LineaComprobante {
+  const codigoDe = (impuesto: string): string | null => linea.impuestos.find((actual) => actual.codigo === impuesto)?.codigoPorcentaje ?? null;
+  const iva = codigoDe(IMPUESTO_IVA) ?? '';
+  return {
+    clave,
+    itemId: linea.itemId,
+    codigoPrincipal: linea.codigoPrincipal,
+    codigoAuxiliar: linea.codigoAuxiliar ?? '',
+    descripcion: linea.descripcion,
+    cantidad: linea.cantidad,
+    precioUnitario: linea.precioUnitario,
+    descuento: linea.descuento || null,
+    codigoPorcentajeIva: iva,
+    impuestos: resolverImpuestos(tarifas, iva, codigoDe(IMPUESTO_ICE), codigoDe(IMPUESTO_IRBPNR)),
   };
 }
 

@@ -1,8 +1,9 @@
 import { HttpClient, type HttpResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { armarParametros, type ConsultaPagina, type Pagina } from '@facturacion-frontend/comun';
+import { CABECERA_ANCHO_TICKET, armarParametros, leerAnchoTicket, type ConsultaPagina, type Pagina } from '@facturacion-frontend/comun';
 import { firstValueFrom } from 'rxjs';
 import type { Archivo } from '../../aplicacion/interfaces/archivo';
+import type { ArchivoTicket } from '../../aplicacion/interfaces/archivo-ticket';
 import type { DescargaComprobantes } from '../../aplicacion/interfaces/descarga-comprobantes';
 import type { LecturaComprobantes } from '../../aplicacion/interfaces/lectura-comprobantes';
 import type { DetalleComprobante } from '../../dominio/comprobante/interfaces/detalle-comprobante';
@@ -50,13 +51,21 @@ export class RepositorioComprobantesHttp implements LecturaComprobantes, Descarg
     return this.descargar(`${await this.ruta(id)}/ride`, {}, TIPO_PDF, `comprobante-${id}.${EXTENSION_PDF}`);
   }
 
-  async descargarTicket(id: string, anchoMm: number): Promise<Archivo> {
-    const params = { formato: FORMATO_TICKET, ancho: String(anchoMm) };
-    return this.descargar(`${await this.ruta(id)}/ticket`, params, TIPO_TEXTO, `ticket-${id}.${EXTENSION_TEXTO}`);
+  async descargarTicket(id: string): Promise<ArchivoTicket> {
+    const respuesta = await this.pedir(`${await this.ruta(id)}/ticket`, { formato: FORMATO_TICKET });
+    const archivo = this.convertirEnArchivo(respuesta, TIPO_TEXTO, `ticket-${id}.${EXTENSION_TEXTO}`);
+    return { ...archivo, anchoMm: leerAnchoTicket(respuesta.headers.get(CABECERA_ANCHO_TICKET)) };
   }
 
   private async descargar(ruta: string, params: Record<string, string>, tipo: string, nombre: string): Promise<Archivo> {
-    const respuesta = await firstValueFrom(this.http.get(ruta, { params, responseType: 'blob', observe: 'response' }));
+    return this.convertirEnArchivo(await this.pedir(ruta, params), tipo, nombre);
+  }
+
+  private pedir(ruta: string, params: Record<string, string>): Promise<HttpResponse<Blob>> {
+    return firstValueFrom(this.http.get(ruta, { params, responseType: 'blob', observe: 'response' }));
+  }
+
+  private convertirEnArchivo(respuesta: HttpResponse<Blob>, tipo: string, nombre: string): Archivo {
     return { nombre: obtenerNombre(respuesta, nombre), tipo, contenido: respuesta.body ?? new Blob([]) };
   }
 

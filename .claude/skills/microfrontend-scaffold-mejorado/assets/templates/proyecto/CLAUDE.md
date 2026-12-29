@@ -9,6 +9,7 @@ framework) y `ui/` (componentes comunes de Angular) los comparten. Generado y am
 - Node `^24.15.0` (`nvm use 24.15.0`). `npm start` levanta shell y micros (http://localhost:4200); `npm run lint`, `npm test`
   y `npm run build` corren en `comun`, `ui` y cada app; deben quedar en verde antes de dar algo por terminado.
 - Módulo nuevo: `node tools/mfe.mjs add <modulo>` (sin prefijo `micro-`). No se edita el shell.
+- `lint`, `test` y `build` vuelven a copiar `ui/`, y con `npm start` en marcha la recompilación puede fallar: reinícialo después. Al detenerlo comprueba que no queden procesos `ng serve` en los puertos 42xx; si quedan, el siguiente arranque falla con «Port … is already in use» y el navegador sigue viendo archivos viejos (PDF, pantallas).
 
 ## Estructura (obligatoria)
 - **Una carpeta por funcionalidad en cada capa**, nada suelto en la raíz de la capa: `presentacion/<componente>/`,
@@ -29,8 +30,15 @@ framework) y `ui/` (componentes comunes de Angular) los comparten. Generado y am
 - `ui/` es la única fuente: cada app recibe una copia en `src/app/compartido/ui` (`npm run sincronizar-ui`, que corren solos
   `build`, `test`, `lint`, `start` y `dev:solo`). No se edita ni se versiona esa copia.
 
+## Pantallas (regla del proyecto)
+- Todo color de marca sale de `var(--brand)`; banner, menú y portada se ven bien en tema claro y oscuro.
+- La portada y el menú lateral se arman con el menú que entrega la API (etiquetas, iconos y pantallas): no se escriben nombres de módulos en el código. El nombre del usuario en el banner abre su perfil.
+- Un campo que apunta a un registro que ya existe (cliente, producto, comprobante) ofrece buscarlo y llena lo demás al elegirlo. Una búsqueda sin resultados lo dice; nunca se queda en silencio.
+- Un listado con importes o cantidades lleva una fila de totales sobre todas las páginas; no se suman promedios ni valores repetidos entre filas.
+- Un PDF se muestra con un visor común en `ui/` (ver, imprimir y descargar).
+
 ## Acciones, iconos y confirmaciones (regla del proyecto)
-- Las acciones por fila se declaran como `AccionTabla` (`etiqueta`, `icono`, `ejecutar`) y las pinta `<ui-acciones-fila>`: solo icono con la etiqueta como tooltip; hasta 2 a la vista y, con más, todas agrupadas en un solo botón de tres puntos con submenú. Nada de botones con texto dentro de una tabla.
+- Las acciones por fila se declaran como `AccionTabla` (`etiqueta`, `icono`, `ejecutar`) y las pinta `<ui-acciones-fila>`: en orden alfabético por su etiqueta, solo icono con la etiqueta como tooltip; hasta 2 a la vista y, con más, todas agrupadas en un solo botón de tres puntos con submenú. Nada de botones con texto dentro de una tabla.
 - Iconos solo de `<ui-icono>` (catálogo en `ui/src/icono/iconos.ts`). Los del menú salen de `modulo.icono` y `opcion_menu.icono` en la base: el shell lee `GET /usuarios/me/menu?ruc=` (`rutaMenu` en `config.json`), muestra la empresa activa en la barra superior y entrega a los micros su token con `mfe:company-request`. El menú se administra en la pantalla "Menú y pantallas" del micro `administracion-accesos`.
 - Nunca `confirm()` ni `alert()`: se usa `ServicioConfirmacion.confirmar({ mensaje, etiquetaConfirmar, peligro })` y se pone `<ui-confirmacion />` una vez en el `raiz.html` del micro. Los avisos de resultado van en los bloques `.exito` y `.alerta` de la pantalla.
 

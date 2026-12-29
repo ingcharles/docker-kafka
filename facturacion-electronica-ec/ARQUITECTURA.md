@@ -705,8 +705,8 @@ Dos reglas: (1) **el ciclo de vida solo avanza**: `EstadoComprobante.esTransicio
 
 ### 7.10 Ticket: recibo corto para impresora de recibos
 
-`GET /comprobantes/api/v1/comprobantes/{id}/ticket?formato=texto|escpos&ancho=80|58` devuelve los datos mínimos para entregar al cliente: emisor, número, fecha, cliente, líneas, totales (los mismos del RIDE, `TotalesComprobante`), forma de pago y estado de autorización con la clave de acceso. No guarda nada y se puede pedir en cualquier estado (si no está autorizado lo dice). Solo factura, nota de crédito, nota de débito y liquidación de compra (`COMP-400-811` en los demás).
-- `formato=texto` (por defecto): texto plano UTF-8 ya ajustado al papel. Los anchos son configuración, no código: `ticket.anchos.<mm>=<columnas>` y `ticket.ancho-por-defecto` en `application.properties` (hoy 58 mm = 32 columnas y 80 mm = 48); un papel nuevo es una línea más.
+`GET /comprobantes/api/v1/comprobantes/{id}/ticket?formato=texto|escpos&ancho=` devuelve los datos mínimos para entregar al cliente: emisor, número, fecha, cliente, líneas, totales (los mismos del RIDE, `TotalesComprobante`), forma de pago y estado de autorización con la clave de acceso. No guarda nada y se puede pedir en cualquier estado (si no está autorizado lo dice). Solo factura, nota de crédito, nota de débito y liquidación de compra (`COMP-400-811` en los demás).
+- `formato=texto` (por defecto): texto plano UTF-8 ya ajustado al papel. Los anchos son el catálogo `ancho_ticket` (milímetros y caracteres por línea; vienen 80 mm = 48 y 58 mm = 32), así que un papel nuevo es una fila. Sin `ancho`, se usa el de la empresa (ajuste `empresa.ancho_ticket`) y, si no tiene, 80 mm; la cabecera `Ancho-Ticket-Mm` dice cuál se usó, para ajustar la página al imprimir.
 - `formato=escpos`: bytes ESC/POS para enviar tal cual a la impresora (negrita, corte parcial); solo ASCII, porque la página de códigos varía por modelo.
 El servicio no imprime: el punto de venta toma la respuesta y la manda a la impresora (por red, USB o un agente local). Código: `TicketService` → puerto `GeneradorTicket` → `infrastructure/ticket/TicketGenerador`.
 

@@ -46,6 +46,8 @@ export const TONO_RIDE_PLATAFORMA = '#4338ca';
 export const CODIGO_COLOR_PLATAFORMA = 'INDIGO';
 export const TEXTO_RIDE_PLATAFORMA = 'El de la plataforma (índigo)';
 export const TEXTO_INTERFAZ_PLATAFORMA = 'El de la plataforma (índigo)';
+/** Sin ancho propio, el servidor arma el ticket de 80 mm. */
+export const TEXTO_ANCHO_PLATAFORMA = 'El habitual (80 mm)';
 
 /** Los colores del catálogo, precedidos del de la plataforma; un tono guardado que no está en el catálogo se conserva como opción. */
 export function armarOpcionesColorRide(colores: readonly ElementoCatalogo[], actual: string): readonly ElementoCatalogo[] {

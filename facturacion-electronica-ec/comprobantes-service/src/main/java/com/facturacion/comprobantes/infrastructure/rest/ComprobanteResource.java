@@ -88,6 +88,9 @@ public class ComprobanteResource {
     /** Parte de la cabecera Content-Disposition del ticket: nombre del archivo con la clave de acceso y la extensión. */
     private static final String NOMBRE_ARCHIVO = "; filename=\"ticket-%s%s\"";
 
+    /** Cabecera con el ancho (mm) con que salió el ticket: con él se ajusta la página al imprimir. */
+    private static final String CABECERA_ANCHO_TICKET = "Ancho-Ticket-Mm";
+
     private static final String DESCRIPCION_CLAVE = "Clave única por comprobante (8 a 128 caracteres: letras, números y . _ : -). "
         + "Si reintentas la petición con la misma clave y el mismo cuerpo, recibes el comprobante ya creado (cabecera "
         + "Idempotency-Replayed: true) en vez de uno nuevo; con otro cuerpo, 422.";
@@ -340,7 +343,7 @@ public class ComprobanteResource {
         description = "Datos mínimos para entregar al cliente: emisor, número, fecha, cliente, líneas, totales, forma de pago y "
             + "estado de autorización con la clave de acceso. formato=texto (por defecto, texto plano ya ajustado al papel) "
             + "o escpos (bytes ESC/POS para enviar tal cual a la impresora, con negrita y corte; solo ASCII). "
-            + "ancho = milímetros del papel configurados en ticket.anchos (por defecto 58 y 80). Se puede pedir en cualquier estado; no reemplaza al RIDE. "
+            + "ancho = milímetros del papel, del catálogo ancho_ticket; sin él, el de la empresa (empresa.ancho_ticket) o 80. La cabecera Ancho-Ticket-Mm dice cuál se usó. Se puede pedir en cualquier estado; no reemplaza al RIDE. "
             + "Disponible para factura, nota de crédito, nota de débito y liquidación de compra.")
     @APIResponse(responseCode = "200", description = "El ticket")
     @APIResponse(responseCode = "400", description = "Formato o ancho inválido, o tipo de comprobante sin ticket")
@@ -348,11 +351,12 @@ public class ComprobanteResource {
     public Uni<Response> obtenerTicket(
             @Parameter(description = "Id del comprobante", required = true) @PathParam("id") UUID id,
             @Parameter(description = "texto | escpos") @QueryParam(FormatoTicket.PARAMETRO) @DefaultValue(FormatoTicket.POR_DEFECTO) String formato,
-            @Parameter(description = "Ancho del papel en mm; debe estar en ticket.anchos (por defecto ticket.ancho-por-defecto)") @QueryParam(AnchoTicket.PARAMETRO) Integer ancho) {
+            @Parameter(description = "Ancho del papel en mm, del catálogo ancho_ticket (por defecto el de la empresa)") @QueryParam(AnchoTicket.PARAMETRO) Integer ancho) {
         return ticketService.generar(id, tokenPrincipal.getRuc(), formato, ancho).map(ticket -> Response
             .ok(ticket.contenido(), ticket.formato().tipoContenido())
             .header(HttpHeaders.CONTENT_DISPOSITION, ticket.formato().disposicion() + NOMBRE_ARCHIVO.formatted(
                 ticket.claveAcceso(), ticket.formato().extension()))
+            .header(CABECERA_ANCHO_TICKET, ticket.anchoMilimetros())
             .build());
     }
 

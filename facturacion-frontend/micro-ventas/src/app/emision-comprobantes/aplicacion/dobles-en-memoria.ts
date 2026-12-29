@@ -1,6 +1,7 @@
 // Dobles en memoria de los puertos, SOLO para pruebas (no los importa la app). Cumplen el mismo contrato.
 import type { BusquedaFacturas } from './interfaces/busqueda-facturas';
 import type { FacturaEmitida } from '../dominio/factura-emitida/interfaces/factura-emitida';
+import type { LineaFacturada } from '../dominio/factura-emitida/interfaces/linea-facturada';
 import type { LecturaRide } from './interfaces/lectura-ride';
 import type { Cliente } from '../dominio/cliente/interfaces/cliente';
 import type { EmpresaEmisora } from '../dominio/emisor/interfaces/empresa-emisora';
@@ -121,7 +122,13 @@ export class RideEnMemoria implements LecturaRide {
 }
 
 export class FacturasEnMemoria implements BusquedaFacturas {
-  constructor(private readonly facturas: readonly FacturaEmitida[] = []) {}
+  constructor(
+    private readonly facturas: readonly FacturaEmitida[] = [],
+    private readonly lineas: readonly LineaFacturada[] = [],
+  ) {}
+  async obtenerLineas(): Promise<readonly LineaFacturada[]> {
+    return this.lineas;
+  }
   async buscar(texto: string): Promise<readonly FacturaEmitida[]> {
     return this.facturas.filter((factura) => factura.numero.includes(texto));
   }

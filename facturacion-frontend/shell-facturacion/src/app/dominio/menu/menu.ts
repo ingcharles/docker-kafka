@@ -1,5 +1,6 @@
 // Menú del shell: el árbol de opciones que entrega la API (de cualquier profundidad) o lo que publica cada micro (menu.json).
 import { puede } from '@facturacion-frontend/comun';
+import type { AccesoRapido } from './interfaces/acceso-rapido';
 import type { ItemCrudo } from './interfaces/item-crudo';
 import type { OpcionMenu } from './interfaces/opcion-menu';
 import type { UbicacionEnMenu } from './interfaces/ubicacion-en-menu';
@@ -109,6 +110,13 @@ export function obtenerRutaInicial(opcion: OpcionMenu): string {
 
 export function contarPantallas(opcion: OpcionMenu): number {
   return listarUbicaciones([opcion]).length;
+}
+
+/** Las primeras pantallas de una opción, para abrirlas sin pasar por el menú. */
+export function listarAccesosRapidos(opcion: OpcionMenu, maximo: number): AccesoRapido[] {
+  return listarUbicaciones([opcion])
+    .slice(0, maximo)
+    .map(({ pantalla }) => ({ codigo: pantalla.codigo, etiqueta: pantalla.etiqueta, ruta: obtenerRutaPantalla(opcion, pantalla) }));
 }
 
 /** `true` si la opción (o algo de lo que contiene) tiene alguna pantalla de ese módulo. */

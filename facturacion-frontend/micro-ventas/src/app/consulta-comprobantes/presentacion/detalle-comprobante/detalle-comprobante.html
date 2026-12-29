@@ -37,9 +37,7 @@
       <ui-boton identificador="detalle-ver-ride" etiqueta="Ver el RIDE en pantalla" variante="secundario" (pulsado)="verRide()">Ver RIDE</ui-boton>
     }
     @if (conTicket()) {
-      @for (ancho of anchosTicket; track ancho) {
-        <ui-boton [identificador]="'detalle-ticket-' + ancho" [etiqueta]="'Imprimir el ticket de ' + ancho + ' mm'" variante="secundario" (pulsado)="imprimirTicket(ancho)">Ticket {{ ancho }} mm</ui-boton>
-      }
+      <ui-boton identificador="detalle-ticket" etiqueta="Imprimir el ticket" variante="secundario" (pulsado)="imprimirTicket()">Imprimir ticket</ui-boton>
     }
     <ui-boton identificador="detalle-xml" etiqueta="Descargar el XML" variante="secundario" (pulsado)="descargarXml()">XML</ui-boton>
     @if (fachada.puedeEscribir()) {

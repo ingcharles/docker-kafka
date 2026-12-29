@@ -7,6 +7,7 @@ import type { ResumenComprobante } from '../../dominio/comprobante/interfaces/re
 import { EstadoAcciones } from '../estado-acciones/estado-acciones';
 import { ACCIONES_COMPROBANTE, CATALOGO_ESTADOS_COMPROBANTE, CATALOGO_TIPOS_COMPROBANTE, DESCARGA_COMPROBANTES, LECTURA_COMPROBANTES } from '../puertos';
 import type { Archivo } from '../interfaces/archivo';
+import type { ArchivoTicket } from '../interfaces/archivo-ticket';
 
 const ORDEN = 'fechaEmision,desc';
 export const RUTA_LISTADO = 'comprobantes';
@@ -74,11 +75,11 @@ export class FachadaComprobantes extends EstadoAcciones {
     return this.descargar(() => this.descarga.descargarRide(comprobante.id));
   }
 
-  descargarTicket(comprobante: ResumenComprobante, anchoMm: number): Promise<Archivo | null> {
-    return this.descargar(() => this.descarga.descargarTicket(comprobante.id, anchoMm));
+  descargarTicket(comprobante: ResumenComprobante): Promise<ArchivoTicket | null> {
+    return this.descargar(() => this.descarga.descargarTicket(comprobante.id));
   }
 
-  private async descargar(obtener: () => Promise<Archivo>): Promise<Archivo | null> {
+  private async descargar<T extends Archivo>(obtener: () => Promise<T>): Promise<T | null> {
     this.limpiarMensajes();
     try {
       return await obtener();

@@ -4,7 +4,7 @@ import type { DatosEmpresa } from '../../dominio/empresa/tipos/datos-empresa';
 import type { Empresa } from '../../dominio/empresa/interfaces/empresa';
 import { EmpresaActiva } from '../empresa-activa/empresa-activa';
 import { CatalogoEnMemoria, RepositorioEmpresaEnMemoria, ShellEnMemoria } from '../dobles-en-memoria';
-import { CATALOGO_AMBIENTES, CATALOGO_COLORES_INTERFAZ, CATALOGO_COLORES_RIDE, CATALOGO_REGIMENES_RIMPE, REPOSITORIO_EMPRESA, SHELL } from '../puertos';
+import { CATALOGO_AMBIENTES, CATALOGO_COLORES_INTERFAZ, CATALOGO_ANCHOS_TICKET, CATALOGO_COLORES_RIDE, CATALOGO_REGIMENES_RIMPE, REPOSITORIO_EMPRESA, SHELL } from '../puertos';
 import { AVISO_EMPRESA_GUARDADA, ERROR_SIN_EMPRESA, FachadaEmpresa } from './fachada-empresa';
 
 const DATOS: DatosEmpresa = {
@@ -27,6 +27,7 @@ function crear(empresa: Empresa | null = EMPRESA, permisos: readonly string[] = 
       { provide: CATALOGO_AMBIENTES, useValue: new CatalogoEnMemoria(AMBIENTES) },
       { provide: CATALOGO_REGIMENES_RIMPE, useValue: new CatalogoEnMemoria(REGIMENES) },
       { provide: CATALOGO_COLORES_RIDE, useValue: new CatalogoEnMemoria() },
+      { provide: CATALOGO_ANCHOS_TICKET, useValue: new CatalogoEnMemoria() },
       { provide: CATALOGO_COLORES_INTERFAZ, useValue: new CatalogoEnMemoria() },
       { provide: SHELL, useValue: shell },
     ],
@@ -67,7 +68,7 @@ describe('FachadaEmpresa', () => {
     await fachada.cargar();
     const datos = DATOS;
 
-    const guardado = await fachada.guardar({ ...datos, razonSocial: 'NUEVA RAZON' }, '#112233', 'VERDE');
+    const guardado = await fachada.guardar({ ...datos, razonSocial: 'NUEVA RAZON' }, '#112233', 'VERDE', '58');
 
     expect(guardado).toBe(true);
     expect(fachada.aviso()).toBe(AVISO_EMPRESA_GUARDADA);
@@ -75,6 +76,7 @@ describe('FachadaEmpresa', () => {
     expect(fachada.empresa()?.razonSocial).toBe('NUEVA RAZON');
     expect(fachada.color()).toBe('#112233');
     expect(fachada.colorInterfaz()).toBe('VERDE');
+    expect(fachada.anchoTicket()).toBe('58');
     expect(shell.avisosDeApariencia).toBe(1);
   });
 

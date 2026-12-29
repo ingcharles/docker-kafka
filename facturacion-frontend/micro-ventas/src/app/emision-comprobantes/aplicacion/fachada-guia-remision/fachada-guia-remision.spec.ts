@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { obtenerHoyEcuador } from '@facturacion-frontend/comun';
 import { ERROR_SIN_DESTINATARIOS } from '../../dominio/guia-remision/guia-remision';
-import { CatalogosEnMemoria, ClientesEnMemoria, EmisionEnMemoria, EmisorEnMemoria, ItemsEnMemoria, ShellEnMemoria } from '../dobles-en-memoria';
+import { CatalogosEnMemoria, ClientesEnMemoria, EmisionEnMemoria, EmisorEnMemoria, ItemsEnMemoria, ShellEnMemoria, FacturasEnMemoria } from '../dobles-en-memoria';
 import type { SolicitudFactura } from '../interfaces/solicitud-factura';
 import type { SolicitudGuiaRemision } from '../interfaces/solicitud-guia-remision';
-import { BUSQUEDA_CLIENTES, BUSQUEDA_ITEMS, CATALOGOS_SRI, EMISION_FACTURA, EMISION_GUIA_REMISION, LECTURA_EMISOR, SHELL } from '../puertos';
+import { BUSQUEDA_CLIENTES, BUSQUEDA_ITEMS, CATALOGOS_SRI, BUSQUEDA_FACTURAS, EMISION_FACTURA, EMISION_GUIA_REMISION, LECTURA_EMISOR, SHELL } from '../puertos';
 import { AVISO_GUIA_EMITIDA, FachadaGuiaRemision } from './fachada-guia-remision';
 
 function crear() {
@@ -18,6 +18,7 @@ function crear() {
       { provide: BUSQUEDA_ITEMS, useValue: new ItemsEnMemoria() },
       { provide: BUSQUEDA_CLIENTES, useValue: new ClientesEnMemoria() },
       { provide: EMISION_FACTURA, useValue: factura },
+      { provide: BUSQUEDA_FACTURAS, useValue: new FacturasEnMemoria([], [LINEA_FACTURADA]) },
       { provide: EMISION_GUIA_REMISION, useValue: emision },
       { provide: SHELL, useValue: new ShellEnMemoria(['emision-comprobantes:*']) },
     ],
@@ -38,6 +39,8 @@ async function prepararGuia() {
   fachada.cambiarDetalle(clave, { ...fachada.destinatarios()[0].detalles[0], codigoPrincipal: 'P1', descripcion: 'Producto', cantidad: 3 });
   return { ...contexto, clave };
 }
+
+const LINEA_FACTURADA = { itemId: 'item-1', codigoPrincipal: 'P1', codigoAuxiliar: null, descripcion: 'Producto', cantidad: 2, precioUnitario: 5, descuento: 0, impuestos: [{ codigo: '2', codigoPorcentaje: '4' }] };
 
 describe('FachadaGuiaRemision', () => {
   it('deberia empezar con el traslado de hoy y exigir al menos un destinatario', async () => {

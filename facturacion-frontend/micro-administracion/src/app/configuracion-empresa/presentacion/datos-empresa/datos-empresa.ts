@@ -3,7 +3,7 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Alerta, Avisos,
   Boton, CampoTexto, conFormato, obligatorio, obligatorioSi, Selector, ValidarEnvio, type OpcionSelector, } from '@facturacion-frontend/ui';
 import { FachadaEmpresa } from '../../aplicacion/fachada-empresa/fachada-empresa';
-import { CODIGO_COLOR_PLATAFORMA, COLOR_HEX, TEXTO_INTERFAZ_PLATAFORMA, TONO_RIDE_PLATAFORMA, armarOpcionesColorRide, ERROR_AGENTE_RETENCION, ERROR_CODIGO_DEFECTO, ERROR_COLOR, RESOLUCION_AGENTE, TRES_DIGITOS } from '../../dominio/empresa/empresa';
+import { CODIGO_COLOR_PLATAFORMA, COLOR_HEX, TEXTO_ANCHO_PLATAFORMA, TEXTO_INTERFAZ_PLATAFORMA, TONO_RIDE_PLATAFORMA, armarOpcionesColorRide, ERROR_AGENTE_RETENCION, ERROR_CODIGO_DEFECTO, ERROR_COLOR, RESOLUCION_AGENTE, TRES_DIGITOS } from '../../dominio/empresa/empresa';
 import type { Empresa } from '../../dominio/empresa/interfaces/empresa';
 
 const SI = 'si';
@@ -11,7 +11,7 @@ const NO = 'no';
 /** Valor del selector cuando la empresa no es RIMPE (la API recibe null). */
 const SIN_RIMPE = '';
 
-// Pantalla "Datos de la empresa": lo que sale en cada comprobante (razón social, dirección, ambiente) y los colores del RIDE y de la aplicación.
+// Pantalla "Datos de la empresa": lo que sale en cada comprobante (razón social, dirección, ambiente) los colores del RIDE y de la aplicación y el tamaño del ticket.
 // El RUC es de la empresa y no se cambia. Escribir exige configuracion-empresa:write; la API lo valida igual.
 @Component({
   selector: 'micro-configuracion-empresa-datos-empresa',
@@ -35,6 +35,11 @@ export class DatosEmpresa implements OnInit {
   protected readonly opcionesColor = computed<readonly OpcionSelector[]>(() => [
     { valor: '', texto: TEXTO_INTERFAZ_PLATAFORMA },
     ...this.fachada.coloresInterfaz.opciones(),
+  ]);
+
+  protected readonly opcionesAnchoTicket = computed<readonly OpcionSelector[]>(() => [
+    { valor: '', texto: TEXTO_ANCHO_PLATAFORMA },
+    ...this.fachada.anchosTicket.opciones(),
   ]);
 
   protected readonly opcionesColorRide = computed<readonly OpcionSelector[]>(() =>
@@ -73,6 +78,7 @@ export class DatosEmpresa implements OnInit {
     puntoEmisionDefecto: new FormControl('001', { nonNullable: true, validators: [obligatorio, conFormato(TRES_DIGITOS, ERROR_CODIGO_DEFECTO)] }),
     color: new FormControl('', { nonNullable: true, validators: [conFormato(COLOR_HEX, ERROR_COLOR)] }),
     colorInterfaz: new FormControl('', { nonNullable: true }),
+    anchoTicket: new FormControl('', { nonNullable: true }),
   });
 
   constructor() {
@@ -85,7 +91,7 @@ export class DatosEmpresa implements OnInit {
     effect(() => {
       const empresa = this.fachada.empresa();
       if (empresa) {
-        this.volcar(empresa, this.fachada.color(), this.fachada.colorInterfaz());
+        this.volcar(empresa, this.fachada.color(), this.fachada.colorInterfaz(), this.fachada.anchoTicket());
       }
       if (this.fachada.puedeEscribir()) {
         this.formulario.enable();
@@ -123,6 +129,7 @@ export class DatosEmpresa implements OnInit {
       },
       valores.color.trim(),
       valores.colorInterfaz,
+      valores.anchoTicket,
     );
   }
 
@@ -149,7 +156,7 @@ export class DatosEmpresa implements OnInit {
     return this.formulario.controls.esAgenteRetencion.value === SI;
   }
 
-  private volcar(empresa: Empresa, color: string, colorInterfaz: string): void {
+  private volcar(empresa: Empresa, color: string, colorInterfaz: string, anchoTicket: string): void {
     this.formulario.setValue({
       razonSocial: empresa.razonSocial,
       nombreComercial: empresa.nombreComercial ?? '',
@@ -167,6 +174,7 @@ export class DatosEmpresa implements OnInit {
       puntoEmisionDefecto: empresa.puntoEmisionDefecto,
       color: color.toLowerCase(),
       colorInterfaz,
+      anchoTicket,
     });
   }
 }

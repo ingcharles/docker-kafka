@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { ERROR_SIN_IVA, ERROR_SIN_MOTIVOS } from '../../dominio/nota-debito/nota-debito';
 import type { DocumentoModificado } from '../../dominio/nota-credito/interfaces/documento-modificado';
-import { CatalogosEnMemoria, ClientesEnMemoria, EmisionEnMemoria, EmisorEnMemoria, ItemsEnMemoria, ShellEnMemoria } from '../dobles-en-memoria';
+import { CatalogosEnMemoria, ClientesEnMemoria, EmisionEnMemoria, EmisorEnMemoria, ItemsEnMemoria, ShellEnMemoria, FacturasEnMemoria } from '../dobles-en-memoria';
 import type { SolicitudNotaDebito } from '../interfaces/solicitud-nota-debito';
-import { BUSQUEDA_CLIENTES, BUSQUEDA_ITEMS, CATALOGOS_SRI, EMISION_FACTURA, EMISION_NOTA_CREDITO, EMISION_NOTA_DEBITO, LECTURA_EMISOR, SHELL } from '../puertos';
+import { BUSQUEDA_CLIENTES, BUSQUEDA_ITEMS, CATALOGOS_SRI, BUSQUEDA_FACTURAS, EMISION_FACTURA, EMISION_NOTA_CREDITO, EMISION_NOTA_DEBITO, LECTURA_EMISOR, SHELL } from '../puertos';
 import { AVISO_DEBITO_EMITIDA, FachadaNotaDebito } from './fachada-nota-debito';
 
 const DOCUMENTO: DocumentoModificado = { numero: '001-001-000000123', fecha: '2026-01-10', motivo: '' };
@@ -19,6 +19,7 @@ function crear() {
       { provide: BUSQUEDA_ITEMS, useValue: new ItemsEnMemoria() },
       { provide: BUSQUEDA_CLIENTES, useValue: new ClientesEnMemoria() },
       { provide: EMISION_FACTURA, useValue: otra },
+      { provide: BUSQUEDA_FACTURAS, useValue: new FacturasEnMemoria([], [LINEA_FACTURADA]) },
       { provide: EMISION_NOTA_CREDITO, useValue: otra },
       { provide: EMISION_NOTA_DEBITO, useValue: emision },
       { provide: SHELL, useValue: new ShellEnMemoria(['emision-comprobantes:*']) },
@@ -37,6 +38,8 @@ async function prepararNota() {
   contexto.fachada.elegirIva(contexto.fachada.tarifasIva()[0].codigoPorcentaje);
   return contexto;
 }
+
+const LINEA_FACTURADA = { itemId: 'item-1', codigoPrincipal: 'P1', codigoAuxiliar: null, descripcion: 'Producto', cantidad: 2, precioUnitario: 5, descuento: 0, impuestos: [{ codigo: '2', codigoPorcentaje: '4' }] };
 
 describe('FachadaNotaDebito', () => {
   it('deberia pedir motivos y la tarifa de IVA antes de emitir', async () => {

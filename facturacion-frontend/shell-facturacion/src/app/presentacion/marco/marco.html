@@ -20,10 +20,10 @@
     @if (opcionesEmpresa().length > 0) {
       <ui-selector class="empresa-activa" identificador="empresa-activa" etiqueta="Empresa" [opciones]="opcionesEmpresa()" [formControl]="empresaActiva" />
     }
-    <div class="user">
+    <a class="user" [routerLink]="rutaPerfil" routerLinkActive="active" [attr.aria-label]="'Mi perfil: ' + usuario().nombre" title="Mi perfil" (click)="menuAbierto.set(false)">
       <span class="avatar" aria-hidden="true">{{ inicial() }}</span>
       <span class="user-name">{{ usuario().nombre }}</span>
-    </div>
+    </a>
     <span class="topbar-separador" aria-hidden="true"></span>
     <button class="icon-btn size-btn" type="button" [attr.aria-label]="etiquetaTamano()" [title]="etiquetaTamano()" (click)="cambiarTamano()">
       <span class="size-icon" aria-hidden="true" [attr.data-tamano]="tamano()">Aa</span>
@@ -44,6 +44,10 @@
   <aside id="sidebar" class="sidebar" aria-label="Menú principal">
     <p class="nav-title">Menú</p>
     <nav>
+      <a class="nav-link nav-inicio" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" (click)="menuAbierto.set(false)">
+        <ui-icono nombre="inicio" />
+        Inicio
+      </a>
       @if (estado.menu() === null && !estado.errorMenu()) {
         <p class="menu-note loading" role="status">Cargando menú…</p>
       }

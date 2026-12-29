@@ -41,6 +41,7 @@ export class RepositorioEmpresaEnMemoria implements RepositorioEmpresa {
   readonly cambios: DatosEmpresa[] = [];
   color = '';
   colorInterfaz = '';
+  anchoTicket = '';
   constructor(private empresa: Empresa | null) {}
   async obtenerActiva(): Promise<Empresa | null> {
     this.lecturas += 1;
@@ -53,11 +54,15 @@ export class RepositorioEmpresaEnMemoria implements RepositorioEmpresa {
     }
   }
   async obtenerColores(): Promise<ColoresEmpresa> {
-    return { ride: this.color, interfaz: this.colorInterfaz };
+    return { ride: this.color, interfaz: this.colorInterfaz, anchoTicket: this.anchoTicket };
   }
   async guardarColorRide(_id: string, color: string): Promise<void> {
     this.color = color;
   }
+  async guardarAnchoTicket(_id: string, milimetros: string): Promise<void> {
+    this.anchoTicket = milimetros;
+  }
+
   async guardarColorInterfaz(_id: string, codigo: string): Promise<void> {
     this.colorInterfaz = codigo;
   }

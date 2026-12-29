@@ -97,6 +97,9 @@ public class ConfiguracionEmpresaService {
         if (ClaveConfiguracion.CLASE_COLOR.esCodigo(clave) && !ClaveConfiguracion.esCodigoDeColorValido(valor)) {
             throw new ErrorNegocioException(FirmaError.CLASE_COLOR_INVALIDA, clave, valor);
         }
+        if (ClaveConfiguracion.ANCHO_TICKET.esCodigo(clave) && !ClaveConfiguracion.esAnchoValido(valor)) {
+            throw new ErrorNegocioException(FirmaError.ANCHO_TICKET_INVALIDO, clave, valor);
+        }
         if (!ClaveConfiguracion.esDeColor(clave)) {
             return valor;
         }

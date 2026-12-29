@@ -1,6 +1,4 @@
-@for (ancho of anchos; track ancho) {
-  <ui-boton [identificador]="'ticket-imprimir-' + ancho" [etiqueta]="'Imprimir el ticket de ' + ancho + ' mm'" variante="secundario" (pulsado)="imprimir(ancho)">Imprimir ticket {{ ancho }} mm</ui-boton>
-}
+<ui-boton identificador="ticket-imprimir" etiqueta="Imprimir el ticket" variante="secundario" (pulsado)="imprimir()">Imprimir ticket</ui-boton>
 @if (error(); as mensaje) {
   <ui-alerta class="ancho-completo">{{ mensaje }}</ui-alerta>
 }

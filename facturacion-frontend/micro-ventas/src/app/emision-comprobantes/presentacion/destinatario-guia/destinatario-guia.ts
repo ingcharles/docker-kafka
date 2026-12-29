@@ -78,6 +78,7 @@ export class DestinatarioDeGuia implements OnInit {
       autorizacionDocumentoSustento: factura.autorizacion,
       fechaDocumentoSustento: factura.fecha,
     });
+    void this.fachada.copiarBienesDeFactura(this.destinatario().clave, factura.id);
   }
 
   protected abrirNuevoBien(): void {

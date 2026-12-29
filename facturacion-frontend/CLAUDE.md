@@ -10,6 +10,7 @@ framework) y `ui/` (componentes comunes de Angular) los comparten. Generado y am
   y `npm run build` corren en `comun`, `ui` y cada app; deben quedar en verde antes de dar algo por terminado.
 - Micro nuevo: `node tools/mfe.mjs add <nombre>` (sin prefijo `micro-`). Un módulo nuevo del menú dentro de un micro existente es un corte `src/app/<modulo>/` más su nombre en `modulos` de `mfe.config.json` y de `mfes.json`; la base no guarda qué micro lo dibuja.
 - Un micro nuevo no termina en el código: necesita su `Dockerfile` y `despliegue/`, la imagen en el CI (`.github/workflows` y `.gitlab-ci.yml`) y, en el repositorio `facturacion-despliegue`, `base/frontend/<micro>`, su host, `ORIGENES_MICROS`, `URL_MICRO_*`, ConfigMap e imagen en los tres overlays, `flujo-local.sh` y la descripción de Harbor.
+- `lint`, `test` y `build` vuelven a copiar `ui/`, y con `npm start` en marcha la recompilación puede fallar: reinícialo después. Al detenerlo comprueba que no queden procesos `ng serve` en los puertos 42xx; si quedan, el siguiente arranque falla con «Port … is already in use» y el navegador sigue viendo archivos viejos (PDF, pantallas).
 
 ## Estructura (obligatoria)
 - **Micros y módulos.** El menú, los módulos y los permisos están en la base (`modulo`, `opcion_menu`, `/usuarios/me/menu`) y no conocen a los micros: `mfes.json` del shell dice qué micro atiende cada módulo (`modulos`). La URL `/<modulo>/<pantalla>` abre ese micro con los atributos `modulo` y `path`. En un micro con varios módulos cada uno es un corte `src/app/<modulo>/{dominio,aplicacion,infraestructura,presentacion}` con su propia hoja `src/estilos/<modulo>.css`, y `src/app/raiz` elige la raíz del módulo; los eventos `mfe:navigate` y `mfe:breadcrumb` usan el código del módulo, no el nombre del micro. Interceptores, manejador de errores y puente `mfe:*` salen de `ui` (`ui/src/nucleo`), no se copian.
@@ -32,8 +33,15 @@ framework) y `ui/` (componentes comunes de Angular) los comparten. Generado y am
 - `ui/` es la única fuente: cada app recibe una copia en `src/app/compartido/ui` (`npm run sincronizar-ui`, que corren solos
   `build`, `test`, `lint`, `start` y `dev:solo`). No se edita ni se versiona esa copia.
 
+## Pantallas (regla del proyecto)
+- Todo color de marca sale de `var(--brand)` (cada empresa configura el suyo); banner, menú y portada se ven bien en tema claro y oscuro.
+- La portada y el menú lateral se arman con el menú que entrega la API (etiquetas, iconos y pantallas): no se escriben nombres de módulos en el código. El nombre del usuario en el banner abre su perfil.
+- Un campo que apunta a un registro que ya existe (cliente, producto, comprobante) ofrece buscarlo y llena lo demás al elegirlo. Una búsqueda sin resultados lo dice; nunca se queda en silencio.
+- Un listado con importes o cantidades lleva una fila de totales sobre todas las páginas (`total` en la columna y `conTotales` en la fachada); no se suman promedios ni valores repetidos entre filas.
+- Un PDF se muestra con `<ui-visor-pdf>` (ver, imprimir y descargar); no se abre con el visor del navegador.
+
 ## Acciones, iconos y confirmaciones (regla del proyecto)
-- Las acciones por fila se declaran como `AccionTabla` (`etiqueta`, `icono`, `ejecutar`) y las pinta `<ui-acciones-fila>`: solo icono con la etiqueta como tooltip; hasta 2 a la vista y, con más, todas agrupadas en un solo botón de tres puntos con submenú. Nada de botones con texto dentro de una tabla.
+- Las acciones por fila se declaran como `AccionTabla` (`etiqueta`, `icono`, `ejecutar`) y las pinta `<ui-acciones-fila>`: en orden alfabético por su etiqueta, solo icono con la etiqueta como tooltip; hasta 2 a la vista y, con más, todas agrupadas en un solo botón de tres puntos con submenú. Nada de botones con texto dentro de una tabla.
 - Iconos solo de `<ui-icono>` (catálogo en `ui/src/icono/iconos.ts`). Los del menú salen de `modulo.icono` y `opcion_menu.icono` en la base: el shell lee `GET /usuarios/me/menu?ruc=` (`rutaMenu` en `config.json`), muestra la empresa activa en la barra superior y entrega a los micros su token con `mfe:company-request`. El menú se administra en la pantalla "Menú y pantallas" del micro `super-administracion`.
 - Altas y filas de una lista (formas de pago, datos adicionales, motivos, bodegas, usuarios...): una tabla con lo ya agregado y un botón «Agregar …» que abre los campos en `<ui-dialogo-formulario>`; editar y quitar son acciones de la fila. No se dejan filas con campos sueltos ni formularios que aparecen y desaparecen en la página.
 - Nunca `confirm()` ni `alert()`: se usa `ServicioConfirmacion.confirmar({ mensaje, etiquetaConfirmar, peligro })` y se pone `<ui-confirmacion />` una vez en el `raiz.html` del micro. Los avisos de resultado y los errores de la pantalla se pintan con `<ui-avisos [aviso] [errores]>`; cualquier otro mensaje destacado usa `<ui-alerta tipo>`, nunca un `<p>` con clases propias (dentro de un diálogo sí va su propio error).

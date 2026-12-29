@@ -3,11 +3,11 @@ import { ERROR_SIN_EMPRESA } from '../../dominio/emisor/emisor';
 import { ERROR_MOTIVO, ERROR_NUMERO_DOCUMENTO, ERROR_SIN_LINEAS_NOTA } from '../../dominio/nota-credito/nota-credito';
 import type { DocumentoModificado } from '../../dominio/nota-credito/interfaces/documento-modificado';
 import {
-  CatalogosEnMemoria, ClientesEnMemoria, EmisionEnMemoria, EmisorEnMemoria, ITEM, ItemsEnMemoria, ShellEnMemoria,
+  CatalogosEnMemoria, ClientesEnMemoria, EmisionEnMemoria, EmisorEnMemoria, ITEM, ItemsEnMemoria, ShellEnMemoria, FacturasEnMemoria,
 } from '../dobles-en-memoria';
 import type { SolicitudFactura } from '../interfaces/solicitud-factura';
 import type { SolicitudNotaCredito } from '../interfaces/solicitud-nota-credito';
-import { BUSQUEDA_CLIENTES, BUSQUEDA_ITEMS, CATALOGOS_SRI, EMISION_FACTURA, EMISION_NOTA_CREDITO, LECTURA_EMISOR, SHELL } from '../puertos';
+import { BUSQUEDA_CLIENTES, BUSQUEDA_ITEMS, CATALOGOS_SRI, BUSQUEDA_FACTURAS, EMISION_FACTURA, EMISION_NOTA_CREDITO, LECTURA_EMISOR, SHELL } from '../puertos';
 import { AVISO_NOTA_EMITIDA, AVISO_NOTA_REPETIDA, FachadaNotaCredito } from './fachada-nota-credito';
 
 const DOCUMENTO: DocumentoModificado = { numero: '001-001-000000123', fecha: '2026-01-10', motivo: 'Devolución de mercadería' };
@@ -23,6 +23,7 @@ function crear(emisor = new EmisorEnMemoria()) {
       { provide: BUSQUEDA_ITEMS, useValue: new ItemsEnMemoria() },
       { provide: BUSQUEDA_CLIENTES, useValue: new ClientesEnMemoria() },
       { provide: EMISION_FACTURA, useValue: emisionFactura },
+      { provide: BUSQUEDA_FACTURAS, useValue: new FacturasEnMemoria([], [LINEA_FACTURADA]) },
       { provide: EMISION_NOTA_CREDITO, useValue: emisionNota },
       { provide: SHELL, useValue: new ShellEnMemoria(['emision-comprobantes:*']) },
     ],
@@ -39,6 +40,8 @@ async function prepararNota() {
   contexto.fachada.cambiarDocumento(DOCUMENTO);
   return contexto;
 }
+
+const LINEA_FACTURADA = { itemId: 'item-1', codigoPrincipal: 'P1', codigoAuxiliar: null, descripcion: 'Producto', cantidad: 2, precioUnitario: 5, descuento: 0, impuestos: [{ codigo: '2', codigoPorcentaje: '4' }] };
 
 describe('FachadaNotaCredito', () => {
   it('deberia avisar si no hay empresa activa', async () => {
@@ -86,5 +89,14 @@ describe('FachadaNotaCredito', () => {
     expect(fachada.documento().numero).toBe('');
     expect(fachada.lineas()).toHaveLength(0);
     expect(AVISO_NOTA_REPETIDA).toContain('nota de crédito');
+  });
+
+  it('deberia traer las lineas de la factura elegida', async () => {
+    const { fachada } = crear();
+    await fachada.cargar();
+    await fachada.usarFactura({ id: 'f1', numero: '001-001-000000001', fecha: '2026-12-01', autorizacion: '', tipoIdentificacion: '05', identificacion: '1710034065', razonSocial: 'Ana', direccion: '', correo: '', importeTotal: 11.5 });
+
+    expect(fachada.lineas()).toHaveLength(1);
+    expect(fachada.lineas()[0]).toMatchObject({ itemId: 'item-1', cantidad: 2, precioUnitario: 5, descuento: null, codigoPorcentajeIva: '4' });
   });
 });

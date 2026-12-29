@@ -13,7 +13,7 @@ import type { DetalleGuia } from '../../dominio/guia-remision/interfaces/detalle
 import type { TransporteGuia } from '../../dominio/guia-remision/interfaces/transporte-guia';
 import type { DatosDestinatarioGuia } from '../../dominio/guia-remision/tipos/datos-destinatario-guia';
 import { FachadaFactura } from '../fachada-factura/fachada-factura';
-import { CATALOGOS_SRI, EMISION_GUIA_REMISION } from '../puertos';
+import { CATALOGOS_SRI, EMISION_GUIA_REMISION, BUSQUEDA_FACTURAS } from '../puertos';
 
 export const AVISO_GUIA_EMITIDA = 'Guía de remisión emitida. Se firma y se envía al SRI en segundo plano.';
 export const AVISO_GUIA_REPETIDA = 'Esta guía de remisión ya se había emitido: no se creó otra.';
@@ -24,6 +24,7 @@ export const AVISO_GUIA_REPETIDA = 'Esta guía de remisión ya se había emitido
 export class FachadaGuiaRemision extends FachadaFactura {
   private readonly catalogosGuia = inject(CATALOGOS_SRI);
   private readonly emisionGuia = inject(EMISION_GUIA_REMISION);
+  private readonly facturasEmitidas = inject(BUSQUEDA_FACTURAS);
   private siguienteClaveDestinatario = 1;
   private siguienteClaveDetalle = 1;
 
@@ -58,6 +59,23 @@ export class FachadaGuiaRemision extends FachadaFactura {
 
   quitarDestinatario(clave: number): void {
     this.destinatarios.update((destinatarios) => destinatarios.filter((destinatario) => destinatario.clave !== clave));
+  }
+
+  /** Los bienes de la factura que sustenta el traslado; no pisa los que ya se hayan escrito. */
+  async copiarBienesDeFactura(claveDestinatario: number, facturaId: string): Promise<void> {
+    try {
+      const lineas = await this.facturasEmitidas.obtenerLineas(facturaId);
+      this.actualizarDestinatario(claveDestinatario, (destinatario) =>
+        destinatario.detalles.length > 0
+          ? destinatario
+          : {
+              ...destinatario,
+              detalles: lineas.map((linea) => ({ clave: this.siguienteClaveDetalle++, codigoPrincipal: linea.codigoPrincipal, descripcion: linea.descripcion, cantidad: linea.cantidad })),
+            },
+      );
+    } catch (error) {
+      this.errorAccion.set(obtenerMensajeDeError(error));
+    }
   }
 
   agregarDetalle(claveDestinatario: number): void {

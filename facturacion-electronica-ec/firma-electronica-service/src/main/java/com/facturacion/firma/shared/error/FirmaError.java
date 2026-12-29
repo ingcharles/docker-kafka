@@ -37,6 +37,7 @@ public enum FirmaError implements ErrorCatalogo {
     AMBIENTE_INVALIDO("FIR-400-016", 400, "empresa.ambiente_invalido"),
     COLOR_INVALIDO("FIR-400-017", 400, "configuracion.color_invalido"),
     CLASE_COLOR_INVALIDA("FIR-400-018", 400, "configuracion.clase_color_invalida"),
+    ANCHO_TICKET_INVALIDO("FIR-400-019", 400, "configuracion.ancho_ticket_invalido"),
     PUNTO_EMISION_DUPLICADO("FIR-409-003", 409, "punto_emision.duplicado"),
     CONFIGURACION_DUPLICADA("FIR-409-004", 409, "configuracion.duplicada");
 

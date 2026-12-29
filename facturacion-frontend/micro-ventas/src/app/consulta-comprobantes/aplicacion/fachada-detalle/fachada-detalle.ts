@@ -12,6 +12,7 @@ import { RUTA_LISTADO } from '../fachada-comprobantes/fachada-comprobantes';
 import { EstadoAcciones } from '../estado-acciones/estado-acciones';
 import { ACCIONES_COMPROBANTE, CATALOGOS_HISTORIAL, CATALOGO_ESTADOS_COMPROBANTE, CATALOGO_TIPOS_COMPROBANTE, DESCARGA_COMPROBANTES, LECTURA_COMPROBANTES, LECTURA_HISTORIAL } from '../puertos';
 import type { Archivo } from '../interfaces/archivo';
+import type { ArchivoTicket } from '../interfaces/archivo-ticket';
 
 export const ERROR_NO_EXISTE = 'El comprobante no existe o no es de la empresa activa.';
 export const AVISO_CORREO_REENVIADO = 'Se pidió reenviar el correo. Revisa el historial en unos segundos.';
@@ -96,9 +97,9 @@ export class FachadaDetalle extends EstadoAcciones {
     return comprobante ? this.descargar(() => this.descarga.descargarRide(comprobante.id)) : Promise.resolve(null);
   }
 
-  descargarTicket(anchoMm: number): Promise<Archivo | null> {
+  descargarTicket(): Promise<ArchivoTicket | null> {
     const comprobante = this.comprobante();
-    return comprobante ? this.descargar(() => this.descarga.descargarTicket(comprobante.id, anchoMm)) : Promise.resolve(null);
+    return comprobante ? this.descargar(() => this.descarga.descargarTicket(comprobante.id)) : Promise.resolve(null);
   }
 
   reenviarCorreo(): Promise<boolean> {
@@ -146,7 +147,7 @@ export class FachadaDetalle extends EstadoAcciones {
     }
   }
 
-  private async descargar(obtener: () => Promise<Archivo>): Promise<Archivo | null> {
+  private async descargar<T extends Archivo>(obtener: () => Promise<T>): Promise<T | null> {
     this.limpiarMensajes();
     try {
       return await obtener();

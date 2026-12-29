@@ -11,6 +11,7 @@ import type { AjusteEmpresa } from './interfaces/ajuste-empresa';
 
 const CLAVE_COLOR_RIDE = 'empresa.color1';
 const CLAVE_COLOR_INTERFAZ = 'empresa.color_clase';
+const CLAVE_ANCHO_TICKET = 'empresa.ancho_ticket';
 const ESTADO_NO_ENCONTRADO = 404;
 const LIMITE_AJUSTES = 200;
 
@@ -34,7 +35,7 @@ export class RepositorioEmpresaHttp implements RepositorioEmpresa {
     const ruta = `${await this.ruta(id)}/configuracion`;
     const pagina = await firstValueFrom(this.http.get<Pagina<AjusteEmpresa>>(ruta, { params: { page: 0, limit: LIMITE_AJUSTES } }));
     const leer = (clave: string): string => pagina.items.find((ajuste) => ajuste.clave === clave)?.valor ?? '';
-    return { ride: leer(CLAVE_COLOR_RIDE), interfaz: leer(CLAVE_COLOR_INTERFAZ) };
+    return { ride: leer(CLAVE_COLOR_RIDE), interfaz: leer(CLAVE_COLOR_INTERFAZ), anchoTicket: leer(CLAVE_ANCHO_TICKET) };
   }
 
   guardarColorRide(id: string, color: string): Promise<void> {
@@ -43,6 +44,10 @@ export class RepositorioEmpresaHttp implements RepositorioEmpresa {
 
   guardarColorInterfaz(id: string, codigo: string): Promise<void> {
     return this.guardarAjuste(id, CLAVE_COLOR_INTERFAZ, codigo);
+  }
+
+  guardarAnchoTicket(id: string, milimetros: string): Promise<void> {
+    return this.guardarAjuste(id, CLAVE_ANCHO_TICKET, milimetros);
   }
 
   /** Valor vacío = borrar el ajuste; con valor, se cambia si ya existe y se crea si no. */

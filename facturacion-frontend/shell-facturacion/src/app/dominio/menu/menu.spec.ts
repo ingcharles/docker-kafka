@@ -3,6 +3,7 @@ import {
   contarPantallas,
   filtrarPorPermisos,
   leerItemsMenu,
+  listarAccesosRapidos,
   leerOpcionesDeApi,
   obtenerRutaInicial,
   podarMenu,
@@ -159,5 +160,12 @@ describe('podarMenu', () => {
 
   it('deberia quitar todo si ningun micro atiende', () => {
     expect(podarMenu([REPORTES], () => false)).toEqual([]);
+  });
+});
+
+describe('listarAccesosRapidos', () => {
+  it('deberia dar las primeras pantallas de cualquier nivel con su ruta', () => {
+    expect(listarAccesosRapidos(REPORTES, 1)).toEqual([{ codigo: 'reportes-ventas.cliente', etiqueta: 'reportes-ventas.cliente', ruta: '/reportes-ventas/por-cliente' }]);
+    expect(listarAccesosRapidos(REPORTES, 5).map((a) => a.ruta)).toEqual(['/reportes-ventas/por-cliente', '/reportes-inventario/valoracion']);
   });
 });

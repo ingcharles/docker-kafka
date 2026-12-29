@@ -18,6 +18,8 @@ import type { Tema } from '../../infraestructura/tema/tipos/tema';
 import { MigasPan } from '../migas-pan/migas-pan';
 import { NodoMenu } from '../nodo-menu/nodo-menu';
 
+const RUTA_PERFIL = '/cuenta-usuario/perfil';
+
 // Marco de la aplicación: barra superior, menú lateral (deslizable en móvil) y el contenido del micro.
 @Component({
   selector: 'app-marco',
@@ -27,6 +29,7 @@ import { NodoMenu } from '../nodo-menu/nodo-menu';
 })
 export class Marco {
   protected readonly estado = inject(EstadoShell);
+  protected readonly rutaPerfil = RUTA_PERFIL;
   private readonly servicioSesion = inject(ServicioSesion);
   private readonly configuracion = inject(CONFIGURACION_SHELL);
   private readonly router = inject(Router);

@@ -1,4 +1,4 @@
-import { convertirAFacturasEmitidas, elegirFiltroFactura } from './factura-emitida';
+import { convertirAFacturasEmitidas, elegirFiltrosFactura } from './factura-emitida';
 
 const FILA = {
   id: '1', estado: 'AUTORIZADO', establecimiento: '001', puntoEmision: '002', secuencial: '000000123', fechaEmision: '2026-12-02T03:00:00Z',
@@ -7,11 +7,11 @@ const FILA = {
 };
 
 describe('factura emitida', () => {
-  it('deberia buscar por identificacion, numero o nombre segun lo escrito', () => {
-    expect(elegirFiltroFactura('1710034065')).toEqual({ identificacionComprador: '1710034065' });
-    expect(elegirFiltroFactura('001-002-000000123')).toEqual({ numero: '001-002-000000123' });
-    expect(elegirFiltroFactura('123')).toEqual({ numero: '123' });
-    expect(elegirFiltroFactura('ana')).toEqual({ q: 'ana' });
+  it('deberia buscar cualquier parte del numero, y tambien por cedula o RUC si puede serlo', () => {
+    expect(elegirFiltrosFactura('1710034065')).toEqual([{ numero: '1710034065' }, { identificacionComprador: '1710034065' }]);
+    expect(elegirFiltrosFactura('001-002-000000123')).toEqual([{ numero: '001-002-000000123' }]);
+    expect(elegirFiltrosFactura('7')).toEqual([{ numero: '7' }]);
+    expect(elegirFiltrosFactura('ana')).toEqual([{ q: 'ana' }]);
   });
 
   it('deberia dejar solo las autorizadas y usar la fecha de Ecuador', () => {

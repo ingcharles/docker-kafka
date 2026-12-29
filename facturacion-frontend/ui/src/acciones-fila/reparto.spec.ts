@@ -24,4 +24,11 @@ describe('repartirAcciones', () => {
     expect(cuatro.directas).toEqual([]);
     expect(cuatro.menu.map((a) => a.etiqueta)).toEqual(['a', 'b', 'c', 'd']);
   });
+
+  it('deberia ordenar las acciones alfabeticamente por su etiqueta', () => {
+    const originales = [accion('Ver'), accion('Árbol'), accion('Editar')];
+    expect(repartirAcciones(originales).menu.map((a) => a.etiqueta)).toEqual(['Árbol', 'Editar', 'Ver']);
+    expect(repartirAcciones([accion('b'), accion('a')]).directas.map((a) => a.etiqueta)).toEqual(['a', 'b']);
+    expect(originales[0].etiqueta).toBe('Ver');
+  });
 });

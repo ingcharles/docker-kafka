@@ -28,6 +28,7 @@
     <span class="muestra" style="--columnas: 2" [style.background]="tonoRide" aria-hidden="true"></span>
     <ui-selector identificador="empresa-color-interfaz" columnas="4" etiqueta="Color de la aplicación" [opciones]="opcionesColor()" formControlName="colorInterfaz" />
     <span [class]="claseMuestra" style="--columnas: 2" aria-hidden="true"></span>
+    <ui-selector identificador="empresa-ancho-ticket" columnas="4" etiqueta="Tamaño del ticket" [opciones]="opcionesAnchoTicket()" formControlName="anchoTicket" />
     @if (fachada.puedeEscribir()) {
       <div class="acciones">
         <ui-boton identificador="empresa-guardar" etiqueta="Guardar los datos de la empresa" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar</ui-boton>

@@ -1,6 +1,6 @@
 import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { ANCHOS_TICKET_MM, formatearDinero, formatearFechaHora, tieneTicket } from '@facturacion-frontend/comun';
+import { formatearDinero, formatearFechaHora, tieneTicket } from '@facturacion-frontend/comun';
 import { Alerta, Avisos,
   AreaTexto, Boton, CampoTexto, descargarArchivo, imprimirTexto, obligatorio, ServicioConfirmacion, TablaPaginada, ValidarEnvio, VisorPdf, type ColumnaTabla, } from '@facturacion-frontend/ui';
 import { FachadaDetalle } from '../../aplicacion/fachada-detalle/fachada-detalle';
@@ -81,13 +81,12 @@ export class DetalleComprobante {
     this.ride.set(null);
   }
 
-  protected readonly anchosTicket = ANCHOS_TICKET_MM;
   protected readonly conTicket = computed(() => tieneTicket(this.fachada.comprobante()?.tipoComprobante ?? ''));
 
-  protected async imprimirTicket(anchoMm: number): Promise<void> {
-    const archivo = await this.fachada.descargarTicket(anchoMm);
+  protected async imprimirTicket(): Promise<void> {
+    const archivo = await this.fachada.descargarTicket();
     if (archivo) {
-      imprimirTexto(await archivo.contenido.text(), anchoMm);
+      imprimirTexto(await archivo.contenido.text(), archivo.anchoMm);
     }
   }
 

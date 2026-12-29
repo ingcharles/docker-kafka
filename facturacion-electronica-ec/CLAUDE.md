@@ -18,6 +18,8 @@ Lo que un caso de uso necesita del exterior (BD, Kafka, SOAP, correo, cifrado, P
 en `infrastructure.persistence.mapper`. La lógica de negocio va en el dominio (p. ej. `Comprobante.marcarAutorizado`), no en
 setters sueltos desde el servicio.
 
+**Listados.** Toda consulta o reporte sin orden pedido devuelve primero lo último registrado (`creadoEn` descendente, o el periodo más reciente). Los rankings (por cliente, producto, forma de pago) se ordenan por importe o cantidad.
+
 **OpenAPI.** Si un método declara algún `@APIResponse` de error (400, 403…), declara también el `200`: sin él SmallRye no incluye en el documento el tipo que devuelve el método. Un método que devuelve `Response` suelto lleva el `200` con `@Content` y `@Schema(implementation = …)` (`type = SchemaType.ARRAY` si es una lista).
 
 **REST que escribe** (`@POST/@PUT/@PATCH/@DELETE`): devuelve `Uni<Response>` armado con `Respuestas` (facturacion-commons):

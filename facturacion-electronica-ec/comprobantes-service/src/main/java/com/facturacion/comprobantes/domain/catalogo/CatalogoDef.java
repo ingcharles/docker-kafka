@@ -175,6 +175,11 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
             Columna.texto("descripcion", 100, false),
             Columna.texto("hex", 7, false),
             Columna.activo())),
+        new CatalogoDef(Catalogo.ANCHO_TICKET, List.of(
+            Columna.texto("codigo", 3, true),
+            Columna.texto("descripcion", 100, false),
+            Columna.decimal("columnas"),
+            Columna.activo())),
         new CatalogoDef(Catalogo.TIPO_ITEM, List.of(
             Columna.texto("codigo", 20, true),
             Columna.texto("descripcion", 100, false),

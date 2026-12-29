@@ -136,6 +136,13 @@ plantilla de nginx (CSP, HSTS, `nosniff`, caché correcta, logs JSON por stdout 
 JSON. Se construye desde la raíz: `docker build -f <app>/Dockerfile -t <app>:<version> .`. Detalle y variables:
 `references/despliegue.md`.
 
+## Diseño de las pantallas
+La plantilla trae lo básico; al ampliar un proyecto se siguen las reglas «Pantallas» de su `CLAUDE.md`: portada con una tarjeta por
+módulo (icono y accesos directos) y menú armados desde la API, color de marca en `var(--brand)`, búsqueda de registros
+relacionados con aviso cuando no hay resultados y totales en los listados con importes. Antes de entregar un cambio de diseño, míralo
+(sirve una maqueta estática con los estilos reales si no se puede iniciar sesión).
+
+
 ## Reglas al modificar lo generado
 
 - Cada micro debe correr solo (`npm run dev:solo`) y probarse solo.
@@ -160,6 +167,9 @@ JSON. Se construye desde la raíz: `docker build -f <app>/Dockerfile -t <app>:<v
 | "No se pudo leer config.json del micro" | Falta `public/config.json` en el micro o el contenedor no recibió `API_URL`. |
 | La CSP bloquea un micro en producción | Agregar su origen a `ORIGENES_MICROS` (y la API a `ORIGENES_API`) en el shell. |
 | `ng test` falla por cobertura | Falta probar dominio o aplicación: el umbral es 80 % (líneas, ramas, funciones, sentencias). |
+
+**Arranque y puertos**
+- `lint`, `test` y `build` vuelven a copiar `ui/`, y con `npm start` en marcha la recompilación puede fallar: reinícialo después. Al detenerlo comprueba que no queden procesos `ng serve` en los puertos 42xx; si quedan, el siguiente arranque falla con «Port … is already in use» y el navegador sigue viendo archivos viejos (PDF, pantallas).
 
 ## Más detalle
 
