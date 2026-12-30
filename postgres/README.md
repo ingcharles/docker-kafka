@@ -70,6 +70,8 @@ Ver el retraso: `select client_addr, state, pg_wal_lsn_diff(sent_lsn, replay_lsn
 
 ## Respaldos
 
+Los `env/<ambiente>.env` lo traen **activado**: desarrollo con `RESPALDO_REPO=posix` (volumen local), pruebas y producción con `s3`. `compose.sh` no arranca si quedan valores `CAMBIAR-` en las variables `RESPALDO_*`.
+
 `RESPALDO_HABILITADO=true`. Un respaldo de Postgres es **independiente de lo que hace la aplicación**: no cambia el código ni el comportamiento de los servicios, solo necesita archivar el WAL (`archive_mode=on`, la bandera lo activa y reinicia Postgres al recrear el contenedor).
 
 **Cómo respalda** (pgBackRest, el estándar para Postgres):

@@ -34,6 +34,11 @@ fi
 
 valor() { grep -hE "^$1=" "$config" "$secretos" 2>/dev/null | tail -1 | cut -d= -f2- | tr -d '\r' || true; }
 perfiles=()
+# Un respaldo activado hacia un destino sin configurar no respalda y el WAL se acumula hasta llenar el disco.
+if [ "$(valor RESPALDO_HABILITADO)" = "true" ] && grep -qE '^RESPALDO_[A-Z0-9_]+=CAMBIAR' "$config" "$secretos"; then
+  echo "RESPALDO_HABILITADO=true pero quedan valores CAMBIAR- en las variables RESPALDO_* de $config o $secretos." >&2
+  exit 1
+fi
 [ "$(valor PGBOUNCER_HABILITADO)" = "true" ] && perfiles+=(--profile pgbouncer)
 [ "$(valor REPLICACION_HABILITADA)" = "true" ] && perfiles+=(--profile replica)
 if [ "$(valor RESPALDO_HABILITADO)" = "true" ] && [ "$(valor RESPALDO_REPO)" = "s3" ] \

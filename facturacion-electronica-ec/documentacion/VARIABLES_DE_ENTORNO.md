@@ -29,7 +29,7 @@ Una variable de entorno es un valor que se le pasa a un programa desde afuera, s
 | `SAGA_REENVIO_NOTIFICACIONES_HABILITADO` | `false` | Reenvío automático de correos fallidos (envía correos solo). |
 | `PGBOUNCER_HABILITADO` | `false` | PgBouncer entre los servicios y Postgres (`../postgres/compose.sh` lo levanta y `scripts/compose.sh` apunta los servicios a él). |
 | `REPLICACION_HABILITADA` | `false` | Réplica de solo lectura de Postgres (necesita `REPLICACION_DB_PASSWORD`). |
-| `RESPALDO_HABILITADO` | `false` | Respaldo continuo de Postgres con pgBackRest: WAL archivado, completo semanal y diferencial diario; restaura a un instante exacto. |
+| `RESPALDO_HABILITADO` | `false` | Respaldo continuo de Postgres con pgBackRest: WAL archivado, completo semanal y diferencial diario; restaura a un instante exacto. Los `env/<ambiente>.env` lo traen activado: desarrollo en disco local (`posix`), pruebas y producción en S3. |
 | `RESPALDO_ALMACEN_LOCAL_HABILITADO` | `true` (desarrollo y pruebas), `false` (producción) | Levanta un almacén S3 propio (SeaweedFS) para los respaldos; solo desarrollo y pruebas. |
 | `ALERTAS_CORREO_HABILITADO` | `false` | Alertmanager envía las alertas por correo (necesita la observabilidad activa y las `ALERTAS_*` de la sección 8). |
 | `COMPROBANTES_IDEMPOTENCIA_OBLIGATORIA` | `false` | Si es `true`, toda emisión debe traer la cabecera `Idempotency-Key` (sin ella, `400`). |

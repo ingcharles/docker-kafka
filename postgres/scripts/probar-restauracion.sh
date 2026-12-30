@@ -60,10 +60,16 @@ filas_origen="$(psql_origen -c "$consulta_filas" 2>/dev/null || echo 'n/d')"
 max_conexiones="$(psql_origen -c "show max_connections")"
 
 echo "== 3. restaurando en un contenedor desechable hasta ese instante"
+# Con RESPALDO_REPO=posix los respaldos están en un volumen del original: se monta en solo lectura. Con s3 se leen del almacén.
+repositorio=()
+if [ "$(valor RESPALDO_REPO)" = "posix" ]; then
+  volumen_respaldo="$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/var/lib/pgbackrest"}}{{.Name}}{{end}}{{end}}' "$contenedor")"
+  repositorio=(-v "$volumen_respaldo:/var/lib/pgbackrest:ro")
+fi
 docker volume create "$volumen" > /dev/null
 # Sin bind mounts (en Windows el origen sería una ruta del anfitrión): la configuración pasa de un contenedor a otro por tar.
 docker create --name "$temporal" --network facturacion_net --user root --entrypoint sh \
-  -v "$volumen:/var/lib/postgresql/data" "$imagen" -c "
+  -v "$volumen:/var/lib/postgresql/data" "${repositorio[@]+"${repositorio[@]}"}" "$imagen" -c "
     set -e
     mkdir -p /var/log/pgbackrest && chown postgres /var/log/pgbackrest
     chown postgres:postgres /var/lib/postgresql/data && chmod 700 /var/lib/postgresql/data
