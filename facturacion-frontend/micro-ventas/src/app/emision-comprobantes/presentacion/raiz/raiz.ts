@@ -17,7 +17,7 @@ import { NotaDebito } from '../nota-debito/nota-debito';
   providers: [FachadaFactura], // un estado por instancia del micro
   encapsulation: ViewEncapsulation.ShadowDom, // estilos aislados del shell
   templateUrl: './raiz.html',
-  styleUrl: '../../../../estilos/emision-comprobantes.css',
+  styleUrl: '../../../../estilos/general.css',
 })
 export class Raiz {
   readonly path = input('');

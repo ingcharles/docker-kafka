@@ -1,10 +1,64 @@
-/* Hoja de estilos general de los micros y de los componentes comunes: un solo lugar, ningún .css por componente.
-   Las variables del shell (--text, --brand, ...) atraviesan el Shadow DOM; el valor tras la coma es el respaldo
-   cuando el micro corre solo. Cada micro la importa desde su src/estilos/general.css. */
+/* Hoja de estilos común: la única de la librería ui, para los micros, los componentes comunes y el shell. Ningún componente
+   lleva .css propio. Las variables del shell (--text, --brand, ...) atraviesan el Shadow DOM; el valor tras la coma es el
+   respaldo cuando el micro corre solo. Cada micro la importa desde su src/estilos/general.css y el shell desde src/styles.css.
+   Cortes de pantalla: compacto < 600px · mediano 600-839px · expandido 840-1199px · grande >= 1200px · extra >= 1600px.
 
-@import './colores.css';
-@import './alertas.css';
+    1. Colores de la interfaz
+    2. Alertas (ui-alerta)
+    3. Base: componente, títulos y texto
+    4. Botones
+    5. Formularios y filtros
+    6. Tabla paginada (ui-tabla-paginada)
+    7. Acciones por fila y formulario de alta
+    8. Validación de formularios
+    9. Formulario en rejilla de 12 columnas
+   10. Campo de contraseña y su fortaleza
+   11. Diálogo de confirmación (ui-confirmacion)
+   12. Componentes base de formulario
+   13. Área de texto (ui-area-texto)
+   14. Adaptación a pantallas
+   15. Diálogo de formulario (ui-dialogo-formulario)
+   16. Visor de PDF (ui-visor-pdf)
+*/
+/* ==========================================================================
+   1. Colores de la interfaz
+   El código de cada clase es el del catálogo color_interfaz de la base: un color nuevo
+   necesita su fila y su clase aquí. El shell pone la clase en <html> (cambia toda la aplicación, también dentro de los micros)
+   y `.muestra` la usa para enseñar el color antes de elegirlo. light-dark() elige el tono según el tema claro u oscuro.
+   ========================================================================== */
+html:root.color-indigo, .muestra.color-indigo { --brand: light-dark(#4338ca, #8f97ff); --brand-contrast: light-dark(#ffffff, #0e1120); --brand-soft: light-dark(#e7e8fb, #262c58); }
+html:root.color-azul, .muestra.color-azul { --brand: light-dark(#1d4ed8, #7db2ff); --brand-contrast: light-dark(#ffffff, #0e1120); --brand-soft: light-dark(#dbeafe, #1c2f55); }
+html:root.color-turquesa, .muestra.color-turquesa { --brand: light-dark(#0f766e, #5eead4); --brand-contrast: light-dark(#ffffff, #0e1120); --brand-soft: light-dark(#ccfbf1, #10383a); }
+html:root.color-verde, .muestra.color-verde { --brand: light-dark(#15803d, #6ee7a0); --brand-contrast: light-dark(#ffffff, #0e1120); --brand-soft: light-dark(#dcfce7, #14372a); }
+html:root.color-morado, .muestra.color-morado { --brand: light-dark(#7e22ce, #c99bff); --brand-contrast: light-dark(#ffffff, #0e1120); --brand-soft: light-dark(#f3e8ff, #33204f); }
+html:root.color-rosa, .muestra.color-rosa { --brand: light-dark(#be185d, #ff8fbd); --brand-contrast: light-dark(#ffffff, #0e1120); --brand-soft: light-dark(#fce7f3, #45203a); }
+html:root.color-rojo, .muestra.color-rojo { --brand: light-dark(#b91c1c, #ff9a8f); --brand-contrast: light-dark(#ffffff, #0e1120); --brand-soft: light-dark(#fee2e2, #431d24); }
+html:root.color-naranja, .muestra.color-naranja { --brand: light-dark(#c2410c, #ffab70); --brand-contrast: light-dark(#ffffff, #0e1120); --brand-soft: light-dark(#ffedd5, #442a1a); }
+html:root.color-grafito, .muestra.color-grafito { --brand: light-dark(#374151, #cbd5e1); --brand-contrast: light-dark(#ffffff, #0e1120); --brand-soft: light-dark(#e5e7eb, #2b3245); }
 
+.muestra { display: inline-block; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--brand, #4338ca); border: 2px solid var(--border, #d9dcec); }
+
+/* ==========================================================================
+   2. Alertas (ui-alerta)
+   Un color por nivel, legible en claro y en oscuro. El de información es fijo a propósito: si siguiera el color de la
+   empresa, con rojo o naranja parecería un error o una advertencia.
+   ========================================================================== */
+ui-alerta { display: block; min-width: 0; }
+.alerta {
+  display: flex; align-items: flex-start; gap: 0.6rem; margin: 0; padding: 0.6rem 0.9rem;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: var(--radius-sm, 9px);
+}
+.alerta ui-icono { flex: none; display: inline-flex; margin-top: 0.1rem; }
+.alerta-texto { min-width: 0; overflow-wrap: anywhere; }
+.alerta-error { color: var(--danger, light-dark(#b42318, #ff9a8f)); background: var(--danger-soft, light-dark(#fdecea, #3a1c26)); }
+.alerta-advertencia { color: light-dark(#8a4b00, #ffcf70); background: light-dark(#fff4d6, #3a2c10); }
+.alerta-informacion { color: light-dark(#175cd3, #8fbcff); background: light-dark(#e8f1fd, #172c4d); }
+.alerta-exito { color: var(--success, light-dark(#05603a, #6ee7a0)); background: var(--success-soft, light-dark(#e6f4ea, #14372a)); }
+ui-alerta:has(> .alerta-exito) { margin-bottom: 1rem; }
+
+/* ==========================================================================
+   3. Base: componente, títulos y texto
+   ========================================================================== */
 :host {
   display: block;
   color: var(--text, #171a2b);
@@ -13,8 +67,12 @@
 
 h2 { margin: 0 0 0.75rem; font-size: 1.25rem; }
 .nota { color: var(--text-muted, #5a6180); }
+/* Texto que solo oyen los lectores de pantalla */
+.solo-lectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* Botones */
+/* ==========================================================================
+   4. Botones
+   ========================================================================== */
 .acciones { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1rem; }
 /* Los botones van en una fila .acciones: tras una tabla o una lista se separa de ella. */
 :is(.contenedor, ul, dl) + .acciones { margin-top: 0.75rem; }
@@ -28,7 +86,9 @@ h2 { margin: 0 0 0.75rem; font-size: 1.25rem; }
   outline: 2px solid var(--brand, #4338ca); outline-offset: 2px;
 }
 
-/* Formularios y filtros */
+/* ==========================================================================
+   5. Formularios y filtros
+   ========================================================================== */
 .filtros { display: flex; align-items: flex-end; gap: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap; }
 .filtros label, .paginador label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.25rem; max-width: 100%; font-size: 0.875rem; }
 input, select, textarea {
@@ -44,7 +104,10 @@ select option:disabled { color: var(--text-muted, #5a6180); }
 .filtros label { flex: 1 1 12rem; }
 .filtros input { min-width: min(16rem, 100%); }
 
-/* Tabla paginada común (ui-tabla-paginada) */
+/* ==========================================================================
+   6. Tabla paginada (ui-tabla-paginada)
+   Tabla paginada común (ui-tabla-paginada)
+   ========================================================================== */
 .tabla { display: grid; gap: 0.75rem; }
 .barra { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-bottom: 0.6rem; }
 .barra h2 { margin: 0; }
@@ -59,7 +122,9 @@ td.nota { text-align: center; }
 .paginador { display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.6rem; }
 .paginador label { display: flex; align-items: center; gap: 0.4rem; }
 
-/* Acciones por fila y formularios de alta */
+/* ==========================================================================
+   7. Acciones por fila y formulario de alta
+   ========================================================================== */
 td.acciones-fila { white-space: nowrap; }
 .fila-totales td { font-weight: 700; border-top: 2px solid var(--border, #d9dcec); border-bottom: 0; background: var(--brand-soft, #e7e8fb); font-variant-numeric: tabular-nums; }
 ui-acciones-fila { display: inline-flex; gap: 0.25rem; align-items: center; }
@@ -90,7 +155,10 @@ ui-acciones-fila { display: inline-flex; gap: 0.25rem; align-items: center; }
 .formulario label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.25rem; min-width: 0; font-size: 0.875rem; }
 /* Etiqueta siempre arriba y campo debajo: lo decide el componente, no el contenedor, así una fila de campos (formas de pago, adicionales, líneas) se ve igual que un formulario. */
 :is(ui-campo-texto, ui-selector, ui-area-texto, ui-campo-archivo) > label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.25rem; min-width: 0; font-size: 0.875rem; }
-/* Validación: campo obligatorio y campo inválido (en rojo, con su mensaje debajo) */
+/* ==========================================================================
+   8. Validación de formularios
+   Campo obligatorio y campo inválido (en rojo, con su mensaje debajo)
+   ========================================================================== */
 .marca-requerido { color: var(--danger, #b42318); font-weight: 600; }
 .campo-error { color: var(--danger, #b42318); font-size: 0.8rem; }
 label.invalido > .etiqueta-texto, .campo-contrasena.invalido > label { color: var(--danger, #b42318); }
@@ -100,9 +168,12 @@ label.invalido input, label.invalido select, label.invalido textarea, .campo-con
 label.invalido input:focus-visible, label.invalido select:focus-visible, label.invalido textarea:focus-visible, .campo-contrasena.invalido input:focus-visible {
   outline-color: var(--danger, #b42318);
 }
-/* Formulario en rejilla de 12 columnas. Cada campo ocupa `--columnas` (entrada `columnas` de los ui-*, de 1 a 12); sin ella, el ancho por defecto
+/* ==========================================================================
+   9. Formulario en rejilla de 12 columnas
+   Formulario en rejilla de 12 columnas. Cada campo ocupa `--columnas` (entrada `columnas` de los ui-*, de 1 a 12); sin ella, el ancho por defecto
    del formulario: 6 de 12 (dos por fila). `columnas-1`, `columnas-3` y `columnas-4` en el <form> cambian ese ancho por defecto. Lo que ocupa la fila
-   entera (acciones, áreas de texto, avisos) lleva `grid-column: 1 / -1`. En pantallas angostas, todo en una sola columna. */
+   entera (acciones, áreas de texto, avisos) lleva `grid-column: 1 / -1`. En pantallas angostas, todo en una sola columna.
+   ========================================================================== */
 .formulario.formulario-rejilla { --columnas-defecto: 6; max-width: none; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; }
 .formulario.formulario-rejilla.columnas-1 { --columnas-defecto: 12; }
 .formulario.formulario-rejilla.columnas-3 { --columnas-defecto: 4; }
@@ -117,14 +188,16 @@ label.invalido input:focus-visible, label.invalido select:focus-visible, label.i
 .formulario.formulario-rejilla > :is(ui-boton, ui-campo-texto, ui-area-texto, ui-campo-archivo, ui-campo-contrasena, ui-selector) > * { grid-column: span var(--columnas, var(--columnas-defecto)); }
 .formulario.formulario-rejilla .acciones, .formulario.formulario-rejilla .area-texto, .formulario.formulario-rejilla .ancho-completo,
 .formulario.formulario-rejilla > p, .formulario.formulario-rejilla > h3 { grid-column: 1 / -1; margin-bottom: 0; }
-@media (max-width: 40rem) {
+@media (max-width: 599.98px) {
   .formulario.formulario-rejilla { grid-template-columns: minmax(0, 1fr); }
   .formulario.formulario-rejilla > :not(ui-boton, ui-campo-texto, ui-area-texto, ui-campo-archivo, ui-campo-contrasena, ui-selector),
   .formulario.formulario-rejilla > :is(ui-boton, ui-campo-texto, ui-area-texto, ui-campo-archivo, ui-campo-contrasena, ui-selector) > * { grid-column: 1 / -1; }
 }
 .clave-secreta { display: block; margin-top: 0.4rem; padding: 0.5rem; overflow-wrap: anywhere; font-family: ui-monospace, monospace; background: var(--surface, #fff); border-radius: var(--radius-sm, 9px); }
 
-/* Campo de contraseña y su fortaleza */
+/* ==========================================================================
+   10. Campo de contraseña y su fortaleza
+   ========================================================================== */
 .campo-contrasena { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.35rem; min-width: 0; font-size: 0.875rem; }
 .campo-contrasena-entrada { display: flex; gap: 0.5rem; }
 .campo-contrasena-entrada input { flex: 1; }
@@ -141,9 +214,11 @@ label.invalido input:focus-visible, label.invalido select:focus-visible, label.i
 .fortaleza-requisitos { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.2rem; }
 .fortaleza-requisitos li { color: var(--text-muted, #5a6180); }
 .fortaleza-requisitos li.cumplido { color: var(--success, #05603a); }
-.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* Diálogo de confirmación (<ui-confirmacion>, <dialog> nativo) */
+/* ==========================================================================
+   11. Diálogo de confirmación (ui-confirmacion)
+   Diálogo de confirmación (<ui-confirmacion>, <dialog> nativo)
+   ========================================================================== */
 .dialogo {
   width: min(28rem, calc(100vw - 2rem)); padding: 1.25rem; color: inherit; background: var(--surface, #fff);
   border: 1px solid var(--border, #d9dcec); border-radius: var(--radius, 12px); box-shadow: 0 16px 48px rgb(0 0 0 / 25%);
@@ -154,17 +229,25 @@ label.invalido input:focus-visible, label.invalido select:focus-visible, label.i
 .dialogo .acciones { display: flex; gap: 0.5rem; justify-content: flex-end; }
 .boton.peligro { background: var(--danger, #b42318); color: #fff; }
 
-/* Componentes base de formulario: el layout lo siguen mandando sus contenedores (.filtros, .formulario, .acciones) */
+/* ==========================================================================
+   12. Componentes base de formulario
+   El layout lo siguen mandando sus contenedores (.filtros, .formulario, .acciones)
+   ========================================================================== */
 ui-boton, ui-campo-texto, ui-area-texto, ui-campo-archivo, ui-campo-contrasena, ui-selector { display: contents; }
 
-/* Área de texto (ui-area-texto) */
+/* ==========================================================================
+   13. Área de texto (ui-area-texto)
+   ========================================================================== */
 .area-texto { display: grid; gap: 0.25rem; font-size: 0.875rem; }
 textarea { width: 100%; box-sizing: border-box; resize: vertical; line-height: 1.4; }
 textarea.monoespaciado { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 0.85rem; }
 
-/* Adaptación a pantallas: en angostas todo cabe sin desplazarse de lado (las tablas se desplazan dentro de su contenedor), y en
-   pantallas táctiles los controles tienen un alto cómodo para el dedo. */
-@media (max-width: 40rem) {
+/* ==========================================================================
+   14. Adaptación a pantallas
+   En angostas todo cabe sin desplazarse de lado (las tablas se desplazan dentro de su contenedor), y en
+   pantallas táctiles los controles tienen un alto cómodo para el dedo.
+   ========================================================================== */
+@media (max-width: 599.98px) {
   input, select, textarea { font-size: 1rem; } /* por debajo de 16 px, iOS acerca la página al enfocar un campo */
   .formulario { padding: 0.75rem; }
   .filtros label { flex-basis: 100%; }
@@ -175,13 +258,19 @@ textarea.monoespaciado { font-family: ui-monospace, SFMono-Regular, Consolas, mo
   .accion-icono { width: 2.5rem; height: 2.5rem; }
 }
 
-/* Diálogo de formulario (ui-dialogo-formulario): ancho para una rejilla de campos y encabezado con el botón de cerrar */
+/* ==========================================================================
+   15. Diálogo de formulario (ui-dialogo-formulario)
+   Ancho para una rejilla de campos y encabezado con el botón de cerrar
+   ========================================================================== */
 .dialogo-formulario { width: min(44rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); overflow-y: auto; }
 .dialogo-encabezado { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem; }
 .dialogo-encabezado h2 { margin: 0; }
 .dialogo-formulario .formulario { margin: 0; }
 
-/* Visor de PDF (ui-visor-pdf): diálogo ancho, barra de zoom y las hojas dentro de su propio contenedor con desplazamiento */
+/* ==========================================================================
+   16. Visor de PDF (ui-visor-pdf)
+   Diálogo ancho, barra de zoom y las hojas dentro de su propio contenedor con desplazamiento
+   ========================================================================== */
 .visor-pdf .dialogo-formulario { width: min(60rem, calc(100vw - 2rem)); }
 .visor-pdf-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }
 .visor-pdf-hojas { max-height: calc(100dvh - 12rem); overflow: auto; display: flex; flex-direction: column; align-items: center; gap: 0.75rem; background: var(--surface-2, rgba(128, 128, 128, 0.12)); padding: 0.75rem; border-radius: 0.5rem; }

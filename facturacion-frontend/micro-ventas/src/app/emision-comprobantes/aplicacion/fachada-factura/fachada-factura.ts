@@ -311,6 +311,8 @@ export class FachadaFactura extends EstadoAcciones {
     this.emitido.set(null);
     this.claveIdempotencia = null;
     this.limpiarMensajes();
+    // El formulario nuevo empieza limpio: sin esto sus campos nacen marcados como si ya se hubiera intentado emitir.
+    this.intentosValidacion.set(0);
   }
 
   private async buscar<T>(texto: string, consultar: (limpio: string) => Promise<readonly T[]>, destino: { set(valor: readonly T[]): void }, aviso: { set(valor: string | undefined): void }, sinResultados: string): Promise<void> {

@@ -16,16 +16,17 @@ const PNG = new File(['x'], 'logo.png', { type: 'image/png' });
 
 function crear(empresa: Empresa | null = EMPRESA, logo: { tipo: string; tamano: number } | null = null) {
   const repositorio = new RepositorioCertificadoEnMemoria(null, logo);
+  const shell = new ShellEnMemoria(['configuracion-empresa:*']);
   TestBed.configureTestingModule({
     providers: [
       FachadaCertificado,
       EmpresaActiva,
       { provide: REPOSITORIO_EMPRESA, useValue: new RepositorioEmpresaEnMemoria(empresa) },
       { provide: REPOSITORIO_CERTIFICADO, useValue: repositorio },
-      { provide: SHELL, useValue: new ShellEnMemoria(['configuracion-empresa:*']) },
+      { provide: SHELL, useValue: shell },
     ],
   });
-  return { fachada: TestBed.inject(FachadaCertificado), repositorio };
+  return { fachada: TestBed.inject(FachadaCertificado), repositorio, shell };
 }
 
 describe('FachadaCertificado', () => {
@@ -90,7 +91,7 @@ describe('FachadaCertificado', () => {
   });
 
   it('deberia subir y borrar el logo', async () => {
-    const { fachada } = crear();
+    const { fachada, shell } = crear();
     await fachada.cargar();
 
     expect(await fachada.subirLogo(PNG)).toBe(true);
@@ -98,6 +99,7 @@ describe('FachadaCertificado', () => {
     expect(fachada.logo()?.tipo).toBe('image/png');
 
     expect(await fachada.borrarLogo()).toBe(true);
+    expect(shell.avisosDeApariencia).toBe(2);
     expect(fachada.aviso()).toBe(AVISO_LOGO_BORRADO);
     expect(fachada.logo()).toBeNull();
   });

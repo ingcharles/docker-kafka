@@ -2,7 +2,7 @@
   <div class="grafico">
     <canvas #lienzo role="img" [attr.aria-label]="titulo()"></canvas>
   </div>
-  <ul class="solo-lector">
+  <ul class="solo-lectores">
     @for (posicion of posiciones(); track $index) {
       <li>{{ posicion.nombre }}: {{ formatear(posicion.valor) }}</li>
     }

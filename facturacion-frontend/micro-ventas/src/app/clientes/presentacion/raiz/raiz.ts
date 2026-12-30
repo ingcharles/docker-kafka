@@ -10,7 +10,7 @@ import { Clientes } from '../clientes/clientes';
   providers: [FachadaClientes], // un estado por instancia del micro
   encapsulation: ViewEncapsulation.ShadowDom, // estilos aislados del shell
   templateUrl: './raiz.html',
-  styleUrl: '../../../../estilos/clientes.css',
+  styleUrl: '../../../../estilos/general.css',
 })
 export class Raiz {
   readonly path = input('');

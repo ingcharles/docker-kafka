@@ -1,8 +1,11 @@
-/* Hoja de estilos general del micro: una sola para todos sus componentes (ninguno lleva .css propio).
+/* Hoja de estilos general del micro: la única, para todos sus componentes (ninguno lleva .css propio).
    Lo común (botones, avisos, formularios, tabla paginada) viene de la librería ui, que npm run sincronizar-ui copia
-   a src/app/compartido/ui; las reglas propias de este micro van debajo. */
+   a src/app/compartido/ui; debajo van las reglas propias del micro, una sección por módulo que las necesita. */
 @import '../app/compartido/ui/estilos/general.css';
 
+/* ==========================================================================
+   Plantillas de correo
+   ========================================================================== */
 /* Editor de plantillas: formulario y variables lado a lado; en pantallas angostas, una debajo de otra */
 .editor-plantilla { margin-bottom: 1.5rem; }
 .editor-columnas { display: grid; grid-template-columns: minmax(0, 2fr) minmax(14rem, 1fr); gap: 1rem; align-items: start; }
@@ -18,6 +21,7 @@
 .vista-previa-correo { width: 100%; min-height: 28rem; background: #fff; border: 1px solid var(--border, #d9dcec); border-radius: var(--radius-sm, 9px); }
 .vista-previa-texto { white-space: pre-wrap; font-size: 0.85rem; }
 
-@media (max-width: 900px) {
+@media (max-width: 839.98px) {
   .editor-columnas { grid-template-columns: 1fr; }
 }
+

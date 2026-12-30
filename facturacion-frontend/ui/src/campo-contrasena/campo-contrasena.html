@@ -44,7 +44,7 @@
             <span aria-hidden="true">{{ requisito.cumplido ? '✔' : '○' }}</span>
             {{ requisito.texto }}
             <span class="nota">{{ requisito.obligatorio ? '(obligatorio)' : '(recomendado)' }}</span>
-            <span class="visually-hidden">{{ requisito.cumplido ? ': cumplido' : ': pendiente' }}</span>
+            <span class="solo-lectores">{{ requisito.cumplido ? ': cumplido' : ': pendiente' }}</span>
           </li>
         }
       </ul>

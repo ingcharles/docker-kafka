@@ -3,6 +3,7 @@ import type { OpcionMenu } from '../../dominio/menu/interfaces/opcion-menu';
 import { estaVigente } from '../../dominio/sesion/sesion';
 import type { Sesion } from '../../dominio/sesion/interfaces/sesion';
 import type { TokenEmpresa } from '../../dominio/sesion/interfaces/token-empresa';
+import type { Apariencia } from '../interfaces/apariencia';
 import { CONFIGURACION_SHELL, FUENTE_APARIENCIA, FUENTE_MENU, FUENTE_TOKEN_EMPRESA } from '../puertos';
 import { ServicioSesion } from '../servicio-sesion/servicio-sesion';
 
@@ -27,6 +28,8 @@ export class EstadoShell {
 
   /** Código del color principal de la empresa activa; null = el de la plataforma. */
   readonly claseColor = signal<string | null>(null);
+  /** Logo de la empresa activa como URL de datos; null = no tiene. */
+  readonly logoEmpresa = signal<string | null>(null);
 
   async restaurar(): Promise<void> {
     this.sesion.set(await this.servicioSesion.restaurarSesion());
@@ -57,6 +60,7 @@ export class EstadoShell {
     this.rucActivo.set(undefined);
     this.tokenEmpresa = null;
     this.claseColor.set(null);
+    this.logoEmpresa.set(null);
     this.pendiente = null;
     this.sesion.set(null);
   }
@@ -95,22 +99,23 @@ export class EstadoShell {
     return { ruc, token: token.token };
   }
 
-  /** El color es solo apariencia: si no se puede leer, se deja el de la plataforma sin molestar al usuario. */
+  /** Color y logo son solo apariencia: si no se pueden leer, quedan los de la plataforma sin molestar al usuario. */
   async cargarApariencia(): Promise<void> {
     if (!this.configuracion.rutaApariencia) {
       return;
     }
     const ruc = this.rucActivo();
-    let color: string | null = null;
+    let apariencia: Apariencia | null = null;
     try {
       const credencial = await this.obtenerCredencialEmpresa();
-      color = credencial ? await this.fuenteApariencia.obtener(credencial.ruc, credencial.token) : null;
+      apariencia = credencial ? await this.fuenteApariencia.obtener(credencial.ruc, credencial.token) : null;
     } catch {
-      color = null;
+      apariencia = null;
     }
     // Si entretanto se cambió de empresa o se cerró la sesión, esta respuesta ya no vale.
     if (this.sesion() && this.rucActivo() === ruc) {
-      this.claseColor.set(color);
+      this.claseColor.set(apariencia?.claseColor ?? null);
+      this.logoEmpresa.set(apariencia?.logo ?? null);
     }
   }
 
@@ -120,6 +125,8 @@ export class EstadoShell {
     if (sesion) {
       this.rucActivo.set(ruc);
       this.tokenEmpresa = null;
+      // El logo identifica a la empresa: no puede quedar el de la anterior mientras llega el nuevo.
+      this.logoEmpresa.set(null);
       await this.cargarMenu(sesion);
     }
   }

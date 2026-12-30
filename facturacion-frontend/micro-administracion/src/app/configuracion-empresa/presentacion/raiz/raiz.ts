@@ -15,7 +15,7 @@ import { Establecimientos } from '../establecimientos/establecimientos';
   providers: [EmpresaActiva, FachadaEmpresa, FachadaEstablecimientos, FachadaCertificado], // un estado por instancia del micro
   encapsulation: ViewEncapsulation.ShadowDom, // estilos aislados del shell
   templateUrl: './raiz.html',
-  styleUrl: '../../../../estilos/configuracion-empresa.css',
+  styleUrl: '../../../../estilos/general.css',
 })
 export class Raiz {
   readonly path = input('');

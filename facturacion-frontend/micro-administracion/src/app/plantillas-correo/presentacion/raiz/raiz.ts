@@ -11,7 +11,7 @@ import { Plantillas } from '../plantillas/plantillas';
   providers: [FachadaPlantillas], // un estado por instancia del micro
   encapsulation: ViewEncapsulation.ShadowDom, // estilos aislados del shell
   templateUrl: './raiz.html',
-  styleUrl: '../../../../estilos/plantillas-correo.css',
+  styleUrl: '../../../../estilos/general.css',
 })
 export class Raiz {
   readonly path = input('');

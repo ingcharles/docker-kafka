@@ -13,7 +13,7 @@ import { MisEmpresas } from '../mis-empresas/mis-empresas';
   providers: [FachadaCuenta, FachadaPerfil], // un estado por instancia del micro
   encapsulation: ViewEncapsulation.ShadowDom, // estilos aislados del shell
   templateUrl: './raiz.html',
-  styleUrl: '../../../../estilos/cuenta-usuario.css',
+  styleUrl: '../../../../estilos/general.css',
 })
 export class Raiz {
   readonly path = input('');

@@ -1,0 +1,78 @@
+/* Hoja de estilos general del micro: la única, para todos sus componentes (ninguno lleva .css propio).
+   Lo común (botones, avisos, formularios, tabla paginada) viene de la librería ui, que npm run sincronizar-ui copia
+   a src/app/compartido/ui; debajo van las reglas propias del micro, una sección por módulo (clientes solo usa lo común). */
+@import '../app/compartido/ui/estilos/general.css';
+
+/* ==========================================================================
+   Consulta de comprobantes
+   ========================================================================== */
+/* Datos del comprobante: rótulo y valor en dos columnas */
+.datos-comprobante { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.25rem 1rem; margin: 0 0 1rem; }
+.datos-comprobante dd { margin: 0; overflow-wrap: anywhere; }
+.datos-comprobante .clave { font-family: ui-monospace, monospace; word-break: break-all; }
+
+/* Línea de tiempo del historial */
+.linea-tiempo { list-style: none; padding: 0; margin: 0; border-left: 2px solid var(--border); }
+.linea-tiempo li { display: grid; grid-template-columns: 2rem 11rem 5rem minmax(0, 1fr); gap: 0.5rem; padding: 0.35rem 0 0.35rem 0.75rem; }
+.linea-tiempo time { font-variant-numeric: tabular-nums; }
+.linea-tiempo .origen { font-weight: 600; }
+.linea-tiempo .numero-evento { color: var(--text-muted); font-variant-numeric: tabular-nums; text-align: right; }
+
+#sec-detalle-historial { margin-top: 1.5rem; }
+
+/* Pantallas angostas: el rótulo va sobre su valor y cada evento del historial se apila */
+@media (max-width: 599.98px) {
+  .datos-comprobante { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .datos-comprobante dt { margin-top: 0.5rem; color: var(--text-muted); font-size: 0.85rem; }
+  .linea-tiempo li { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
+
+/* ==========================================================================
+   Emisión de comprobantes
+   ========================================================================== */
+/* Secciones de la factura */
+.seccion-factura { border: 1px solid var(--border); border-radius: var(--radius); padding: 0.75rem 1rem 1rem; margin: 0 0 1rem; }
+.seccion-factura legend { font-weight: 600; padding: 0 0.25rem; }
+
+/* Los botones de ver el RIDE y de imprimir ticket son parte de la fila de acciones que los contiene, con su misma separación. */
+micro-emision-comprobantes-ver-ride,
+micro-emision-comprobantes-impresion-ticket { display: contents; }
+
+.subtitulo { font-size: 1rem; margin: 1rem 0 0.25rem; }
+.subtotal-fila { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Coincidencias de una búsqueda */
+.resultados-busqueda { list-style: none; padding: 0; margin: 0 0 0.75rem; display: grid; gap: 0.25rem; }
+
+/* Totales */
+.totales-factura { display: grid; grid-template-columns: max-content minmax(0, 8rem); gap: 0.25rem 1rem; justify-content: end; margin: 1rem 0; }
+.totales-factura dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.totales-factura .total { font-weight: 700; font-size: 1.1rem; }
+
+@media (max-width: 599.98px) {
+  .totales-factura { grid-template-columns: max-content minmax(0, 1fr); justify-content: stretch; }
+  .subtotal-fila { text-align: left; }
+}
+
+/* ==========================================================================
+   Reportes
+   ========================================================================== */
+/* Total que acompaña a un reporte (valor del inventario) */
+.total-reporte { display: grid; grid-template-columns: max-content minmax(0, 10rem); gap: 0.25rem 1rem; justify-content: end; margin: 1rem 0; }
+.total-reporte dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.total-reporte .total { font-weight: 700; font-size: 1.1rem; }
+
+/* Tablero de decisiones */
+.indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr)); gap: 0.75rem; margin: 1rem 0; }
+.indicadores div, .tarjeta { border: 1px solid var(--border); border-radius: 0.75rem; padding: 1rem 1.25rem; background: var(--surface, transparent); box-shadow: 0 1px 3px rgb(0 0 0 / 8%); min-width: 0; }
+.indicador-principal { border-top: 3px solid var(--brand, #4338ca); }
+.variacion { font-size: 0.8rem !important; font-weight: 400 !important; color: #006c10; }
+.variacion.baja { color: #b3261e; }
+.grafico { position: relative; height: min(18rem, 60vh); margin-bottom: 0.75rem; }
+.indicadores dd { margin: 0; font-size: 1.4rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.tablero { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); gap: 0.75rem; }
+.ancho-tablero { grid-column: 1 / -1; }
+.tarjeta .acciones { margin: 0.75rem 0 0; }
+.observados { list-style: none; padding: 0; margin: 0 0 0.75rem; display: grid; gap: 0.5rem; }
+.observados .nota { display: block; }
+

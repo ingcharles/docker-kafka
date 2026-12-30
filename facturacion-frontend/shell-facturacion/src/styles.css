@@ -1,5 +1,7 @@
-@import './app/compartido/ui/estilos/colores.css';
-@import './app/compartido/ui/estilos/alertas.css';
+/* Cortes de pantalla del proyecto (Material 3, por ancho de ventana): compacto < 600px · mediano 600-839px · expandido 840-1199px ·
+ * grande >= 1200px · extra >= 1600px. El ancho mínimo que se admite es 320px (WCAG 1.4.10). Una media query no admite variables:
+ * si se cambia un corte, se cambia en todos los CSS. */
+@import './app/compartido/ui/estilos/general.css';
 
 /* ==========================================================================
    Sistema visual del shell
@@ -156,7 +158,11 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
   :root { --sidebar-w: 268px; }
 }
 
-@media (max-width: 480px) {
+@media (min-width: 1600px) {
+  .surface, .breadcrumb { max-width: 1440px; }
+}
+
+@media (max-width: 599.98px) {
   :root { --topbar-h: 56px; }
 }
 
@@ -417,7 +423,7 @@ ui-selector { display: contents; }
 
 .menu-note { margin: 0; padding: 0.6rem 0.8rem; color: var(--text-muted); font-size: 0.92rem; }
 
-@media (max-width: 899.98px) {
+@media (max-width: 839.98px) {
   .app { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'top' 'main'; }
   .menu-btn { display: inline-grid; }
   .sidebar {
@@ -448,11 +454,7 @@ ui-selector { display: contents; }
   .nav-open .scrim { opacity: 1; pointer-events: auto; }
 }
 
-@media (max-width: 560px) {
-  .user-name { display: none; }
-}
-
-@media (max-width: 480px) {
+@media (max-width: 599.98px) {
   .surface { border-radius: var(--radius-sm); }
 }
 
@@ -486,15 +488,54 @@ ui-selector { display: contents; }
 .topbar .logout-btn:hover { background: rgb(255 255 255 / 0.14); }
 .topbar .logout-btn ui-icono { display: inline-flex; }
 
-@media (max-width: 899.98px) {
+/* logo de la empresa: sobre una placa blanca para que se lea con cualquier color de banner. */
+.brand-logo { flex: none; box-sizing: border-box; height: 40px; max-width: 8rem; padding: 3px 6px; object-fit: contain; background: #fff; border-radius: var(--radius-sm); }
+
+/* menú de usuario: en pantallas anchas sus opciones van en línea, como parte de la barra. */
+app-menu-usuario { display: contents; }
+.menu-usuario { display: contents; }
+.disparador-usuario, .solo-en-menu { display: none; }
+.user-datos { display: grid; min-width: 0; line-height: 1.25; }
+
+@media (max-width: 839.98px) {
   .brand-lema, .topbar-separador, .topbar .empresa-activa label { font-size: 0; }
   .brand-lema, .topbar-separador { display: none; }
+  .brand-logo { max-width: 6rem; }
+  app-menu-usuario { display: block; position: relative; flex: none; }
+  .disparador-usuario { display: inline-grid; width: 44px; height: 44px; }
+  .menu-usuario {
+    display: none; position: absolute; top: calc(100% + 0.5rem); right: 0; z-index: 50; width: min(17rem, calc(100vw - 1.5rem)); padding: 0.4rem;
+    color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: 0 12px 32px rgb(8 10 30 / 0.3);
+  }
+  .menu-usuario.abierto { display: grid; gap: 0.15rem; }
+  .menu-usuario .solo-en-menu { display: block; }
+  .menu-usuario .user-name { display: block; max-width: none; }
+  .user-detalle, .valor-actual { color: var(--text-muted); font-size: 0.8rem; font-weight: 500; }
+  .valor-actual { margin-left: auto; }
+  .topbar .menu-usuario .user, .topbar .menu-usuario .icon-btn, .topbar .menu-usuario .logout-btn {
+    display: flex; align-items: center; justify-content: flex-start; gap: 0.75rem; box-sizing: border-box; width: 100%; height: auto; min-height: 44px;
+    padding: 0.5rem 0.6rem; color: var(--text); text-align: left; background: transparent; border: 0; border-radius: var(--radius-sm);
+  }
+  .topbar .menu-usuario .user:hover, .topbar .menu-usuario .icon-btn:hover, .topbar .menu-usuario .logout-btn:hover, .topbar .menu-usuario .user.active { background: var(--surface-2); }
+  .menu-usuario :focus-visible, .topbar .menu-usuario :focus-visible { outline-color: var(--brand); }
+  .topbar .menu-usuario .avatar { color: var(--brand); background: var(--brand-soft); }
+  .menu-usuario .size-icon, .menu-usuario .theme-icon, .menu-usuario ui-icono { flex: none; display: inline-grid; place-items: center; width: 32px; }
+  .menu-usuario .theme-icon { width: 18px; margin-inline: 7px; }
+  .topbar .menu-usuario .logout-btn { margin-top: 0.3rem; border-top: 1px solid var(--border); border-radius: 0; }
   .topbar .empresa-activa select { max-width: 9rem; font-size: 0.875rem; }
 }
 
-@media (max-width: 480px) {
-  .brand-texto, .topbar .logout-btn span { display: none; }
-  .topbar .user { padding: 0; background: transparent; }
+@media (max-width: 599.98px) {
+  .brand-texto { display: none; }
+  /* El logo conserva su espacio; si falta sitio, lo cede el selector de empresa. */
+  .topbar .brand { flex: none; }
+  .topbar .empresa-activa label { min-width: 0; }
+  .topbar .empresa-activa select { width: 100%; min-width: 0; }
+}
+
+@media (max-width: 359.98px) {
+  .topbar { gap: 0.4rem; }
+  .brand-logo { max-width: 3.75rem; padding: 2px 3px; }
 }
 
 /* menú lateral: iconos en recuadro, pantalla abierta marcada con el color de la empresa. */
@@ -543,7 +584,7 @@ ui-selector { display: contents; }
   white-space: nowrap;
 }
 
-@media (max-width: 560px) {
+@media (max-width: 599.98px) {
   .crumb-mid a, .crumb-mid span { display: none; }
   .crumb-mid ~ .crumb-mid { display: none; }
   .crumb-mid::after { content: '…'; }
@@ -610,8 +651,15 @@ ui-selector { display: contents; }
 .clave { display: flex; gap: 0.5rem; }
 .clave input { flex: 1; min-width: 0; }
 .clave-nivel { width: 100%; }
-@media (max-width: 40rem) {
+@media (max-width: 599.98px) {
   .acceso { grid-template-columns: minmax(0, 1fr); }
   .acceso-marca { padding: 1.25rem; }
   .field input { font-size: 16px; }
+}
+
+/* expandido (840-1199): la barra va completa, pero sin el nombre ni el lema para que quepa. */
+@media (min-width: 840px) and (max-width: 1199.98px) {
+  .brand-lema, .menu-usuario .user-datos { display: none; }
+  .topbar .user { padding: 0.25rem; }
+  .topbar .empresa-activa select { max-width: 10rem; }
 }

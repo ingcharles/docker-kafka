@@ -1,5 +1,7 @@
-/** El color principal con el que una empresa quiere ver la aplicación. */
+import type { Apariencia } from './apariencia';
+
+/** El color y el logo con los que una empresa quiere ver la aplicación. */
 export interface FuenteApariencia {
-  /** Código del color (p. ej. `VERDE`), o `null` si la empresa usa el de la plataforma. */
-  obtener(ruc: string, tokenEmpresa: string): Promise<string | null>;
+  /** `null` si no se pudo leer. */
+  obtener(ruc: string, tokenEmpresa: string): Promise<Apariencia | null>;
 }

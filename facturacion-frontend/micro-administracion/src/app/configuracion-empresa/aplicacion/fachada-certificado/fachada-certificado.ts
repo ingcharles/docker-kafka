@@ -4,20 +4,21 @@ import { validarCertificado, validarLogo } from '../../dominio/certificado/certi
 import type { Certificado } from '../../dominio/certificado/interfaces/certificado';
 import { EmpresaActiva } from '../empresa-activa/empresa-activa';
 import { EstadoAcciones } from '../estado-acciones/estado-acciones';
-import { REPOSITORIO_CERTIFICADO } from '../puertos';
+import { REPOSITORIO_CERTIFICADO, SHELL } from '../puertos';
 import type { InfoLogo } from '../interfaces/info-logo';
 
 export const AVISO_CERTIFICADO_SUBIDO = 'Certificado guardado. El anterior quedó revocado.';
 export const AVISO_CERTIFICADO_REVOCADO = 'Certificado revocado. No se podrán firmar comprobantes hasta subir otro.';
-export const AVISO_LOGO_SUBIDO = 'Logo guardado. Saldrá en los RIDE que se autoricen desde ahora.';
+export const AVISO_LOGO_SUBIDO = 'Logo guardado. Ya se ve en el banner y saldrá en los RIDE que se autoricen desde ahora.';
 export const AVISO_LOGO_BORRADO = 'Logo borrado.';
 export const ERROR_SIN_EMPRESA = 'No hay una empresa activa. Elige una en la barra superior.';
 
-// Caso de uso "certificado y logo": la firma electrónica de la empresa y la imagen que sale en el RIDE.
+// Caso de uso "certificado y logo": la firma electrónica de la empresa y la imagen que sale en el RIDE y en el banner.
 @Injectable()
 export class FachadaCertificado extends EstadoAcciones {
   private readonly repositorio = inject(REPOSITORIO_CERTIFICADO);
   private readonly activa = inject(EmpresaActiva);
+  private readonly avisos = inject(SHELL);
   private empresaId = '';
 
   readonly certificado = signal<Certificado | null>(null);
@@ -72,6 +73,7 @@ export class FachadaCertificado extends EstadoAcciones {
     return this.ejecutar(AVISO_LOGO_SUBIDO, async () => {
       await this.repositorio.subirLogo(this.empresaId, archivo);
       this.logo.set(await this.repositorio.obtenerLogo(this.empresaId));
+      this.avisos.avisarAparienciaCambiada();
     });
   }
 
@@ -79,6 +81,7 @@ export class FachadaCertificado extends EstadoAcciones {
     return this.ejecutar(AVISO_LOGO_BORRADO, async () => {
       await this.repositorio.eliminarLogo(this.empresaId);
       this.logo.set(null);
+      this.avisos.avisarAparienciaCambiada();
     });
   }
 

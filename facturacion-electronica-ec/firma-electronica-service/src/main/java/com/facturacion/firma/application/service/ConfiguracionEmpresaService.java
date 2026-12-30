@@ -23,6 +23,7 @@ import com.facturacion.commons.json.SerializadorJson;
 import com.facturacion.firma.application.dto.AparienciaResponse;
 import com.facturacion.firma.application.dto.ConfiguracionEmpresaResponse;
 import com.facturacion.firma.application.event.ConfiguracionEmpresaEventMessage;
+import com.facturacion.firma.application.mapper.AparienciaResponseMapper;
 import com.facturacion.firma.application.mapper.ConfiguracionEmpresaResponseMapper;
 import com.facturacion.firma.domain.model.entity.ConfiguracionEmpresa;
 import com.facturacion.firma.domain.model.entity.Empresa;
@@ -49,16 +50,18 @@ public class ConfiguracionEmpresaService {
     private final EmpresaRepository empresaRepository;
     private final ConfiguracionEmpresaRepository configuracionRepository;
     private final ConfiguracionEmpresaResponseMapper mapper;
+    private final AparienciaResponseMapper aparienciaMapper;
     private final EventosSalientes salientes;
     private final ObjectMapper objectMapper;
 
     @Inject
     public ConfiguracionEmpresaService(EmpresaRepository empresaRepository,
             ConfiguracionEmpresaRepository configuracionRepository, ConfiguracionEmpresaResponseMapper mapper,
-            EventosSalientes salientes, ObjectMapper objectMapper) {
+            AparienciaResponseMapper aparienciaMapper, EventosSalientes salientes, ObjectMapper objectMapper) {
         this.empresaRepository = empresaRepository;
         this.configuracionRepository = configuracionRepository;
         this.mapper = mapper;
+        this.aparienciaMapper = aparienciaMapper;
         this.salientes = salientes;
         this.objectMapper = objectMapper;
     }
@@ -143,14 +146,14 @@ public class ConfiguracionEmpresaService {
                     : Uni.createFrom().failure(new NoEncontradoException(FirmaError.CONFIGURACION_NO_ENCONTRADA, clave, empresaId))));
     }
 
-    /** El color de la interfaz de la empresa; {@code null} en el campo si no eligió ninguno. */
+    /** El color de la interfaz y el logo de la empresa; {@code null} en el campo que no tenga. */
     @WithSession
     public Uni<AparienciaResponse> obtenerApariencia(String ruc) {
         return empresaRepository.findByRuc(ruc)
             .onItem().ifNull().failWith(() -> new NoEncontradoException(FirmaError.EMPRESA_NO_ENCONTRADA, ruc))
             .chain(empresa -> configuracionRepository
-                .findByEmpresaIdAndClave(empresa.getId(), ClaveConfiguracion.CLASE_COLOR.clave()))
-            .map(ajuste -> new AparienciaResponse(ajuste == null ? null : ajuste.getValor()));
+                .findByEmpresaIdAndClave(empresa.getId(), ClaveConfiguracion.CLASE_COLOR.clave())
+            .map(ajuste -> aparienciaMapper.toResponse(empresa, ajuste == null ? null : ajuste.getValor())));
     }
 
     /**

@@ -181,8 +181,8 @@ public class EmpresaResource {
 
     @GET
     @Path("/apariencia/{ruc}")
-    @Operation(summary = "Color de la interfaz de una empresa", description = "Para cualquier usuario de la empresa: la aplicación lo usa al elegirla. No exige permisos del módulo de configuración.")
-    @APIResponse(responseCode = "200", description = "El código del color, o null si usa el de la plataforma",
+    @Operation(summary = "Color de la interfaz y logo de una empresa", description = "Para cualquier usuario de la empresa: la aplicación lo usa al elegirla. No exige permisos del módulo de configuración.")
+    @APIResponse(responseCode = "200", description = "El código del color y el logo; null en lo que la empresa no tenga",
         content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = AparienciaResponse.class)))
     @APIResponse(responseCode = "404", description = "Empresa no encontrada")
     public Uni<AparienciaResponse> obtenerApariencia(

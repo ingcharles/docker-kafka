@@ -310,8 +310,8 @@ public class TicketGenerador implements GeneradorTicket {
             .toPlainString();
     }
 
-    /** Sin ceros de más: "2", "0.5". */
-    private static String formatearCantidad(BigDecimal valor) {
+    /** Como se imprime en el ticket y en el RIDE: sin decimales que no aporten ("1", "1.5"). */
+    public static String formatearCantidad(BigDecimal valor) {
         if (valor == null) {
             return BigDecimal.ZERO.toPlainString();
         }

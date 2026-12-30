@@ -30,6 +30,7 @@ import com.facturacion.comprobantes.domain.model.enums.TipoComprobante;
 import com.facturacion.comprobantes.domain.model.vo.CatalogosSriAFecha;
 import com.facturacion.comprobantes.domain.port.GeneradorRide;
 import com.facturacion.comprobantes.domain.service.TotalesComprobante;
+import com.facturacion.comprobantes.infrastructure.ticket.TicketGenerador;
 import com.facturacion.comprobantes.shared.error.CodigoError;
 
 /**
@@ -358,7 +359,7 @@ public class RideGenerador implements GeneradorRide {
         for (DetalleComprobante detalle : comprobante.getDetalles()) {
             String[] celdas = {
                 reemplazarNuloPorVacio(detalle.getCodigoPrincipal()),
-                formatearNumero(detalle.getCantidad(), 4),
+                TicketGenerador.formatearCantidad(detalle.getCantidad()),
                 reemplazarNuloPorVacio(detalle.getDescripcion()),
                 armarDetalleAdicional(detalle),
                 formatearNumero(detalle.getPrecioUnitario(), 4),

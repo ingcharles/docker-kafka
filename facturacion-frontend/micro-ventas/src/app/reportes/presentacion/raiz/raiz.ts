@@ -11,7 +11,7 @@ import { Reportes } from '../reportes/reportes';
   providers: [FachadaReportes, FachadaTablero], // un estado por instancia del micro
   encapsulation: ViewEncapsulation.ShadowDom, // estilos aislados del shell
   templateUrl: './raiz.html',
-  styleUrl: '../../../../estilos/reportes.css',
+  styleUrl: '../../../../estilos/general.css',
 })
 export class Raiz {
   readonly path = input('');

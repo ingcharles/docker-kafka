@@ -117,11 +117,12 @@ class RideGeneradorTest {
             "CLAVE DE ACCESO", CLAVE, "EMPRESA DE PRUEBA E HIJOS CIA LTDA", "Dirección Matriz:",
             "Dirección Sucursal:", "Contribuyente Especial Nro:", "Obligado A Llevar Contabilidad:",
             "Fecha Emisión:", "Cédula/RUC:", "ANCHUNDIA VALENCIA CARLOS EDUARDO", "Cod. Principal", "Precio Unit.",
-            "Precio Total", "5JNJ00K", "5.0000", "1.9900", "Información Adicional", "Forma de Pago:",
+            "Precio Total", "5JNJ00K", "1.9900", "Información Adicional", "Forma de Pago:",
             "TARJETA DE CREDITO 15.24", "RUC Proveedor:", "Lugar Venta:", "SUBTOTAL SIN IMPUESTOS",
             "VALOR TOTAL"}) {
             assertTrue(texto.contains(esperado), "Falta en el RIDE: " + esperado + "\n" + texto);
         }
+        assertFalse(texto.contains("5.0000"), "La cantidad entera sale sin decimales:\n" + texto);
     }
 
     @Test

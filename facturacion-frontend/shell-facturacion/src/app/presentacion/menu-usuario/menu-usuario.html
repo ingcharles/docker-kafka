@@ -1,0 +1,25 @@
+<button #disparador class="icon-btn disparador-usuario" type="button" aria-controls="menu-usuario" [attr.aria-expanded]="abierto()" [attr.aria-label]="'Menú de usuario: ' + nombre()" (click)="alternar()">
+  <span class="avatar" aria-hidden="true">{{ inicial() }}</span>
+</button>
+
+<div id="menu-usuario" class="menu-usuario" [class.abierto]="abierto()">
+  <a class="user" [routerLink]="rutaPerfil()" routerLinkActive="active" [attr.aria-label]="'Mi perfil: ' + nombre()" title="Mi perfil" (click)="elegir()">
+    <span class="avatar" aria-hidden="true">{{ inicial() }}</span>
+    <span class="user-datos">
+      <span class="user-name">{{ nombre() }}</span>
+      <span class="solo-en-menu user-detalle">Mi perfil</span>
+    </span>
+  </a>
+  <span class="topbar-separador" aria-hidden="true"></span>
+  <button class="icon-btn size-btn" type="button" [attr.aria-label]="etiquetaTamano()" [title]="etiquetaTamano()" (click)="cambiarTamano()">
+    <span class="size-icon" aria-hidden="true" [attr.data-tamano]="tamano()">Aa</span>
+    <span class="solo-en-menu">Tamaño de texto</span>
+    <span class="solo-en-menu valor-actual">{{ nombreTamano() }}</span>
+  </button>
+  <button class="icon-btn theme-btn" type="button" [attr.aria-label]="etiquetaTema()" [title]="etiquetaTema()" (click)="cambiarTema()">
+    <span class="theme-icon" aria-hidden="true"></span>
+    <span class="solo-en-menu">Tema</span>
+    <span class="solo-en-menu valor-actual">{{ nombreTema() }}</span>
+  </button>
+  <button class="btn-ghost logout-btn" type="button" (click)="salir()"><ui-icono nombre="salir" /><span>Salir</span></button>
+</div>

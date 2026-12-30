@@ -159,8 +159,8 @@ describe('EstadoShell', () => {
 });
 
 describe('EstadoShell y el color de la empresa', () => {
-  async function crearConColores(colores: Record<string, string>, rutaApariencia = '/apariencia/{ruc}') {
-    const apariencia = new FuenteAparienciaEnMemoria(colores);
+  async function crearConColores(colores: Record<string, string>, rutaApariencia = '/apariencia/{ruc}', logos: Record<string, string> = {}) {
+    const apariencia = new FuenteAparienciaEnMemoria(colores, logos);
     TestBed.configureTestingModule({
       providers: [
         { provide: CLIENTE_AUTENTICACION, useValue: new ClienteAutenticacionEnMemoria('clave', TOKEN, { usuario: { nombre: 'Ana' }, permisos: [], roles: [] }) },
@@ -191,6 +191,17 @@ describe('EstadoShell y el color de la empresa', () => {
     await estado.cargarApariencia();
     estado.cerrarSesion();
     expect(estado.claseColor()).toBeNull();
+  });
+
+  it('deberia mostrar el logo de la empresa activa y no dejar el de la anterior', async () => {
+    const { estado } = await crearConColores({}, '/apariencia/{ruc}', { '1710034065001': 'data:image/png;base64,AA==' });
+    estado.rucActivo.set('1710034065001');
+
+    await estado.cargarApariencia();
+    expect(estado.logoEmpresa()).toBe('data:image/png;base64,AA==');
+
+    await estado.elegirEmpresa('1790000000001');
+    expect(estado.logoEmpresa()).toBeNull();
   });
 
   it('deberia no pedir nada si no hay ruta configurada', async () => {

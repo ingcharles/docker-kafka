@@ -155,6 +155,7 @@ describe('FachadaFactura', () => {
     fachada.nuevoComprobante();
     expect(fachada.lineas()).toEqual([]);
     expect(fachada.emitido()).toBeNull();
+    expect(fachada.intentosValidacion()).toBe(0);
     fachada.agregarAdicional({ nombre: '', valor: '' });
     fachada.quitarAdicional(fachada.adicionales()[0].clave);
     expect(fachada.adicionales()).toEqual([]);

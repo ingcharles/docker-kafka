@@ -11,10 +11,7 @@ import { buscarUbicacion, obtenerRutaInicial } from '../../dominio/menu/menu';
 import { normalizarNombreUsuario, obtenerInicial } from '../../dominio/sesion/sesion';
 import type { Sesion } from '../../dominio/sesion/interfaces/sesion';
 import { iniciarPuente } from '../../infraestructura/puente-micros/puente-micros';
-import { alternarTema, obtenerTemaActual } from '../../infraestructura/tema/tema';
-import { alternarTamano, describirTamano, obtenerSiguienteTamano, obtenerTamanoActual } from '../../infraestructura/tamano/tamano';
-import type { TamanoTexto } from '../../infraestructura/tamano/tipos/tamano-texto';
-import type { Tema } from '../../infraestructura/tema/tipos/tema';
+import { MenuUsuario } from '../menu-usuario/menu-usuario';
 import { MigasPan } from '../migas-pan/migas-pan';
 import { NodoMenu } from '../nodo-menu/nodo-menu';
 
@@ -23,7 +20,7 @@ const RUTA_PERFIL = '/cuenta-usuario/perfil';
 // Marco de la aplicación: barra superior, menú lateral (deslizable en móvil) y el contenido del micro.
 @Component({
   selector: 'app-marco',
-  imports: [Alerta, Icono, MigasPan, NodoMenu, ReactiveFormsModule, RouterLink, RouterLinkActive, RouterOutlet, Selector],
+  imports: [Alerta, Icono, MenuUsuario, MigasPan, NodoMenu, ReactiveFormsModule, RouterLink, RouterLinkActive, RouterOutlet, Selector],
   host: { '(document:keydown.escape)': 'menuAbierto.set(false)' },
   templateUrl: './marco.html',
 })
@@ -44,11 +41,6 @@ export class Marco {
   protected readonly empresaActiva = new FormControl('', { nonNullable: true });
   protected readonly menuAbierto = signal(false);
   protected readonly expandidos = signal<ReadonlySet<string>>(new Set());
-  protected readonly tema = signal<Tema>(obtenerTemaActual());
-  protected readonly tamano = signal<TamanoTexto>(obtenerTamanoActual());
-  protected readonly etiquetaTamano = computed(
-    () => `${describirTamano(this.tamano())}. Cambiar a ${describirTamano(obtenerSiguienteTamano(this.tamano())).toLowerCase()}`,
-  );
   protected readonly microActual = signal(this.obtenerMicro(this.router.url));
   /** Ruta de la pantalla abierta sin el módulo, para saber en qué grupo del menú está. */
   private readonly rutaActual = signal(this.obtenerRuta(this.router.url));
@@ -94,14 +86,6 @@ export class Marco {
         void this.router.navigateByUrl(obtenerRutaInicial(primero), { replaceUrl: true });
       }
     });
-  }
-
-  protected cambiarTamano(): void {
-    this.tamano.set(alternarTamano());
-  }
-
-  protected cambiarTema(): void {
-    this.tema.set(alternarTema());
   }
 
   protected estaExpandido(nombre: string): boolean {
