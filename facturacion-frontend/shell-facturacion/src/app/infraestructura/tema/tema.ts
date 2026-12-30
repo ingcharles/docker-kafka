@@ -68,7 +68,7 @@ function declarar(tonos: TonosMarca): string {
 const PREFIJO_CLASE_COLOR = 'color-';
 const CODIGO_DE_COLOR = /^[A-Z][A-Z_]*$/;
 
-/** Pone en <html> la clase del color de la empresa (ver `colores.css`); sin código vuelve el color de la plataforma. */
+/** Pone en <html> la clase del color de la empresa (ver `ui/src/estilos/general.css`); sin código vuelve el color de la plataforma. */
 export function aplicarClaseColor(codigo: string | null): void {
   const clases = document.documentElement.classList;
   [...clases].filter((clase) => clase.startsWith(PREFIJO_CLASE_COLOR)).forEach((clase) => clases.remove(clase));
