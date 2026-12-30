@@ -1,0 +1,79 @@
+# Actualización de dependencias. GitHub solo lee este archivo de la rama por defecto (trunck); los PR se abren contra
+# desarrollo, donde el CI los prueba antes de promoverlos.
+version: 2
+updates:
+  - package-ecosystem: maven
+    target-branch: desarrollo
+    directories:
+      - /facturacion-electronica-ec
+      - /facturacion-electronica-ec/*-service
+      - /facturacion-electronica-ec/facturacion-commons
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      # La versión de Quarkus se sube a la vez en todos los módulos: cada pom es independiente.
+      quarkus:
+        patterns: ["io.quarkus*"]
+      parches:
+        patterns: ["*"]
+        update-types: [patch, minor]
+
+  - package-ecosystem: npm
+    target-branch: desarrollo
+    directories:
+      - /facturacion-frontend
+      - /facturacion-frontend/comun
+      - /facturacion-frontend/ui
+      - /facturacion-frontend/shell-facturacion
+      - /facturacion-frontend/micro-*
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      angular:
+        patterns: ["@angular*", "typescript"]
+      parches:
+        patterns: ["*"]
+        update-types: [patch, minor]
+    ignore:
+      # Un cambio mayor de Angular lleva migración (ng update), no solo subir la versión.
+      - dependency-name: "@angular*"
+        update-types: [version-update:semver-major]
+
+  - package-ecosystem: docker
+    target-branch: desarrollo
+    directories:
+      - /facturacion-electronica-ec/*
+      - /facturacion-frontend/*
+      - /kafka/*
+      - /postgres
+      - /postgres/pgbouncer
+    schedule:
+      interval: weekly
+    groups:
+      imagenes:
+        patterns: ["*"]
+        update-types: [patch, minor]
+
+  - package-ecosystem: docker-compose
+    target-branch: desarrollo
+    directories:
+      - /facturacion-electronica-ec
+      - /kafka
+      - /postgres
+    schedule:
+      interval: weekly
+    groups:
+      imagenes:
+        patterns: ["*"]
+        update-types: [patch, minor]
+
+  - package-ecosystem: github-actions
+    target-branch: desarrollo
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      acciones:
+        patterns: ["*"]
