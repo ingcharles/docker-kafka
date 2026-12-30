@@ -60,7 +60,7 @@ jobs:
         run: docker run --rm -v "$PWD:/repo:ro" "aquasec/trivy:$TRIVY_VERSION" fs --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 /repo
 
   pruebas:
-    name: Pruebas (mvn test)
+    name: Pruebas (unitarias y de integración)
     runs-on: ${{ vars.RUNNER_ETIQUETA || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
@@ -69,15 +69,24 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
+      # Las de integración (*IT) levantan Postgres y Kafka con Testcontainers: el runner necesita Docker.
       - name: Compilar y probar los 8 módulos
         working-directory: ${{ env.RAIZ }}
-        run: mvn -B test
+        run: mvn -B verify -DskipITs=false
+      - name: Guardar la cobertura
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura-jacoco
+          path: ${{ env.RAIZ }}/**/target/site/jacoco/
+          retention-days: 7
       - name: Guardar reportes si falló
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: reportes-surefire
-          path: ${{ env.RAIZ }}/**/target/surefire-reports/
+          path: |
+            ${{ env.RAIZ }}/**/target/surefire-reports/
+            ${{ env.RAIZ }}/**/target/failsafe-reports/
           retention-days: 7
 
   pruebas-frontend:
