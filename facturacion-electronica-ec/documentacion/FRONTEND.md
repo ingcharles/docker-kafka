@@ -55,7 +55,7 @@ Reportes: comprobantes (`ventas`, `ventas-netas`, `ventas-por-cliente`, `ventas-
 
 ## 3. Shell
 
-- **Sesión.** `POST /usuarios/login` devuelve el token de sesión, que vive solo en el shell. El perfil sale de `GET /usuarios/me` y las empresas (con rol y razón social) de `GET /usuarios/me/empresas`.
+- **Sesión.** `POST /usuarios/login` devuelve el token de sesión, que vive solo en el shell. El perfil sale de `GET /usuarios/me` y las empresas (con rol y razón social) de `GET /usuarios/me/empresas`. Si el login responde con un desafío (segundo factor), la pantalla `segundo-factor` configura la aplicación de autenticación la primera vez (QR y códigos de recuperación) o pide el código.
 - **Empresa activa.** Selector `<ui-selector>` en la barra superior («razón social (RUC)»), con los mismos estilos de los selectores de los micros. Al cambiarla el shell recalcula el menú y los permisos con el rol del usuario en esa empresa y vuelve a montar el micro abierto.
 - **Token de empresa.** `POST /usuarios/me/empresas/{ruc}/token` devuelve un JWT de 30 minutos con `ruc`, `rol`, `establecimiento`, `puntoEmision` y `perms`. El shell lo guarda en memoria, lo renueva antes de vencer y comparte una sola petición entre llamadas simultáneas de la misma empresa; la petición en curso de otra empresa nunca se reutiliza, y si la empresa activa cambia mientras se pide, se entrega el token de la actual.
 - **Menú.** `GET /usuarios/me/menu?ruc=` entrega un árbol recursivo `opciones` (carpetas que contienen carpetas o pantallas, con icono) según los permisos efectivos; el menú lateral lo dibuja un componente que se llama a sí mismo; `menu.json` solo se usa si no hay `rutaMenu` (y solo en los micros de un módulo, `inventario` y `super-administracion`).

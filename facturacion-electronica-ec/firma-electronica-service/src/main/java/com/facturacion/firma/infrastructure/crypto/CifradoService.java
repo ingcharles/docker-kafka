@@ -1,19 +1,13 @@
 package com.facturacion.firma.infrastructure.crypto;
 
-import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
-import java.security.MessageDigest;
-import java.security.SecureRandom;
-import java.util.Arrays;
-import javax.crypto.Cipher;
-import javax.crypto.spec.GCMParameterSpec;
-import javax.crypto.spec.SecretKeySpec;
 
 import jakarta.enterprise.context.ApplicationScoped;
 
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
 import com.facturacion.commons.exception.ErrorInternoException;
+import com.facturacion.commons.security.CifradoAesGcm;
 import com.facturacion.firma.domain.port.Cifrador;
 import com.facturacion.firma.shared.error.FirmaError;
 
@@ -33,28 +27,19 @@ import com.facturacion.firma.shared.error.FirmaError;
 @ApplicationScoped
 public class CifradoService implements Cifrador {
 
-    private static final String ALGORITMO = "AES/GCM/NoPadding";
-    private static final int TAMANO_IV_BYTES = 12;
-    private static final int TAMANO_TAG_BITS = 128;
-
-    private final SecretKeySpec claveAes;
-    private final SecureRandom random = new SecureRandom();
+    private final CifradoAesGcm cifrado;
 
     public CifradoService(@ConfigProperty(name = "firma.cifrado.clave-maestra") String claveMaestra) {
-        this.claveAes = new SecretKeySpec(derivarClave(claveMaestra), "AES");
+        try {
+            this.cifrado = new CifradoAesGcm(claveMaestra);
+        } catch (GeneralSecurityException excepcion) {
+            throw new ErrorInternoException(excepcion, FirmaError.CLAVE_CIFRADO_NO_DERIVABLE);
+        }
     }
 
     public byte[] cifrar(byte[] datosClaros) {
         try {
-            byte[] iv = new byte[TAMANO_IV_BYTES];
-            random.nextBytes(iv);
-            Cipher cipher = Cipher.getInstance(ALGORITMO);
-            cipher.init(Cipher.ENCRYPT_MODE, claveAes, new GCMParameterSpec(TAMANO_TAG_BITS, iv));
-            byte[] textoCifrado = cipher.doFinal(datosClaros);
-            byte[] resultado = new byte[iv.length + textoCifrado.length];
-            System.arraycopy(iv, 0, resultado, 0, iv.length);
-            System.arraycopy(textoCifrado, 0, resultado, iv.length, textoCifrado.length);
-            return resultado;
+            return cifrado.cifrar(datosClaros);
         } catch (GeneralSecurityException excepcion) {
             throw new ErrorInternoException(excepcion, FirmaError.CIFRADO_FALLIDO);
         }
@@ -62,21 +47,9 @@ public class CifradoService implements Cifrador {
 
     public byte[] descifrar(byte[] datosCifrados) {
         try {
-            byte[] iv = Arrays.copyOfRange(datosCifrados, 0, TAMANO_IV_BYTES);
-            byte[] textoCifrado = Arrays.copyOfRange(datosCifrados, TAMANO_IV_BYTES, datosCifrados.length);
-            Cipher cipher = Cipher.getInstance(ALGORITMO);
-            cipher.init(Cipher.DECRYPT_MODE, claveAes, new GCMParameterSpec(TAMANO_TAG_BITS, iv));
-            return cipher.doFinal(textoCifrado);
+            return cifrado.descifrar(datosCifrados);
         } catch (GeneralSecurityException excepcion) {
             throw new ErrorInternoException(excepcion, FirmaError.DESCIFRADO_FALLIDO);
-        }
-    }
-
-    private static byte[] derivarClave(String claveMaestra) {
-        try {
-            return MessageDigest.getInstance("SHA-256").digest(claveMaestra.getBytes(StandardCharsets.UTF_8));
-        } catch (GeneralSecurityException excepcion) {
-            throw new ErrorInternoException(excepcion, FirmaError.CLAVE_CIFRADO_NO_DERIVABLE);
         }
     }
 }

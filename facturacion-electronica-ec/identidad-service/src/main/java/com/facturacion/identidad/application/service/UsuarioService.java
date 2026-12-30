@@ -32,6 +32,7 @@ import com.facturacion.identidad.application.dto.LoginRequest;
 import com.facturacion.identidad.application.dto.MiembroEmpresaResponse;
 import com.facturacion.identidad.application.dto.TokenResponse;
 import com.facturacion.identidad.application.dto.UsuarioResponse;
+import com.facturacion.identidad.application.mapper.SegundoFactorResponseMapper;
 import com.facturacion.identidad.application.mapper.UsuarioEmpresaRolResponseMapper;
 import com.facturacion.identidad.application.mapper.UsuarioResponseMapper;
 import com.facturacion.identidad.domain.model.entity.Usuario;
@@ -70,13 +71,16 @@ public class UsuarioService {
     private final EmpresaLocalRepository empresaLocalRepository;
 
     private final RecuperacionPasswordService recuperacionPasswordService;
+    private final SegundoFactorService segundoFactorService;
+    private final SegundoFactorResponseMapper segundoFactorMapper;
 
     @Inject
     public UsuarioService(UsuarioRepository usuarioRepository, UsuarioEmpresaRolRepository empresaRolRepository,
             UsuarioResponseMapper mapper,
             UsuarioEmpresaRolResponseMapper empresaRolMapper, EmisorTokens jwtService, ApiKeyService apiKeyService,
             HashDeContrasena hashDeContrasena, ValidadorDeAlcance validadorDeAlcance,
-            EmpresaLocalRepository empresaLocalRepository, RecuperacionPasswordService recuperacionPasswordService) {
+            EmpresaLocalRepository empresaLocalRepository, RecuperacionPasswordService recuperacionPasswordService,
+            SegundoFactorService segundoFactorService, SegundoFactorResponseMapper segundoFactorMapper) {
         this.usuarioRepository = usuarioRepository;
         this.recuperacionPasswordService = recuperacionPasswordService;
         this.empresaRolRepository = empresaRolRepository;
@@ -87,6 +91,8 @@ public class UsuarioService {
         this.hashDeContrasena = hashDeContrasena;
         this.validadorDeAlcance = validadorDeAlcance;
         this.empresaLocalRepository = empresaLocalRepository;
+        this.segundoFactorService = segundoFactorService;
+        this.segundoFactorMapper = segundoFactorMapper;
     }
 
     /** El correo se guarda y se busca sin espacios y en minúsculas: "Ana@X.com" y "ana@x.com" son la misma cuenta. */
@@ -113,7 +119,7 @@ public class UsuarioService {
             });
     }
 
-    @WithSession
+    @WithTransaction
     public Uni<TokenResponse> iniciarSesion(@Valid LoginRequest request) {
         return usuarioRepository.findByEmail(normalizarEmail(request.getEmail()))
             .onItem().transformToUni(usuario -> {
@@ -124,9 +130,10 @@ public class UsuarioService {
                             return Uni.createFrom().<TokenResponse>failure(
                                 new ErrorNegocioException(IdentidadError.CREDENCIALES_INVALIDAS));
                         }
-                        String token = jwtService.generarTokenSesion(usuario.getId(), usuario.getEmail(),
-                            usuario.isDebeCambiarContrasena());
-                        return Uni.createFrom().item(new TokenResponse(token));
+                        return segundoFactorService.exigir(usuario).map(desafio -> desafio
+                            .map(segundoFactorMapper::toResponse)
+                            .orElseGet(() -> new TokenResponse(jwtService.generarTokenSesion(usuario.getId(), usuario.getEmail(),
+                                usuario.isDebeCambiarContrasena()))));
                     });
             });
     }

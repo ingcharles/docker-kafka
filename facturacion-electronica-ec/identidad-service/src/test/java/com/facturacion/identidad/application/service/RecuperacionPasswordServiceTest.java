@@ -23,6 +23,7 @@ import com.facturacion.commons.security.MensajeRecuperacionPassword;
 import com.facturacion.identidad.application.dto.RestablecerPasswordRequest;
 import com.facturacion.identidad.domain.model.entity.RecuperacionPassword;
 import com.facturacion.identidad.domain.model.entity.Usuario;
+import com.facturacion.identidad.domain.service.TokenOpaco;
 import com.facturacion.identidad.domain.port.HashDeContrasena;
 import com.facturacion.identidad.domain.port.RecuperacionPasswordPublicador;
 import com.facturacion.identidad.domain.repository.RecuperacionPasswordRepository;
@@ -128,7 +129,7 @@ class RecuperacionPasswordServiceTest {
     }
 
     private RecuperacionPassword recuperacionDe(String token, Instant expiraEn, Instant usadoEn) {
-        return new RecuperacionPassword(UUID.randomUUID(), usuario.getId(), RecuperacionPasswordService.calcularHash(token),
+        return new RecuperacionPassword(UUID.randomUUID(), usuario.getId(), TokenOpaco.calcularHuella(token),
             Instant.now().minusSeconds(60), expiraEn, usadoEn);
     }
 
@@ -142,7 +143,7 @@ class RecuperacionPasswordServiceTest {
         assertEquals("ana@mail.com", mensaje.email());
         assertEquals(30, mensaje.vigenciaMinutos());
         assertNotEquals(mensaje.token(), guardadas.get(0).getTokenHash());
-        assertEquals(RecuperacionPasswordService.calcularHash(mensaje.token()), guardadas.get(0).getTokenHash());
+        assertEquals(TokenOpaco.calcularHuella(mensaje.token()), guardadas.get(0).getTokenHash());
         assertEquals(List.of(usuario.getId()), invalidadosDe);
         assertTrue(guardadas.get(0).getExpiraEn().isAfter(Instant.now().plus(Duration.ofMinutes(29))));
     }
@@ -175,9 +176,9 @@ class RecuperacionPasswordServiceTest {
 
     @Test
     void testDeberiaGenerarTokensDistintosYDificilesDeAdivinar() {
-        String primero = RecuperacionPasswordService.generarToken();
+        String primero = TokenOpaco.generar();
 
-        assertNotEquals(primero, RecuperacionPasswordService.generarToken());
+        assertNotEquals(primero, TokenOpaco.generar());
         assertTrue(primero.length() >= 43, primero);
         assertTrue(primero.matches("[A-Za-z0-9_-]+"), primero);
     }

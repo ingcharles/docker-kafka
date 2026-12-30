@@ -1,7 +1,10 @@
 import { Injectable, inject } from '@angular/core';
 import { estaVencido, obtenerVencimiento } from '../../dominio/jwt/jwt';
 import { resolverPermisos } from '../../dominio/sesion/sesion';
+import type { AltaSegundoFactor } from '../../dominio/sesion/interfaces/alta-segundo-factor';
+import type { DesafioAcceso } from '../../dominio/sesion/interfaces/desafio-acceso';
 import type { Sesion } from '../../dominio/sesion/interfaces/sesion';
+import type { SesionSegundoFactor } from '../../dominio/sesion/interfaces/sesion-segundo-factor';
 import { ALMACEN_TOKEN, CLIENTE_AUTENTICACION, CONFIGURACION_SHELL, ErrorAutenticacion } from '../puertos';
 
 /** setTimeout admite como máximo ~24,8 días. */
@@ -15,8 +18,21 @@ export class ServicioSesion {
   private readonly almacen = inject(ALMACEN_TOKEN);
   private readonly configuracion = inject(CONFIGURACION_SHELL);
 
-  async iniciarSesion(usuario: string, clave: string): Promise<Sesion> {
-    const token = await this.cliente.iniciarSesion(usuario, clave);
+  async iniciarSesion(usuario: string, clave: string): Promise<Sesion | DesafioAcceso> {
+    const resultado = await this.cliente.iniciarSesion(usuario, clave);
+    return typeof resultado === 'string' ? this.abrirSesion(resultado) : resultado;
+  }
+
+  prepararSegundoFactor(desafio: string): Promise<AltaSegundoFactor> {
+    return this.cliente.prepararSegundoFactor(desafio);
+  }
+
+  /** No abre la sesión: al configurar el segundo factor antes hay que mostrar los códigos de recuperación. */
+  verificarSegundoFactor(desafio: string, codigo: string): Promise<SesionSegundoFactor> {
+    return this.cliente.verificarSegundoFactor(desafio, codigo);
+  }
+
+  async abrirSesion(token: string): Promise<Sesion> {
     const sesion = await this.armarSesion(token);
     this.almacen.guardar(token);
     return sesion;

@@ -24,6 +24,7 @@ Una variable de entorno es un valor que se le pasa a un programa desde afuera, s
 | `OBSERVABILIDAD_HABILITADA` | `false` (desarrollo), `true` (pruebas y producción) | Levanta Prometheus, Alertmanager, Grafana, Loki, Alloy y los exportadores de Postgres y Kafka. Apagada, esos contenedores no existen y los servicios funcionan igual. |
 | `OBSERVABILIDAD_HOST_HABILITADA` | `false` (`true` en producción) | Solo servidor Linux: `node-exporter` y `cAdvisor` (CPU, memoria, disco y reloj del servidor). |
 | `LOG_FORMATO_JSON` | `false` (`true` en pruebas y producción) | Los servicios escriben una línea JSON por log (para filtrar en Loki/Grafana). Apagado, texto legible. |
+| `SEGUNDO_FACTOR_HABILITADO` | `false` | Pide el código de la aplicación de autenticación después de la contraseña a las cuentas cuyo rol lo exige (`scripts/segundo-factor.sh`). Necesita `IDENTIDAD_CIFRADO_CLAVE`. |
 | `INVENTARIO_DESCUENTO_HABILITADO` | `true` | La saga reserva y descuenta stock de inventario en las facturas con ítems de inventario. |
 | `SAGA_WATCHDOG_HABILITADO` | `true` | El orquestador reintenta o expira las sagas que esperan una respuesta. |
 | `SAGA_REENVIO_NOTIFICACIONES_HABILITADO` | `false` | Reenvío automático de correos fallidos (envía correos solo). |
@@ -44,6 +45,7 @@ Una variable de entorno es un valor que se le pasa a un programa desde afuera, s
 | `FIRMA_CIFRADO_CLAVE_MAESTRA` | Cifra los `.p12` y sus contraseñas. **Si se pierde, los certificados guardados no se recuperan**: respáldala aparte. |
 | `IDENTIDAD_JWT_CLAVE_PRIVADA` | Llave Ed25519 con la que identidad firma las api-keys (solo identidad). |
 | `IDENTIDAD_JWT_CLAVE_PUBLICA` | Su par público; todos los servicios verifican las api-keys con ella. |
+| `IDENTIDAD_CIFRADO_CLAVE` | Cifra los secretos del segundo factor (solo identidad; obligatoria únicamente con `SEGUNDO_FACTOR_HABILITADO=true`). Si cambia, todas las cuentas deben volver a configurarlo. |
 | `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM` | Cuenta de correo saliente. |
 | `GRAFANA_ADMIN_PASSWORD` | Clave del administrador de Grafana (con la observabilidad activa). |
 | `OBSERVABILIDAD_DB_PASSWORD` | Clave del rol `observabilidad` de Postgres (solo lectura; `observabilidad/crear-rol-monitoreo.sql`). |
@@ -61,6 +63,10 @@ Una variable de entorno es un valor que se le pasa a un programa desde afuera, s
 | `DB_HOST` | `facturacion-db` | Nombre del servidor Postgres dentro de la red de Docker. En producción, el host real. |
 | `CORS_ORIGINS` | `http://localhost:3000,http://localhost:5173` | Orígenes del frontend permitidos (sin comodín). En producción es obligatorio un dominio real con https. |
 | `PROXY_REENVIA_IP` | `false` | Solo `identidad`: con `true` toma la IP del cliente de `X-Forwarded-For` (para el límite de login por IP). Actívalo únicamente detrás de un proxy que reescriba esa cabecera. |
+| `SEGUNDO_FACTOR_EMISOR` | `Facturación electrónica` | Nombre con el que la cuenta aparece en la aplicación de autenticación. |
+| `SEGUNDO_FACTOR_VIGENCIA_DESAFIO` | `PT5M` | Tiempo para escribir el código después de la contraseña. |
+| `SEGUNDO_FACTOR_TOLERANCIA` | `1` | Pasos de 30 s de desfase de reloj que se admiten hacia cada lado. |
+| `SEGUNDO_FACTOR_CODIGOS_RECUPERACION` | `10` | Cuántos códigos de recuperación se entregan al configurarlo. |
 | `FIRMA_SERVICE_PORT` … `IDENTIDAD_SERVICE_PORT` | `8091` firma, `8092` inventario, `8093` comprobantes, `8094` SRI, `8095` notificación, `8096` orquestador, `8097` identidad | Puerto del host de cada API. |
 | `SMTP_HOST` / `SMTP_PORT` | (obligatoria) / `587` | Servidor de correo saliente. |
 | `RECUPERACION_URL_BASE` | `http://localhost:4200/recuperar-password` | Pantalla del frontend a la que lleva el enlace del correo de "olvidé mi contraseña" (se le agrega `?token=...`). En pruebas y producción, la del dominio real. |

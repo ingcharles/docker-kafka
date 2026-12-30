@@ -221,6 +221,8 @@ Toda respuesta de error de los microservicios tiene el mismo cuerpo (`ApiErrorRe
 | `IDE-400-008` | 400 | Esa contraseña es demasiado común; elija una más difícil de adivinar |
 | `IDE-401-001` | 401 | Email o contraseña incorrectos |
 | `IDE-401-002` | 401 | La contraseña actual no es correcta |
+| `IDE-401-003` | 401 | El inicio de sesión venció o ya se usó: vuelve a escribir tu correo y contraseña |
+| `IDE-401-004` | 401 | El código no es correcto |
 | `IDE-429-001` | 429 | Hay demasiadas autenticaciones en curso: reintenta en unos segundos |
 | `IDE-403-001` | 403 | Se requiere el rol ADMIN sobre el ruc {0} para gestionar sus miembros |
 | `IDE-403-003` | 403 | El usuario no está asociado al ruc {0} — pide a un ADMIN de esa empresa que te agregue (POST /empresas/{0}/usuarios) |
@@ -248,6 +250,8 @@ Toda respuesta de error de los microservicios tiene el mismo cuerpo (`ApiErrorRe
 | `IDE-409-006` | 409 | Ya existe la opción del menú {0} |
 | `IDE-409-007` | 409 | El módulo {0} todavía tiene {1} pantalla(s): bórralas primero |
 | `IDE-409-008` | 409 | La opción del menú {0} todavía tiene {1} opción(es) dentro: muévelas o bórralas primero |
+| `IDE-500-001` | 500 | No se pudo leer o guardar el segundo factor |
+| `IDE-500-002` | 500 | No se pudo generar el código QR |
 
 ## notificacion-service — `NOT`
 

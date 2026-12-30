@@ -1,0 +1,32 @@
+@if (concedida(); as sesion) {
+  <app-tarjeta-acceso titulo="Guarda tus códigos" texto="Si pierdes el teléfono, cada uno te deja entrar una vez. No se vuelven a mostrar.">
+    @if (error()) {
+      <ui-alerta>{{ error() }}</ui-alerta>
+    }
+    <ul class="codigos-recuperacion">
+      @for (codigo of sesion.codigosRecuperacion; track codigo) {
+        <li><code>{{ codigo }}</code></li>
+      }
+    </ul>
+    <button id="btn-codigos-guardados" type="button" class="btn btn-block" [disabled]="ocupado()" (click)="continuar(sesion.token)">Ya los guardé, entrar</button>
+  </app-tarjeta-acceso>
+} @else {
+  <app-tarjeta-acceso titulo="Verificación en dos pasos" texto="Escribe el código de 6 dígitos de tu aplicación de autenticación.">
+    <form id="frm-segundo-factor" (submit)="verificar($event, codigo.value)">
+      @if (error()) {
+        <ui-alerta>{{ error() }}</ui-alerta>
+      }
+      @if (alta(); as datos) {
+        <p>Primera vez: lee este código con una aplicación de autenticación (Google Authenticator, Microsoft Authenticator u otra) o escribe la clave.</p>
+        <img class="codigo-qr" [src]="datos.codigoQr" alt="Código QR para la aplicación de autenticación" />
+        <p class="hint">Clave: <code class="clave-manual">{{ datos.secreto }}</code></p>
+      }
+      <div class="field">
+        <label for="codigo">{{ desafio().requiereAlta ? 'Código de la aplicación' : 'Código de la aplicación o de recuperación' }}</label>
+        <input #codigo id="codigo" name="codigo" autocomplete="one-time-code" required />
+      </div>
+      <button class="btn btn-block" type="submit" [disabled]="ocupado()">{{ ocupado() ? 'Comprobando…' : 'Verificar' }}</button>
+      <button id="btn-segundo-factor-volver" type="button" class="btn btn-ghost btn-block" (click)="cancelar.emit()">Volver</button>
+    </form>
+  </app-tarjeta-acceso>
+}

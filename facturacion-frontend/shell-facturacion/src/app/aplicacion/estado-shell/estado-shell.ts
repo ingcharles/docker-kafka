@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import type { OpcionMenu } from '../../dominio/menu/interfaces/opcion-menu';
 import { estaVigente } from '../../dominio/sesion/sesion';
+import type { DesafioAcceso } from '../../dominio/sesion/interfaces/desafio-acceso';
 import type { Sesion } from '../../dominio/sesion/interfaces/sesion';
 import type { TokenEmpresa } from '../../dominio/sesion/interfaces/token-empresa';
 import type { Apariencia } from '../interfaces/apariencia';
@@ -35,8 +36,19 @@ export class EstadoShell {
     this.sesion.set(await this.servicioSesion.restaurarSesion());
   }
 
-  async iniciarSesion(usuario: string, clave: string): Promise<void> {
-    this.sesion.set(await this.servicioSesion.iniciarSesion(usuario, clave));
+  /** Devuelve el desafío si la cuenta usa segundo factor; si no, ya queda dentro y devuelve null. */
+  async iniciarSesion(usuario: string, clave: string): Promise<DesafioAcceso | null> {
+    const resultado = await this.servicioSesion.iniciarSesion(usuario, clave);
+    if ('desafio' in resultado) {
+      return resultado;
+    }
+    this.sesion.set(resultado);
+    return null;
+  }
+
+  /** Entra con el token que dio el segundo factor. */
+  async abrirSesion(token: string): Promise<void> {
+    this.sesion.set(await this.servicioSesion.abrirSesion(token));
   }
 
   /** El usuario dio de alta una empresa: se vuelve a leer su perfil (sus empresas) y esa empresa queda activa. */

@@ -1,7 +1,10 @@
 // Dobles en memoria de los puertos, SOLO para pruebas (no los importa la app). Cumplen el mismo contrato que las implementaciones reales.
 import type { OpcionMenu } from '../dominio/menu/interfaces/opcion-menu';
 import type { ResultadoMenu } from '../dominio/menu/interfaces/resultado-menu';
+import type { AltaSegundoFactor } from '../dominio/sesion/interfaces/alta-segundo-factor';
+import type { DesafioAcceso } from '../dominio/sesion/interfaces/desafio-acceso';
 import type { PerfilRemoto } from '../dominio/sesion/interfaces/perfil-remoto';
+import type { SesionSegundoFactor } from '../dominio/sesion/interfaces/sesion-segundo-factor';
 import type { TokenEmpresa } from '../dominio/sesion/interfaces/token-empresa';
 import { ErrorAutenticacion } from './puertos';
 import type { AlmacenToken } from './interfaces/almacen-token';
@@ -29,17 +32,29 @@ export class AlmacenTokenEnMemoria implements AlmacenToken {
   }
 }
 
+export const CODIGO_VALIDO = '123456';
+
 export class ClienteAutenticacionEnMemoria implements ClienteAutenticacion {
   constructor(
     private readonly claveValida: string,
     private readonly token: string,
     private readonly perfil: PerfilRemoto,
+    private readonly segundoFactor?: DesafioAcceso,
   ) {}
-  async iniciarSesion(_usuario: string, clave: string): Promise<string> {
+  async iniciarSesion(_usuario: string, clave: string): Promise<string | DesafioAcceso> {
     if (clave !== this.claveValida) {
       throw new ErrorAutenticacion('Usuario o contraseña incorrectos.');
     }
-    return this.token;
+    return this.segundoFactor ?? this.token;
+  }
+  async prepararSegundoFactor(): Promise<AltaSegundoFactor> {
+    return { secreto: 'SECRETO', codigoQr: 'data:image/svg+xml;base64,' };
+  }
+  async verificarSegundoFactor(desafio: string, codigo: string): Promise<SesionSegundoFactor> {
+    if (desafio !== this.segundoFactor?.desafio || codigo !== CODIGO_VALIDO) {
+      throw new ErrorAutenticacion('El código no es correcto');
+    }
+    return { token: this.token, ...(this.segundoFactor.requiereAlta ? { codigosRecuperacion: ['AAAA-BBBB'] } : {}) };
   }
   async obtenerPerfil(token: string): Promise<PerfilRemoto> {
     if (token !== this.token) {

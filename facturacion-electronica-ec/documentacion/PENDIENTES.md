@@ -13,6 +13,8 @@ Cubre los dos repositorios: `docker-kafka` (código, este) y `facturacion-despli
 
 ## 2. Qué está verificado
 
+- **Pruebas de integración:** `mvn -B clean verify -DskipITs=false` levanta Postgres y Kafka con Testcontainers: los 7 servicios aplican sus migraciones y quedan listos, y el segundo factor se recorre de punta a punta en `identidad`. JaCoCo deja el reporte de las pruebas unitarias en `target/site/jacoco`; la cobertura es baja en `firma-electronica`, `sri-conector`, `inventario` e `identidad`.
+- **Respaldos en desarrollo:** activados y con restauración probada (`postgres/scripts/probar-restauracion.sh`); el repositorio es local (mismo disco).
 - **Backend:** `mvn -B package` sin fallos (commons 130 pruebas, identidad 75, inventario 39, orquestador 47, comprobantes 251 y los demás servicios); Flyway aplica las migraciones al arrancar.
 - **Emisión punta a punta:** los 6 tipos de comprobante llegan a `AUTORIZADO` en el SRI de pruebas por el gateway WSO2 hacia pods en k3s con imágenes de un Harbor real, sin correo (`scripts/ejemplos/e2e-seis-tipos.sh`).
 - **Frontend:** lint, pruebas y build en verde en `comun`, `ui`, el shell y los 4 micros; el shell con `cuenta-usuario`, `administracion-accesos` y `configuracion-empresa` probado en un navegador con datos reales.
@@ -22,6 +24,7 @@ Cubre los dos repositorios: `docker-kafka` (código, este) y `facturacion-despli
 
 ## 3. Qué existe pero no se ha verificado
 
+- **Segundo factor:** probado contra la API en pruebas de integración; las pantallas del shell tienen pruebas y build en verde pero no se recorrieron en un navegador con una aplicación de autenticación real. Está apagado en los tres ambientes.
 - **Catálogos en pantalla:** los combos de los micros contra la API (`GET /catalogos/tipo_comprobante` y `tipo_identificacion` responden con token web).
 - **Permisos en el token web:** con DENEGAR `inventario:write` crear un ítem da 403 `GEN-403-007`; falta comprobar que la emisión por api-key sigue igual mientras la excepción está puesta.
 - **Contabilidad Fase 0** contra Kafka y Postgres reales: los 4 tópicos contables no se han creado en el broker de Compose (hay que volver a correr `topic-init`) ni existen en los manifiestos de `facturacion-despliegue`; `REPUBLICAR_CONTABLE` no se ha probado de punta a punta.
@@ -55,7 +58,12 @@ Cubre los dos repositorios: `docker-kafka` (código, este) y `facturacion-despli
 | Ingress nginx y dominios/TLS (`facturacion-tls`, `grafana-tls`) | solo existe en el clúster real; en k3s las aplicaciones quedan `Progressing` |
 | Frontend en Kubernetes: hosts `app-…`, `administracion-…`, `ventas-…`, `inventario-…` y `super-administracion-…` y `operaciones-…` de `ingress-frontend.yaml` (con `dominio-por-definir`), secreto TLS `facturacion-frontend-tls` y las URL de los ConfigMaps de cada overlay | los manifiestos y el CI existen y compilan con `kustomize`, pero no se han desplegado en un clúster ni se ha corrido el pipeline; hay que reemplazar los dominios |
 | Llamadas del navegador al API con WSO2 | el frontend no envía la cabecera `ApiKey` que exige el gateway, y el Ingress del API solo admite IP privadas (`whitelist-source-range`): decidir si el navegador llama al gateway con una api-key de la aplicación cliente o a otro Ingress sin WSO2 |
-| CI real | GitHub Actions (o GitLab) con variables, secretos y *environments* con aprobación; protección de ramas; no se ha corrido contra GitHub ni GitLab reales |
+| CI real | GitHub Actions (o GitLab) con variables, secretos y *environments* con aprobación; protección de ramas; no se ha corrido contra GitHub ni GitLab reales. El job de GitLab solo corre las pruebas unitarias (su imagen no tiene Docker) |
+| Integración de la rama | el CI solo se dispara en `desarrollo`, `pruebas` y `produccion`; Dependabot (`.github/dependabot.yml`) solo actúa cuando el archivo esté en la rama por defecto |
+| Respaldos en pruebas y producción | endpoint y bucket S3 y `RESPALDO_CIFRADO_CLAVE` reales (vacía, los respaldos van sin cifrar) |
+| Seguridad de red | Postgres, brokers, Kafka UI y las APIs publican sus puertos en todas las interfaces |
+| Aislamiento entre empresas en `identidad` | sin una revisión con pruebas de dos empresas |
+| Límite de login por IP detrás del gateway | comprobar que WSO2 reenvía `X-Forwarded-For` y activar `PROXY_REENVIA_IP` |
 | WSO2 real | completar los `CAMBIAR-` de `wso2/env/pruebas.env` y `produccion.env` y la IP del gateway en `whitelist-source-range` |
 | Retención y GC de Harbor en producción | revisar con `--simular-retencion` y `--simular-gc` antes de confiar en ellas |
 | Resiliencia | apagar un nodo de trabajo, uno de control y un broker (tarea 11 del README de despliegue) |

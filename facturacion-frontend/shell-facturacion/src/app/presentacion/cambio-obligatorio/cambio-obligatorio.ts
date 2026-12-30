@@ -28,8 +28,11 @@ export class CambioObligatorio {
       return;
     }
     if (await this.fachada.cambiar({ token: sesion.token, correo }, this.actual(), this.nueva(), this.repetida())) {
-      // La sesión con la que se cambió seguía limitada: se abre una nueva con la contraseña elegida.
-      await this.estado.iniciarSesion(correo, this.nueva());
+      // La sesión con la que se cambió seguía limitada: se abre una nueva con la contraseña elegida. Con segundo
+      // factor hace falta el código, así que se vuelve a la pantalla de inicio de sesión.
+      if (await this.estado.iniciarSesion(correo, this.nueva())) {
+        this.estado.cerrarSesion();
+      }
     }
   }
 }

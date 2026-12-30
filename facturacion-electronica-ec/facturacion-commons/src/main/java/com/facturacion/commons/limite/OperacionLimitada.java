@@ -10,6 +10,8 @@ public enum OperacionLimitada {
     LOGIN("login"),
     /** Intentos de inicio de sesión desde una misma dirección IP, sea cual sea la cuenta (cuentan también los correctos). */
     LOGIN_POR_ORIGEN("login-origen"),
+    /** Códigos del segundo factor sin éxito de una misma cuenta. */
+    LOGIN_SEGUNDO_FACTOR("login-segundo-factor"),
     CREACION_API_KEY("creacion-api-key"),
     EMISION("emision"),
     CARGA_CERTIFICADO("carga-certificado"),

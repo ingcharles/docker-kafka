@@ -1,7 +1,12 @@
+import type { AltaSegundoFactor } from '../../dominio/sesion/interfaces/alta-segundo-factor';
+import type { DesafioAcceso } from '../../dominio/sesion/interfaces/desafio-acceso';
 import type { PerfilRemoto } from '../../dominio/sesion/interfaces/perfil-remoto';
+import type { SesionSegundoFactor } from '../../dominio/sesion/interfaces/sesion-segundo-factor';
 
 export interface ClienteAutenticacion {
-  /** Devuelve el token emitido por la API. */
-  iniciarSesion(usuario: string, clave: string): Promise<string>;
+  /** Devuelve el token emitido por la API o, si la cuenta usa segundo factor, el desafío para completarlo. */
+  iniciarSesion(usuario: string, clave: string): Promise<string | DesafioAcceso>;
+  prepararSegundoFactor(desafio: string): Promise<AltaSegundoFactor>;
+  verificarSegundoFactor(desafio: string, codigo: string): Promise<SesionSegundoFactor>;
   obtenerPerfil(token: string): Promise<PerfilRemoto>;
 }

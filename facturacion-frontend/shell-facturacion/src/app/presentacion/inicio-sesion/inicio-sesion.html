@@ -1,3 +1,6 @@
+@if (desafio(); as pendiente) {
+  <app-segundo-factor [desafio]="pendiente" (cancelar)="volver()" />
+} @else {
 <app-tarjeta-acceso titulo="Bienvenido" texto="Inicia sesión para continuar.">
   <form id="frm-inicio-sesion" (submit)="enviar($event, usuario.value, clave())">
     @if (error()) {
@@ -15,3 +18,4 @@
     }
   </form>
 </app-tarjeta-acceso>
+}

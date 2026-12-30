@@ -1,13 +1,7 @@
 package com.facturacion.identidad.application.service;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Base64;
-import java.util.HexFormat;
 import java.util.UUID;
 
 import jakarta.enterprise.context.ApplicationScoped;
@@ -30,6 +24,7 @@ import com.facturacion.identidad.domain.port.RecuperacionPasswordPublicador;
 import com.facturacion.identidad.domain.repository.RecuperacionPasswordRepository;
 import com.facturacion.identidad.domain.repository.UsuarioRepository;
 import com.facturacion.identidad.domain.service.PoliticaContrasena;
+import com.facturacion.identidad.domain.service.TokenOpaco;
 import com.facturacion.identidad.shared.error.CodigoLog;
 import com.facturacion.identidad.shared.error.IdentidadError;
 
@@ -43,9 +38,6 @@ import com.facturacion.identidad.shared.error.IdentidadError;
 public class RecuperacionPasswordService {
 
     private static final Logger LOG = Logger.getLogger(RecuperacionPasswordService.class);
-    private static final int BYTES_DEL_TOKEN = 32;
-    private static final String ALGORITMO_HASH = "SHA-256";
-    private static final SecureRandom ALEATORIO = new SecureRandom();
 
     private final UsuarioRepository usuarioRepository;
     private final RecuperacionPasswordRepository recuperacionRepository;
@@ -99,9 +91,9 @@ public class RecuperacionPasswordService {
     }
 
     private Uni<Void> emitirEnlace(Usuario usuario, String empresa, Duration duracion, Instant ahora) {
-            String token = generarToken();
+            String token = TokenOpaco.generar();
             RecuperacionPassword recuperacion = new RecuperacionPassword(UUID.randomUUID(), usuario.getId(),
-                calcularHash(token), ahora, ahora.plus(duracion), null);
+                TokenOpaco.calcularHuella(token), ahora, ahora.plus(duracion), null);
             return recuperacionRepository.invalidarVigentes(usuario.getId(), ahora)
                 .chain(() -> recuperacionRepository.persist(recuperacion))
                 .chain(() -> publicador.publicar(new MensajeRecuperacionPassword(UUID.randomUUID().toString(),
@@ -115,7 +107,7 @@ public class RecuperacionPasswordService {
     @WithTransaction
     public Uni<Void> restablecer(RestablecerPasswordRequest request) {
         Instant ahora = Instant.now();
-        return recuperacionRepository.findByTokenHash(calcularHash(request.token().trim()))
+        return recuperacionRepository.findByTokenHash(TokenOpaco.calcularHuella(request.token().trim()))
             .onItem().transformToUni(recuperacion -> {
                 if (recuperacion == null || !recuperacion.estaVigente(ahora)) {
                     return Uni.createFrom().<Void>failure(new ErrorNegocioException(IdentidadError.RECUPERACION_TOKEN_INVALIDO));
@@ -153,17 +145,4 @@ public class RecuperacionPasswordService {
             });
     }
 
-    static String generarToken() {
-        byte[] bytes = new byte[BYTES_DEL_TOKEN];
-        ALEATORIO.nextBytes(bytes);
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-    }
-
-    static String calcularHash(String token) {
-        try {
-            return HexFormat.of().formatHex(MessageDigest.getInstance(ALGORITMO_HASH).digest(token.getBytes(StandardCharsets.UTF_8)));
-        } catch (NoSuchAlgorithmException excepcion) {
-            throw new IllegalStateException("La JVM no ofrece " + ALGORITMO_HASH, excepcion);
-        }
-    }
 }

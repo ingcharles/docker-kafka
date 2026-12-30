@@ -31,4 +31,7 @@ public class RolEntity extends PanacheEntityBase {
 
     @Column(nullable = false)
     public boolean asignable;
+
+    @Column(name = "exige_segundo_factor", nullable = false)
+    public boolean exigeSegundoFactor;
 }
