@@ -36,8 +36,29 @@ env:
   RAIZ: facturacion-electronica-ec
   KUSTOMIZE_VERSION: v5.4.3
   RAIZ_FRONTEND: facturacion-frontend
+  GITLEAKS_VERSION: v8.30.1
+  TRIVY_VERSION: "0.77.0"
 
 jobs:
+  secretos:
+    name: Secretos en el historial (gitleaks)
+    runs-on: ${{ vars.RUNNER_ETIQUETA || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Buscar secretos no revisados en .gitleaksignore
+        run: docker run --rm -v "$PWD:/repo:ro" "ghcr.io/gitleaks/gitleaks:$GITLEAKS_VERSION" git /repo --redact --no-banner
+
+  vulnerabilidades:
+    name: Vulnerabilidades en librerías (aviso)
+    runs-on: ${{ vars.RUNNER_ETIQUETA || 'ubuntu-latest' }}
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Escanear librerías de Java y npm
+        run: docker run --rm -v "$PWD:/repo:ro" "aquasec/trivy:$TRIVY_VERSION" fs --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 /repo
+
   pruebas:
     name: Pruebas (mvn test)
     runs-on: ${{ vars.RUNNER_ETIQUETA || 'ubuntu-latest' }}
@@ -85,7 +106,7 @@ jobs:
 
   imagenes:
     name: Imagen ${{ matrix.imagen }}
-    needs: [pruebas, pruebas-frontend]
+    needs: [pruebas, pruebas-frontend, secretos]
     if: ${{ inputs.publicar }}
     runs-on: ${{ vars.RUNNER_ETIQUETA || 'ubuntu-latest' }}
     strategy:
@@ -127,6 +148,14 @@ jobs:
           tags: ${{ vars.HARBOR_URL }}/${{ vars.HARBOR_PROYECTO }}/${{ matrix.imagen }}:${{ inputs.ambiente }}-${{ github.run_number }}-${{ github.sha }}
           cache-from: type=gha,scope=${{ matrix.imagen }}
           cache-to: type=gha,mode=max,scope=${{ matrix.imagen }}
+      - name: Escanear la imagen (aviso)
+        continue-on-error: true
+        env:
+          IMAGEN_PUBLICADA: ${{ vars.HARBOR_URL }}/${{ vars.HARBOR_PROYECTO }}/${{ matrix.imagen }}@${{ steps.build.outputs.digest }}
+        run: |
+          docker pull "$IMAGEN_PUBLICADA"
+          docker save "$IMAGEN_PUBLICADA" -o imagen.tar
+          docker run --rm -v "$PWD:/escaneo:ro" "aquasec/trivy:$TRIVY_VERSION" image --input /escaneo/imagen.tar --severity HIGH,CRITICAL --ignore-unfixed
       - name: Guardar el digest
         env:
           IMAGEN: ${{ matrix.imagen }}

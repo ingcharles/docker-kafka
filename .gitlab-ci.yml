@@ -28,6 +28,8 @@ stages:
 variables:
   RAIZ: facturacion-electronica-ec
   KUSTOMIZE_VERSION: v5.4.3
+  GITLEAKS_VERSION: v8.30.1
+  TRIVY_VERSION: "0.77.0"
   MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
   DOCKER_HOST: tcp://docker:2375
   DOCKER_TLS_CERTDIR: ""
@@ -50,6 +52,36 @@ pruebas:
     when: always
     reports:
       junit: "**/target/surefire-reports/TEST-*.xml"
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - !reference [.solo_rama_de_ambiente, rules]
+
+# Secretos en el historial: falla si aparece uno que no esté revisado en .gitleaksignore.
+secretos:
+  stage: validar
+  image:
+    name: ghcr.io/gitleaks/gitleaks:$GITLEAKS_VERSION
+    entrypoint: [""]
+  needs: []
+  variables:
+    GIT_DEPTH: "0"
+  script:
+    - git config --global --add safe.directory "$CI_PROJECT_DIR"
+    - gitleaks git . --redact --no-banner
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - !reference [.solo_rama_de_ambiente, rules]
+
+# Librerías de Java y npm con vulnerabilidades altas o críticas que ya tienen parche. Por ahora solo avisa (allow_failure).
+vulnerabilidades:
+  stage: validar
+  image:
+    name: aquasec/trivy:$TRIVY_VERSION
+    entrypoint: [""]
+  needs: []
+  allow_failure: true
+  script:
+    - trivy fs --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 .
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - !reference [.solo_rama_de_ambiente, rules]
@@ -97,12 +129,15 @@ imagenes:
   image: docker:27
   services:
     - docker:27-dind
-  needs: [pruebas, pruebas-frontend]
+  needs: [pruebas, pruebas-frontend, secretos]
   script:
     - echo "$HARBOR_CLAVE" | docker login "$HARBOR_URL" -u "$HARBOR_USUARIO" --password-stdin
     - IMG="$HARBOR_URL/$HARBOR_PROYECTO/$NOMBRE"
     - TAG="$CI_COMMIT_BRANCH-$CI_PIPELINE_IID-$CI_COMMIT_SHA"
     - docker build -t "$IMG:$TAG" -f "$DOCKERFILE" "$CONTEXTO"
+    # Aviso de vulnerabilidades de la imagen (sistema base y librerías); no detiene la publicación.
+    - docker save "$IMG:$TAG" -o imagen.tar
+    - docker run --rm -v "$CI_PROJECT_DIR:/escaneo" "aquasec/trivy:$TRIVY_VERSION" image --input /escaneo/imagen.tar --severity HIGH,CRITICAL --ignore-unfixed || echo "No se pudo escanear la imagen"
     - docker push "$IMG:$TAG"
     - docker inspect --format='{{index .RepoDigests 0}}' "$IMG:$TAG" | sed 's/.*@//' > digest.txt
     - mkdir -p digests && mv digest.txt "digests/$NOMBRE"

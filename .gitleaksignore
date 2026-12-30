@@ -1,0 +1,22 @@
+# Hallazgos revisados del historial: el archivo de secretos de desarrollo (se versiona por decisión del equipo), tokens ya vencidos,
+# ejemplos de la ficha técnica del SRI y nombres de canales de Kafka. Un hallazgo nuevo no está aquí y hace fallar el CI.
+3183fd2b8be7afeaf861bce2ced777f9d8e5e1f8:facturacion-electronica-ec/identidad-service/src/main/resources/application.properties:generic-api-key:137
+3183fd2b8be7afeaf861bce2ced777f9d8e5e1f8:facturacion-electronica-ec/notificacion-service/src/main/resources/application.properties:generic-api-key:117
+314e0e10f6418f92c6ba0320518e4fc07fff095c:facturacion-electronica-ec/env/desarrollo.secretos.env:generic-api-key:21
+314e0e10f6418f92c6ba0320518e4fc07fff095c:facturacion-electronica-ec/env/desarrollo.secretos.env:generic-api-key:24
+314e0e10f6418f92c6ba0320518e4fc07fff095c:facturacion-electronica-ec/env/desarrollo.secretos.env:generic-api-key:27
+314e0e10f6418f92c6ba0320518e4fc07fff095c:facturacion-electronica-ec/env/secretos.env.example:generic-api-key:52
+c5ccbc5f29affb67b74b6759dfecd8a6f714ef64:facturacion-electronica-ec/env/desarrollo.secretos.env:generic-api-key:2
+c5ccbc5f29affb67b74b6759dfecd8a6f714ef64:facturacion-electronica-ec/env/desarrollo.secretos.env:generic-api-key:3
+c5ccbc5f29affb67b74b6759dfecd8a6f714ef64:facturacion-electronica-ec/env/desarrollo.secretos.env:generic-api-key:5
+c5ccbc5f29affb67b74b6759dfecd8a6f714ef64:facturacion-electronica-ec/env/desarrollo.secretos.env:generic-api-key:6
+c5ccbc5f29affb67b74b6759dfecd8a6f714ef64:facturacion-electronica-ec/env/desarrollo.secretos.env:generic-api-key:7
+c5ccbc5f29affb67b74b6759dfecd8a6f714ef64:facturacion-electronica-ec/env/desarrollo.secretos.env:generic-api-key:8
+c5ccbc5f29affb67b74b6759dfecd8a6f714ef64:facturacion-electronica-ec/env/desarrollo.secretos.env:generic-api-key:10
+c5ccbc5f29affb67b74b6759dfecd8a6f714ef64:facturacion-electronica-ec/env/desarrollo.secretos.env:private-key:14
+e0a52c82a5345da20f4da9f5bfd410cdabfadb29:apuntes.txt:jwt:1
+e0a52c82a5345da20f4da9f5bfd410cdabfadb29:apuntes.txt:jwt:19
+e0a52c82a5345da20f4da9f5bfd410cdabfadb29:apuntes.txt:jwt:31
+e0a52c82a5345da20f4da9f5bfd410cdabfadb29:apuntes.txt:jwt:63
+4d475ed0448002d6593504b7e83550e62ec0dd17:facturacion-electronica-ec/documentacion/ficha_tecnica.txt:generic-api-key:7933
+4d475ed0448002d6593504b7e83550e62ec0dd17:facturacion-electronica-ec/documentacion/ficha_tecnica_233.txt:generic-api-key:8307
