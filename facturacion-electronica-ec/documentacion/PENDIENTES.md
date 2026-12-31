@@ -6,7 +6,7 @@ Cubre los dos repositorios: `docker-kafka` (código, este) y `facturacion-despli
 
 | Área | Contenido |
 |---|---|
-| Backend | 7 servicios Quarkus (`identidad`, `firma-electronica`, `inventario`, `comprobantes`, `sri-conector`, `notificacion`, `facturacion-orchestrator`) y `facturacion-commons`; 6 tipos de comprobante, saga por Kafka con outbox/inbox, descuento de inventario por reserva, notificación por correo, catálogos del SRI en base de datos, límites de uso por usuario y empresa |
+| Backend | 7 servicios Quarkus (`identidad`, `firma-electronica`, `inventario`, `comprobantes`, `sri-conector`, `notificacion`, `facturacion-orchestrator`) y `facturacion-commons`; 6 tipos de comprobante, saga por Kafka con outbox/inbox, descuento de inventario por reserva, notificación por correo, catálogos del SRI en base de datos, límites de uso por usuario y empresa, planes prepago con cupo de emisión, pagos y factura automática (ARQUITECTURA 7.13, apagado por defecto) |
 | Frontend | Shell y 5 micros Angular 22 (`administracion`, `inventario`, `ventas`, `super-administracion`, `operaciones`) que agrupan 12 módulos del menú; qué micro dibuja cada módulo está en `mfes.json`, no en la base (`FRONTEND.md`) |
 | Contabilidad | Fase 0 en `comprobantes-service`: eventos `ComprobanteContabilizable` y `ComprobanteAnulado`, totales de control diarios, comando `REPUBLICAR_CONTABLE`, tópicos nuevos (ARQUITECTURA 6.7). Diseño de los 7 servicios en `DISENO_SISTEMA_CONTABLE.md` |
 | Despliegue | Compose por ambiente (`env/`), manifiestos y ArgoCD en `facturacion-despliegue`, Harbor con escaneo y bloqueo, monitoreo (Prometheus, Grafana, Loki, Alloy), gateway WSO2 como código (`wso2/`) |
@@ -24,6 +24,7 @@ Cubre los dos repositorios: `docker-kafka` (código, este) y `facturacion-despli
 
 ## 3. Qué existe pero no se ha verificado
 
+- **Planes y cupos:** `PlanesIT` recorre contratar, pagar, facturar, emitir, agotar el cupo, devolverlo y anular contra Postgres y Kafka. Falta ver las pantallas en el navegador (Suscripciones y pagos, Planes, Mi plan), que la factura de un plan llegue a `AUTORIZADO` en el SRI de pruebas con la empresa emisora real y volver a importar el contrato en WSO2 (`configurar-wso2.pl`).
 - **Segundo factor:** probado contra la API en pruebas de integración; las pantallas del shell tienen pruebas y build en verde pero no se recorrieron en un navegador con una aplicación de autenticación real. Está apagado en los tres ambientes.
 - **Catálogos en pantalla:** los combos de los micros contra la API (`GET /catalogos/tipo_comprobante` y `tipo_identificacion` responden con token web).
 - **Permisos en el token web:** con DENEGAR `inventario:write` crear un ítem da 403 `GEN-403-007`; falta comprobar que la emisión por api-key sigue igual mientras la excepción está puesta.
@@ -44,6 +45,7 @@ Cubre los dos repositorios: `docker-kafka` (código, este) y `facturacion-despli
 - **Mensajes de validación en español:** `quarkus.default-locale=es` está en los 7 servicios; solo inventario e identidad se reconstruyeron con él.
 - **Sin recorrer en el navegador:** Ver RIDE (se corrigió el import del worker de PDF.js), impresión del RIDE y del ticket, alta de empresas, submenú de catálogos, columnas IVA y Total del detalle, el diálogo con el error propio.
 
+- **Cobro en línea de los planes** (tarjeta por PayPhone o Datafast): necesita una cuenta con el proveedor; hoy el super administrador registra el pago a mano. Tampoco hay renovación automática ni aviso de cupo o vigencia por terminar.
 - **Contabilidad Fase 1 en adelante:** `contabilidad-service` (plan de cuentas, periodos, asientos y reversos, reglas, libros y estados, conciliación), `compras-service`, `impuestos-service`, `cartera-service`, `tesoreria-service`, `activos-fijos-service`, `nomina-service`. Contabilidad no entra a la saga: consume eventos con inbox. Antes de la Fase 1 hay preguntas abiertas para el dueño del producto (sección 7 del diseño) y una validación de las reglas de cuentas con un contador.
 - **OpenTelemetry** (necesita un colector).
 
@@ -81,6 +83,7 @@ Detalle en `AUDITORIA_15_FACTORES_SOLID.md`.
 - **Correo de la guía:** el correo de cada destinatario se guarda en su fila y el conjunto (máx. 3, sin repetir) va a `comprador_correo`, que es lo único que lee la notificación. Un correo distinto a cada destinatario exige cambiar el evento `ComprobanteAutorizado` y `notificacion-service`.
 - **Super administración:** ver `FRONTEND.md`, sección 11. Quién es super administrador sale de la base (`identidad.usuario_rol_plataforma`, V41); en desarrollo no hay ninguno: `./scripts/rol-plataforma.sh otorgar <correo>` para ver el módulo.
 - **Códigos de renta (`comprobantes.retencion`, migración V35):** los 127 códigos son los de la tabla de porcentajes del SRI que entregó el dueño del producto y no hay que contrastarlos. Donde el SRI publica varios porcentajes (lista por convenio, «varios porcentajes», rangos) la fila lleva un mínimo y un máximo (`porcentaje_maximo`, V34) y se admite cualquier valor entre ambos, más permisivo que el SRI; exigir solo los valores publicados pide una fila por cada uno.
+- **Precios de los planes:** los cinco planes que siembra la migración V47 están inactivos y sus precios y cupos son de ejemplo; el dueño del producto los fija en Catálogos > Planes.
 - **Alta de empresas:** solo la hace el super administrador (`POST /empresas` es `@SoloSuperAdmin`); no se verifica la propiedad del RUC porque nadie más puede registrarlo. Después da acceso al administrador del cliente.
 - **Descartados:** webhooks de Harbor, tags inmutables, Argo Rollouts y réplicas o balanceador en Compose (la alta disponibilidad ya está en Kafka y Postgres); mostrar el nombre de los roles en el selector del shell (sigue mostrando el código) y las pruebas de punta a punta del frontend con Playwright; pasar la lista de reportes a un catálogo (cada reporte ya es una opción de menú; en el código quedan sus columnas y filtros). El proyecto `library` de Harbor viene por defecto y está vacío; se borra solo con confirmación.
 

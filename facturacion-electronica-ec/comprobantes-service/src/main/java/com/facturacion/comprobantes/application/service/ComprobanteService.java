@@ -69,6 +69,7 @@ public class ComprobanteService {
     private final EventosSalientes salientes;
     private final EventosComprobante eventos;
     private final EmisionIdempotente emisionIdempotente;
+    private final ControlDeCupo controlDeCupo;
     private final ConstructorFactura constructorFactura;
     private final ConstructorNotaCredito constructorNotaCredito;
     private final ConstructorNotaDebito constructorNotaDebito;
@@ -84,6 +85,7 @@ public class ComprobanteService {
             GeneradorXml xmlResolver, ValidadorXml xsdValidador,
             CatalogoSriRepository catalogoSriRepository, ComprobanteResponseMapper mapper,
             EventosSalientes salientes, EventosComprobante eventos, EmisionIdempotente emisionIdempotente,
+            ControlDeCupo controlDeCupo,
             ConstructorFactura constructorFactura, ConstructorNotaCredito constructorNotaCredito,
             ConstructorNotaDebito constructorNotaDebito, ConstructorGuiaRemision constructorGuiaRemision,
             ConstructorRetencion constructorRetencion, ConstructorLiquidacionCompra constructorLiquidacionCompra) {
@@ -98,6 +100,7 @@ public class ComprobanteService {
         this.salientes = salientes;
         this.eventos = eventos;
         this.emisionIdempotente = emisionIdempotente;
+        this.controlDeCupo = controlDeCupo;
         this.constructorFactura = constructorFactura;
         this.constructorNotaCredito = constructorNotaCredito;
         this.constructorNotaDebito = constructorNotaDebito;
@@ -214,6 +217,8 @@ public class ComprobanteService {
                                     return comprobante;
                                 })
                                 .onItem().transformToUni(validado -> comprobanteRepository.persist(validado)
+                                    .call(guardado -> controlDeCupo.consumir(empresa.getRuc(),
+                                        empresa.getEstablecimiento(), guardado.getId()))
                                     .chain(guardado -> salientes.registrar(eventos.construirEventoCreado(guardado))
                                         .replaceWith(guardado))
                                     .map(mapper::toResponse));

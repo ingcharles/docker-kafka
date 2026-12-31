@@ -191,6 +191,15 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
             Columna.texto("descripcion", 100, false),
             Columna.decimal("columnas"),
             Columna.activo())),
+        new CatalogoDef(Catalogo.PLAN, List.of(
+            Columna.texto("codigo", 20, true),
+            Columna.texto("descripcion", 100, false),
+            Columna.texto("categoria", 50, false),
+            Columna.texto("periodicidad", 10, false),
+            Columna.decimalOpcional("comprobantes_incluidos"),
+            Columna.decimal("precio"),
+            Columna.texto("iva_codigo_porcentaje", 4, false),
+            Columna.activo())),
         new CatalogoDef(Catalogo.TIPO_ITEM, List.of(
             Columna.texto("codigo", 20, true),
             Columna.texto("descripcion", 100, false),

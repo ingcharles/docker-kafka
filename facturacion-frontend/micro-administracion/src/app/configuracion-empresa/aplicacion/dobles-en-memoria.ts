@@ -17,6 +17,8 @@ import type { RepositorioCertificado } from './interfaces/repositorio-certificad
 import type { RepositorioEmpresa } from './interfaces/repositorio-empresa';
 import type { RepositorioEstablecimientos } from './interfaces/repositorio-establecimientos';
 import type { Shell } from './interfaces/shell';
+import type { RepositorioMiPlan } from './interfaces/repositorio-mi-plan';
+import type { PlanVigente } from '../dominio/plan/interfaces/plan-vigente';
 
 function cortar<T>(todas: readonly T[], consulta: ConsultaPagina): Pagina<T> {
   const inicio = consulta.page * consulta.limit;
@@ -126,6 +128,16 @@ export class RepositorioCertificadoEnMemoria implements RepositorioCertificado {
   }
   async eliminarLogo(): Promise<void> {
     this.logo = null;
+  }
+}
+
+export class RepositorioMiPlanEnMemoria implements RepositorioMiPlan {
+  constructor(private readonly planes: readonly PlanVigente[] = [], private readonly falla?: Error) {}
+  async listarVigentes(): Promise<readonly PlanVigente[]> {
+    if (this.falla) {
+      throw this.falla;
+    }
+    return this.planes;
   }
 }
 

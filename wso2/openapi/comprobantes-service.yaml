@@ -7,22 +7,99 @@ paths:
   "/catalogos":
     get:
       operationId: get_catalogos
-      summary: "listarCatalogos"
+      summary: "Listar los nombres de los catálogos"
       responses:
         "200": { description: OK }
   "/catalogos/{catalogo}":
     get:
       operationId: get_catalogos_catalogo
-      summary: "listar"
+      summary: "Listar las filas de un catálogo"
       parameters:
         - { name: catalogo, in: path, required: true, schema: { type: string } }
       responses:
         "200": { description: OK }
-    put:
-      operationId: put_catalogos_catalogo
-      summary: "guardar"
+    post:
+      operationId: post_catalogos_catalogo
+      summary: "Registrar una fila de un catálogo"
       parameters:
         - { name: catalogo, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200": { description: OK }
+    put:
+      operationId: put_catalogos_catalogo
+      summary: "Actualizar una fila de un catálogo"
+      parameters:
+        - { name: catalogo, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200": { description: OK }
+  "/catalogos/{catalogo}/columnas":
+    get:
+      operationId: get_catalogos_catalogo_columnas
+      summary: "Describir las columnas de un catálogo"
+      parameters:
+        - { name: catalogo, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: OK }
+  "/catalogos/{catalogo}/estado":
+    patch:
+      operationId: patch_catalogos_catalogo_estado
+      summary: "Cambiar el estado de una fila de un catálogo"
+      parameters:
+        - { name: catalogo, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200": { description: OK }
+  "/clientes":
+    get:
+      operationId: get_clientes
+      summary: "Listar clientes"
+      responses:
+        "200": { description: OK }
+    post:
+      operationId: post_clientes
+      summary: "Registrar un cliente"
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200": { description: OK }
+  "/clientes/{id}":
+    get:
+      operationId: get_clientes_id
+      summary: "Obtener un cliente por id"
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: OK }
+    put:
+      operationId: put_clientes_id
+      summary: "Actualizar un cliente"
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200": { description: OK }
+  "/clientes/{id}/estado":
+    patch:
+      operationId: patch_clientes_id_estado
+      summary: "Dar de baja o reactivar un cliente"
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
       requestBody:
         content:
           application/json:
@@ -41,6 +118,25 @@ paths:
       summary: "Obtener un comprobante por id"
       parameters:
         - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: OK }
+  "/comprobantes/{id}/anulacion":
+    get:
+      operationId: get_comprobantes_id_anulacion
+      summary: "Consultar si un comprobante se puede anular"
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: OK }
+    post:
+      operationId: post_comprobantes_id_anulacion
+      summary: "Registrar la anulación de un comprobante"
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object }
       responses:
         "200": { description: OK }
   "/comprobantes/{id}/reenviar-correo":
@@ -109,6 +205,12 @@ paths:
             schema: { type: object }
       responses:
         "200": { description: OK }
+  "/mi-plan":
+    get:
+      operationId: get_mi_plan
+      summary: "Planes vigentes de la empresa"
+      responses:
+        "200": { description: OK }
   "/notas-credito":
     post:
       operationId: post_notas_credito
@@ -129,10 +231,131 @@ paths:
             schema: { type: object }
       responses:
         "200": { description: OK }
+  "/reportes/impuestos":
+    get:
+      operationId: get_reportes_impuestos
+      summary: "Impuestos por tarifa"
+      responses:
+        "200": { description: OK }
+  "/reportes/observados":
+    get:
+      operationId: get_reportes_observados
+      summary: "Comprobantes rechazados o sin autorizar"
+      responses:
+        "200": { description: OK }
+  "/reportes/resumen":
+    get:
+      operationId: get_reportes_resumen
+      summary: "Resumen del panel de inicio"
+      responses:
+        "200": { description: OK }
+  "/reportes/retenciones":
+    get:
+      operationId: get_reportes_retenciones
+      summary: "Retenciones emitidas"
+      responses:
+        "200": { description: OK }
+  "/reportes/ventas":
+    get:
+      operationId: get_reportes_ventas
+      summary: "Ventas por día o mes"
+      responses:
+        "200": { description: OK }
+  "/reportes/ventas-netas":
+    get:
+      operationId: get_reportes_ventas_netas
+      summary: "Ventas netas por día o mes"
+      responses:
+        "200": { description: OK }
+  "/reportes/ventas-por-cliente":
+    get:
+      operationId: get_reportes_ventas_por_cliente
+      summary: "Ventas por cliente"
+      responses:
+        "200": { description: OK }
+  "/reportes/ventas-por-establecimiento":
+    get:
+      operationId: get_reportes_ventas_por_establecimiento
+      summary: "Ventas por establecimiento y punto de emisión"
+      responses:
+        "200": { description: OK }
+  "/reportes/ventas-por-forma-pago":
+    get:
+      operationId: get_reportes_ventas_por_forma_pago
+      summary: "Ventas por forma de pago"
+      responses:
+        "200": { description: OK }
+  "/reportes/ventas-por-item":
+    get:
+      operationId: get_reportes_ventas_por_item
+      summary: "Ventas por producto o servicio"
+      responses:
+        "200": { description: OK }
   "/retenciones":
     post:
       operationId: post_retenciones
       summary: "Crear un comprobante de retención"
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200": { description: OK }
+  "/suscripciones":
+    get:
+      operationId: get_suscripciones
+      summary: "Listar las suscripciones"
+      responses:
+        "200": { description: OK }
+    post:
+      operationId: post_suscripciones
+      summary: "Contratar un plan para una empresa"
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200": { description: OK }
+  "/suscripciones/emisor":
+    get:
+      operationId: get_suscripciones_emisor
+      summary: "Ver la empresa que factura los planes"
+      responses:
+        "200": { description: OK }
+    put:
+      operationId: put_suscripciones_emisor
+      summary: "Definir la empresa que factura los planes"
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200": { description: OK }
+  "/suscripciones/{id}/anulacion":
+    post:
+      operationId: post_suscripciones_id_anulacion
+      summary: "Anular una suscripción"
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200": { description: OK }
+  "/suscripciones/{id}/pagos":
+    get:
+      operationId: get_suscripciones_id_pagos
+      summary: "Listar los pagos de una suscripción"
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: OK }
+    post:
+      operationId: post_suscripciones_id_pagos
+      summary: "Registrar un pago"
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
       requestBody:
         content:
           application/json:

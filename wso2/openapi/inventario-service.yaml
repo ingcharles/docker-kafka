@@ -4,6 +4,40 @@ info:
   description: "Contrato generado de las clases Resource (wso2/scripts/generar-contrato.pl). No editar a mano."
   version: v1
 paths:
+  "/bodegas":
+    get:
+      operationId: get_bodegas
+      summary: "Listar bodegas"
+      responses:
+        "200": { description: OK }
+    post:
+      operationId: post_bodegas
+      summary: "Crear una bodega"
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200": { description: OK }
+  "/bodegas/{id}":
+    get:
+      operationId: get_bodegas_id
+      summary: "Obtener una bodega por id"
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: OK }
+    put:
+      operationId: put_bodegas_id
+      summary: "Actualizar una bodega"
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200": { description: OK }
   "/categorias":
     get:
       operationId: get_categorias
@@ -88,6 +122,14 @@ paths:
             schema: { type: object }
       responses:
         "200": { description: OK }
+  "/items/{id}/existencias":
+    get:
+      operationId: get_items_id_existencias
+      summary: "Existencias de un ítem por bodega"
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: OK }
   "/items/{id}/imagenes":
     get:
       operationId: get_items_id_imagenes
@@ -137,5 +179,35 @@ paths:
         content:
           application/json:
             schema: { type: object }
+      responses:
+        "200": { description: OK }
+  "/items/{id}/kardex/traspasos":
+    post:
+      operationId: post_items_id_kardex_traspasos
+      summary: "Traspasar existencia entre bodegas"
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200": { description: OK }
+  "/reportes/movimientos":
+    get:
+      operationId: get_reportes_movimientos
+      summary: "Movimientos de kardex por tipo"
+      responses:
+        "200": { description: OK }
+  "/reportes/salidas":
+    get:
+      operationId: get_reportes_salidas
+      summary: "Productos con más salidas"
+      responses:
+        "200": { description: OK }
+  "/reportes/valoracion":
+    get:
+      operationId: get_reportes_valoracion
+      summary: "Valoración del inventario"
       responses:
         "200": { description: OK }

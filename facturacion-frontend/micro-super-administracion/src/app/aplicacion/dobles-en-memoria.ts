@@ -21,6 +21,13 @@ import type { RepositorioCatalogosSri } from './interfaces/repositorio-catalogos
 import type { RepositorioMenu } from './interfaces/repositorio-menu';
 import type { RepositorioRoles } from './interfaces/repositorio-roles';
 import type { Shell } from './interfaces/shell';
+import type { RepositorioSuscripciones } from './interfaces/repositorio-suscripciones';
+import type { EmisorPlanes } from '../dominio/suscripciones/interfaces/emisor-planes';
+import type { FiltroSuscripciones } from '../dominio/suscripciones/interfaces/filtro-suscripciones';
+import type { NuevaSuscripcion } from '../dominio/suscripciones/interfaces/nueva-suscripcion';
+import type { NuevoPago } from '../dominio/suscripciones/interfaces/nuevo-pago';
+import type { PagoSuscripcion } from '../dominio/suscripciones/interfaces/pago-suscripcion';
+import type { Suscripcion } from '../dominio/suscripciones/interfaces/suscripcion';
 
 const ESTADO_CONFLICTO = 409;
 const ESTADO_NO_ENCONTRADO = 404;
@@ -245,5 +252,35 @@ export class RepositorioCatalogosSriEnMemoria implements RepositorioCatalogosSri
     } catch (error) {
       return Promise.reject(error);
     }
+  }
+}
+
+export class RepositorioSuscripcionesEnMemoria implements RepositorioSuscripciones {
+  readonly suscripciones: Suscripcion[] = [];
+  readonly creadas: NuevaSuscripcion[] = [];
+  readonly pagos: NuevoPago[] = [];
+  readonly anuladas: string[] = [];
+  emisor: EmisorPlanes | null = null;
+
+  async listar(consulta: ConsultaPagina, filtros: FiltroSuscripciones): Promise<Pagina<Suscripcion>> {
+    return cortar(this.suscripciones.filter((suscripcion) => !filtros.ruc || suscripcion.ruc === filtros.ruc), consulta);
+  }
+  async crear(datos: NuevaSuscripcion): Promise<void> {
+    this.creadas.push(datos);
+  }
+  async registrarPago(_id: string, pago: NuevoPago): Promise<void> {
+    this.pagos.push(pago);
+  }
+  async listarPagos(): Promise<readonly PagoSuscripcion[]> {
+    return this.pagos.map((pago, indice) => ({ id: String(indice), formaPago: pago.formaPago, valor: Number(pago.valor), valorRetenido: 0, referencia: null, pagadoEn: '2027-01-15' }));
+  }
+  async anular(id: string): Promise<void> {
+    this.anuladas.push(id);
+  }
+  async obtenerEmisor(): Promise<EmisorPlanes | null> {
+    return this.emisor;
+  }
+  async guardarEmisor(emisor: EmisorPlanes): Promise<void> {
+    this.emisor = emisor;
   }
 }

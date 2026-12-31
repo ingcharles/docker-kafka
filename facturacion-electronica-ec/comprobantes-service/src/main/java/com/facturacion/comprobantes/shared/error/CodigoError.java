@@ -121,6 +121,16 @@ public enum CodigoError implements ErrorCatalogo {
     IDEMPOTENCIA_CLAVE_REQUERIDA("COMP-400-851", 400, "idempotencia.clave_requerida"),
     IDEMPOTENCIA_CLAVE_INVALIDA("COMP-400-852", 400, "idempotencia.clave_invalida"),
     IDEMPOTENCIA_CLAVE_REUTILIZADA("COMP-422-851", 422, "idempotencia.clave_reutilizada"),
+    PLAN_SIN_CUPO("COMP-402-001", 402, "plan.sin_cupo"),
+    PLAN_NO_ENCONTRADO("COMP-404-851", 404, "plan.no_encontrado"),
+    SUSCRIPCION_NO_ENCONTRADA("COMP-404-852", 404, "plan.suscripcion_no_encontrada"),
+    EMISOR_PLANES_NO_REGISTRADO("COMP-404-853", 404, "plan.emisor_no_registrado"),
+    EMISOR_PLANES_SIN_CONFIGURAR("COMP-409-851", 409, "plan.emisor_sin_configurar"),
+    SUSCRIPCION_NO_ADMITE_PAGO("COMP-409-852", 409, "plan.suscripcion_no_admite_pago"),
+    SUSCRIPCION_YA_ANULADA("COMP-409-853", 409, "plan.suscripcion_ya_anulada"),
+    PAGO_SUSCRIPCION_FUERA_DE_SALDO("COMP-400-961", 400, "plan.pago_fuera_de_saldo"),
+    PLAN_IVA_NO_VIGENTE("COMP-400-962", 400, "plan.iva_no_vigente"),
+
     IDEMPOTENCIA_EN_CURSO("COMP-409-921", 409, "idempotencia.en_curso"),
 
     // Nota de crédito y de débito contra el documento que modifican

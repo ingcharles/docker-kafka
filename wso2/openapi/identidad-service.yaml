@@ -4,6 +4,115 @@ info:
   description: "Contrato generado de las clases Resource (wso2/scripts/generar-contrato.pl). No editar a mano."
   version: v1
 paths:
+  "/accesos/modulos":
+    get:
+      operationId: get_accesos_modulos
+      summary: "Listar los módulos del menú"
+      responses:
+        "200": { description: OK }
+    post:
+      operationId: post_accesos_modulos
+      summary: "Crear un módulo"
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200": { description: OK }
+  "/accesos/modulos/{codigo}":
+    delete:
+      operationId: delete_accesos_modulos_codigo
+      summary: "Borrar un módulo"
+      parameters:
+        - { name: codigo, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: OK }
+    put:
+      operationId: put_accesos_modulos_codigo
+      summary: "Cambiar la etiqueta, el orden o el icono de un módulo"
+      parameters:
+        - { name: codigo, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200": { description: OK }
+  "/accesos/opciones-menu":
+    get:
+      operationId: get_accesos_opciones_menu
+      summary: "Listar las opciones del menú"
+      responses:
+        "200": { description: OK }
+    post:
+      operationId: post_accesos_opciones_menu
+      summary: "Crear una carpeta o una pantalla del menú"
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200": { description: OK }
+  "/accesos/opciones-menu/{codigo}":
+    delete:
+      operationId: delete_accesos_opciones_menu_codigo
+      summary: "Borrar una opción del menú"
+      parameters:
+        - { name: codigo, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: OK }
+    put:
+      operationId: put_accesos_opciones_menu_codigo
+      summary: "Cambiar una opción del menú"
+      parameters:
+        - { name: codigo, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200": { description: OK }
+  "/accesos/permisos":
+    get:
+      operationId: get_accesos_permisos
+      summary: "Listar el catálogo de permisos"
+      responses:
+        "200": { description: OK }
+  "/accesos/roles":
+    get:
+      operationId: get_accesos_roles
+      summary: "Listar los roles"
+      responses:
+        "200": { description: OK }
+  "/accesos/roles/{rol}/permisos":
+    get:
+      operationId: get_accesos_roles_rol_permisos
+      summary: "Listar los permisos con la marca de cuáles da un rol"
+      parameters:
+        - { name: rol, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: OK }
+  "/accesos/roles/{rol}/permisos/{permiso}":
+    delete:
+      operationId: delete_accesos_roles_rol_permisos_permiso
+      summary: "Quitar un permiso a un rol"
+      parameters:
+        - { name: rol, in: path, required: true, schema: { type: string } }
+        - { name: permiso, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: OK }
+    put:
+      operationId: put_accesos_roles_rol_permisos_permiso
+      summary: "Hacer que un rol dé un permiso"
+      parameters:
+        - { name: rol, in: path, required: true, schema: { type: string } }
+        - { name: permiso, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200": { description: OK }
   "/api-keys":
     get:
       operationId: get_api_keys
@@ -67,6 +176,38 @@ paths:
             schema: { type: object }
       responses:
         "200": { description: OK }
+  "/empresas/{ruc}/usuarios/{usuarioId}/permisos":
+    get:
+      operationId: get_empresas_ruc_usuarios_usuarioid_permisos
+      summary: "Listar las excepciones de un usuario"
+      parameters:
+        - { name: ruc, in: path, required: true, schema: { type: string } }
+        - { name: usuarioId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: OK }
+  "/empresas/{ruc}/usuarios/{usuarioId}/permisos/{permiso}":
+    delete:
+      operationId: delete_empresas_ruc_usuarios_usuarioid_permisos_permiso
+      summary: "Quitar una excepción"
+      parameters:
+        - { name: ruc, in: path, required: true, schema: { type: string } }
+        - { name: usuarioId, in: path, required: true, schema: { type: string } }
+        - { name: permiso, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: OK }
+    put:
+      operationId: put_empresas_ruc_usuarios_usuarioid_permisos_permiso
+      summary: "Crear o cambiar una excepción"
+      parameters:
+        - { name: ruc, in: path, required: true, schema: { type: string } }
+        - { name: usuarioId, in: path, required: true, schema: { type: string } }
+        - { name: permiso, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200": { description: OK }
   "/usuarios":
     post:
       operationId: post_usuarios
@@ -81,6 +222,26 @@ paths:
     post:
       operationId: post_usuarios_login
       summary: "Autenticarse"
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200": { description: OK }
+  "/usuarios/login/segundo-factor":
+    post:
+      operationId: post_usuarios_login_segundo_factor
+      summary: "Completar el inicio de sesión con el código"
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200": { description: OK }
+  "/usuarios/login/segundo-factor/alta":
+    post:
+      operationId: post_usuarios_login_segundo_factor_alta
+      summary: "Obtener el secreto para configurar la aplicación de autenticación"
       requestBody:
         content:
           application/json:
@@ -116,10 +277,58 @@ paths:
         - { name: ruc, in: path, required: true, schema: { type: string } }
       responses:
         "200": { description: OK }
+  "/usuarios/me/empresas/{ruc}/token":
+    post:
+      operationId: post_usuarios_me_empresas_ruc_token
+      summary: "Obtener el token web de una empresa"
+      parameters:
+        - { name: ruc, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200": { description: OK }
+  "/usuarios/me/menu":
+    get:
+      operationId: get_usuarios_me_menu
+      summary: "Menú y permisos del usuario autenticado"
+      responses:
+        "200": { description: OK }
   "/usuarios/me/password":
     patch:
       operationId: patch_usuarios_me_password
       summary: "Cambiar la contraseña del usuario autenticado"
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200": { description: OK }
+  "/usuarios/me/token-plataforma":
+    post:
+      operationId: post_usuarios_me_token_plataforma
+      summary: "Obtener el token de super administrador de la plataforma"
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200": { description: OK }
+  "/usuarios/recuperar-password":
+    post:
+      operationId: post_usuarios_recuperar_password
+      summary: "Pedir el correo de recuperación de contraseña"
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200": { description: OK }
+  "/usuarios/restablecer-password":
+    post:
+      operationId: post_usuarios_restablecer_password
+      summary: "Cambiar la contraseña con el token del correo"
       requestBody:
         content:
           application/json:

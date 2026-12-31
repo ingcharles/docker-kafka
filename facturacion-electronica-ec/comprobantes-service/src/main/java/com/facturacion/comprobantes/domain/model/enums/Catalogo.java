@@ -35,7 +35,8 @@ public enum Catalogo {
     AGRUPACION_REPORTE("agrupacion_reporte"),
     COLOR_INTERFAZ("color_interfaz"),
     ANCHO_TICKET("ancho_ticket"),
-    FERIADO("feriado");
+    FERIADO("feriado"),
+    PLAN("plan");
 
     private final String nombre;
 

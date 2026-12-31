@@ -25,6 +25,7 @@ Una variable de entorno es un valor que se le pasa a un programa desde afuera, s
 | `OBSERVABILIDAD_HOST_HABILITADA` | `false` (`true` en producción) | Solo servidor Linux: `node-exporter` y `cAdvisor` (CPU, memoria, disco y reloj del servidor). |
 | `LOG_FORMATO_JSON` | `false` (`true` en pruebas y producción) | Los servicios escriben una línea JSON por log (para filtrar en Loki/Grafana). Apagado, texto legible. |
 | `SEGUNDO_FACTOR_HABILITADO` | `false` | Pide el código de la aplicación de autenticación después de la contraseña a las cuentas cuyo rol lo exige (`scripts/segundo-factor.sh`). Necesita `IDENTIDAD_CIFRADO_CLAVE`. |
+| `PLANES_HABILITADO` | `false` | Emitir exige un plan con cupo (`402 COMP-402-001` sin él). Los planes, pagos y la empresa que los factura se administran como super administrador (ARQUITECTURA 7.13). |
 | `INVENTARIO_DESCUENTO_HABILITADO` | `true` | La saga reserva y descuenta stock de inventario en las facturas con ítems de inventario. |
 | `SAGA_WATCHDOG_HABILITADO` | `true` | El orquestador reintenta o expira las sagas que esperan una respuesta. |
 | `SAGA_REENVIO_NOTIFICACIONES_HABILITADO` | `false` | Reenvío automático de correos fallidos (envía correos solo). |

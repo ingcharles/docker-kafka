@@ -103,6 +103,15 @@ Toda respuesta de error de los microservicios tiene el mismo cuerpo (`ApiErrorRe
 | `COMP-400-851` | 400 | Falta la cabecera {0}: manda una clave única por cada comprobante que quieres emitir, para poder reintentar sin duplicarlo |
 | `COMP-400-852` | 400 | La cabecera {0} debe tener entre {1} y {2} caracteres (letras, números y . _ : -) |
 | `COMP-422-851` | 422 | La clave de idempotencia ya se usó con una solicitud distinta; usa una clave nueva para un comprobante nuevo |
+| `COMP-402-001` | 402 | La empresa no tiene un plan vigente con comprobantes disponibles: contrata o renueva tu plan |
+| `COMP-404-851` | 404 | El plan {0} no existe o está dado de baja |
+| `COMP-404-852` | 404 | No existe la suscripción {0} |
+| `COMP-404-853` | 404 | Todavía no se ha configurado la empresa que factura los planes |
+| `COMP-409-851` | 409 | Configura la empresa que factura los planes antes de registrar el pago que activa la suscripción |
+| `COMP-409-852` | 409 | La suscripción está {0}: no admite pagos |
+| `COMP-409-853` | 409 | La suscripción ya está anulada |
+| `COMP-400-961` | 400 | El pago debe ser mayor que cero y no superar el saldo pendiente ({0}) |
+| `COMP-400-962` | 400 | El plan {0} usa una tarifa de IVA que no está vigente |
 | `COMP-409-921` | 409 | La solicitud con esa clave de idempotencia sigue en curso; reintenta en unos segundos |
 | `COMP-400-861` | 400 | docModificadoNumero '{0}' no tiene el formato 001-001-000000001 (establecimiento, punto de emisión y secuencial de 9 dígitos) |
 | `COMP-400-862` | 400 | docModificadoFecha ({0}) no puede ser posterior a hoy ({1}) |
@@ -332,6 +341,7 @@ Todo log del código propio lleva un código estable: `[FIR-401] texto (comproba
 | `COMP-202` | INFO | Comando {0} ({1}): {2} |
 | `COMP-203` | INFO | Se devolvió el comprobante ya emitido por una solicitud repetida (clave de idempotencia) |
 | `COMP-204` | INFO | Se purgaron las claves de idempotencia vencidas |
+| `COMP-207` | INFO | Suscripción activada y facturada |
 | `COMP-205` | INFO | Totales de control contable de {0}: {1} eventos publicados |
 | `COMP-206` | INFO | Republicación contable {0}: {1} comprobantes vueltos a publicar |
 | `COMP-301` | WARN | Se ignora el comando {0} ({1}): no se puede pasar de {2} a {3} |

@@ -4,6 +4,15 @@
 @import '../app/compartido/ui/estilos/general.css';
 
 /* ==========================================================================
+   Configuración de la empresa
+   ========================================================================== */
+/* Mi plan: rótulo y dato en dos columnas */
+.plan-vigente { margin-bottom: 1rem; padding: 1rem; background: var(--surface, #fff); border: 1px solid var(--border, #d9dcec); border-radius: var(--radius, 12px); }
+.plan-vigente h2 { margin: 0 0 0.5rem; font-size: 1rem; }
+.plan-vigente dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.25rem 1rem; margin: 0; }
+.plan-vigente dd { margin: 0; }
+
+/* ==========================================================================
    Plantillas de correo
    ========================================================================== */
 /* Editor de plantillas: formulario y variables lado a lado; en pantallas angostas, una debajo de otra */

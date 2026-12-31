@@ -33,6 +33,11 @@ public enum EstadoComprobante {
     /** El inventario no tenía stock para alguna línea (solo si el descuento de inventario está habilitado): terminal. */
     STOCK_INSUFICIENTE;
 
+    /** Final sin llegar a autorizarse: no le cuesta a la empresa un comprobante de su plan. */
+    public boolean esRechazoDefinitivo() {
+        return FIRMA_FALLIDA.equals(this) || NO_AUTORIZADO.equals(this) || STOCK_INSUFICIENTE.equals(this);
+    }
+
     /**
      * Si el comprobante puede pasar de este estado a {@code destino}. El ciclo de vida solo avanza: BORRADOR →
      * FIRMADO o FIRMA_FALLIDA; FIRMADO → AUTORIZADO o NO_AUTORIZADO; AUTORIZADO → NOTIFICADO. Los demás son finales.

@@ -1,0 +1,26 @@
+@if (fachada.emisor(); as emisor) {
+  <p class="nota">Los planes los factura <strong>{{ emisor.razonSocial }}</strong> ({{ emisor.ruc }}), desde el punto {{ emisor.establecimiento }}-{{ emisor.puntoEmision }}.</p>
+} @else {
+  <ui-alerta tipo="advertencia">Falta elegir la empresa que factura los planes: sin ella no se puede completar ningún pago.</ui-alerta>
+}
+
+@if (fachada.puedeEscribir()) {
+  <div class="acciones">
+    <ui-boton identificador="suscripciones-emisor" etiqueta="Elegir la empresa que factura los planes" variante="secundario" (pulsado)="alternarFormulario()">Empresa que factura</ui-boton>
+  </div>
+}
+
+<ui-dialogo-formulario identificador="suscripciones-emisor-datos" titulo="Empresa que factura los planes" [abierto]="mostrandoFormulario()" (cerrado)="alternarFormulario()">
+  <form class="formulario formulario-rejilla" id="frm-suscripciones-emisor" aria-label="Empresa que factura los planes" [formGroup]="formulario" uiValidar (uiEnviar)="guardar()">
+    <ui-selector identificador="suscripciones-emisor-empresa" columnas="12" etiqueta="Empresa registrada" [opciones]="opcionesEmpresa()" formControlName="ruc" />
+    <ui-campo-texto identificador="suscripciones-emisor-establecimiento" columnas="6" etiqueta="Establecimiento" modoEntrada="numeric" [maximoCaracteres]="3" formControlName="establecimiento" />
+    <ui-campo-texto identificador="suscripciones-emisor-punto" columnas="6" etiqueta="Punto de emisión" modoEntrada="numeric" [maximoCaracteres]="3" formControlName="puntoEmision" />
+    <p class="nota ancho-completo">Se copian sus datos actuales: si la empresa los cambia, vuelve a guardarla aquí. Debe tener su certificado subido.</p>
+    @if (fachada.errorAccion(); as errorDialogo) {
+      <ui-alerta class="ancho-completo">{{ errorDialogo }}</ui-alerta>
+    }
+    <div class="acciones">
+      <ui-boton identificador="suscripciones-emisor-guardar" etiqueta="Guardar la empresa que factura" tipo="submit" [deshabilitado]="fachada.ocupado()">Guardar</ui-boton>
+    </div>
+  </form>
+</ui-dialogo-formulario>

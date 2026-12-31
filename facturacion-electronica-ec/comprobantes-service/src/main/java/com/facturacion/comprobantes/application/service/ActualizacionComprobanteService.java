@@ -54,12 +54,14 @@ public class ActualizacionComprobanteService {
     private final EventosSalientes salientes;
     private final EventosComprobante eventos;
     private final EventosContables eventosContables;
+    private final ControlDeCupo controlDeCupo;
 
     @Inject
     public ActualizacionComprobanteService(ComprobanteRepository comprobanteRepository,
             ConfiguracionEmpresaLocalRepository configuracionEmpresaLocalRepository,
             CatalogoSriRepository catalogoSriRepository, GeneradorRide rideGenerador,
-            EventosSalientes salientes, EventosComprobante eventos, EventosContables eventosContables) {
+            EventosSalientes salientes, EventosComprobante eventos, EventosContables eventosContables,
+            ControlDeCupo controlDeCupo) {
         this.comprobanteRepository = comprobanteRepository;
         this.configuracionEmpresaLocalRepository = configuracionEmpresaLocalRepository;
         this.catalogoSriRepository = catalogoSriRepository;
@@ -67,6 +69,7 @@ public class ActualizacionComprobanteService {
         this.salientes = salientes;
         this.eventos = eventos;
         this.eventosContables = eventosContables;
+        this.controlDeCupo = controlDeCupo;
     }
 
     /** Estado al que lleva cada comando; un comando desconocido es un error de programación del orquestador. */
@@ -120,7 +123,10 @@ public class ActualizacionComprobanteService {
                     return autorizar(comprobante, command, rideGenerado).replaceWith(ResultadoComando.APLICADO);
                 }
                 aplicarTransicion(comprobante, destino, command);
-                return comprobanteRepository.update(comprobante).replaceWith(ResultadoComando.APLICADO);
+                Uni<Void> devolucion = destino.esRechazoDefinitivo() ? controlDeCupo.devolver(comprobante.getId())
+                    : Uni.createFrom().voidItem();
+                return comprobanteRepository.update(comprobante).chain(() -> devolucion)
+                    .replaceWith(ResultadoComando.APLICADO);
             });
     }
 

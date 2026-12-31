@@ -13,6 +13,7 @@ public enum CodigoLog implements MensajeCatalogo {
     COMANDO_APLICADO("COMP-202", "log.comando_aplicado"),
     EMISION_REPETIDA_DEVUELTA("COMP-203", "log.emision_repetida_devuelta"),
     IDEMPOTENCIA_PURGADA("COMP-204", "log.idempotencia_purgada"),
+    SUSCRIPCION_ACTIVADA("COMP-207", "log.suscripcion_activada"),
     CONTROL_CONTABLE_PUBLICADO("COMP-205", "log.control_contable_publicado"),
     REPUBLICACION_CONTABLE_APLICADA("COMP-206", "log.republicacion_contable_aplicada"),
     COMANDO_IGNORADO("COMP-301", "log.comando_ignorado"),

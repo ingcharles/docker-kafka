@@ -75,7 +75,7 @@ class ActualizacionComprobanteRideTest {
         return new ActualizacionComprobanteService(comprobantes, configuracion, catalogos, generador, evento -> {
             publicados.add(evento);
             return Uni.createFrom().voidItem();
-        }, null, eventosContables);
+        }, null, eventosContables, null);
     }
 
     private ActualizarComprobanteCommand comando(String tipo) {

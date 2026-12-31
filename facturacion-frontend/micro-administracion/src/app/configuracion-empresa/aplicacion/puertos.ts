@@ -7,6 +7,7 @@ import type { RepositorioEmpresa } from './interfaces/repositorio-empresa';
 import type { RepositorioEstablecimientos } from './interfaces/repositorio-establecimientos';
 import type { RepositorioCertificado } from './interfaces/repositorio-certificado';
 import type { Shell } from './interfaces/shell';
+import type { RepositorioMiPlan } from './interfaces/repositorio-mi-plan';
 
 import type { CatalogoTiposEstablecimiento } from './interfaces/catalogo-tipos-establecimiento';
 import type { CatalogoAnchosTicket } from './interfaces/catalogo-anchos-ticket';
@@ -20,6 +21,8 @@ export const REPOSITORIO_CERTIFICADO = new InjectionToken<RepositorioCertificado
 
 export const CATALOGO_AMBIENTES = new InjectionToken<CatalogoAmbientes>('CatalogoAmbientes');
 export const CATALOGO_REGIMENES_RIMPE = new InjectionToken<CatalogoRegimenesRimpe>('CatalogoRegimenesRimpe');
+
+export const REPOSITORIO_MI_PLAN = new InjectionToken<RepositorioMiPlan>('RepositorioMiPlan');
 
 export const SHELL = new InjectionToken<Shell>('Shell');
 export const CATALOGO_COLORES_RIDE = new InjectionToken<CatalogoColoresRide>('CatalogoColoresRide');

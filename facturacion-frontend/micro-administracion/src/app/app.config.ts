@@ -8,13 +8,14 @@ import {
   ManejadorErrores,
   NOMBRE_MICRO,
 } from '@facturacion-frontend/ui';
-import { CATALOGO_AMBIENTES, CATALOGO_COLORES_INTERFAZ, CATALOGO_ANCHOS_TICKET, CATALOGO_COLORES_RIDE, CATALOGO_TIPOS_ESTABLECIMIENTO, CATALOGO_REGIMENES_RIMPE, REPOSITORIO_CERTIFICADO, REPOSITORIO_EMPRESA, REPOSITORIO_ESTABLECIMIENTOS, SHELL as SHELL_CONFIGURACION_EMPRESA } from './configuracion-empresa/aplicacion/puertos';
+import { CATALOGO_AMBIENTES, CATALOGO_COLORES_INTERFAZ, CATALOGO_ANCHOS_TICKET, CATALOGO_COLORES_RIDE, CATALOGO_TIPOS_ESTABLECIMIENTO, CATALOGO_REGIMENES_RIMPE, REPOSITORIO_CERTIFICADO, REPOSITORIO_EMPRESA, REPOSITORIO_ESTABLECIMIENTOS, REPOSITORIO_MI_PLAN, SHELL as SHELL_CONFIGURACION_EMPRESA } from './configuracion-empresa/aplicacion/puertos';
 import { ShellNavegador as ShellNavegadorConfiguracionEmpresa } from './configuracion-empresa/infraestructura/puente-shell/puente-shell';
 import { CatalogoAmbientesHttp } from './configuracion-empresa/infraestructura/catalogo-ambientes-http/catalogo-ambientes-http';
 import { CatalogoRegimenesRimpeHttp } from './configuracion-empresa/infraestructura/catalogo-regimenes-rimpe-http/catalogo-regimenes-rimpe-http';
 import { RepositorioCertificadoHttp } from './configuracion-empresa/infraestructura/repositorio-certificado-http/repositorio-certificado-http';
 import { RepositorioEmpresaHttp } from './configuracion-empresa/infraestructura/repositorio-empresa-http/repositorio-empresa-http';
 import { RepositorioEstablecimientosHttp } from './configuracion-empresa/infraestructura/repositorio-establecimientos-http/repositorio-establecimientos-http';
+import { RepositorioMiPlanHttp } from './configuracion-empresa/infraestructura/repositorio-mi-plan-http/repositorio-mi-plan-http';
 import { CATALOGO_TIPOS_COMPROBANTE, ESCRITURA_PLANTILLAS, LECTURA_PLANTILLAS, SHELL as SHELL_PLANTILLAS_CORREO } from './plantillas-correo/aplicacion/puertos';
 import { CatalogoTiposComprobanteHttp } from './plantillas-correo/infraestructura/catalogo-tipos-comprobante-http/catalogo-tipos-comprobante-http';
 import { ShellNavegador as ShellNavegadorPlantillasCorreo } from './plantillas-correo/infraestructura/puente-shell/puente-shell';
@@ -65,6 +66,7 @@ export const configuracionMicro: ApplicationConfig = {
     { provide: CATALOGO_REGIMENES_RIMPE, useClass: CatalogoRegimenesRimpeHttp },
     { provide: REPOSITORIO_ESTABLECIMIENTOS, useClass: RepositorioEstablecimientosHttp },
     { provide: REPOSITORIO_CERTIFICADO, useClass: RepositorioCertificadoHttp },
+    { provide: REPOSITORIO_MI_PLAN, useClass: RepositorioMiPlanHttp },
     { provide: SHELL_CONFIGURACION_EMPRESA, useClass: ShellNavegadorConfiguracionEmpresa },
     // plantillas-correo
     RepositorioPlantillasHttp,

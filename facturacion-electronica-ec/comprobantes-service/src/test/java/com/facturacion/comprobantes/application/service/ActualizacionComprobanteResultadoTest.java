@@ -18,6 +18,7 @@ import io.smallrye.mutiny.Uni;
 import com.facturacion.commons.exception.ConflictoException;
 import com.facturacion.comprobantes.application.event.ActualizarComprobanteCommand;
 import com.facturacion.comprobantes.domain.model.entity.Comprobante;
+import com.facturacion.comprobantes.domain.model.entity.Suscripcion;
 import com.facturacion.comprobantes.domain.model.enums.EstadoComprobante;
 import com.facturacion.comprobantes.domain.repository.ComprobanteRepository;
 import com.facturacion.comprobantes.shared.constant.ConstantesMensajeria;
@@ -29,6 +30,7 @@ class ActualizacionComprobanteResultadoTest {
     private final UUID id = UUID.randomUUID();
     private final List<Comprobante> guardados = new ArrayList<>();
     private Comprobante comprobante;
+    private final SuscripcionesEnMemoria suscripciones = new SuscripcionesEnMemoria();
 
     /** Repositorio mínimo: solo findById y update; cualquier otra operación sería un error de la prueba. */
     private ActualizacionComprobanteService servicio(EstadoComprobante estadoInicial) {
@@ -46,7 +48,8 @@ class ActualizacionComprobanteResultadoTest {
                     default -> throw new UnsupportedOperationException(metodo.getName());
                 };
             });
-        return new ActualizacionComprobanteService(repositorio, null, null, null, null, null, null);
+        return new ActualizacionComprobanteService(repositorio, null, null, null, null, null, null,
+            new ControlDeCupo(suscripciones, null, false));
     }
 
     private ActualizarComprobanteCommand comando(String tipo) {
@@ -102,5 +105,18 @@ class ActualizacionComprobanteResultadoTest {
         assertEquals(ResultadoComando.APLICADO, resultado);
         assertEquals(EstadoComprobante.STOCK_INSUFICIENTE, comprobante.getEstado());
         assertEquals("motivo", comprobante.getMotivoRechazo());
+    }
+
+    @Test
+    void testDeberiaDevolverElCupoDelPlanCuandoElSriNoAutoriza() {
+        Suscripcion suscripcion = new Suscripcion();
+        suscripcion.setId(UUID.randomUUID());
+        suscripcion.setConsumidos(1);
+        suscripciones.guardadas.add(suscripcion);
+        suscripciones.consumos.put(id, suscripcion.getId());
+
+        esperar(servicio(EstadoComprobante.FIRMADO).aplicarComando(comando(ConstantesMensajeria.COMANDO_MARCAR_NO_AUTORIZADO)));
+
+        assertEquals(0, suscripcion.getConsumidos());
     }
 }

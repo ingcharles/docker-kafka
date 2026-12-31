@@ -1,0 +1,27 @@
+<ui-avisos [errores]="[fachada.errorCarga()]" />
+
+<p class="nota">Cada comprobante emitido descuenta uno del cupo; si el SRI lo rechaza definitivamente, se devuelve.</p>
+
+@if (fachada.sinCupo()) {
+  <ui-alerta tipo="advertencia">Se agotó el cupo: pide la renovación al administrador de la plataforma para seguir emitiendo.</ui-alerta>
+}
+
+@for (plan of fachada.planes(); track plan.id) {
+  <section class="plan-vigente" [attr.aria-label]="'Plan ' + plan.planDescripcion">
+    <h2>{{ plan.planDescripcion }}</h2>
+    <dl>
+      <dt>Comprobantes usados</dt>
+      <dd>{{ describirConsumo(plan) }}</dd>
+      <dt>Disponibles</dt>
+      <dd>{{ describirDisponibles(plan) }}</dd>
+      <dt>Vigencia</dt>
+      <dd>{{ describirVigencia(plan) }}</dd>
+      <dt>Establecimiento</dt>
+      <dd>{{ describirEstablecimiento(plan) }}</dd>
+    </dl>
+  </section>
+} @empty {
+  @if (!fachada.cargando() && !fachada.errorCarga()) {
+    <p class="nota">La empresa no tiene un plan vigente.</p>
+  }
+}

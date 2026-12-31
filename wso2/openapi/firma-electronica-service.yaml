@@ -19,6 +19,32 @@ paths:
             schema: { type: object }
       responses:
         "200": { description: OK }
+  "/apariencia/{ruc}":
+    get:
+      operationId: get_apariencia_ruc
+      summary: "Color de la interfaz y logo de una empresa"
+      parameters:
+        - { name: ruc, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: OK }
+  "/registradas":
+    get:
+      operationId: get_registradas
+      summary: "Listar todas las empresas registradas"
+      responses:
+        "200": { description: OK }
+  "/registradas/{id}":
+    put:
+      operationId: put_registradas_id
+      summary: "Actualizar una empresa registrada"
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200": { description: OK }
   "/{empresaId}/establecimientos":
     get:
       operationId: get_empresaid_establecimientos

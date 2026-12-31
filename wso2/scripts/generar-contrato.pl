@@ -47,9 +47,10 @@ for my $svc (@servicios) {
         my $base = '';
         $base = $1 if $cabecera =~ /\@Path\(\s*"([^"]*)"\s*\)\s*$/s || $cabecera =~ /.*\@Path\(\s*"([^"]*)"\s*\)/s;
         my $cuerpo = substr($c, length($cabecera));
-        my $anot = qr/\@\w+(?:\((?:[^()"]|"(?:[^"\\]|\\.)*"|\((?:[^()"]|"(?:[^"\\]|\\.)*")*\))*\))?/;
-        while ($cuerpo =~ /((?:\s*$anot)+)\s*public\s+[\w<>?,.\s\[\]]+?\s+(\w+)\s*\(/g) {
-            my ($bloque, $metodo) = ($1, $2);
+        # Los paréntesis de una anotación se anidan a cualquier profundidad (@APIResponse(content = @Content(schema = @Schema(...)))).
+        my $anot = qr/\@\w+(?<parentesis>\((?:[^()"]++|"(?:[^"\\]|\\.)*+"|(?&parentesis))*+\))?/;
+        while ($cuerpo =~ /(?<bloque>(?:\s*$anot)+)\s*public\s+[\w<>?,.\s\[\]]+?\s+(?<metodo>\w+)\s*\(/g) {
+            my ($bloque, $metodo) = ($+{bloque}, $+{metodo});
             my ($verbo) = $bloque =~ /\@(GET|POST|PUT|PATCH|DELETE)\b/ or next;
             my ($sub) = $bloque =~ /\@Path\(\s*"([^"]*)"\s*\)/;
             $sub = '' unless defined $sub;

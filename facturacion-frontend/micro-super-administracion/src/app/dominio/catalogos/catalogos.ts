@@ -13,6 +13,7 @@ const VALOR_NO = 'false';
 
 // Los nombres de columna y de catálogo vienen de la API sin tildes; solo estas palabras las llevan al mostrarse.
 const PALABRAS_CON_TILDE: Readonly<Record<string, string>> = {
+  categoria: 'categoría',
   codigo: 'código',
   descripcion: 'descripción',
   identificacion: 'identificación',
