@@ -84,6 +84,7 @@ Toda respuesta de error de los microservicios tiene el mismo cuerpo (`ApiErrorRe
 | `COMP-400-406` | 400 | El codSustento '{0}' no existe en el catálogo de sustento tributario. Válidos: {1}. |
 | `COMP-400-407` | 400 | docSustentoFecha '{0}' no es una fecha válida (formato dd/MM/aaaa). |
 | `COMP-400-408` | 400 | La fecha '{0}' no es válida: debe existir en el calendario y tener el formato dd/MM/aaaa. |
+| `COMP-400-409` | 400 | La fecha del documento sustento ({0}) no puede ser posterior a hoy |
 | `COMP-400-501` | 400 | El ítem '{0}' ({1}) está dado de baja en inventario y no se puede facturar. |
 | `COMP-400-502` | 400 | La línea '{0}' no trae impuestos y tampoco un itemId del que derivarlos. |
 | `COMP-400-503` | 400 | La línea '{0}' no trae impuestos y el itemId {1} no está (todavía) en el catálogo local de inventario-service para esta empresa — puede que el evento ItemCreado no haya llegado aún, que el ítem no exista, o que pertenezca a otra empresa. |
@@ -97,6 +98,7 @@ Toda respuesta de error de los microservicios tiene el mismo cuerpo (`ApiErrorRe
 | `COMP-400-821` | 400 | El XML generado no cumple el esquema XSD del SRI ({0}): {1} |
 | `COMP-400-831` | 400 | Tipo de comando de comprobante desconocido: {0} |
 | `COMP-400-841` | 400 | La fecha de inicio del transporte ({0}) debe ser la fecha de emisión de la guía ({1}): el SRI toma una como la otra |
+| `COMP-400-842` | 400 | La fecha de fin del transporte ({0}) no puede ser anterior a la de inicio ({1}) |
 | `COMP-409-901` | 409 | El comprobante está {0}: solo se reenvía el correo de un comprobante autorizado por el SRI y con RIDE |
 | `COMP-409-902` | 409 | El comprobante no tiene correo del receptor al cual reenviarlo |
 | `COMP-409-911` | 409 | Comando {0} fuera de orden: el comprobante {1} está {2} y no puede pasar a {3} sin aplicar antes los pasos intermedios |
@@ -112,6 +114,7 @@ Toda respuesta de error de los microservicios tiene el mismo cuerpo (`ApiErrorRe
 | `COMP-409-853` | 409 | La suscripción ya está anulada |
 | `COMP-400-961` | 400 | El pago debe ser mayor que cero y no superar el saldo pendiente ({0}) |
 | `COMP-400-962` | 400 | El plan {0} usa una tarifa de IVA que no está vigente |
+| `COMP-400-963` | 400 | La fecha del pago no puede ser posterior a hoy |
 | `COMP-409-921` | 409 | La solicitud con esa clave de idempotencia sigue en curso; reintenta en unos segundos |
 | `COMP-400-861` | 400 | docModificadoNumero '{0}' no tiene el formato 001-001-000000001 (establecimiento, punto de emisión y secuencial de 9 dígitos) |
 | `COMP-400-862` | 400 | docModificadoFecha ({0}) no puede ser posterior a hoy ({1}) |
@@ -158,6 +161,7 @@ Toda respuesta de error de los microservicios tiene el mismo cuerpo (`ApiErrorRe
 | `COMP-400-717` | 400 | 'vigente_hasta' no puede ser anterior a 'vigente_desde' |
 | `COMP-400-718` | 400 | '{0}' debe ser uno de: {1} |
 | `COMP-400-719` | 400 | '{0}' no puede ser menor que '{1}' |
+| `COMP-400-720` | 400 | El valor '{0}' de '{1}' no está entre las filas activas y vigentes del catálogo '{2}'. |
 
 ## inventario-service — `INV`
 

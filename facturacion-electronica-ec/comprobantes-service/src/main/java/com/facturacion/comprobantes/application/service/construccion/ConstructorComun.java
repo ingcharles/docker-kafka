@@ -2,6 +2,7 @@ package com.facturacion.comprobantes.application.service.construccion;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -103,13 +104,22 @@ public class ConstructorComun {
     /**
      * {@code docSustentoFecha} se guarda como {@code date} en {@code detalle_impuesto}; una fecha que no
      * existe en el calendario (31/02/2026) pasaría el patrón del XSD pero rompería al persistir, así que se
-     * rechaza aquí con un 400 claro.
+     * rechaza aquí con un 400 claro. Tampoco puede ser futura.
      */
     public void validarFechaDocSustento(String ddMmAaaa) {
+        LocalDate fecha;
         try {
-            FechasSri.leerFecha(ddMmAaaa);
+            fecha = FechasSri.leerFecha(ddMmAaaa);
         } catch (DateTimeParseException excepcion) {
             throw new ErrorNegocioException(CodigoError.FECHA_DOC_SUSTENTO_INVALIDA, ddMmAaaa);
+        }
+        exigirDocSustentoNoFuturo(fecha);
+    }
+
+    /** El documento que sustenta una retención o una guía ya existe: su fecha no puede ser posterior a hoy. */
+    public void exigirDocSustentoNoFuturo(LocalDate fecha) {
+        if (fecha.isAfter(FechasSri.obtenerHoy())) {
+            throw new ErrorNegocioException(CodigoError.FECHA_DOC_SUSTENTO_FUTURA, FechasSri.formatearFecha(fecha));
         }
     }
 

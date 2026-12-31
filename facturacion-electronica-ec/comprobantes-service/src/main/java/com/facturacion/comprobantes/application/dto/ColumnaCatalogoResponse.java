@@ -8,6 +8,7 @@ public class ColumnaCatalogoResponse {
     private boolean requerido;
     private int maxLong;
     private String valorPorDefecto;
+    private ReferenciaCatalogoResponse referencia;
 
     public String getNombre() {
         return nombre;
@@ -55,5 +56,13 @@ public class ColumnaCatalogoResponse {
 
     public void setValorPorDefecto(String valorPorDefecto) {
         this.valorPorDefecto = valorPorDefecto;
+    }
+
+    public ReferenciaCatalogoResponse getReferencia() {
+        return referencia;
+    }
+
+    public void setReferencia(ReferenciaCatalogoResponse referencia) {
+        this.referencia = referencia;
     }
 }

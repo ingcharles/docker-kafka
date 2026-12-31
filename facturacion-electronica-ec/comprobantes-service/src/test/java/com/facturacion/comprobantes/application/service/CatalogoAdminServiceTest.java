@@ -17,8 +17,12 @@ import com.facturacion.commons.paging.ResultadoPagina;
 import com.facturacion.comprobantes.domain.catalogo.CatalogoDef;
 import com.facturacion.comprobantes.domain.model.enums.Catalogo;
 import com.facturacion.comprobantes.domain.repository.CatalogoRepository;
+import com.facturacion.comprobantes.shared.error.CodigoError;
 
 class CatalogoAdminServiceTest {
+
+    /** La única tarifa de IVA que el repositorio de la prueba da por vigente. */
+    private static final String IVA_VIGENTE = "4";
 
     private final List<Map<String, Object>> recibidos = new ArrayList<>();
 
@@ -27,6 +31,9 @@ class CatalogoAdminServiceTest {
             new Class<?>[] {CatalogoRepository.class}, (proxy, metodo, argumentos) -> {
                 if ("listar".equals(metodo.getName())) {
                     return Uni.createFrom().item(new ResultadoPagina<>(List.of(Map.<String, Object>of("codigo", "01")), 1L));
+                }
+                if ("existeVigente".equals(metodo.getName())) {
+                    return Uni.createFrom().item(Map.of("impuesto_codigo", "2", "codigo_porcentaje", IVA_VIGENTE).equals(argumentos[1]));
                 }
                 recibidos.add(castearMapa(argumentos[1]));
                 return Uni.createFrom().item(castearMapa(argumentos[1]));
@@ -41,6 +48,29 @@ class CatalogoAdminServiceTest {
 
     private static CatalogoDef definir(Catalogo catalogo) {
         return CatalogoDef.buscar(catalogo.nombre()).orElseThrow();
+    }
+
+    private static Map<String, Object> armarPlan(String codigoIva) {
+        return Map.of("codigo", "PYME", "descripcion", "Pyme", "categoria", "Pyme", "periodicidad", "MENSUAL", "precio", "10",
+            "iva_codigo_porcentaje", codigoIva);
+    }
+
+    @Test
+    void testDeberiaGuardarUnPlanConUnaTarifaDeIvaVigente() {
+        crearServicio().crear(definir(Catalogo.PLAN), armarPlan(IVA_VIGENTE)).await().indefinitely();
+
+        assertEquals(IVA_VIGENTE, recibidos.get(0).get("iva_codigo_porcentaje"));
+    }
+
+    @Test
+    void testDeberiaRechazarUnPlanConUnaTarifaDeIvaQueNoEstaVigente() {
+        CatalogoAdminService servicio = crearServicio();
+
+        ErrorNegocioException error = assertThrows(ErrorNegocioException.class,
+            () -> servicio.actualizar(definir(Catalogo.PLAN), armarPlan("99")).await().indefinitely());
+
+        assertEquals(CodigoError.CATALOGO_REFERENCIA_NO_VIGENTE, error.getCodigo());
+        assertEquals(0, recibidos.size());
     }
 
     @Test

@@ -67,54 +67,6 @@ class PlanesIT {
     @Inject
     Flyway flyway;
 
-    @Test
-    void testDeberiaControlarLaEmisionSegunElPlanPagado() throws Exception {
-        RestAssured.enableLoggingOfRequestAndResponseIfValidationFails();
-        registrarPuntosDeEmision();
-        String plataforma = firmar(Jwts.builder().claim("tipo", "super_admin"));
-        String cliente = firmar(Jwts.builder().claim("tipo", "api_key").claim("ruc", RUC_CLIENTE).claim("rol", "ADMIN")
-            .id(UUID.randomUUID().toString()));
-
-        emitir(cliente).statusCode(402);
-
-        enviar(plataforma, "/catalogos/plan", Map.of("codigo", "PRUEBA", "descripcion", "Plan de prueba", "categoria", "Pruebas",
-            "periodicidad", "MENSUAL", "comprobantes_incluidos", 1, "precio", 10, "iva_codigo_porcentaje", "4"))
-            .statusCode(201);
-        given().auth().oauth2(plataforma).contentType(ContentType.JSON).body(armarEmpresa(RUC_PLATAFORMA))
-            .when().put("/suscripciones/emisor").then().statusCode(200);
-
-        String primera = contratar(plataforma);
-        Map<String, Object> pagada = pagar(plataforma, primera, "11.50");
-        assertEquals("ACTIVA", pagada.get("estado"));
-        assertNotNull(pagada.get("facturaId"));
-        String renovacion = contratar(plataforma);
-        Map<String, Object> renovada = pagar(plataforma, renovacion, "11.50");
-
-        JsonPath primeraEmision = emitir(cliente).statusCode(201).extract().jsonPath();
-        String comprobanteId = primeraEmision.getString("id");
-        // Se acabó el cupo en curso: la renovación, programada para después, se adelanta a hoy.
-        String segunda = emitir(cliente).statusCode(201).extract().jsonPath().getString("secuencial");
-        emitir(cliente).statusCode(402);
-
-        List<Map<String, Object>> planes = consultarMiPlan(cliente);
-        assertEquals(List.of(1, 1), planes.stream().map(plan -> plan.get("consumidos")).toList());
-        Map<String, Object> adelantada = planes.stream().filter(plan -> renovacion.equals(plan.get("id"))).findFirst()
-            .orElseThrow();
-        assertEquals(pagada.get("vigenteDesde"), adelantada.get("vigenteDesde"));
-        assertEquals(false, renovada.get("vigenteDesde").equals(adelantada.get("vigenteDesde")));
-
-        rechazarPorFirma(UUID.fromString(comprobanteId));
-        esperarCupoDevuelto(cliente, primera);
-        String tercera = emitir(cliente).statusCode(201).extract().jsonPath().getString("secuencial");
-        // El rechazo por falta de cupo no quemó ningún secuencial.
-        assertEquals(Long.parseLong(segunda) + 1, Long.parseLong(tercera));
-
-        given().auth().oauth2(plataforma).queryParam("ruc", RUC_CLIENTE).queryParam("estado", "ACTIVA")
-            .when().get("/suscripciones").then().statusCode(200);
-        given().auth().oauth2(plataforma).when().get("/suscripciones/" + primera + "/pagos").then().statusCode(200);
-        given().auth().oauth2(plataforma).when().post("/suscripciones/" + primera + "/anulacion").then().statusCode(200);
-    }
-
     private static String contratar(String token) {
         return enviar(token, "/suscripciones", Map.of("ruc", RUC_CLIENTE, "planCodigo", "PRUEBA", "compradorRazonSocial",
             "Cliente de prueba")).statusCode(201).extract().jsonPath().getString("id");
@@ -187,5 +139,65 @@ class PlanesIT {
             .generatePrivate(new PKCS8EncodedKeySpec(Base64.getDecoder().decode(clave)));
         return constructor.issuer(JwtVerificador.EMISOR).subject(UUID.randomUUID().toString())
             .expiration(Date.from(Instant.now().plusSeconds(600))).signWith(privada).compact();
+    }
+
+    @Test
+    void testDeberiaControlarLaEmisionSegunElPlanPagado() throws Exception {
+        RestAssured.enableLoggingOfRequestAndResponseIfValidationFails();
+        registrarPuntosDeEmision();
+        String plataforma = firmar(Jwts.builder().claim("tipo", "super_admin"));
+        String cliente = firmar(Jwts.builder().claim("tipo", "api_key").claim("ruc", RUC_CLIENTE).claim("rol", "ADMIN")
+            .id(UUID.randomUUID().toString()));
+
+        emitir(cliente).statusCode(402);
+
+        // Los establecimientos activos son los que se pueden elegir; uno que no existe se rechaza.
+        assertEquals(List.of("001"), given().auth().oauth2(plataforma).queryParam("ruc", RUC_CLIENTE)
+            .when().get("/suscripciones/establecimientos").then().statusCode(200).extract().jsonPath().getList("$"));
+
+        // La tarifa de IVA del plan tiene que ser una vigente del catálogo.
+        enviar(plataforma, "/catalogos/plan", Map.of("codigo", "PRUEBA", "descripcion", "Plan de prueba", "categoria", "Pruebas",
+            "periodicidad", "MENSUAL", "comprobantes_incluidos", 1, "precio", 10, "iva_codigo_porcentaje", "99"))
+            .statusCode(400);
+        enviar(plataforma, "/catalogos/plan", Map.of("codigo", "PRUEBA", "descripcion", "Plan de prueba", "categoria", "Pruebas",
+            "periodicidad", "MENSUAL", "comprobantes_incluidos", 1, "precio", 10, "iva_codigo_porcentaje", "4"))
+            .statusCode(201);
+        given().auth().oauth2(plataforma).contentType(ContentType.JSON).body(armarEmpresa(RUC_PLATAFORMA))
+            .when().put("/suscripciones/emisor").then().statusCode(200);
+
+        enviar(plataforma, "/suscripciones", Map.of("ruc", RUC_CLIENTE, "establecimiento", "009", "planCodigo", "PRUEBA",
+            "compradorRazonSocial", "Cliente de prueba")).statusCode(400);
+
+        String primera = contratar(plataforma);
+        Map<String, Object> pagada = pagar(plataforma, primera, "11.50");
+        assertEquals("ACTIVA", pagada.get("estado"));
+        assertNotNull(pagada.get("facturaId"));
+        String renovacion = contratar(plataforma);
+        Map<String, Object> renovada = pagar(plataforma, renovacion, "11.50");
+
+        JsonPath primeraEmision = emitir(cliente).statusCode(201).extract().jsonPath();
+        String comprobanteId = primeraEmision.getString("id");
+        // Se acabó el cupo en curso: la renovación, programada para después, se adelanta a hoy.
+        String segunda = emitir(cliente).statusCode(201).extract().jsonPath().getString("secuencial");
+        emitir(cliente).statusCode(402);
+
+        List<Map<String, Object>> planes = consultarMiPlan(cliente);
+        assertEquals(List.of(1, 1), planes.stream().map(plan -> plan.get("consumidos")).toList());
+        Map<String, Object> adelantada = planes.stream().filter(plan -> renovacion.equals(plan.get("id"))).findFirst()
+            .orElseThrow();
+        assertEquals(pagada.get("vigenteDesde"), adelantada.get("vigenteDesde"));
+        assertEquals(false, renovada.get("vigenteDesde").equals(adelantada.get("vigenteDesde")));
+
+        rechazarPorFirma(UUID.fromString(comprobanteId));
+        esperarCupoDevuelto(cliente, primera);
+        String tercera = emitir(cliente).statusCode(201).extract().jsonPath().getString("secuencial");
+        // El rechazo por falta de cupo no quemó ningún secuencial.
+        assertEquals(Long.parseLong(segunda) + 1, Long.parseLong(tercera));
+
+        given().auth().oauth2(plataforma).queryParam("ruc", RUC_CLIENTE).queryParam("estado", "ACTIVA")
+            .when().get("/suscripciones").then().statusCode(200);
+        given().auth().oauth2(plataforma).when().get("/suscripciones/" + primera + "/pagos").then().statusCode(200);
+        given().auth().oauth2(plataforma).when().get("/suscripciones/" + UUID.randomUUID() + "/pagos").then().statusCode(404);
+        given().auth().oauth2(plataforma).when().post("/suscripciones/" + primera + "/anulacion").then().statusCode(200);
     }
 }

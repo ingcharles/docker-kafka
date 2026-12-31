@@ -49,6 +49,7 @@ public class ConstructorGuiaRemision implements ConstructorComprobante<CrearGuia
     public Uni<Comprobante> construir(CrearGuiaRemisionRequest request, long secuencial, CatalogosSriAFecha catalogos) {
         Instant ahora = Instant.now();
         validarInicioDelTransporte(request, ahora);
+        validarFinDelTransporte(request);
         Comprobante comprobante = comun.armarEncabezado(request.getEmpresa(), TipoComprobante.GUIA_REMISION, secuencial,
             ahora);
 
@@ -70,7 +71,7 @@ public class ConstructorGuiaRemision implements ConstructorComprobante<CrearGuia
             destinatario.setCodDocSustento(destinoRequest.getCodDocSustento());
             destinatario.setNumDocSustento(destinoRequest.getNumDocSustento());
             destinatario.setNumAutDocSustento(destinoRequest.getNumAutDocSustento());
-            destinatario.setFechaEmisionDocSustento(comun.convertirFecha(destinoRequest.getFechaEmisionDocSustento()));
+            destinatario.setFechaEmisionDocSustento(convertirFechaDocSustento(destinoRequest));
             destinatarios.add(destinatario);
 
             for (DetalleGuiaRemisionRequest detalleRequest : destinoRequest.getDetalles()) {
@@ -121,6 +122,24 @@ public class ConstructorGuiaRemision implements ConstructorComprobante<CrearGuia
         }
         return comun.armarCorreos(ListaCorreos.unir(List.copyOf(correosPorMinuscula.values())),
             CAMPO_CORREO_DE_LOS_DESTINATARIOS);
+    }
+
+    private Instant convertirFechaDocSustento(DestinatarioGuiaRemisionRequest destinatario) {
+        Instant fecha = comun.convertirFecha(destinatario.getFechaEmisionDocSustento());
+        if (fecha != null) {
+            comun.exigirDocSustentoNoFuturo(FechasSri.convertirAFecha(fecha));
+        }
+        return fecha;
+    }
+
+    private void validarFinDelTransporte(CrearGuiaRemisionRequest request) {
+        Instant inicio = comun.convertirFecha(request.getFechaIniTransporte());
+        Instant fin = comun.convertirFecha(request.getFechaFinTransporte());
+        if (fin != null && fin.isBefore(inicio)) {
+            throw new ErrorNegocioException(CodigoError.GUIA_FIN_TRANSPORTE_ANTES_DEL_INICIO,
+                FechasSri.formatearFecha(FechasSri.convertirAFecha(fin)),
+                FechasSri.formatearFecha(FechasSri.convertirAFecha(inicio)));
+        }
     }
 
     /**

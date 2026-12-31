@@ -53,6 +53,7 @@ public enum CodigoError implements ErrorCatalogo {
     SUSTENTO_NO_EXISTE("COMP-400-406", 400, "retencion.sustento_no_existe"),
     FECHA_DOC_SUSTENTO_INVALIDA("COMP-400-407", 400, "retencion.fecha_doc_sustento_invalida"),
     FECHA_DOCUMENTO_INVALIDA("COMP-400-408", 400, "documento.fecha_invalida"),
+    FECHA_DOC_SUSTENTO_FUTURA("COMP-400-409", 400, "documento.fecha_sustento_futura"),
 
     // Ítems
     ITEM_DADO_DE_BAJA("COMP-400-501", 400, "item.dado_de_baja"),
@@ -103,6 +104,7 @@ public enum CodigoError implements ErrorCatalogo {
     VIGENCIA_INVERTIDA("COMP-400-717", 400, "campo.vigencia_invertida"),
     CAMPO_VALOR_NO_PERMITIDO("COMP-400-718", 400, "campo.valor_no_permitido"),
     PORCENTAJE_MAXIMO_MENOR_QUE_MINIMO("COMP-400-719", 400, "campo.tope_menor_que_minimo"),
+    CATALOGO_REFERENCIA_NO_VIGENTE("COMP-400-720", 400, "campo.referencia_no_vigente"),
     XML_NO_CUMPLE_XSD("COMP-400-821", 400, "xml.no_cumple_xsd"),
     CAMPOS_ADICIONALES_NO_SERIALIZABLES("COMP-500-001", 500, "comprobante.campos_adicionales_no_serializables"),
     CAMPOS_ADICIONALES_NO_LEIBLES("COMP-500-002", 500, "comprobante.campos_adicionales_no_leibles"),
@@ -115,6 +117,7 @@ public enum CodigoError implements ErrorCatalogo {
     XSD_ERROR_DE_ENTRADA_SALIDA("COMP-500-009", 500, "xsd.error_entrada_salida"),
     COMANDO_DESCONOCIDO("COMP-400-831", 400, "comando.desconocido"),
     GUIA_INICIO_TRANSPORTE_NO_ES_LA_EMISION("COMP-400-841", 400, "guia.inicio_transporte_no_es_la_emision"),
+    GUIA_FIN_TRANSPORTE_ANTES_DEL_INICIO("COMP-400-842", 400, "guia.fin_transporte_antes_del_inicio"),
     COMANDO_FUERA_DE_ORDEN("COMP-409-911", 409, "comando.fuera_de_orden"),
 
     // Idempotencia de la emisión (cabecera Idempotency-Key)
@@ -130,6 +133,7 @@ public enum CodigoError implements ErrorCatalogo {
     SUSCRIPCION_YA_ANULADA("COMP-409-853", 409, "plan.suscripcion_ya_anulada"),
     PAGO_SUSCRIPCION_FUERA_DE_SALDO("COMP-400-961", 400, "plan.pago_fuera_de_saldo"),
     PLAN_IVA_NO_VIGENTE("COMP-400-962", 400, "plan.iva_no_vigente"),
+    PAGO_SUSCRIPCION_FECHA_FUTURA("COMP-400-963", 400, "plan.pago_fecha_futura"),
 
     IDEMPOTENCIA_EN_CURSO("COMP-409-921", 409, "idempotencia.en_curso"),
 

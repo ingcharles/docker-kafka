@@ -331,6 +331,12 @@ paths:
             schema: { type: object }
       responses:
         "200": { description: OK }
+  "/suscripciones/establecimientos":
+    get:
+      operationId: get_suscripciones_establecimientos
+      summary: "Establecimientos activos de una empresa"
+      responses:
+        "200": { description: OK }
   "/suscripciones/{id}/anulacion":
     post:
       operationId: post_suscripciones_id_anulacion

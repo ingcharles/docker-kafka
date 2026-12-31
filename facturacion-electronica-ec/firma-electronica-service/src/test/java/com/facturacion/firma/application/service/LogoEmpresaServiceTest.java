@@ -3,7 +3,13 @@ package com.facturacion.firma.application.service;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.util.Arrays;
+
+import javax.imageio.ImageIO;
 
 import org.junit.jupiter.api.Test;
 
@@ -20,6 +26,26 @@ class LogoEmpresaServiceTest {
 
     private static final byte[] PNG = {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A};
     private static final byte[] JPEG = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0};
+
+    private static byte[] dibujarPng(int ancho, int alto) throws IOException {
+        ByteArrayOutputStream salida = new ByteArrayOutputStream();
+        ImageIO.write(new BufferedImage(ancho, alto, BufferedImage.TYPE_INT_RGB), "png", salida);
+        return salida.toByteArray();
+    }
+
+    @Test
+    void testDeberiaGuardarUnLogoGrandeReducidoAlLadoMaximo() throws IOException {
+        byte[] reducido = LogoEmpresaService.reducir(dibujarPng(1543, 1390));
+
+        assertEquals(LogoEmpresaService.MAXIMO_LADO, ImageIO.read(new ByteArrayInputStream(reducido)).getWidth());
+    }
+
+    @Test
+    void testDeberiaRechazarUnaImagenDanada() {
+        byte[] danada = conCabecera(PNG, 1000);
+
+        assertThrows(LogoInvalidoException.class, () -> LogoEmpresaService.reducir(danada));
+    }
 
     @Test
     void testDeberiaReconocerUnPngYUnJpegPorSuCabecera() {

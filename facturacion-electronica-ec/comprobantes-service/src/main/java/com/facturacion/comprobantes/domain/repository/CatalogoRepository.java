@@ -22,6 +22,9 @@ public interface CatalogoRepository {
     Uni<ResultadoPagina<Map<String, Object>>> listar(CatalogoDef definicion, boolean soloVigentes, LocalDate fecha,
             Boolean activo, int page, int limit);
 
+    /** Si hay una fila activa y vigente hoy cuyas columnas valen lo que dicen los criterios. */
+    Uni<Boolean> existeVigente(CatalogoDef definicion, Map<String, String> criterios);
+
     /** Registra una fila nueva; falla con conflicto si ya existe una con la misma clave. Devuelve la fila como quedó. */
     Uni<Map<String, Object>> crear(CatalogoDef definicion, Map<String, Object> valores);
 

@@ -13,6 +13,7 @@ import java.util.Optional;
 import com.facturacion.commons.error.Mensajes;
 import com.facturacion.commons.exception.ErrorNegocioException;
 import com.facturacion.comprobantes.domain.model.enums.Catalogo;
+import com.facturacion.comprobantes.domain.model.enums.ImpuestoSri;
 import com.facturacion.comprobantes.domain.model.enums.TipoTarifa;
 import com.facturacion.comprobantes.shared.error.CodigoError;
 
@@ -43,35 +44,50 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
     private static final BigDecimal MAXIMO_TARIFA = new BigDecimal("1000");
 
     /**
+     * De qué otro catálogo salen los valores permitidos de una columna: solo sus filas activas y vigentes que además
+     * cumplan el filtro.
+     *
+     * @param columnaValor la columna que se guarda
+     * @param columnaTexto la columna con el nombre que ve el usuario
+     */
+    public record Referencia(Catalogo catalogo, String columnaValor, String columnaTexto, Map<String, String> filtro) {
+    }
+
+    /**
+     * @param referencia catálogo del que salen los valores permitidos; null si el valor es libre
      * @param clave      forma parte de la clave primaria
      * @param requerido  debe venir en el body al guardar (si no tiene {@code valorPorDefecto})
      * @param maxLong    longitud máxima para TEXTO (la de la columna)
      */
     public record Columna(String nombre, Tipo tipo, boolean clave, boolean requerido, int maxLong,
-            String valorPorDefecto) {
+            String valorPorDefecto, Referencia referencia) {
+
+        static Columna referida(String nombre, int maxLong, Referencia referencia) {
+            return new Columna(nombre, Tipo.TEXTO, false, true, maxLong, null, referencia);
+        }
 
         static Columna texto(String nombre, int maxLong, boolean clave) {
-            return new Columna(nombre, Tipo.TEXTO, clave, true, maxLong, null);
+            return new Columna(nombre, Tipo.TEXTO, clave, true, maxLong, null, null);
         }
 
         static Columna decimal(String nombre) {
-            return new Columna(nombre, Tipo.DECIMAL, false, true, 0, null);
+            return new Columna(nombre, Tipo.DECIMAL, false, true, 0, null, null);
         }
 
         static Columna fecha(String nombre) {
-            return new Columna(nombre, Tipo.FECHA, true, true, 0, null);
+            return new Columna(nombre, Tipo.FECHA, true, true, 0, null, null);
         }
 
         static Columna decimalOpcional(String nombre) {
-            return new Columna(nombre, Tipo.DECIMAL, false, false, 0, null);
+            return new Columna(nombre, Tipo.DECIMAL, false, false, 0, null, null);
         }
 
         static Columna booleano(String nombre, boolean porDefecto) {
-            return new Columna(nombre, Tipo.BOOLEANO, false, false, 0, String.valueOf(porDefecto));
+            return new Columna(nombre, Tipo.BOOLEANO, false, false, 0, String.valueOf(porDefecto), null);
         }
 
         static Columna claveConDefecto(String nombre, int maxLong, String valorPorDefecto) {
-            return new Columna(nombre, Tipo.TEXTO, true, false, maxLong, valorPorDefecto);
+            return new Columna(nombre, Tipo.TEXTO, true, false, maxLong, valorPorDefecto, null);
         }
 
         static Columna activo() {
@@ -79,11 +95,11 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
         }
 
         static Columna fechaDesde(boolean clave) {
-            return new Columna(COL_VIGENTE_DESDE, Tipo.FECHA, clave, false, 0, SIN_FECHA_INICIO.toString());
+            return new Columna(COL_VIGENTE_DESDE, Tipo.FECHA, clave, false, 0, SIN_FECHA_INICIO.toString(), null);
         }
 
         static Columna fechaHasta() {
-            return new Columna(COL_VIGENTE_HASTA, Tipo.FECHA, false, false, 0, null);
+            return new Columna(COL_VIGENTE_HASTA, Tipo.FECHA, false, false, 0, null, null);
         }
     }
 
@@ -198,7 +214,8 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
             Columna.texto("periodicidad", 10, false),
             Columna.decimalOpcional("comprobantes_incluidos"),
             Columna.decimal("precio"),
-            Columna.texto("iva_codigo_porcentaje", 4, false),
+            Columna.referida("iva_codigo_porcentaje", 4, new Referencia(Catalogo.TARIFA_IMPUESTO, "codigo_porcentaje", "descripcion",
+                Map.of("impuesto_codigo", ImpuestoSri.IVA.codigo()))),
             Columna.activo())),
         new CatalogoDef(Catalogo.TIPO_ITEM, List.of(
             Columna.texto("codigo", 20, true),

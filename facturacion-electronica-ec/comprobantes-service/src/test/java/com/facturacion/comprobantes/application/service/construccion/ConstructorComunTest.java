@@ -9,6 +9,7 @@ import java.time.Instant;
 import org.junit.jupiter.api.Test;
 
 import com.facturacion.commons.exception.ErrorNegocioException;
+import com.facturacion.commons.time.FechasSri;
 import com.facturacion.comprobantes.shared.error.CodigoError;
 
 class ConstructorComunTest {
@@ -25,6 +26,15 @@ class ConstructorComunTest {
     void testDeberiaDevolverNuloSiLaFechaEstaVaciaOEsNula() {
         assertNull(comun.convertirFecha(null));
         assertNull(comun.convertirFecha("  "));
+    }
+
+    @Test
+    void testDeberiaAceptarUnDocumentoSustentoDeHoyYRechazarUnoFuturo() {
+        comun.validarFechaDocSustento(FechasSri.formatearFecha(FechasSri.obtenerHoy()));
+
+        ErrorNegocioException excepcion = assertThrows(ErrorNegocioException.class,
+            () -> comun.validarFechaDocSustento(FechasSri.formatearFecha(FechasSri.obtenerHoy().plusDays(1))));
+        assertEquals(CodigoError.FECHA_DOC_SUSTENTO_FUTURA, excepcion.getCodigo());
     }
 
     @Test

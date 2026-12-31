@@ -7,12 +7,26 @@ import static com.facturacion.comprobantes.domain.model.enums.EstadoComprobante.
 import static com.facturacion.comprobantes.domain.model.enums.EstadoComprobante.FIRMA_FALLIDA;
 import static com.facturacion.comprobantes.domain.model.enums.EstadoComprobante.NOTIFICADO;
 import static com.facturacion.comprobantes.domain.model.enums.EstadoComprobante.NO_AUTORIZADO;
+import static com.facturacion.comprobantes.domain.model.enums.EstadoComprobante.STOCK_INSUFICIENTE;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.Arrays;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
 class EstadoComprobanteTest {
+
+    @Test
+    void testDeberiaDevolverCupoSoloEnLosRechazosDefinitivos() {
+        List<EstadoComprobante> conDevolucion = Arrays.stream(EstadoComprobante.values())
+            .filter(EstadoComprobante::esRechazoDefinitivo)
+            .toList();
+
+        assertEquals(List.of(FIRMA_FALLIDA, NO_AUTORIZADO, STOCK_INSUFICIENTE), conDevolucion);
+    }
 
     @Test
     void testDeberiaAvanzarElCicloDeVidaPorElCaminoFeliz() {

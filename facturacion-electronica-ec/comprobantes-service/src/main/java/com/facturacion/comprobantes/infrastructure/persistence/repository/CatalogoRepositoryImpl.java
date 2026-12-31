@@ -148,6 +148,29 @@ public class CatalogoRepositoryImpl implements CatalogoRepository {
     }
 
     @Override
+    public Uni<Boolean> existeVigente(CatalogoDef definicion, Map<String, String> criterios) {
+        StringBuilder hql = new StringBuilder("select count(*) from ").append(obtenerEntidad(definicion).getSimpleName())
+            .append(' ').append(ALIAS).append(" where e.activo = true");
+        Map<String, Object> parametros = new LinkedHashMap<>();
+        if (definicion.tieneVigencia()) {
+            hql.append(" and e.vigenteDesde <= :").append(PARAMETRO_FECHA)
+                .append(" and (e.vigenteHasta is null or e.vigenteHasta >= :").append(PARAMETRO_FECHA).append(')');
+            parametros.put(PARAMETRO_FECHA, FechasSri.obtenerHoy());
+        }
+        int posicion = 0;
+        for (Columna columna : definicion.columnas().stream().filter(columna -> criterios.containsKey(columna.nombre())).toList()) {
+            String parametro = PREFIJO_PARAMETRO_CLAVE + posicion++;
+            hql.append(" and e.").append(obtenerCampo(columna)).append(" = :").append(parametro);
+            parametros.put(parametro, criterios.get(columna.nombre()));
+        }
+        return Panache.getSession().chain(sesion -> {
+            Mutiny.SelectionQuery<Long> consulta = sesion.createQuery(hql.toString(), Long.class);
+            parametros.forEach(consulta::setParameter);
+            return consulta.getSingleResult().map(total -> total > 0);
+        });
+    }
+
+    @Override
     public Uni<Map<String, Object>> crear(CatalogoDef definicion, Map<String, Object> valores) {
         CatalogoEntity fila = instanciar(obtenerEntidad(definicion));
         fila.id = UuidV7.generar();

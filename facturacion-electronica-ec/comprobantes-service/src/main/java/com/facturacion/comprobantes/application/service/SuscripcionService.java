@@ -31,6 +31,7 @@ import com.facturacion.comprobantes.application.dto.SuscripcionResponse;
 import com.facturacion.comprobantes.application.mapper.EmisorPlanesMapper;
 import com.facturacion.comprobantes.application.mapper.FacturaDePlanMapper;
 import com.facturacion.comprobantes.application.mapper.SuscripcionResponseMapper;
+import com.facturacion.comprobantes.domain.model.entity.EstablecimientoLocal;
 import com.facturacion.comprobantes.domain.model.entity.Suscripcion;
 import com.facturacion.comprobantes.domain.model.enums.EstadoSuscripcion;
 import com.facturacion.comprobantes.domain.model.enums.ImpuestoSri;
@@ -41,6 +42,7 @@ import com.facturacion.comprobantes.domain.model.vo.PagoSuscripcion;
 import com.facturacion.comprobantes.domain.model.vo.Plan;
 import com.facturacion.comprobantes.domain.repository.CatalogoSriRepository;
 import com.facturacion.comprobantes.domain.repository.EmisorPlanesRepository;
+import com.facturacion.comprobantes.domain.repository.EstablecimientoLocalRepository;
 import com.facturacion.comprobantes.domain.repository.PlanRepository;
 import com.facturacion.comprobantes.domain.repository.SuscripcionRepository;
 import com.facturacion.comprobantes.shared.error.CodigoError;
@@ -60,33 +62,40 @@ public class SuscripcionService {
     private final SuscripcionRepository suscripciones;
     private final PlanRepository planes;
     private final EmisorPlanesRepository emisores;
+    private final EstablecimientoLocalRepository establecimientos;
     private final CatalogoSriRepository catalogos;
-    private final ComprobanteService comprobanteService;
+    private final FacturadorPlanes facturador;
     private final SuscripcionResponseMapper mapper;
     private final EmisorPlanesMapper emisorMapper;
     private final FacturaDePlanMapper facturaMapper;
 
     @Inject
     public SuscripcionService(SuscripcionRepository suscripciones, PlanRepository planes, EmisorPlanesRepository emisores,
-            CatalogoSriRepository catalogos, ComprobanteService comprobanteService, SuscripcionResponseMapper mapper,
-            EmisorPlanesMapper emisorMapper, FacturaDePlanMapper facturaMapper) {
+            EstablecimientoLocalRepository establecimientos, CatalogoSriRepository catalogos,
+            FacturadorPlanes facturador, SuscripcionResponseMapper mapper, EmisorPlanesMapper emisorMapper,
+            FacturaDePlanMapper facturaMapper) {
         this.suscripciones = suscripciones;
         this.planes = planes;
         this.emisores = emisores;
+        this.establecimientos = establecimientos;
         this.catalogos = catalogos;
-        this.comprobanteService = comprobanteService;
+        this.facturador = facturador;
         this.mapper = mapper;
         this.emisorMapper = emisorMapper;
         this.facturaMapper = facturaMapper;
     }
 
-    /** Queda pendiente de pago; un plan sin precio (cortesía) se activa de inmediato y no se factura. */
+    /**
+     * Sin establecimiento la suscripción vale para toda la empresa; con él, ese establecimiento tiene que estar activo.
+     * Queda pendiente de pago; un plan sin precio (cortesía) se activa de inmediato y no se factura.
+     */
     @WithTransaction
     public Uni<SuscripcionResponse> crear(CrearSuscripcionRequest request, UUID usuarioId) {
         return planes.findByCodigo(request.planCodigo())
             .chain(plan -> plan == null || !plan.activo()
                 ? Uni.createFrom().failure(new NoEncontradoException(CodigoError.PLAN_NO_ENCONTRADO, request.planCodigo()))
-                : catalogos.cargar(FechasSri.obtenerHoy())
+                : exigirEstablecimiento(request.ruc(), request.establecimiento())
+                    .chain(() -> catalogos.cargar(FechasSri.obtenerHoy()))
                     .chain(vigentes -> construir(request, plan, vigentes, usuarioId)))
             .map(mapper::toResponse);
     }
@@ -98,15 +107,19 @@ public class SuscripcionService {
                 return Uni.createFrom().failure(new ConflictoException(CodigoError.SUSCRIPCION_NO_ADMITE_PAGO,
                     suscripcion.getEstado()));
             }
+            LocalDate hoy = FechasSri.obtenerHoy();
             PagoSuscripcion pago = new PagoSuscripcion(UuidV7.generar(), id, request.formaPago(), request.valor(),
                 Objects.requireNonNullElse(request.valorRetenido(), BigDecimal.ZERO), request.referencia(),
-                Objects.requireNonNullElse(request.pagadoEn(), FechasSri.obtenerHoy()), usuarioId, Instant.now());
+                Objects.requireNonNullElse(request.pagadoEn(), hoy), usuarioId, Instant.now());
+            if (pago.pagadoEn().isAfter(hoy)) {
+                return Uni.createFrom().failure(new ErrorNegocioException(CodigoError.PAGO_SUSCRIPCION_FECHA_FUTURA));
+            }
             BigDecimal aporte = pago.calcularAporte();
             if (aporte.signum() <= 0 || aporte.compareTo(suscripcion.calcularSaldo()) > 0) {
                 return Uni.createFrom().failure(new ErrorNegocioException(CodigoError.PAGO_SUSCRIPCION_FUERA_DE_SALDO,
                     suscripcion.calcularSaldo()));
             }
-            return catalogos.cargar(FechasSri.obtenerHoy()).chain(vigentes -> {
+            return catalogos.cargar(hoy).chain(vigentes -> {
                 if (!vigentes.obtenerFormasPagoVigentes().contains(pago.formaPago())) {
                     return Uni.createFrom().failure(new ErrorNegocioException(CodigoError.PAGO_FORMA_NO_VIGENTE, pago.formaPago()));
                 }
@@ -140,7 +153,10 @@ public class SuscripcionService {
 
     @WithSession
     public Uni<List<PagoSuscripcionResponse>> listarPagos(UUID id) {
-        return suscripciones.findPagos(id).map(pagos -> pagos.stream().map(mapper::toResponse).toList());
+        return suscripciones.findById(id)
+            .onItem().ifNull().failWith(() -> new NoEncontradoException(CodigoError.SUSCRIPCION_NO_ENCONTRADA, id))
+            .chain(() -> suscripciones.findPagos(id))
+            .map(pagos -> pagos.stream().map(mapper::toResponse).toList());
     }
 
     /** Lo que la empresa tiene contratado; quien está acotado a un establecimiento no ve lo de los demás. */
@@ -151,6 +167,13 @@ public class SuscripcionService {
                 || establecimiento.equals(suscripcion.getEstablecimiento()))
             .map(mapper::toResponse)
             .toList());
+    }
+
+    /** Los códigos de los establecimientos activos de una empresa: a cuáles se les puede contratar un plan propio. */
+    @WithSession
+    public Uni<List<String>> listarEstablecimientos(String ruc) {
+        return establecimientos.findActivosByRuc(ruc)
+            .map(activos -> activos.stream().map(EstablecimientoLocal::getCodigo).toList());
     }
 
     @WithSession
@@ -164,6 +187,16 @@ public class SuscripcionService {
     public Uni<EmpresaRequest> guardarEmisor(EmpresaRequest empresa, UUID usuarioId) {
         return emisores.guardar(emisorMapper.toDomain(empresa, usuarioId, Instant.now()))
             .map(emisorMapper::toEmpresaRequest);
+    }
+
+    private Uni<Void> exigirEstablecimiento(String ruc, String codigo) {
+        if (codigo == null) {
+            return Uni.createFrom().voidItem();
+        }
+        return establecimientos.findByRucAndCodigo(ruc, codigo).chain(establecimiento -> establecimiento == null
+            || !establecimiento.isActivo()
+                ? Uni.createFrom().failure(new ErrorNegocioException(CodigoError.ESTABLECIMIENTO_NO_REGISTRADO, codigo, ruc))
+                : Uni.createFrom().voidItem());
     }
 
     private Uni<Suscripcion> construir(CrearSuscripcionRequest request, Plan plan, CatalogosSriAFecha vigentes,
@@ -213,7 +246,7 @@ public class SuscripcionService {
     }
 
     private Uni<UUID> facturar(Suscripcion suscripcion, EmisorPlanes emisor, String formaPago, UUID usuarioId) {
-        return comprobanteService.crearFactura(
+        return facturador.facturar(
                 facturaMapper.toRequest(suscripcion, emisorMapper.toEmpresaRequest(emisor), formaPago),
                 PREFIJO_CLAVE_FACTURA + suscripcion.getId(), usuarioId)
             .map(resultado -> resultado.comprobante().getId());

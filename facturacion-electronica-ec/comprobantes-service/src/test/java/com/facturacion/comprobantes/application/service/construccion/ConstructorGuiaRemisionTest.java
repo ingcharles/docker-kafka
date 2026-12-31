@@ -36,18 +36,6 @@ class ConstructorGuiaRemisionTest {
         return request;
     }
 
-    @Test
-    void testDeberiaRechazarUnInicioDeTransporteDeAyerOMananaInformandoLasDosFechas() {
-        for (LocalDate otraFecha : List.of(FechasSri.obtenerHoy().minusDays(1), FechasSri.obtenerHoy().plusDays(1))) {
-            ErrorNegocioException error = assertThrows(ErrorNegocioException.class,
-                () -> constructor.construir(guiaConInicio(otraFecha), 1L, catalogos));
-
-            assertEquals(CodigoError.GUIA_INICIO_TRANSPORTE_NO_ES_LA_EMISION, error.getCodigo());
-            assertEquals(true, error.getMessage().contains(FechasSri.formatearFecha(otraFecha)));
-            assertEquals(true, error.getMessage().contains(FechasSri.formatearFecha(FechasSri.obtenerHoy())));
-        }
-    }
-
     private static final String CORREO_PRIMERO = "primero@ejemplo.com";
     private static final String CORREO_SEGUNDO = "segundo@ejemplo.com";
 
@@ -79,6 +67,40 @@ class ConstructorGuiaRemisionTest {
         request.setEmpresa(empresa);
         request.setDestinatarios(List.of(destinatarios));
         return request;
+    }
+
+    @Test
+    void testDeberiaRechazarUnInicioDeTransporteDeAyerOMananaInformandoLasDosFechas() {
+        for (LocalDate otraFecha : List.of(FechasSri.obtenerHoy().minusDays(1), FechasSri.obtenerHoy().plusDays(1))) {
+            ErrorNegocioException error = assertThrows(ErrorNegocioException.class,
+                () -> constructor.construir(guiaConInicio(otraFecha), 1L, catalogos));
+
+            assertEquals(CodigoError.GUIA_INICIO_TRANSPORTE_NO_ES_LA_EMISION, error.getCodigo());
+            assertEquals(true, error.getMessage().contains(FechasSri.formatearFecha(otraFecha)));
+            assertEquals(true, error.getMessage().contains(FechasSri.formatearFecha(FechasSri.obtenerHoy())));
+        }
+    }
+
+    @Test
+    void testDeberiaRechazarUnTransporteQueTerminaAntesDeEmpezar() {
+        CrearGuiaRemisionRequest request = guiaConDestinatarios(destinatarioConCorreo(null));
+        request.setFechaFinTransporte(FechasSri.formatearFecha(FechasSri.obtenerHoy().minusDays(1)));
+
+        ErrorNegocioException error = assertThrows(ErrorNegocioException.class,
+            () -> constructor.construir(request, 1L, catalogos));
+
+        assertEquals(CodigoError.GUIA_FIN_TRANSPORTE_ANTES_DEL_INICIO, error.getCodigo());
+    }
+
+    @Test
+    void testDeberiaRechazarUnDocumentoSustentoConFechaFutura() {
+        DestinatarioGuiaRemisionRequest destinatario = destinatarioConCorreo(null);
+        destinatario.setFechaEmisionDocSustento(FechasSri.formatearFecha(FechasSri.obtenerHoy().plusDays(1)));
+
+        ErrorNegocioException error = assertThrows(ErrorNegocioException.class,
+            () -> constructor.construir(guiaConDestinatarios(destinatario), 1L, catalogos));
+
+        assertEquals(CodigoError.FECHA_DOC_SUSTENTO_FUTURA, error.getCodigo());
     }
 
     @Test

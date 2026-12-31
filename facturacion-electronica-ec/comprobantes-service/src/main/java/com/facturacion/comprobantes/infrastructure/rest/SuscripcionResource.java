@@ -1,11 +1,11 @@
 package com.facturacion.comprobantes.infrastructure.rest;
 
-import java.net.URI;
 import java.util.List;
 import java.util.UUID;
 
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.BeanParam;
 import jakarta.ws.rs.Consumes;
@@ -16,10 +16,8 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
-import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
-import jakarta.ws.rs.core.UriInfo;
 
 import org.eclipse.microprofile.openapi.annotations.Operation;
 import org.eclipse.microprofile.openapi.annotations.enums.SchemaType;
@@ -78,11 +76,8 @@ public class SuscripcionResource {
     @APIResponse(responseCode = "201", description = "Suscripción registrada",
         content = @Content(mediaType = MediaType.APPLICATION_JSON, schema = @Schema(implementation = SuscripcionResponse.class)))
     @APIResponse(responseCode = "404", description = "El plan no existe o está dado de baja")
-    public Uni<Response> crear(@NotNull @Valid CrearSuscripcionRequest request, @Context UriInfo uriInfo) {
-        UUID usuarioId = tokenPrincipal.getUsuarioId();
-        URI base = uriInfo.getAbsolutePath();
-        return service.crear(request, usuarioId)
-            .map(creada -> Respuestas.creado(URI.create(base + "/" + creada.id()), creada));
+    public Uni<Response> crear(@NotNull @Valid CrearSuscripcionRequest request) {
+        return service.crear(request, tokenPrincipal.getUsuarioId()).map(Respuestas::creado);
     }
 
     @POST
@@ -122,6 +117,15 @@ public class SuscripcionResource {
     @APIResponse(responseCode = "409", description = "Ya estaba anulada")
     public Uni<Response> anular(@PathParam("id") UUID id) {
         return service.anular(id).map(Respuestas::actualizado);
+    }
+
+    @GET
+    @Path("/establecimientos")
+    @SoloSuperAdmin
+    @SecurityRequirement(name = RequisitoSeguridadOpenApiFilter.ESQUEMA_SUPER_ADMIN)
+    @Operation(summary = "Establecimientos activos de una empresa", description = "Para contratar un plan de uno solo de ellos.")
+    public Uni<List<String>> listarEstablecimientos(@NotBlank @QueryParam("ruc") String ruc) {
+        return service.listarEstablecimientos(ruc);
     }
 
     @GET

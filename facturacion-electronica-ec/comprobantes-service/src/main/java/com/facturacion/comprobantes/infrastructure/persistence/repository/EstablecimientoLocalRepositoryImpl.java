@@ -1,6 +1,8 @@
 package com.facturacion.comprobantes.infrastructure.persistence.repository;
 
 
+import java.util.List;
+
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 
@@ -46,5 +48,11 @@ public class EstablecimientoLocalRepositoryImpl implements EstablecimientoLocalR
     public Uni<EstablecimientoLocal> findByRucAndCodigo(String ruc, String codigo) {
         return repository.<EstablecimientoLocalEntity>find("ruc = ?1 and codigo = ?2", ruc, codigo).firstResult()
             .map(entity -> entity == null ? null : mapper.toDomain(entity));
+    }
+
+    @Override
+    public Uni<List<EstablecimientoLocal>> findActivosByRuc(String ruc) {
+        return repository.<EstablecimientoLocalEntity>list("ruc = ?1 and activo = ?2 order by codigo", ruc, true)
+            .map(entidades -> entidades.stream().map(mapper::toDomain).toList());
     }
 }
