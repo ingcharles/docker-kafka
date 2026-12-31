@@ -125,7 +125,8 @@ export class SelectorPaginado implements ControlValueAccessor {
   }
 
   protected alPulsarEnElDocumento(evento: Event): void {
-    if (this.abierto() && !this.elemento.contains(evento.target as Node)) {
+    // composedPath y no target: en los micros (Shadow DOM) el target que llega al documento es el micro entero.
+    if (this.abierto() && !evento.composedPath().includes(this.elemento)) {
       this.cerrar();
     }
   }

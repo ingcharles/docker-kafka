@@ -43,6 +43,13 @@ function abrir(): void {
   fixture.detectChanges();
 }
 
+/** Como en los micros: el componente vive dentro de un Shadow DOM y los clics llegan al documento con otro `target`. */
+function meterEnSombra(): HTMLElement {
+  const anfitrion = document.body.appendChild(document.createElement('div'));
+  anfitrion.attachShadow({ mode: 'open' }).append(fixture.nativeElement as HTMLElement);
+  return anfitrion;
+}
+
 /** jsdom no dibuja: las medidas de la lista se fijan a mano. */
 function desplazar(hasta: number): void {
   const lista = elemento('ul')!;
@@ -71,6 +78,19 @@ describe('SelectorPaginado', () => {
     fixture.detectChanges();
 
     expect(boton().textContent).toContain('99');
+  });
+
+  it('deberia quedar abierta al pulsarla dentro de un Shadow DOM y cerrarse al pulsar fuera', () => {
+    const anfitrion = meterEnSombra();
+
+    abrir();
+    const abierta = elemento('ul') !== null;
+    document.body.click();
+    fixture.detectChanges();
+
+    expect(abierta).toBe(true);
+    expect(elemento('ul')).toBeNull();
+    anfitrion.remove();
   });
 
   it('deberia elegir una opcion con el raton y cerrar la lista', () => {

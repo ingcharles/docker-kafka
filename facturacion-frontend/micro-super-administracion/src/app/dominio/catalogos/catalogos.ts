@@ -1,3 +1,5 @@
+import { CategoriaPlan } from './enums/categoria-plan';
+import { PeriodicidadPlan } from './enums/periodicidad-plan';
 import type { ColumnaCatalogo } from './interfaces/columna-catalogo';
 import type { OpcionReferencia } from './interfaces/opcion-referencia';
 import type { ReferenciaCatalogo } from './interfaces/referencia-catalogo';
@@ -85,13 +87,15 @@ export function extraerClaves(columnas: readonly ColumnaCatalogo[], fila: FilaCa
 }
 
 /** Las opciones de una columna que apunta a otro catálogo: «código · nombre», sin repetir códigos de periodos distintos. */
-/** Las columnas que apuntan a otro catálogo o tienen lista fija se llenan con un selector. */
-export function esColumnaDeSeleccion(columna: ColumnaCatalogo): boolean {
-  return Boolean(columna.referencia || columna.opciones?.length);
-}
+/** Las columnas que no apuntan a otro catálogo pero solo admiten los valores de un enum. */
+const LISTAS_FIJAS: Readonly<Record<string, Readonly<Record<string, Readonly<Record<string, string>>>>>> = {
+  plan: { categoria: CategoriaPlan, periodicidad: PeriodicidadPlan },
+};
 
-export function armarOpcionesFijas(opciones: readonly string[]): OpcionReferencia[] {
-  return opciones.map((valor) => ({ valor, texto: valor }));
+/** Las opciones de la lista fija de una columna, o `undefined` si la columna no tiene una. */
+export function buscarListaFija(catalogo: string, columna: string): OpcionReferencia[] | undefined {
+  const enumerado = LISTAS_FIJAS[catalogo]?.[columna];
+  return enumerado && Object.entries(enumerado).map(([texto, valor]) => ({ valor, texto }));
 }
 
 export function armarOpcionesReferencia(referencia: ReferenciaCatalogo, filas: readonly FilaCatalogo[]): OpcionReferencia[] {

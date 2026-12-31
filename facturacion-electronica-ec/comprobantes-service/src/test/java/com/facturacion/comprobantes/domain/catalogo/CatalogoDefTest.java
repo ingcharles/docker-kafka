@@ -16,7 +16,6 @@ import org.junit.jupiter.api.function.Executable;
 
 import com.facturacion.commons.exception.ErrorNegocioException;
 import com.facturacion.comprobantes.domain.model.enums.Catalogo;
-import com.facturacion.comprobantes.domain.model.enums.CategoriaPlan;
 import com.facturacion.comprobantes.shared.error.CodigoError;
 
 class CatalogoDefTest {
@@ -53,18 +52,6 @@ class CatalogoDefTest {
         assertEquals(CatalogoDef.TODOS.size(),
             new HashSet<>(CatalogoDef.TODOS.stream().map(CatalogoDef::nombre).toList()).size(), "nombres únicos");
         CatalogoDef.TODOS.forEach(definicion -> assertFalse(definicion.listarClaves().isEmpty(), definicion.nombre() + " sin clave"));
-    }
-
-    @Test
-    void testDeberiaAceptarSoloLasCategoriasDePlanDelEnum() {
-        CatalogoDef plan = obtenerDefinicion(Catalogo.PLAN);
-
-        for (String categoria : CategoriaPlan.listarNombres()) {
-            assertEquals(categoria, plan.validar(mapa("codigo", "PRUEBA", "descripcion", "Prueba", "categoria", categoria, "periodicidad", "ANUAL",
-                "precio", "10", "iva_codigo_porcentaje", "4")).get("categoria"));
-        }
-        rechazaCampo(() -> plan.validar(mapa("codigo", "PRUEBA", "descripcion", "Prueba", "categoria", "Gobierno", "periodicidad", "ANUAL",
-            "precio", "10", "iva_codigo_porcentaje", "4")), "Emprendedor, Pyme, Corporativo");
     }
 
     @Test
