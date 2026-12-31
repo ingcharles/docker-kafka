@@ -1,5 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { armarPaginaEnMemoria, convertirAElementosCatalogo, obtenerMensajeDeError, recorrerPaginas, type ElementoCatalogo } from '@facturacion-frontend/comun';
+import { armarPaginaEnMemoria, convertirAElementosCatalogo, obtenerHoyEcuador, obtenerMensajeDeError, recorrerPaginas, type ElementoCatalogo } from '@facturacion-frontend/comun';
 import { FachadaListadoPaginado, ListaCatalogo } from '@facturacion-frontend/ui';
 import type { EmpresaRegistrada } from '../../dominio/empresas/interfaces/empresa-registrada';
 import type { EmisorPlanes } from '../../dominio/suscripciones/interfaces/emisor-planes';
@@ -13,6 +13,7 @@ import { validarNuevaSuscripcion, validarPago } from '../../dominio/suscripcione
 import { EstadoAcciones } from '../estado-acciones/estado-acciones';
 import { REPOSITORIO_CATALOGOS_SRI, REPOSITORIO_EMPRESAS, REPOSITORIO_SUSCRIPCIONES } from '../puertos';
 
+const EMPRESAS_POR_PAGINA = 10;
 const CATALOGO_PLAN = 'plan';
 const CATALOGO_FORMA_PAGO = 'forma_pago';
 const COLUMNA_CODIGO = 'codigo';
@@ -37,19 +38,73 @@ export class FachadaSuscripciones extends EstadoAcciones {
   /** Solo los planes activos: un plan dado de baja no se vende. */
   readonly planes = new ListaCatalogo(() => this.listarPlanes());
   readonly formasPago = new ListaCatalogo(() => this.listarFormasPago());
+  /** Las empresas cargadas hasta ahora: los selectores piden más al llegar al final. */
   readonly empresas = signal<readonly EmpresaRegistrada[]>([]);
+  readonly hayMasEmpresas = signal(false);
+  readonly cargandoEmpresas = signal(false);
+  readonly errorEmpresas = signal<string | undefined>(undefined);
+  private paginasEmpresas = 0;
+  /** Los de la empresa elegida en el alta; vacío sin empresa. */
+  readonly establecimientos = signal<readonly string[]>([]);
+  private empresaElegida = '';
   /** La API los entrega todos juntos; la tabla los pagina. */
   readonly pagos = new FachadaListadoPaginado<PagoSuscripcion, FiltroPagos>(
     async (consulta, { suscripcionId }) => armarPaginaEnMemoria(await this.repositorio.listarPagos(suscripcionId), consulta),
   );
   readonly emisor = signal<EmisorPlanes | null>(null);
 
-  async cargarEmpresas(): Promise<void> {
-    await this.consultar(async () => this.empresas.set(await recorrerPaginas((consulta) => this.repositorioEmpresas.listar(consulta))));
+  cargarEmpresas(): Promise<void> {
+    return this.pedirEmpresas(0);
+  }
+
+  async cargarMasEmpresas(): Promise<void> {
+    if (this.hayMasEmpresas() && !this.cargandoEmpresas()) {
+      await this.pedirEmpresas(this.paginasEmpresas);
+    }
+  }
+
+  /** La empresa ya elegida puede no estar en las primeras páginas: se piden las siguientes hasta tenerla. */
+  async cargarHastaEmpresa(ruc: string): Promise<void> {
+    while (this.hayMasEmpresas() && !this.cargandoEmpresas() && !this.empresas().some((empresa) => empresa.ruc === ruc)) {
+      await this.cargarMasEmpresas();
+      if (this.errorEmpresas()) {
+        return;
+      }
+    }
+  }
+
+  private async pedirEmpresas(pagina: number): Promise<void> {
+    this.cargandoEmpresas.set(true);
+    this.errorEmpresas.set(undefined);
+    try {
+      const respuesta = await this.repositorioEmpresas.listar({ page: pagina, limit: EMPRESAS_POR_PAGINA });
+      this.empresas.update((cargadas) => (pagina === 0 ? respuesta.items : [...cargadas, ...respuesta.items]));
+      this.paginasEmpresas = pagina + 1;
+      this.hayMasEmpresas.set(this.paginasEmpresas < respuesta.totalPages);
+    } catch (error) {
+      this.errorEmpresas.set(obtenerMensajeDeError(error));
+    } finally {
+      this.cargandoEmpresas.set(false);
+    }
   }
 
   async cargarEmisor(): Promise<void> {
     await this.consultar(async () => this.emisor.set(await this.repositorio.obtenerEmisor()));
+  }
+
+  async cargarEstablecimientos(ruc: string): Promise<void> {
+    this.empresaElegida = ruc;
+    this.establecimientos.set([]);
+    if (ruc === '') {
+      return;
+    }
+    await this.consultar(async () => {
+      const codigos = await this.repositorio.listarEstablecimientos(ruc);
+      // Si entretanto se eligió otra empresa, esta respuesta ya no sirve.
+      if (ruc === this.empresaElegida) {
+        this.establecimientos.set(codigos);
+      }
+    });
   }
 
   async crear(datos: NuevaSuscripcion): Promise<boolean> {
@@ -61,7 +116,7 @@ export class FachadaSuscripciones extends EstadoAcciones {
   }
 
   async registrarPago(suscripcion: Suscripcion, pago: NuevoPago): Promise<boolean> {
-    const errores = validarPago(pago, suscripcion.saldo);
+    const errores = validarPago(pago, suscripcion.saldo, obtenerHoyEcuador());
     if (errores.length > 0) {
       return this.fallar(errores);
     }

@@ -12,7 +12,8 @@
 
 <ui-dialogo-formulario identificador="suscripciones-emisor-datos" titulo="Empresa que factura los planes" [abierto]="mostrandoFormulario()" (cerrado)="alternarFormulario()">
   <form class="formulario formulario-rejilla" id="frm-suscripciones-emisor" aria-label="Empresa que factura los planes" [formGroup]="formulario" uiValidar (uiEnviar)="guardar()">
-    <ui-selector identificador="suscripciones-emisor-empresa" columnas="12" etiqueta="Empresa registrada" [opciones]="opcionesEmpresa()" formControlName="ruc" />
+    <ui-selector-paginado identificador="suscripciones-emisor-empresa" columnas="12" etiqueta="Empresa registrada" [opciones]="opcionesEmpresa()" [hayMas]="fachada.hayMasEmpresas()"
+      [cargando]="fachada.cargandoEmpresas()" [error]="fachada.errorEmpresas()" formControlName="ruc" (pedirMas)="fachada.cargarMasEmpresas()" />
     <ui-campo-texto identificador="suscripciones-emisor-establecimiento" columnas="6" etiqueta="Establecimiento" modoEntrada="numeric" [maximoCaracteres]="3" formControlName="establecimiento" />
     <ui-campo-texto identificador="suscripciones-emisor-punto" columnas="6" etiqueta="Punto de emisión" modoEntrada="numeric" [maximoCaracteres]="3" formControlName="puntoEmision" />
     <p class="nota ancho-completo">Se copian sus datos actuales: si la empresa los cambia, vuelve a guardarla aquí. Debe tener su certificado subido.</p>

@@ -1,4 +1,5 @@
 import type { Usuario } from './interfaces/usuario';
+import type { EmpresaSesion } from './interfaces/empresa-sesion';
 import type { PerfilRemoto } from './interfaces/perfil-remoto';
 import type { PermisosPorRol } from './tipos/permisos-por-rol';
 import type { TokenEmpresa } from './interfaces/token-empresa';
@@ -9,6 +10,12 @@ import type { TokenEmpresa } from './interfaces/token-empresa';
 export function resolverPermisos(perfil: PerfilRemoto, permisosPorRol: PermisosPorRol = {}): string[] {
   const permisos = perfil.permisos.length ? perfil.permisos : perfil.roles.flatMap((rol) => permisosPorRol[rol] ?? []);
   return [...new Set(permisos)];
+}
+
+/** Agrega una página a las empresas ya cargadas, sin repetir ninguna. */
+export function unirEmpresas(cargadas: readonly EmpresaSesion[], nuevas: readonly EmpresaSesion[]): EmpresaSesion[] {
+  const conocidas = new Set(cargadas.map((empresa) => empresa.ruc));
+  return [...cargadas, ...nuevas.filter((empresa) => !conocidas.has(empresa.ruc))];
 }
 
 /** Inicial para el avatar. */

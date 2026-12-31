@@ -12,9 +12,10 @@
 
 <ui-dialogo-formulario identificador="suscripciones-alta" titulo="Nueva suscripción" [abierto]="mostrandoAlta()" (cerrado)="alternarAlta()">
   <form class="formulario formulario-rejilla" id="frm-suscripciones-alta" aria-label="Datos de la suscripción" [formGroup]="alta" uiValidar (uiEnviar)="crear()">
-    <ui-selector identificador="suscripciones-empresa" columnas="12" etiqueta="Empresa" [opciones]="opcionesEmpresa()" formControlName="ruc" />
+    <ui-selector-paginado identificador="suscripciones-empresa" columnas="12" etiqueta="Empresa" [opciones]="opcionesEmpresa()" [hayMas]="fachada.hayMasEmpresas()"
+      [cargando]="fachada.cargandoEmpresas()" [error]="fachada.errorEmpresas()" formControlName="ruc" (pedirMas)="fachada.cargarMasEmpresas()" />
     <ui-selector identificador="suscripciones-plan" columnas="8" etiqueta="Plan" [opciones]="fachada.planes.opciones()" formControlName="planCodigo" />
-    <ui-campo-texto identificador="suscripciones-establecimiento" columnas="4" etiqueta="Establecimiento (vacío: todos)" modoEntrada="numeric" [maximoCaracteres]="3" formControlName="establecimiento" />
+    <ui-selector identificador="suscripciones-establecimiento" columnas="4" etiqueta="Establecimiento" [marcador]="textoTodaLaEmpresa" [opciones]="opcionesEstablecimiento()" formControlName="establecimiento" />
     <ui-campo-texto identificador="suscripciones-razon-social" columnas="12" etiqueta="Facturar a nombre de" formControlName="compradorRazonSocial" />
     <ui-campo-texto identificador="suscripciones-direccion" columnas="6" etiqueta="Dirección (opcional)" formControlName="compradorDireccion" />
     <ui-campo-texto identificador="suscripciones-correo" columnas="6" etiqueta="Correo para la factura (opcional)" tipo="email" formControlName="compradorCorreo" />
@@ -55,7 +56,8 @@
 </ui-dialogo-formulario>
 
 <form class="filtros" id="frm-suscripciones-filtros" aria-label="Buscar suscripciones" [formGroup]="filtros" (ngSubmit)="filtrar()" role="search">
-  <ui-campo-texto identificador="suscripciones-buscar-ruc" etiqueta="RUC" tipo="search" formControlName="ruc" />
+  <ui-selector-paginado identificador="suscripciones-buscar-ruc" etiqueta="Empresa" [opciones]="opcionesFiltroEmpresa()" [hayMas]="fachada.hayMasEmpresas()"
+    [cargando]="fachada.cargandoEmpresas()" [error]="fachada.errorEmpresas()" formControlName="ruc" (pedirMas)="fachada.cargarMasEmpresas()" />
   <ui-selector identificador="suscripciones-buscar-estado" etiqueta="Estado" marcador="Todos" [opciones]="opcionesEstado" formControlName="estado" />
   <ui-boton identificador="suscripciones-buscar" etiqueta="Buscar suscripciones" tipo="submit">Buscar</ui-boton>
 </form>

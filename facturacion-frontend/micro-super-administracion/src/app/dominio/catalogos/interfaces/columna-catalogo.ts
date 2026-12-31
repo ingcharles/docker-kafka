@@ -1,4 +1,5 @@
 import type { TipoColumna } from '../tipos/tipo-columna';
+import type { ReferenciaCatalogo } from './referencia-catalogo';
 
 /** Columna de un catálogo tal como la describe la API (`GET /catalogos/{catalogo}/columnas`). */
 export interface ColumnaCatalogo {
@@ -8,4 +9,5 @@ export interface ColumnaCatalogo {
   requerido: boolean;
   maxLong: number;
   valorPorDefecto?: string | null;
+  referencia?: ReferenciaCatalogo | null;
 }

@@ -18,6 +18,9 @@
         [attr.aria-controls]="'grp-' + o.codigo"
         (click)="alternar.emit(o.codigo)"
       >
+        @if (o.icono) {
+          <ui-icono [nombre]="o.icono" />
+        }
         {{ o.etiqueta }}
         <span class="chev" aria-hidden="true"></span>
       </button>

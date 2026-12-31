@@ -17,7 +17,10 @@
     <ui-dialogo-formulario identificador="catalogos-fila" titulo="Datos de la fila" [abierto]="mostrandoFormulario()" (cerrado)="cerrarFormulario()">
         <form class="formulario formulario-rejilla" id="frm-catalogos-fila" aria-label="Datos de la fila" [formGroup]="formulario()" uiValidar (uiEnviar)="guardar()">
           @for (columna of columnasFormulario(); track columna.nombre) {
-            @switch (columna.tipo) {
+            @switch (columna.referencia ? 'REFERENCIA' : columna.tipo) {
+              @case ('REFERENCIA') {
+                <ui-selector [identificador]="'catalogos-' + columna.nombre" [etiqueta]="describirColumna(columna)" [opciones]="obtenerOpciones(columna)" [formControlName]="columna.nombre" />
+              }
               @case ('BOOLEANO') {
                 <ui-selector [identificador]="'catalogos-' + columna.nombre" [etiqueta]="describirColumna(columna)" [opciones]="opcionesBooleano" [formControlName]="columna.nombre" />
               }

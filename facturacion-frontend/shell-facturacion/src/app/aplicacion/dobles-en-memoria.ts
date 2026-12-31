@@ -3,6 +3,8 @@ import type { OpcionMenu } from '../dominio/menu/interfaces/opcion-menu';
 import type { ResultadoMenu } from '../dominio/menu/interfaces/resultado-menu';
 import type { AltaSegundoFactor } from '../dominio/sesion/interfaces/alta-segundo-factor';
 import type { DesafioAcceso } from '../dominio/sesion/interfaces/desafio-acceso';
+import type { EmpresaSesion } from '../dominio/sesion/interfaces/empresa-sesion';
+import type { PaginaEmpresas } from '../dominio/sesion/interfaces/pagina-empresas';
 import type { PerfilRemoto } from '../dominio/sesion/interfaces/perfil-remoto';
 import type { SesionSegundoFactor } from '../dominio/sesion/interfaces/sesion-segundo-factor';
 import type { TokenEmpresa } from '../dominio/sesion/interfaces/token-empresa';
@@ -40,7 +42,12 @@ export class ClienteAutenticacionEnMemoria implements ClienteAutenticacion {
     private readonly token: string,
     private readonly perfil: PerfilRemoto,
     private readonly segundoFactor?: DesafioAcceso,
+    /** Las páginas de empresas que siguen a la primera (la que trae el perfil). */
+    private readonly paginasSiguientes: readonly EmpresaSesion[][] = [],
   ) {}
+  async listarEmpresas(_token: string, pagina: number): Promise<PaginaEmpresas> {
+    return { empresas: [...(this.paginasSiguientes[pagina - 1] ?? [])], hayMas: pagina < this.paginasSiguientes.length };
+  }
   async iniciarSesion(_usuario: string, clave: string): Promise<string | DesafioAcceso> {
     if (clave !== this.claveValida) {
       throw new ErrorAutenticacion('Usuario o contraseña incorrectos.');

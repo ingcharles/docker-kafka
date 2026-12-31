@@ -18,6 +18,7 @@ export { Avisos } from './avisos/avisos';
 export { Alerta } from './alerta/alerta';
 export type { TipoAlerta } from './alerta/tipos/tipo-alerta';
 export { Confirmacion } from './confirmacion/confirmacion';
+export { SelectorPaginado } from './selector-paginado/selector-paginado';
 export { ServicioConfirmacion } from './confirmacion/servicio-confirmacion';
 export type { OpcionesConfirmacion } from './confirmacion/interfaces/opciones-confirmacion';
 export { Boton } from './boton/boton';

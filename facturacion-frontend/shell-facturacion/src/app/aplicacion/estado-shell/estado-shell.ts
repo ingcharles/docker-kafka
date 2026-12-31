@@ -1,6 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
+import { obtenerMensajeDeError } from '@facturacion-frontend/comun';
 import type { OpcionMenu } from '../../dominio/menu/interfaces/opcion-menu';
-import { estaVigente } from '../../dominio/sesion/sesion';
+import { estaVigente, unirEmpresas } from '../../dominio/sesion/sesion';
 import type { DesafioAcceso } from '../../dominio/sesion/interfaces/desafio-acceso';
 import type { Sesion } from '../../dominio/sesion/interfaces/sesion';
 import type { TokenEmpresa } from '../../dominio/sesion/interfaces/token-empresa';
@@ -26,6 +27,8 @@ export class EstadoShell {
   readonly errorMenu = signal<string | undefined>(undefined);
   /** Empresa con la que se calcula el menú; por defecto, la primera del usuario. */
   readonly rucActivo = signal<string | undefined>(undefined);
+  readonly cargandoEmpresas = signal(false);
+  readonly errorEmpresas = signal<string | undefined>(undefined);
 
   /** Código del color principal de la empresa activa; null = el de la plataforma. */
   readonly claseColor = signal<string | null>(null);
@@ -51,11 +54,44 @@ export class EstadoShell {
     this.sesion.set(await this.servicioSesion.abrirSesion(token));
   }
 
+  /** Trae la siguiente página de empresas (el selector la pide al llegar al final). */
+  async cargarMasEmpresas(): Promise<void> {
+    const sesion = this.sesion();
+    if (!sesion?.hayMasEmpresas || this.cargandoEmpresas()) {
+      return;
+    }
+    const cargadas = sesion.paginasEmpresas ?? 1;
+    this.cargandoEmpresas.set(true);
+    this.errorEmpresas.set(undefined);
+    try {
+      const { empresas, hayMas } = await this.servicioSesion.listarEmpresas(cargadas);
+      // Si mientras llegaba se cerró o cambió la sesión, la página ya no es de nadie.
+      this.sesion.update((actual) =>
+        actual?.token === sesion.token ? { ...actual, empresas: unirEmpresas(actual.empresas ?? [], empresas), paginasEmpresas: cargadas + 1, hayMasEmpresas: hayMas } : actual,
+      );
+    } catch (error) {
+      this.errorEmpresas.set(obtenerMensajeDeError(error));
+    } finally {
+      this.cargandoEmpresas.set(false);
+    }
+  }
+
+  /** La empresa puede no estar en la primera página: se piden las siguientes hasta tenerla (y con ella, su nombre). */
+  private async cargarHastaEmpresa(ruc: string): Promise<void> {
+    while (this.sesion()?.hayMasEmpresas && !this.sesion()?.empresas?.some((empresa) => empresa.ruc === ruc)) {
+      await this.cargarMasEmpresas();
+      if (this.errorEmpresas()) {
+        return;
+      }
+    }
+  }
+
   /** El usuario dio de alta una empresa: se vuelve a leer su perfil (sus empresas) y esa empresa queda activa. */
   async recargarEmpresas(ruc: string): Promise<void> {
     const sesion = await this.servicioSesion.restaurarSesion();
     if (sesion) {
       this.sesion.set(sesion);
+      await this.cargarHastaEmpresa(ruc);
       await this.elegirEmpresa(ruc);
     }
   }

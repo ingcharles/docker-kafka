@@ -21,7 +21,7 @@ function crear(repositorio: RepositorioMiPlanEnMemoria) {
 }
 
 describe('FachadaMiPlan', () => {
-  it('testDeberiaCargarLosPlanesVigentesYAvisarSinCupo', async () => {
+  it('deberia cargar los planes vigentes y avisar sin cupo', async () => {
     const fachada = crear(new RepositorioMiPlanEnMemoria([PLAN]));
 
     await fachada.cargar();
@@ -32,7 +32,7 @@ describe('FachadaMiPlan', () => {
     expect(fachada.cargando()).toBe(false);
   });
 
-  it('testDeberiaMostrarElErrorDelServidor', async () => {
+  it('deberia mostrar el error del servidor', async () => {
     const fachada = crear(new RepositorioMiPlanEnMemoria([], new Error('sin conexión')));
 
     await fachada.cargar();

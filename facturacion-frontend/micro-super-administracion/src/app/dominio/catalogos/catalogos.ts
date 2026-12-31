@@ -1,4 +1,6 @@
 import type { ColumnaCatalogo } from './interfaces/columna-catalogo';
+import type { OpcionReferencia } from './interfaces/opcion-referencia';
+import type { ReferenciaCatalogo } from './interfaces/referencia-catalogo';
 import type { FilaCatalogo } from './tipos/fila-catalogo';
 // Catálogos del SRI (globales a la plataforma): descripción de sus columnas y armado de las filas (sin Angular ni HTTP).
 
@@ -75,6 +77,17 @@ export function buscarFaltantes(columnas: readonly ColumnaCatalogo[], valores: R
 /** Valores de las columnas clave de una fila: con ellos la API la identifica. */
 export function extraerClaves(columnas: readonly ColumnaCatalogo[], fila: FilaCatalogo): Record<string, unknown> {
   return Object.fromEntries(columnas.filter((columna) => columna.clave).map((columna) => [columna.nombre, fila[columna.nombre]]));
+}
+
+/** Las opciones de una columna que apunta a otro catálogo: «código · nombre», sin repetir códigos de periodos distintos. */
+export function armarOpcionesReferencia(referencia: ReferenciaCatalogo, filas: readonly FilaCatalogo[]): OpcionReferencia[] {
+  const filtro = Object.entries(referencia.filtro);
+  const opciones = new Map<string, OpcionReferencia>();
+  for (const fila of filas.filter((candidata) => filtro.every(([columna, valor]) => String(candidata[columna]) === valor))) {
+    const valor = String(fila[referencia.columnaValor]);
+    opciones.set(valor, { valor, texto: `${valor} · ${String(fila[referencia.columnaTexto])}` });
+  }
+  return [...opciones.values()];
 }
 
 export const OPCIONES_BOOLEANO = [

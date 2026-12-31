@@ -339,12 +339,8 @@ body:has(.app.nav-open) { overflow: hidden; }
 .nav-link ui-icono { flex: none; display: inline-flex; opacity: 0.75; }
 /* El selector de la barra superior se ve igual que los de los micros (ui/src/estilos/general.css); solo cambia que la etiqueta va al lado. */
 ui-selector { display: contents; }
-.empresa-activa label { display: flex; align-items: center; gap: 0.4rem; font-size: 0.875rem; }
-.empresa-activa select {
-  max-width: 16rem; padding: 0.45rem 0.6rem; font: inherit; color: inherit; background: var(--surface);
-  border: 1px solid var(--border); border-radius: var(--radius-sm);
-}
-.empresa-activa select:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.empresa-activa .selector-paginado { display: flex; align-items: center; gap: 0.4rem; }
+.empresa-activa .selector-paginado-boton { max-width: 16rem; }
 
 .nav-link.active .dot,
 .nav-link.router-link-active .dot,
@@ -471,12 +467,11 @@ ui-selector { display: contents; }
 .topbar .brand-mark { color: #fff; background: rgb(255 255 255 / 0.16); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28); }
 .brand-texto { display: grid; min-width: 0; line-height: 1.2; }
 .brand-lema { overflow: hidden; color: rgb(255 255 255 / 0.72); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.04em; text-overflow: ellipsis; white-space: nowrap; }
-.topbar .empresa-activa label { color: rgb(255 255 255 / 0.75); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
-.topbar .empresa-activa select {
+.topbar .empresa-activa .etiqueta-texto { color: rgb(255 255 255 / 0.75); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.topbar .empresa-activa .selector-paginado-boton {
   color: #fff; font-weight: 600; letter-spacing: normal; text-transform: none;
   background: rgb(255 255 255 / 0.12); border-color: rgb(255 255 255 / 0.24);
 }
-.topbar .empresa-activa option { color: var(--text); background: var(--surface); }
 .topbar .user { padding: 0.25rem 0.8rem 0.25rem 0.3rem; background: rgb(255 255 255 / 0.1); border-radius: 999px; }
 .topbar a.user { color: inherit; text-decoration: none; transition: background 0.15s; }
 .topbar a.user:hover, .topbar a.user.active { background: rgb(255 255 255 / 0.22); }
@@ -498,7 +493,7 @@ app-menu-usuario { display: contents; }
 .user-datos { display: grid; min-width: 0; line-height: 1.25; }
 
 @media (max-width: 839.98px) {
-  .brand-lema, .topbar-separador, .topbar .empresa-activa label { font-size: 0; }
+  .brand-lema, .topbar-separador, .topbar .empresa-activa .etiqueta-texto { font-size: 0; }
   .brand-lema, .topbar-separador { display: none; }
   .brand-logo { max-width: 6rem; }
   app-menu-usuario { display: block; position: relative; flex: none; }
@@ -522,15 +517,17 @@ app-menu-usuario { display: contents; }
   .menu-usuario .size-icon, .menu-usuario .theme-icon, .menu-usuario ui-icono { flex: none; display: inline-grid; place-items: center; width: 32px; }
   .menu-usuario .theme-icon { width: 18px; margin-inline: 7px; }
   .topbar .menu-usuario .logout-btn { margin-top: 0.3rem; border-top: 1px solid var(--border); border-radius: 0; }
-  .topbar .empresa-activa select { max-width: 9rem; font-size: 0.875rem; }
+  .topbar .empresa-activa .selector-paginado-boton { max-width: 9rem; }
 }
 
 @media (max-width: 599.98px) {
   .brand-texto { display: none; }
   /* El logo conserva su espacio; si falta sitio, lo cede el selector de empresa. */
   .topbar .brand { flex: none; }
-  .topbar .empresa-activa label { min-width: 0; }
-  .topbar .empresa-activa select { width: 100%; min-width: 0; }
+  .topbar .empresa-activa .selector-paginado { position: static; min-width: 0; }
+  /* En el teléfono la lista ocupa el ancho de la pantalla: junto al botón no cabe. */
+  .topbar .selector-paginado-panel { position: fixed; top: auto; right: 0.5rem; left: 0.5rem; width: auto; max-width: none; }
+  .topbar .empresa-activa .selector-paginado-boton { width: 100%; max-width: none; min-width: 0; }
 }
 
 @media (max-width: 359.98px) {
@@ -666,5 +663,5 @@ app-menu-usuario { display: contents; }
 @media (min-width: 840px) and (max-width: 1199.98px) {
   .brand-lema, .menu-usuario .user-datos { display: none; }
   .topbar .user { padding: 0.25rem; }
-  .topbar .empresa-activa select { max-width: 10rem; }
+  .topbar .empresa-activa .selector-paginado-boton { max-width: 10rem; }
 }

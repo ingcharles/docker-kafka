@@ -13,6 +13,7 @@ import com.facturacion.firma.domain.model.enums.AmbienteSri;
 public interface EmpresaResponseMapper {
 
     @Mapping(target = "tieneLogo", expression = "java(domain.getLogo() != null)")
+    @Mapping(target = "logoTamano", expression = "java(domain.getLogo() == null ? null : domain.getLogo().length)")
     EmpresaResponse toResponse(Empresa domain);
 
     default String map(AmbienteSri ambiente) {

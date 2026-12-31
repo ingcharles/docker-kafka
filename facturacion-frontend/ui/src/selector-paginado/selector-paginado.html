@@ -1,0 +1,54 @@
+<div class="selector-paginado" [class.invalido]="validacion.invalido()" [style.--columnas]="columnas()" (keydown.escape)="alPulsarEscape($event)">
+  <span class="etiqueta-texto" aria-hidden="true">{{ etiqueta() }}@if (validacion.requerido()) {<span class="marca-requerido"> *</span>}</span>
+  <div class="selector-paginado-control">
+    <button
+      type="button"
+      role="combobox"
+      class="selector-paginado-boton"
+      aria-haspopup="listbox"
+      [id]="id()"
+      [disabled]="deshabilitado()"
+      [attr.aria-label]="etiqueta()"
+      [attr.aria-expanded]="abierto()"
+      [attr.aria-controls]="abierto() ? id() + '-lista' : null"
+      [attr.aria-activedescendant]="abierto() && opciones().length ? id() + '-opcion-' + activa() : null"
+      [attr.aria-invalid]="validacion.invalido() || null"
+      [attr.aria-required]="validacion.requerido() || null"
+      (click)="alternar()"
+      (keydown)="alPulsarTecla($event)"
+    >
+      <span class="selector-paginado-texto">{{ textoElegido() }}</span>
+    </button>
+    @if (abierto()) {
+      <div class="selector-paginado-panel">
+        <ul role="listbox" [id]="id() + '-lista'" [attr.aria-label]="etiqueta()" (scroll)="alDesplazar($event)">
+          @for (opcion of opciones(); track opcion.valor; let posicion = $index) {
+            <li
+              role="option"
+              [id]="id() + '-opcion-' + posicion"
+              [class.activa]="posicion === activa()"
+              [attr.aria-selected]="opcion.valor === valor()"
+              (mousedown)="$event.preventDefault()"
+              (click)="elegir(opcion)"
+            >
+              {{ opcion.texto }}
+            </li>
+          }
+        </ul>
+        @if (cargando()) {
+          <p class="selector-paginado-aviso" role="status">Cargando…</p>
+        } @else {
+          @if (error()) {
+            <p class="selector-paginado-aviso campo-error" role="alert">{{ error() }}</p>
+          }
+          @if (hayMas()) {
+            <button type="button" class="selector-paginado-mas" (mousedown)="$event.preventDefault()" (click)="solicitarMas()">Cargar más</button>
+          }
+        }
+      </div>
+    }
+  </div>
+  @if (validacion.mensaje(); as mensaje) {
+    <span class="campo-error" role="alert">{{ mensaje }}</span>
+  }
+</div>

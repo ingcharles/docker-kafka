@@ -22,7 +22,17 @@
       </span>
     </a>
     @if (opcionesEmpresa().length > 0) {
-      <ui-selector class="empresa-activa" identificador="empresa-activa" etiqueta="Empresa" [opciones]="opcionesEmpresa()" [formControl]="empresaActiva" />
+      <ui-selector-paginado
+        class="empresa-activa"
+        identificador="empresa-activa"
+        etiqueta="Empresa"
+        [opciones]="opcionesEmpresa()"
+        [hayMas]="hayMasEmpresas()"
+        [cargando]="estado.cargandoEmpresas()"
+        [error]="estado.errorEmpresas()"
+        [formControl]="empresaActiva"
+        (pedirMas)="estado.cargarMasEmpresas()"
+      />
     }
     <app-menu-usuario [nombre]="usuario().nombre" [inicial]="inicial()" [rutaPerfil]="rutaPerfil" (usar)="menuAbierto.set(false)" />
   </header>

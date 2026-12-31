@@ -207,7 +207,8 @@ export class RepositorioCatalogosSriEnMemoria implements RepositorioCatalogosSri
   }
 
   listarFilas(catalogo: string, consulta: ConsultaPagina, filtros: FiltroFilasCatalogo): Promise<Pagina<FilaCatalogo>> {
-    const todas = (this.filas.get(catalogo) ?? []).filter((fila) => filtros.activo === undefined || fila['activo'] === filtros.activo);
+    const todas = (this.filas.get(catalogo) ?? []).filter((fila) => filtros.activo === undefined || fila['activo'] === filtros.activo)
+      .filter((fila) => !filtros.vigentes || fila['activo'] === true);
     return Promise.resolve(cortar(todas, consulta));
   }
 
@@ -261,12 +262,17 @@ export class RepositorioSuscripcionesEnMemoria implements RepositorioSuscripcion
   readonly pagos: NuevoPago[] = [];
   readonly anuladas: string[] = [];
   emisor: EmisorPlanes | null = null;
+  /** Establecimientos activos por RUC. */
+  readonly establecimientos: Record<string, readonly string[]> = {};
 
   async listar(consulta: ConsultaPagina, filtros: FiltroSuscripciones): Promise<Pagina<Suscripcion>> {
     return cortar(this.suscripciones.filter((suscripcion) => !filtros.ruc || suscripcion.ruc === filtros.ruc), consulta);
   }
   async crear(datos: NuevaSuscripcion): Promise<void> {
     this.creadas.push(datos);
+  }
+  async listarEstablecimientos(ruc: string): Promise<readonly string[]> {
+    return this.establecimientos[ruc] ?? [];
   }
   async registrarPago(_id: string, pago: NuevoPago): Promise<void> {
     this.pagos.push(pago);

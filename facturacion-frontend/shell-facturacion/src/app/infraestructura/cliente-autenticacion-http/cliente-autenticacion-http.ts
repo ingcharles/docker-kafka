@@ -5,14 +5,14 @@ import type { ConfiguracionShell } from '../../aplicacion/interfaces/configuraci
 import { decodificarJwt } from '../../dominio/jwt/jwt';
 import type { AltaSegundoFactor } from '../../dominio/sesion/interfaces/alta-segundo-factor';
 import type { DesafioAcceso } from '../../dominio/sesion/interfaces/desafio-acceso';
-import type { EmpresaSesion } from '../../dominio/sesion/interfaces/empresa-sesion';
+import type { PaginaEmpresas } from '../../dominio/sesion/interfaces/pagina-empresas';
 import type { PerfilRemoto } from '../../dominio/sesion/interfaces/perfil-remoto';
 import type { SesionSegundoFactor } from '../../dominio/sesion/interfaces/sesion-segundo-factor';
 
 const ESTADOS_CREDENCIALES_RECHAZADAS = [400, 401, 403];
 const ESTADOS_SESION_INVALIDA = [401, 403];
 const NOMBRE_POR_DEFECTO = 'Usuario';
-const LIMITE_EMPRESAS = 200;
+const EMPRESAS_POR_PAGINA = 10;
 const RUTA_SEGUNDO_FACTOR = '/segundo-factor';
 const RUTA_ALTA = '/alta';
 
@@ -79,23 +79,25 @@ export class ClienteAutenticacionHttp implements ClienteAutenticacion {
       throw crearErrorApi(respuesta.status, datos);
     }
     const perfil = convertirAPerfil(datos, decodificarJwt(token) ?? {});
-    const empresas = await this.obtenerEmpresas(token);
+    // Sin la lista se puede entrar igual: el perfil no depende de ella.
+    const { empresas, hayMas } = await this.listarEmpresas(token, 0).catch(() => ({ empresas: [], hayMas: false }));
     const rolesEnEmpresas = empresas.map((empresa) => empresa.rol);
-    return { ...perfil, roles: [...new Set([ROL.USUARIO, ...perfil.roles, ...rolesEnEmpresas])], empresas };
+    return { ...perfil, roles: [...new Set([ROL.USUARIO, ...perfil.roles, ...rolesEnEmpresas])], empresas, hayMasEmpresas: hayMas };
   }
 
-  /** Las empresas del usuario y su rol en cada una (una página de hasta 200). */
-  private async obtenerEmpresas(token: string): Promise<EmpresaSesion[]> {
+  /** Las empresas del usuario y su rol en cada una, por páginas. */
+  async listarEmpresas(token: string, pagina: number): Promise<PaginaEmpresas> {
     const { apiUrl, rutaPerfil } = this.configuracion;
-    const respuesta = await this.enviar(`${apiUrl}${rutaPerfil}/empresas?limit=${LIMITE_EMPRESAS}`, {
+    const respuesta = await this.enviar(`${apiUrl}${rutaPerfil}/empresas?page=${pagina}&limit=${EMPRESAS_POR_PAGINA}`, {
       headers: { Authorization: `Bearer ${token}` },
     });
-    if (!respuesta.ok) {
-      return [];
-    }
     const datos = await leerJson(respuesta);
+    if (!respuesta.ok) {
+      throw crearErrorApi(respuesta.status, datos);
+    }
     const items = Array.isArray(datos['items']) ? (datos['items'] as Record<string, unknown>[]) : [];
-    return items.flatMap((item) => (typeof item['ruc'] === 'string' && typeof item['rol'] === 'string' ? [{ ruc: item['ruc'], rol: item['rol'], ...(typeof item['razonSocial'] === 'string' ? { razonSocial: item['razonSocial'] } : {}) }] : []));
+    const empresas = items.flatMap((item) => (typeof item['ruc'] === 'string' && typeof item['rol'] === 'string' ? [{ ruc: item['ruc'], rol: item['rol'], ...(typeof item['razonSocial'] === 'string' ? { razonSocial: item['razonSocial'] } : {}) }] : []));
+    return { empresas, hayMas: pagina + 1 < Number(datos['totalPages'] ?? 0) };
   }
 
   private async enviar(url: string, opciones: RequestInit): Promise<Response> {

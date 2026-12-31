@@ -3,6 +3,7 @@ import { estaVencido, obtenerVencimiento } from '../../dominio/jwt/jwt';
 import { resolverPermisos } from '../../dominio/sesion/sesion';
 import type { AltaSegundoFactor } from '../../dominio/sesion/interfaces/alta-segundo-factor';
 import type { DesafioAcceso } from '../../dominio/sesion/interfaces/desafio-acceso';
+import type { PaginaEmpresas } from '../../dominio/sesion/interfaces/pagina-empresas';
 import type { Sesion } from '../../dominio/sesion/interfaces/sesion';
 import type { SesionSegundoFactor } from '../../dominio/sesion/interfaces/sesion-segundo-factor';
 import { ALMACEN_TOKEN, CLIENTE_AUTENTICACION, CONFIGURACION_SHELL, ErrorAutenticacion } from '../puertos';
@@ -30,6 +31,11 @@ export class ServicioSesion {
   /** No abre la sesión: al configurar el segundo factor antes hay que mostrar los códigos de recuperación. */
   verificarSegundoFactor(desafio: string, codigo: string): Promise<SesionSegundoFactor> {
     return this.cliente.verificarSegundoFactor(desafio, codigo);
+  }
+
+  async listarEmpresas(pagina: number): Promise<PaginaEmpresas> {
+    const token = this.almacen.leer();
+    return token ? this.cliente.listarEmpresas(token, pagina) : { empresas: [], hayMas: false };
   }
 
   async abrirSesion(token: string): Promise<Sesion> {
@@ -84,6 +90,8 @@ export class ServicioSesion {
       usuario: perfil.usuario,
       permisos: resolverPermisos(perfil, this.configuracion.permisosPorRol),
       empresas: perfil.empresas,
+      paginasEmpresas: 1,
+      hayMasEmpresas: perfil.hayMasEmpresas,
       debeCambiarContrasena: perfil.debeCambiarContrasena,
     };
   }

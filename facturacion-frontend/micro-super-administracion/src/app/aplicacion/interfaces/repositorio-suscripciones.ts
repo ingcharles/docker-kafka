@@ -10,6 +10,8 @@ import type { Suscripcion } from '../../dominio/suscripciones/interfaces/suscrip
 export interface RepositorioSuscripciones {
   listar(consulta: ConsultaPagina, filtros: FiltroSuscripciones): Promise<Pagina<Suscripcion>>;
   crear(datos: NuevaSuscripcion): Promise<void>;
+  /** Los códigos de los establecimientos activos de la empresa. */
+  listarEstablecimientos(ruc: string): Promise<readonly string[]>;
   registrarPago(id: string, pago: NuevoPago): Promise<void>;
   listarPagos(id: string): Promise<readonly PagoSuscripcion[]>;
   anular(id: string): Promise<void>;

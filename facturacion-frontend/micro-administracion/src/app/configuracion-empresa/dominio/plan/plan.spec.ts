@@ -8,26 +8,26 @@ const PLAN: PlanVigente = {
 const SIN_TOPE: PlanVigente = { ...PLAN, establecimiento: '002', comprobantesIncluidos: null, disponibles: null };
 
 describe('plan vigente', () => {
-  it('testDeberiaDescribirElCupoConTopeYSinTope', () => {
+  it('deberia describir el cupo con tope y sin tope', () => {
     expect(describirConsumo(PLAN)).toBe('8 de 50');
     expect(describirDisponibles(PLAN)).toBe('42');
     expect(describirConsumo(SIN_TOPE)).toBe('8');
     expect(describirDisponibles(SIN_TOPE)).toBe(TEXTO_SIN_TOPE);
   });
 
-  it('testDeberiaDecirSiValeParaTodosLosEstablecimientos', () => {
+  it('deberia decir si vale para todos los establecimientos', () => {
     expect(describirEstablecimiento(PLAN)).toBe(TEXTO_TODOS_LOS_ESTABLECIMIENTOS);
     expect(describirEstablecimiento(SIN_TOPE)).toBe('002');
   });
 
-  it('testDeberiaMostrarLaVigenciaSinCorrerElDia', () => {
+  it('deberia mostrar la vigencia sin correr el dia', () => {
     const vigencia = describirVigencia(PLAN);
 
     expect(vigencia).toContain('1 mar');
     expect(vigencia).toContain('31 mar');
   });
 
-  it('testDeberiaAvisarSoloCuandoNingunPlanTieneCupo', () => {
+  it('deberia avisar solo cuando ningun plan tiene cupo', () => {
     const agotado = { ...PLAN, consumidos: 50, disponibles: 0 };
 
     expect(estaSinCupo([agotado])).toBe(true);

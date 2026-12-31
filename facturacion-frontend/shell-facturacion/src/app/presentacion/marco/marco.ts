@@ -2,7 +2,7 @@ import { Component, DestroyRef, computed, effect, inject, signal } from '@angula
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { Alerta, emitir, EVENTO_EMPRESA_CAMBIADA, Icono, Selector, type OpcionSelector } from '@facturacion-frontend/ui';
+import { Alerta, emitir, EVENTO_EMPRESA_CAMBIADA, Icono, SelectorPaginado, type OpcionSelector } from '@facturacion-frontend/ui';
 import { filter } from 'rxjs';
 import { EstadoShell } from '../../aplicacion/estado-shell/estado-shell';
 import { CONFIGURACION_SHELL } from '../../aplicacion/puertos';
@@ -20,7 +20,7 @@ const RUTA_PERFIL = '/cuenta-usuario/perfil';
 // Marco de la aplicación: barra superior, menú lateral (deslizable en móvil) y el contenido del micro.
 @Component({
   selector: 'app-marco',
-  imports: [Alerta, Icono, MenuUsuario, MigasPan, NodoMenu, ReactiveFormsModule, RouterLink, RouterLinkActive, RouterOutlet, Selector],
+  imports: [Alerta, Icono, MenuUsuario, MigasPan, NodoMenu, ReactiveFormsModule, RouterLink, RouterLinkActive, RouterOutlet, SelectorPaginado],
   host: { '(document:keydown.escape)': 'menuAbierto.set(false)' },
   templateUrl: './marco.html',
 })
@@ -38,6 +38,7 @@ export class Marco {
   protected readonly opcionesEmpresa = computed<readonly OpcionSelector[]>(() =>
     ((this.estado.sesion() as Sesion | null)?.empresas ?? []).map((empresa) => ({ valor: empresa.ruc, texto: empresa.razonSocial ? `${empresa.razonSocial} (${empresa.ruc})` : empresa.ruc })),
   );
+  protected readonly hayMasEmpresas = computed(() => (this.estado.sesion() as Sesion | null)?.hayMasEmpresas ?? false);
   protected readonly empresaActiva = new FormControl('', { nonNullable: true });
   protected readonly menuAbierto = signal(false);
   protected readonly expandidos = signal<ReadonlySet<string>>(new Set());

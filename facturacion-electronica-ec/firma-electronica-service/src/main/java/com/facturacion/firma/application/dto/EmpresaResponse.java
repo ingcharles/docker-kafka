@@ -22,6 +22,8 @@ public class EmpresaResponse {
     private String puntoEmisionDefecto;
     /** Si la empresa tiene un logo cargado (el logo en sí se descarga aparte). */
     private boolean tieneLogo;
+    private String logoTipo;
+    private Integer logoTamano;
     private boolean activo;
     private Instant creadoEn;
     private Instant actualizadoEn;
@@ -152,6 +154,22 @@ public class EmpresaResponse {
 
     public void setTieneLogo(boolean tieneLogo) {
         this.tieneLogo = tieneLogo;
+    }
+
+    public String getLogoTipo() {
+        return logoTipo;
+    }
+
+    public void setLogoTipo(String logoTipo) {
+        this.logoTipo = logoTipo;
+    }
+
+    public Integer getLogoTamano() {
+        return logoTamano;
+    }
+
+    public void setLogoTamano(Integer logoTamano) {
+        this.logoTamano = logoTamano;
     }
 
     public boolean isActivo() {

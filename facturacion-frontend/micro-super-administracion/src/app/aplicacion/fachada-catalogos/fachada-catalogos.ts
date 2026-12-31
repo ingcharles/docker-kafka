@@ -1,9 +1,10 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { obtenerMensajeDeError } from '@facturacion-frontend/comun';
+import { obtenerMensajeDeError, recorrerPaginas } from '@facturacion-frontend/comun';
 import { FachadaListadoPaginado } from '@facturacion-frontend/ui';
-import { COLUMNA_ACTIVO, armarCuerpo, buscarFaltantes, describirNombre, extraerClaves } from '../../dominio/catalogos/catalogos';
+import { COLUMNA_ACTIVO, armarCuerpo, armarOpcionesReferencia, buscarFaltantes, describirNombre, extraerClaves } from '../../dominio/catalogos/catalogos';
 import type { ColumnaCatalogo } from '../../dominio/catalogos/interfaces/columna-catalogo';
 import type { FilaCatalogo } from '../../dominio/catalogos/tipos/fila-catalogo';
+import type { OpcionReferencia } from '../../dominio/catalogos/interfaces/opcion-referencia';
 import type { FiltroFilasCatalogo } from '../../dominio/catalogos/interfaces/filtro-filas-catalogo';
 import { EstadoAcciones } from '../estado-acciones/estado-acciones';
 import { REPOSITORIO_CATALOGOS_SRI } from '../puertos';
@@ -23,6 +24,8 @@ export class FachadaCatalogos extends EstadoAcciones {
   readonly catalogoElegido = signal<string | null>(null);
   readonly columnas = signal<readonly ColumnaCatalogo[]>([]);
   readonly errorCarga = signal<string | undefined>(undefined);
+  /** Por nombre de columna, los valores que ofrecen las que apuntan a otro catálogo. */
+  readonly opciones = signal<Readonly<Record<string, readonly OpcionReferencia[]>>>({});
 
   readonly filas = new FachadaListadoPaginado<FilaCatalogo, FiltroFilasCatalogo>(
     (consulta, filtros) => this.repositorio.listarFilas(this.catalogoElegido() ?? '', consulta, filtros),
@@ -43,6 +46,7 @@ export class FachadaCatalogos extends EstadoAcciones {
     this.errorCarga.set(undefined);
     this.catalogoElegido.set(catalogo);
     this.columnas.set([]);
+    this.opciones.set({});
     // Las filas son del catálogo anterior: no se muestran con las columnas del nuevo.
     this.filas.pagina.set(null);
     if (catalogo === '') {
@@ -50,12 +54,27 @@ export class FachadaCatalogos extends EstadoAcciones {
       return;
     }
     try {
-      this.columnas.set(await this.repositorio.listarColumnas(catalogo));
+      const columnas = await this.repositorio.listarColumnas(catalogo);
+      await this.cargarOpciones(catalogo, columnas);
+      this.columnas.set(columnas);
     } catch (error) {
       this.errorCarga.set(obtenerMensajeDeError(error));
       return;
     }
     await this.filas.aplicarFiltros({});
+  }
+
+  private async cargarOpciones(catalogo: string, columnas: readonly ColumnaCatalogo[]): Promise<void> {
+    for (const { nombre, referencia } of columnas) {
+      if (!referencia) {
+        continue;
+      }
+      const filas = await recorrerPaginas((consulta) => this.repositorio.listarFilas(referencia.catalogo, consulta, { vigentes: true }));
+      // Si entretanto se abrió otro catálogo, estas opciones ya no sirven.
+      if (catalogo === this.catalogoElegido()) {
+        this.opciones.update((actuales) => ({ ...actuales, [nombre]: armarOpcionesReferencia(referencia, filas) }));
+      }
+    }
   }
 
   /** Registra (`fila` nueva) o cambia (`editando`) una fila con los valores del formulario. */

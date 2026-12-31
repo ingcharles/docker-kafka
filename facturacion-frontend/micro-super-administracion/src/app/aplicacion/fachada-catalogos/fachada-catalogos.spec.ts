@@ -30,7 +30,28 @@ function crear(esSuperAdmin = true) {
   return { fachada: TestBed.inject(FachadaCatalogos), repositorio };
 }
 
+const PLAN: readonly ColumnaCatalogo[] = [
+  {
+    nombre: 'iva_codigo_porcentaje', tipo: 'TEXTO', clave: false, requerido: true, maxLong: 4,
+    referencia: { catalogo: 'tarifa_impuesto', columnaValor: 'codigo_porcentaje', columnaTexto: 'descripcion', filtro: { impuesto_codigo: '2' } },
+  },
+];
+
 describe('FachadaCatalogos', () => {
+  it('deberia ofrecer para una columna referida solo las filas vigentes que cumplen el filtro', async () => {
+    const { fachada, repositorio } = crear();
+    repositorio.agregarCatalogo('plan', PLAN, []);
+    repositorio.agregarCatalogo('tarifa_impuesto', [], [
+      { impuesto_codigo: '2', codigo_porcentaje: '4', descripcion: 'IVA 15%', activo: true },
+      { impuesto_codigo: '2', codigo_porcentaje: '2', descripcion: 'IVA 12%', activo: false },
+      { impuesto_codigo: '3', codigo_porcentaje: '3011', descripcion: 'ICE', activo: true },
+    ]);
+
+    await fachada.elegir('plan');
+
+    expect(fachada.opciones()).toEqual({ iva_codigo_porcentaje: [{ valor: '4', texto: '4 · IVA 15%' }] });
+  });
+
   it('deberia listar los catalogos y las filas y columnas del elegido', async () => {
     const { fachada } = crear();
     await fachada.cargarCatalogos();

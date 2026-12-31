@@ -40,6 +40,15 @@ export class RepositorioSuscripcionesHttp implements RepositorioSuscripciones {
     });
   }
 
+  async listarEstablecimientos(ruc: string): Promise<readonly string[]> {
+    return firstValueFrom(
+      this.http.get<readonly string[]>(await this.armarRuta('establecimientos'), {
+        params: { ruc },
+        headers: await this.tokenPlataforma.obtenerCabeceras(),
+      }),
+    );
+  }
+
   async registrarPago(id: string, pago: NuevoPago): Promise<void> {
     await this.enviar(await this.armarRuta(id, 'pagos'), {
       formaPago: pago.formaPago,

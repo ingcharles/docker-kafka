@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { crearErrorApi } from '@facturacion-frontend/comun';
 import {
   AlmacenTokenEnMemoria, ClienteAutenticacionEnMemoria, CONFIGURACION_DE_PRUEBA, crearToken, FuenteMenuEnMemoria, FuenteTokenEmpresaEnMemoria, FuenteAparienciaEnMemoria,
 } from '../dobles-en-memoria';
@@ -14,10 +15,11 @@ function crearEstado(
   fuente = new FuenteMenuEnMemoria(MENU),
   almacen = new AlmacenTokenEnMemoria(),
   tokens: FuenteTokenEmpresa = new FuenteTokenEmpresaEnMemoria(),
+  cliente = new ClienteAutenticacionEnMemoria('clave', TOKEN, { usuario: { nombre: 'Ana' }, permisos: ['ventas:*'], roles: [] }),
 ): EstadoShell {
   TestBed.configureTestingModule({
     providers: [
-      { provide: CLIENTE_AUTENTICACION, useValue: new ClienteAutenticacionEnMemoria('clave', TOKEN, { usuario: { nombre: 'Ana' }, permisos: ['ventas:*'], roles: [] }) },
+      { provide: CLIENTE_AUTENTICACION, useValue: cliente },
       { provide: ALMACEN_TOKEN, useValue: almacen },
       { provide: CONFIGURACION_SHELL, useValue: CONFIGURACION_DE_PRUEBA },
       { provide: FUENTE_MENU, useValue: fuente },
@@ -28,7 +30,69 @@ function crearEstado(
   return TestBed.inject(EstadoShell);
 }
 
+const PRIMERA = { ruc: '1710034065001', rol: 'ADMIN' };
+const SEGUNDA = { ruc: '1722039953001', rol: 'LECTURA' };
+const TERCERA = { ruc: '1790000000001', rol: 'LECTURA' };
+
+/** El perfil trae la primera empresa y quedan dos páginas por pedir. */
+async function crearConPaginas(): Promise<{ estado: EstadoShell; cliente: ClienteAutenticacionEnMemoria }> {
+  const perfil = { usuario: { nombre: 'Ana' }, permisos: ['ventas:*'], roles: [], empresas: [PRIMERA], hayMasEmpresas: true };
+  const cliente = new ClienteAutenticacionEnMemoria('clave', TOKEN, perfil, undefined, [[SEGUNDA], [TERCERA]]);
+  const estado = crearEstado(new FuenteMenuEnMemoria(MENU), new AlmacenTokenEnMemoria(), new FuenteTokenEmpresaEnMemoria(), cliente);
+  await estado.iniciarSesion('ana', 'clave');
+  return { estado, cliente };
+}
+
+function leerRucs(estado: EstadoShell): string[] {
+  return (estado.sesion()?.empresas ?? []).map((empresa) => empresa.ruc);
+}
+
 describe('EstadoShell', () => {
+  it('deberia agregar la pagina siguiente de empresas hasta que no queden', async () => {
+    const { estado } = await crearConPaginas();
+
+    await estado.cargarMasEmpresas();
+    await estado.cargarMasEmpresas();
+    await estado.cargarMasEmpresas();
+
+    expect(leerRucs(estado)).toEqual([PRIMERA.ruc, SEGUNDA.ruc, TERCERA.ruc]);
+    expect(estado.sesion()?.hayMasEmpresas).toBe(false);
+  });
+
+  it('deberia guardar el error de una pagina y dejar reintentar', async () => {
+    const { estado, cliente } = await crearConPaginas();
+    const listar = cliente.listarEmpresas.bind(cliente);
+    cliente.listarEmpresas = () => Promise.reject(crearErrorApi(503, { codigo: 'GEN-503', message: 'Sin conexión' }));
+
+    await estado.cargarMasEmpresas();
+    expect(estado.errorEmpresas()).toContain('Sin conexión');
+    expect(leerRucs(estado)).toEqual([PRIMERA.ruc]);
+
+    cliente.listarEmpresas = listar;
+    await estado.cargarMasEmpresas();
+    expect(estado.errorEmpresas()).toBeUndefined();
+    expect(leerRucs(estado)).toEqual([PRIMERA.ruc, SEGUNDA.ruc]);
+  });
+
+  it('deberia descartar una pagina que llega despues de cerrar la sesion', async () => {
+    const { estado } = await crearConPaginas();
+
+    const pendiente = estado.cargarMasEmpresas();
+    estado.cerrarSesion();
+    await pendiente;
+
+    expect(estado.sesion()).toBeNull();
+  });
+
+  it('deberia pedir paginas hasta encontrar la empresa recien creada', async () => {
+    const { estado } = await crearConPaginas();
+
+    await estado.recargarEmpresas(TERCERA.ruc);
+
+    expect(leerRucs(estado)).toContain(TERCERA.ruc);
+    expect(estado.rucActivo()).toBe(TERCERA.ruc);
+  });
+
   it('deberia empezar comprobando la sesion y quedar sin sesion si no hay token', async () => {
     const estado = crearEstado();
     expect(estado.sesion()).toBeUndefined();

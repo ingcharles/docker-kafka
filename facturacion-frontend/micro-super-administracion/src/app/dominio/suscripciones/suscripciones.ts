@@ -15,12 +15,15 @@ export const ERROR_EMPRESA = 'Elige la empresa.';
 export const ERROR_PLAN = 'Elige el plan.';
 export const ERROR_FORMA_PAGO = 'Elige la forma de pago.';
 export const ERROR_SIN_VALOR = 'El pago debe ser mayor que cero.';
+export const ERROR_FECHA_PAGO_FUTURA = 'La fecha del pago no puede ser posterior a hoy.';
 
 const TEXTO_ESTADO: Readonly<Record<EstadoSuscripcion, string>> = {
   PENDIENTE_PAGO: 'Pendiente de pago',
   ACTIVA: 'Activa',
   ANULADA: 'Anulada',
 };
+/** Una suscripción sin establecimiento cubre todos los de la empresa. */
+export const TEXTO_TODA_LA_EMPRESA = 'Toda la empresa';
 const TEXTO_VENCIDA = 'Vencida';
 const TEXTO_SIN_ACTIVAR = 'Sin activar';
 /** Una fecha sola se lee a mediodía para que la zona horaria no la corra al día anterior. */
@@ -65,10 +68,13 @@ export function validarNuevaSuscripcion(datos: NuevaSuscripcion): string[] {
   return errores;
 }
 
-/** El pago puede ser parcial, pero no pasar del saldo; la retención también lo cubre. */
-export function validarPago(pago: NuevoPago, saldo: number): string[] {
+/** El pago puede ser parcial, pero no pasar del saldo; la retención también lo cubre. `hoy` es `aaaa-mm-dd` en hora de Ecuador. */
+export function validarPago(pago: NuevoPago, saldo: number, hoy: string): string[] {
   if (pago.formaPago === '') {
     return [ERROR_FORMA_PAGO];
+  }
+  if (pago.pagadoEn > hoy) {
+    return [ERROR_FECHA_PAGO_FUTURA];
   }
   const aporte = redondearDinero(convertirAImporte(pago.valor) + convertirAImporte(pago.valorRetenido));
   if (!(aporte > 0)) {

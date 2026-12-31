@@ -2,21 +2,22 @@ import { Component, computed, inject, type OnInit, signal } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { formatearDinero, obtenerHoyEcuador } from '@facturacion-frontend/comun';
-import { Alerta, Avisos, Boton, CampoTexto, conFormato, DialogoFormulario, obligatorio, Selector, ServicioConfirmacion,
+import { Alerta, Avisos, Boton, CampoTexto, conFormato, DialogoFormulario, obligatorio, Selector, SelectorPaginado, ServicioConfirmacion,
   TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector } from '@facturacion-frontend/ui';
 import { FachadaSuscripciones } from '../../aplicacion/fachada-suscripciones/fachada-suscripciones';
 import type { PagoSuscripcion } from '../../dominio/suscripciones/interfaces/pago-suscripcion';
 import type { Suscripcion } from '../../dominio/suscripciones/interfaces/suscripcion';
-import { describirCupo, describirDia, describirEstado, describirVigencia, ERROR_ESTABLECIMIENTO, ERROR_IMPORTE,
-  OPCIONES_ESTADO_SUSCRIPCION, PATRON_CODIGO_TRES_DIGITOS, PATRON_IMPORTE } from '../../dominio/suscripciones/suscripciones';
+import { describirCupo, describirDia, describirEstado, describirVigencia, ERROR_IMPORTE, OPCIONES_ESTADO_SUSCRIPCION,
+  PATRON_IMPORTE, TEXTO_TODA_LA_EMPRESA } from '../../dominio/suscripciones/suscripciones';
 import { EmisorPlanes } from '../emisor-planes/emisor-planes';
 
+const TODAS_LAS_EMPRESAS: OpcionSelector = { valor: '', texto: 'Todas' };
 const CONFIRMAR_ANULACION = 'La empresa deja de poder emitir con esta suscripción. No se deshace.';
 
 // Pantalla "Suscripciones y pagos": el super administrador vende un plan a una empresa, registra lo que paga y lo anula.
 @Component({
   selector: 'micro-super-administracion-suscripciones',
-  imports: [Alerta, Avisos, Boton, CampoTexto, DialogoFormulario, EmisorPlanes, ReactiveFormsModule, Selector, TablaPaginada, ValidarEnvio],
+  imports: [Alerta, Avisos, Boton, CampoTexto, DialogoFormulario, EmisorPlanes, ReactiveFormsModule, Selector, SelectorPaginado, TablaPaginada, ValidarEnvio],
   templateUrl: './suscripciones.html',
 })
 export class Suscripciones implements OnInit {
@@ -24,12 +25,16 @@ export class Suscripciones implements OnInit {
   private readonly confirmacion = inject(ServicioConfirmacion);
 
   protected readonly opcionesEstado: readonly OpcionSelector[] = OPCIONES_ESTADO_SUSCRIPCION;
+  protected readonly textoTodaLaEmpresa = TEXTO_TODA_LA_EMPRESA;
+  protected readonly opcionesEstablecimiento = computed<readonly OpcionSelector[]>(() =>
+    this.fachada.establecimientos().map((codigo) => ({ valor: codigo, texto: codigo })));
   protected readonly opcionesEmpresa = computed<readonly OpcionSelector[]>(() =>
     this.fachada.empresas().map((empresa) => ({ valor: empresa.ruc, texto: `${empresa.ruc} · ${empresa.razonSocial}` })));
+  protected readonly opcionesFiltroEmpresa = computed<readonly OpcionSelector[]>(() => [TODAS_LAS_EMPRESAS, ...this.opcionesEmpresa()]);
   protected readonly columnas: readonly ColumnaTabla<Suscripcion>[] = [
     { titulo: 'RUC', valor: (fila) => fila.ruc },
     { titulo: 'Cliente', valor: (fila) => fila.compradorRazonSocial },
-    { titulo: 'Establecimiento', valor: (fila) => fila.establecimiento ?? 'Todos' },
+    { titulo: 'Establecimiento', valor: (fila) => fila.establecimiento ?? TEXTO_TODA_LA_EMPRESA },
     { titulo: 'Plan', valor: (fila) => fila.planDescripcion },
     { titulo: 'Comprobantes', valor: describirCupo },
     { titulo: 'Total', valor: (fila) => formatearDinero(fila.total) },
@@ -66,7 +71,7 @@ export class Suscripciones implements OnInit {
   });
   protected readonly alta = new FormGroup({
     ruc: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
-    establecimiento: new FormControl('', { nonNullable: true, validators: [conFormato(PATRON_CODIGO_TRES_DIGITOS, ERROR_ESTABLECIMIENTO)] }),
+    establecimiento: new FormControl('', { nonNullable: true }),
     planCodigo: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
     compradorRazonSocial: new FormControl('', { nonNullable: true, validators: [obligatorio] }),
     compradorDireccion: new FormControl('', { nonNullable: true }),
@@ -84,7 +89,10 @@ export class Suscripciones implements OnInit {
     // Al elegir la empresa se llenan los datos con los que se le factura.
     this.alta.controls.ruc.valueChanges.pipe(takeUntilDestroyed()).subscribe((ruc) => {
       const empresa = this.fachada.empresas().find((candidata) => candidata.ruc === ruc);
-      this.alta.patchValue({ compradorRazonSocial: empresa?.razonSocial ?? '', compradorDireccion: empresa?.direccionMatriz ?? '' });
+      this.alta.patchValue({
+        establecimiento: '', compradorRazonSocial: empresa?.razonSocial ?? '', compradorDireccion: empresa?.direccionMatriz ?? '',
+      });
+      void this.fachada.cargarEstablecimientos(ruc ?? '');
     });
   }
 
@@ -99,7 +107,7 @@ export class Suscripciones implements OnInit {
 
   protected filtrar(): void {
     const { ruc, estado } = this.filtros.getRawValue();
-    void this.fachada.listado.aplicarFiltros({ ...(ruc.trim() ? { ruc: ruc.trim() } : {}), ...(estado ? { estado } : {}) });
+    void this.fachada.listado.aplicarFiltros({ ...(ruc ? { ruc } : {}), ...(estado ? { estado } : {}) });
   }
 
   protected alternarAlta(): void {

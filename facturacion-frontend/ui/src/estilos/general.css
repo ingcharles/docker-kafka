@@ -19,6 +19,7 @@
    14. Adaptación a pantallas
    15. Diálogo de formulario (ui-dialogo-formulario)
    16. Visor de PDF (ui-visor-pdf)
+   17. Selector por páginas (ui-selector-paginado)
 */
 
 /* ==========================================================================
@@ -183,16 +184,17 @@ label.invalido input:focus-visible, label.invalido select:focus-visible, label.i
    fila no cambian de altura ni de nivel. La tercera fila del campo (etiqueta, control, mensaje) mide al menos `--alto-mensaje`. */
 .formulario.formulario-rejilla { --alto-mensaje: 1.25rem; }
 .formulario.formulario-rejilla > :is(ui-campo-texto, ui-selector, ui-area-texto, ui-campo-archivo) > label,
-.formulario.formulario-rejilla > ui-campo-contrasena > .campo-contrasena { grid-template-rows: auto auto minmax(var(--alto-mensaje), auto); }
+.formulario.formulario-rejilla > ui-campo-contrasena > .campo-contrasena,
+.formulario.formulario-rejilla > ui-selector-paginado > .selector-paginado { grid-template-rows: auto auto minmax(var(--alto-mensaje), auto); }
 /* Los ui-* son display: contents: el elemento de la rejilla es su hijo (label, .campo-contrasena, button), no el propio ui-*. */
-.formulario.formulario-rejilla > :not(ui-boton, ui-campo-texto, ui-area-texto, ui-campo-archivo, ui-campo-contrasena, ui-selector),
-.formulario.formulario-rejilla > :is(ui-boton, ui-campo-texto, ui-area-texto, ui-campo-archivo, ui-campo-contrasena, ui-selector) > * { grid-column: span var(--columnas, var(--columnas-defecto)); }
+.formulario.formulario-rejilla > :not(ui-boton, ui-campo-texto, ui-area-texto, ui-campo-archivo, ui-campo-contrasena, ui-selector, ui-selector-paginado),
+.formulario.formulario-rejilla > :is(ui-boton, ui-campo-texto, ui-area-texto, ui-campo-archivo, ui-campo-contrasena, ui-selector, ui-selector-paginado) > * { grid-column: span var(--columnas, var(--columnas-defecto)); }
 .formulario.formulario-rejilla .acciones, .formulario.formulario-rejilla .area-texto, .formulario.formulario-rejilla .ancho-completo,
 .formulario.formulario-rejilla > p, .formulario.formulario-rejilla > h3 { grid-column: 1 / -1; margin-bottom: 0; }
 @media (max-width: 599.98px) {
   .formulario.formulario-rejilla { grid-template-columns: minmax(0, 1fr); }
-  .formulario.formulario-rejilla > :not(ui-boton, ui-campo-texto, ui-area-texto, ui-campo-archivo, ui-campo-contrasena, ui-selector),
-  .formulario.formulario-rejilla > :is(ui-boton, ui-campo-texto, ui-area-texto, ui-campo-archivo, ui-campo-contrasena, ui-selector) > * { grid-column: 1 / -1; }
+  .formulario.formulario-rejilla > :not(ui-boton, ui-campo-texto, ui-area-texto, ui-campo-archivo, ui-campo-contrasena, ui-selector, ui-selector-paginado),
+  .formulario.formulario-rejilla > :is(ui-boton, ui-campo-texto, ui-area-texto, ui-campo-archivo, ui-campo-contrasena, ui-selector, ui-selector-paginado) > * { grid-column: 1 / -1; }
 }
 .clave-secreta { display: block; margin-top: 0.4rem; padding: 0.5rem; overflow-wrap: anywhere; font-family: ui-monospace, monospace; background: var(--surface, #fff); border-radius: var(--radius-sm, 9px); }
 
@@ -234,7 +236,7 @@ label.invalido input:focus-visible, label.invalido select:focus-visible, label.i
    12. Componentes base de formulario
    El layout lo siguen mandando sus contenedores (.filtros, .formulario, .acciones)
    ========================================================================== */
-ui-boton, ui-campo-texto, ui-area-texto, ui-campo-archivo, ui-campo-contrasena, ui-selector { display: contents; }
+ui-boton, ui-campo-texto, ui-area-texto, ui-campo-archivo, ui-campo-contrasena, ui-selector, ui-selector-paginado { display: contents; }
 
 /* ==========================================================================
    13. Área de texto (ui-area-texto)
@@ -250,6 +252,7 @@ textarea.monoespaciado { font-family: ui-monospace, SFMono-Regular, Consolas, mo
    ========================================================================== */
 @media (max-width: 599.98px) {
   input, select, textarea { font-size: 1rem; } /* por debajo de 16 px, iOS acerca la página al enfocar un campo */
+  .filtros .selector-paginado { flex-basis: 100%; }
   .formulario { padding: 0.75rem; }
   .filtros label { flex-basis: 100%; }
   .barra, .paginador { justify-content: flex-start; }
@@ -270,9 +273,44 @@ textarea.monoespaciado { font-family: ui-monospace, SFMono-Regular, Consolas, mo
 
 /* ==========================================================================
    16. Visor de PDF (ui-visor-pdf)
+   17. Selector por páginas (ui-selector-paginado)
    Diálogo ancho, barra de zoom y las hojas dentro de su propio contenedor con desplazamiento
    ========================================================================== */
 .visor-pdf .dialogo-formulario { width: min(60rem, calc(100vw - 2rem)); }
 .visor-pdf-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }
 .visor-pdf-hojas { max-height: calc(100dvh - 12rem); overflow: auto; display: flex; flex-direction: column; align-items: center; gap: 0.75rem; background: var(--surface-2, rgba(128, 128, 128, 0.12)); padding: 0.75rem; border-radius: 0.5rem; }
 .visor-pdf-hojas canvas { max-width: none; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
+
+/* ==========================================================================
+   17. Selector por páginas (ui-selector-paginado)
+   La lista flota sobre la pantalla y tiene su propia barra: al llegar abajo se pide la página siguiente.
+   ========================================================================== */
+.selector-paginado { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.25rem; min-width: 0; font-size: 0.875rem; }
+.selector-paginado.invalido > .etiqueta-texto { color: var(--danger, #b42318); }
+.selector-paginado.invalido .selector-paginado-boton { border-color: var(--danger, #b42318); background: var(--danger-soft, #fdecea); }
+.selector-paginado-control { position: relative; min-width: 0; }
+.filtros .selector-paginado { flex: 1 1 12rem; }
+/* Dentro de un diálogo la lista empuja el contenido: flotando quedaría recortada por el borde del diálogo. */
+.dialogo-formulario .selector-paginado-panel { position: static; width: 100%; max-width: none; }
+.selector-paginado-boton {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; width: 100%; min-width: 0; padding: 0.45rem 0.6rem;
+  font: inherit; color: inherit; text-align: left; cursor: pointer; background: var(--surface, Canvas);
+  border: 1px solid var(--border, #c9cde0); border-radius: var(--radius-sm, 0.4rem);
+}
+.selector-paginado-boton::after { content: ''; flex: none; width: 0.4rem; height: 0.4rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+.selector-paginado-boton:focus-visible, .selector-paginado-mas:focus-visible { outline: 2px solid var(--brand, Highlight); outline-offset: 2px; }
+.selector-paginado-texto { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.selector-paginado-panel {
+  position: absolute; top: 100%; right: 0; z-index: 40; width: max-content; min-width: 100%; max-width: min(26rem, 90vw); margin-top: 0.25rem;
+  color: var(--text, CanvasText); background: var(--surface, Canvas); border: 1px solid var(--border, #c9cde0);
+  border-radius: var(--radius-sm, 0.4rem); box-shadow: 0 8px 24px rgb(0 0 0 / 0.18); text-transform: none; letter-spacing: normal; font-weight: 400;
+}
+.selector-paginado-panel ul { max-height: min(16rem, 50vh); margin: 0; padding: 0.25rem; overflow-y: auto; overscroll-behavior: contain; list-style: none; }
+.selector-paginado-panel li { padding: 0.45rem 0.6rem; border-radius: var(--radius-sm, 0.4rem); cursor: pointer; overflow-wrap: anywhere; }
+.selector-paginado-panel li:hover, .selector-paginado-panel li.activa { background: var(--surface-2, rgb(128 128 128 / 0.14)); }
+.selector-paginado-panel li[aria-selected='true'] { font-weight: 600; }
+.selector-paginado-aviso { margin: 0; padding: 0.4rem 0.85rem; }
+.selector-paginado-mas { width: 100%; padding: 0.5rem; font: inherit; font-weight: 600; color: inherit; cursor: pointer; background: transparent; border: 0; border-top: 1px solid var(--border, #c9cde0); }
+@media (pointer: coarse) {
+  .selector-paginado-boton, .selector-paginado-panel li, .selector-paginado-mas { min-height: 2.75rem; }
+}

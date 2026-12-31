@@ -20,6 +20,7 @@ function armarValidadores(columna: ColumnaCatalogo): ValidatorFn[] {
   return validadores;
 }
 
+const TEXTO_NO_VIGENTE = ' · ya no está vigente';
 const CONFIRMAR_BAJA = 'La fila deja de aceptarse al emitir en toda la plataforma. El histórico se conserva.';
 
 // Pantalla de un catálogo del SRI (una opción del menú por catálogo): ver sus filas y registrar, cambiar o dar de baja una. Los campos del
@@ -51,10 +52,13 @@ export class Catalogos implements OnInit {
   protected readonly columnasFormulario = signal<readonly ColumnaCatalogo[]>([]);
 
   protected readonly columnasTabla = computed<readonly ColumnaTabla<FilaCatalogo>[]>(() =>
-    this.fachada.columnas().map((columna) => ({
-      titulo: describirNombre(columna.nombre),
-      valor: (fila: FilaCatalogo) => describirValor(columna, fila[columna.nombre]),
-    })));
+    this.fachada.columnas().map((columna) => {
+      const textos = new Map((this.fachada.opciones()[columna.nombre] ?? []).map((opcion) => [opcion.valor, opcion.texto]));
+      return {
+        titulo: describirNombre(columna.nombre),
+        valor: (fila: FilaCatalogo) => textos.get(String(fila[columna.nombre])) ?? describirValor(columna, fila[columna.nombre]),
+      };
+    }));
   protected readonly acciones = signal<readonly AccionTabla<FilaCatalogo>[]>([]);
 
   constructor() {
@@ -103,6 +107,13 @@ export class Catalogos implements OnInit {
 
   protected describirColumna(columna: ColumnaCatalogo): string {
     return describirNombre(columna.nombre);
+  }
+
+  /** Las vigentes; si la fila que se edita tiene una que ya no lo está, se muestra para que no se pierda sin avisar. */
+  protected obtenerOpciones(columna: ColumnaCatalogo): readonly OpcionSelector[] {
+    const opciones = this.fachada.opciones()[columna.nombre] ?? [];
+    const actual = String(this.editando()?.[columna.nombre] ?? '');
+    return actual === '' || opciones.some((opcion) => opcion.valor === actual) ? opciones : [...opciones, { valor: actual, texto: `${actual}${TEXTO_NO_VIGENTE}` }];
   }
 
   private abrirEdicion(fila: FilaCatalogo): void {
