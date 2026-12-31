@@ -141,7 +141,7 @@ export class Suscripciones implements OnInit {
 
   private abrirPago(suscripcion: Suscripcion): void {
     this.fachada.limpiarMensajes();
-    this.pago.reset({ valor: String(suscripcion.saldo), pagadoEn: obtenerHoyEcuador() });
+    this.pago.reset({ valor: String(suscripcion.saldo), pagadoEn: obtenerHoyEcuador(), formaPago: this.fachada.formasPago.predeterminado() ?? '' });
     this.pagando.set(suscripcion);
   }
 

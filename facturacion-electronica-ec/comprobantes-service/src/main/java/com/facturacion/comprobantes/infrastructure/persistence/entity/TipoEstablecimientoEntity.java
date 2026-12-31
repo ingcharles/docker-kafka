@@ -14,4 +14,7 @@ public class TipoEstablecimientoEntity extends CatalogoEntity {
 
     @Column
     public String descripcion;
+
+    @Column
+    public boolean predeterminado;
 }

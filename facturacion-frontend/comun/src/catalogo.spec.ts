@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { convertirAElementosCatalogo, obtenerTextoCatalogo } from './catalogo';
+import { buscarPredeterminado, convertirAElementosCatalogo, obtenerTextoCatalogo } from './catalogo';
 
 const FILAS = [
   { codigo: '01', clave: 'FACTURA', descripcion: 'Factura', activo: true },
@@ -17,6 +17,15 @@ describe('convertirAElementosCatalogo', () => {
 
   it('deberia dejar fuera las filas que no traen la columna del valor', () => {
     expect(convertirAElementosCatalogo(FILAS, 'hex', 'descripcion')).toEqual([]);
+  });
+});
+
+describe('buscarPredeterminado', () => {
+  it('deberia dar el elemento marcado y ninguno si el catalogo no marca', () => {
+    const marcadas = [...FILAS, { codigo: '07', clave: 'RETENCION', descripcion: 'Retención', predeterminado: true }];
+
+    expect(buscarPredeterminado(convertirAElementosCatalogo(marcadas, 'clave', 'descripcion'))).toEqual({ valor: 'RETENCION', texto: 'Retención', predeterminado: true });
+    expect(buscarPredeterminado(convertirAElementosCatalogo(FILAS, 'clave', 'descripcion'))).toBeUndefined();
   });
 });
 

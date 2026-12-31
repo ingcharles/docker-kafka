@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { armarParametros, recorrerPaginas, type Pagina } from '@facturacion-frontend/comun';
+import { copiarPredeterminado, armarParametros, recorrerPaginas, type Pagina } from '@facturacion-frontend/comun';
 import { firstValueFrom } from 'rxjs';
 import type { CatalogoTarifas } from '../../aplicacion/interfaces/catalogo-tarifas';
 import type { TarifaImpuesto } from '../../dominio/tarifa/interfaces/tarifa-impuesto';
@@ -25,6 +25,7 @@ export class CatalogoTarifasHttp implements CatalogoTarifas {
       codigoPorcentaje: fila.codigo_porcentaje,
       descripcion: fila.descripcion,
       tarifa: Number(fila.tarifa),
+      ...copiarPredeterminado(fila),
     }));
   }
 }

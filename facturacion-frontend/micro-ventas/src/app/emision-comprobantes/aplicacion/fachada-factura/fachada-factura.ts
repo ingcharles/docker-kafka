@@ -1,5 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { ErrorApi, obtenerMensajeDeError } from '@facturacion-frontend/comun';
+import { buscarPredeterminado, ErrorApi, obtenerMensajeDeError } from '@facturacion-frontend/comun';
 import { AVISO_SIN_CLIENTES, AVISO_SIN_ITEMS } from '../../dominio/busqueda/busqueda';
 import { COMPRADOR_VACIO, CONSUMIDOR_FINAL, aComprador } from '../../dominio/cliente/cliente';
 import type { Cliente } from '../../dominio/cliente/interfaces/cliente';
@@ -119,6 +119,7 @@ export class FachadaFactura extends EstadoAcciones {
       this.formasPago.set(formasPago);
       this.leyendasRimpe.set(leyendasRimpe);
       this.tiposIdentificacion.set(tiposIdentificacion);
+      this.aplicarPredeterminados();
       this.empresa.set(empresa);
       if (!empresa) {
         this.errorCarga.set(ERROR_SIN_EMPRESA);
@@ -190,7 +191,7 @@ export class FachadaFactura extends EstadoAcciones {
 
     agregarLineaManual(): void {
     this.avisoItems.set(undefined);
-    const ivaPorDefecto = this.tarifasIva()[0]?.codigoPorcentaje ?? '';
+    const ivaPorDefecto = (buscarPredeterminado(this.tarifasIva()) ?? this.tarifasIva()[0])?.codigoPorcentaje ?? '';
     this.lineas.update((lineas) => [...lineas, crearLineaManual(this.siguienteClave++, ivaPorDefecto, this.tarifas())]);
   }
 
@@ -304,15 +305,33 @@ export class FachadaFactura extends EstadoAcciones {
 
   /** Empieza otro comprobante con el mismo punto de venta. */
   nuevoComprobante(): void {
-    this.comprador.set(COMPRADOR_VACIO);
+    this.comprador.set(this.crearCompradorVacio());
     this.lineas.set([]);
-    this.pagos.set([PAGO_INICIAL]);
+    this.pagos.set([this.crearPagoInicial()]);
     this.adicionales.set([]);
     this.emitido.set(null);
     this.claveIdempotencia = null;
     this.limpiarMensajes();
     // El formulario nuevo empieza limpio: sin esto sus campos nacen marcados como si ya se hubiera intentado emitir.
     this.intentosValidacion.set(0);
+  }
+
+  /** Pone lo que los catálogos marcan como predeterminado en lo que la persona todavía no ha tocado. */
+  protected aplicarPredeterminados(): void {
+    if (this.comprador() === COMPRADOR_VACIO) {
+      this.comprador.set(this.crearCompradorVacio());
+    }
+    if (this.pagos().length === 1 && this.pagos()[0] === PAGO_INICIAL) {
+      this.pagos.set([this.crearPagoInicial()]);
+    }
+  }
+
+  private crearCompradorVacio(): Comprador {
+    return { ...COMPRADOR_VACIO, tipoIdentificacion: buscarPredeterminado(this.tiposIdentificacion())?.codigo ?? COMPRADOR_VACIO.tipoIdentificacion };
+  }
+
+  private crearPagoInicial(): PagoComprobante {
+    return { ...PAGO_INICIAL, formaPago: buscarPredeterminado(this.formasPago())?.codigo ?? PAGO_INICIAL.formaPago };
   }
 
   private async buscar<T>(texto: string, consultar: (limpio: string) => Promise<readonly T[]>, destino: { set(valor: readonly T[]): void }, aviso: { set(valor: string | undefined): void }, sinResultados: string): Promise<void> {

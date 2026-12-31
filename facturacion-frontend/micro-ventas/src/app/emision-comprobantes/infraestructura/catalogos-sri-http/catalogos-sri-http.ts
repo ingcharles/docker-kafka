@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { armarParametros, recorrerPaginas, type Pagina } from '@facturacion-frontend/comun';
+import { armarParametros, copiarPredeterminado, recorrerPaginas, type Pagina } from '@facturacion-frontend/comun';
 import { firstValueFrom } from 'rxjs';
 import type { CatalogosSri } from '../../aplicacion/interfaces/catalogos-sri';
 import type { OpcionCatalogo } from '../../dominio/emitido/interfaces/opcion-catalogo';
@@ -34,6 +34,7 @@ export class CatalogosSriHttp implements CatalogosSri {
       descripcion: fila.descripcion,
       tarifa: Number(fila.tarifa),
       tipoTarifa: fila.tipo_tarifa,
+      ...copiarPredeterminado(fila),
     }));
   }
 
@@ -57,6 +58,7 @@ export class CatalogosSriHttp implements CatalogosSri {
       descripcion: fila.descripcion,
       porcentaje: Number(fila.porcentaje),
       porcentajeMaximo: fila.porcentaje_maximo === null ? null : Number(fila.porcentaje_maximo),
+      ...copiarPredeterminado(fila),
     }));
   }
 
@@ -75,7 +77,7 @@ export class CatalogosSriHttp implements CatalogosSri {
 
   private async listarCodigos(catalogo: string): Promise<readonly OpcionCatalogo[]> {
     const filas = await this.listarVigentes<FilaCodigo>(catalogo);
-    return filas.map((fila) => ({ codigo: fila.codigo, descripcion: fila.descripcion }));
+    return filas.map((fila) => ({ codigo: fila.codigo, descripcion: fila.descripcion, ...copiarPredeterminado(fila) }));
   }
 
   private async listarVigentes<T>(catalogo: string): Promise<T[]> {

@@ -62,7 +62,7 @@ export class Empresas implements OnInit {
 
   protected alternarFormulario(): void {
     this.editando.set(null);
-    this.formulario.reset({ obligadoContabilidad: NO, activo: SI });
+    this.formulario.reset({ obligadoContabilidad: NO, activo: SI, ambiente: this.fachada.ambientes.predeterminado() ?? '' });
     this.formulario.controls.ruc.enable();
     this.mostrandoFormulario.update((visible) => !visible);
   }

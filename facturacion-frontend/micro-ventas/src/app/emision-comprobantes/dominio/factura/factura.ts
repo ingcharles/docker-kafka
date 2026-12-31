@@ -8,7 +8,7 @@ import type { LineaComprobante } from '../linea/interfaces/linea-comprobante';
 import type { PagoComprobante } from './interfaces/pago-comprobante';
 import type { BorradorFactura } from './interfaces/borrador-factura';
 
-/** Forma de pago con la que empieza la factura: la que usa el servidor si no se manda ninguna (Tabla 24). */
+/** Forma de pago con la que empieza la factura si el catálogo no marca ninguna: la que usa el servidor si no se manda (Tabla 24). */
 export const FORMA_PAGO_POR_DEFECTO = '01';
 
 export const ERROR_RAZON_SOCIAL = 'Escribe la razón social o el nombre del comprador.';

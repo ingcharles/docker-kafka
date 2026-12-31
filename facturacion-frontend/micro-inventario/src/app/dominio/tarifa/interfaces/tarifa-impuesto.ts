@@ -3,4 +3,5 @@ export interface TarifaImpuesto {
   readonly codigoPorcentaje: string;
   readonly descripcion: string;
   readonly tarifa: number;
+  readonly predeterminado?: boolean;
 }

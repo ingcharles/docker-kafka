@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { formatearDinero } from '@facturacion-frontend/comun';
+import { buscarPredeterminado, formatearDinero } from '@facturacion-frontend/comun';
 import {
   AccionesFila, Boton, CampoTexto, DialogoFormulario, obligatorio, Selector, ValidarEnvio, type AccionTabla, type OpcionSelector,
 } from '@facturacion-frontend/ui';
@@ -53,7 +53,7 @@ export class PagosComprobante {
 
   protected abrirNuevo(): void {
     this.editando.set(null);
-    this.formulario.reset({ formaPago: '', total: null, plazo: '', unidadTiempo: '' });
+    this.formulario.reset({ formaPago: buscarPredeterminado(this.fachada.formasPago())?.codigo ?? '', total: null, plazo: '', unidadTiempo: '' });
     this.formulario.controls.total.enable();
     this.mostrando.set(true);
   }

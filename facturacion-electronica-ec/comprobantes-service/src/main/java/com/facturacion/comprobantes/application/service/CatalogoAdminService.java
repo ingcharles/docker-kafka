@@ -52,20 +52,29 @@ public class CatalogoAdminService {
     @WithTransaction
     public Uni<Map<String, Object>> crear(CatalogoDef definicion, Map<String, Object> body) {
         Map<String, Object> valores = definicion.validar(body);
-        return exigirReferencias(definicion, valores).chain(() -> repositorio.crear(definicion, valores));
+        return exigirReferencias(definicion, valores).chain(() -> cederPredeterminado(definicion, valores))
+            .chain(() -> repositorio.crear(definicion, valores));
     }
 
     /** Cambia los datos de una fila existente (la clave no cambia). 404 si no existe. */
     @WithTransaction
     public Uni<Map<String, Object>> actualizar(CatalogoDef definicion, Map<String, Object> body) {
         Map<String, Object> valores = definicion.validar(body);
-        return exigirReferencias(definicion, valores).chain(() -> repositorio.actualizar(definicion, valores));
+        return exigirReferencias(definicion, valores).chain(() -> cederPredeterminado(definicion, valores))
+            .chain(() -> repositorio.actualizar(definicion, valores));
     }
 
     /** Activa o da de baja una fila (no se borra: el histórico la necesita). 404 si no existe. */
     @WithTransaction
     public Uni<Map<String, Object>> cambiarEstado(CatalogoDef definicion, Map<String, Object> body) {
         return repositorio.cambiarEstado(definicion, definicion.validarEstado(body));
+    }
+
+    /** Solo una fila es la predeterminada: al marcar otra, la anterior deja de serlo en la misma transacción. */
+    private Uni<Void> cederPredeterminado(CatalogoDef definicion, Map<String, Object> valores) {
+        return Boolean.TRUE.equals(valores.get(CatalogoDef.COL_PREDETERMINADO))
+            ? repositorio.quitarPredeterminado(definicion, definicion.armarGrupoPredeterminado(valores))
+            : Uni.createFrom().voidItem();
     }
 
     /** Un valor que apunta a otro catálogo tiene que ser hoy una de sus filas activas y vigentes. */

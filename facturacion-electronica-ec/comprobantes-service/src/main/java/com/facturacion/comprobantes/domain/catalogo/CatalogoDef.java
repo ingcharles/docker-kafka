@@ -29,6 +29,9 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
 
     /** Nombres de las columnas con significado propio en las reglas. */
     public static final String COL_ACTIVO = "activo";
+    /** La fila que los formularios nuevos traen elegida. */
+    public static final String COL_PREDETERMINADO = "predeterminado";
+    public static final String COL_IMPUESTO = "impuesto_codigo";
     public static final String COL_VIGENTE_DESDE = "vigente_desde";
     public static final String COL_VIGENTE_HASTA = "vigente_hasta";
     public static final String COL_TARIFA = "tarifa";
@@ -90,6 +93,10 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
             return new Columna(nombre, Tipo.TEXTO, true, false, maxLong, valorPorDefecto, null);
         }
 
+        static Columna predeterminado() {
+            return booleano(COL_PREDETERMINADO, false);
+        }
+
         static Columna activo() {
             return booleano(COL_ACTIVO, true);
         }
@@ -116,21 +123,25 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
             Columna.claveConDefecto(COL_TIPO_TARIFA, 10, TipoTarifa.PORCENTAJE.name()),
             Columna.fechaDesde(true),
             Columna.fechaHasta(),
+            Columna.predeterminado(),
             Columna.activo())),
         new CatalogoDef(Catalogo.FORMA_PAGO, List.of(
             Columna.texto("codigo", 2, true),
             Columna.texto("descripcion", 100, false),
             Columna.fechaDesde(false),
             Columna.fechaHasta(),
+            Columna.predeterminado(),
             Columna.activo())),
         new CatalogoDef(Catalogo.TIPO_IDENTIFICACION, List.of(
             Columna.texto("codigo", 2, true),
             Columna.texto("descripcion", 100, false),
             Columna.booleano("solo_factura", false),
+            Columna.predeterminado(),
             Columna.activo())),
         new CatalogoDef(Catalogo.IMPUESTO_RETENCION, List.of(
             Columna.texto("codigo", 2, true),
             Columna.texto("descripcion", 100, false),
+            Columna.predeterminado(),
             Columna.activo())),
         new CatalogoDef(Catalogo.RETENCION, List.of(
             Columna.texto("impuesto_codigo", 2, true),
@@ -140,10 +151,12 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
             Columna.decimal(COL_PORCENTAJE),
             Columna.decimalOpcional(COL_PORCENTAJE_MAXIMO),
             Columna.fechaHasta(),
+            Columna.predeterminado(),
             Columna.activo())),
         new CatalogoDef(Catalogo.SUSTENTO_TRIBUTARIO, List.of(
             Columna.texto("codigo", 2, true),
             Columna.texto("descripcion", 300, false),
+            Columna.predeterminado(),
             Columna.activo())),
         new CatalogoDef(Catalogo.TIPO_COMPROBANTE, List.of(
             Columna.texto("codigo", 2, true),
@@ -151,14 +164,17 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
             Columna.texto("descripcion", 100, false),
             Columna.decimalOpcional("dia_limite_anulacion"),
             Columna.booleano("requiere_aceptacion_anulacion", false),
+            Columna.predeterminado(),
             Columna.activo())),
         new CatalogoDef(Catalogo.UNIDAD_MEDIDA, List.of(
             Columna.texto("codigo", 30, true),
             Columna.texto("descripcion", 100, false),
+            Columna.predeterminado(),
             Columna.activo())),
         new CatalogoDef(Catalogo.AMBIENTE, List.of(
             Columna.texto("codigo", 20, true),
             Columna.texto("descripcion", 100, false),
+            Columna.predeterminado(),
             Columna.activo())),
         new CatalogoDef(Catalogo.REGIMEN_RIMPE, List.of(
             Columna.texto("codigo", 30, true),
@@ -192,6 +208,7 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
         new CatalogoDef(Catalogo.TIPO_ESTABLECIMIENTO, List.of(
             Columna.texto("codigo", 20, true),
             Columna.texto("descripcion", 100, false),
+            Columna.predeterminado(),
             Columna.activo())),
         new CatalogoDef(Catalogo.COLOR_INTERFAZ, List.of(
             Columna.texto("codigo", 30, true),
@@ -220,6 +237,7 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
         new CatalogoDef(Catalogo.TIPO_ITEM, List.of(
             Columna.texto("codigo", 20, true),
             Columna.texto("descripcion", 100, false),
+            Columna.predeterminado(),
             Columna.activo())),
         new CatalogoDef(Catalogo.TIPO_MOVIMIENTO, List.of(
             Columna.texto("codigo", 30, true),
@@ -232,6 +250,7 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
         new CatalogoDef(Catalogo.AGRUPACION_REPORTE, List.of(
             Columna.texto("codigo", 10, true),
             Columna.texto("descripcion", 100, false),
+            Columna.predeterminado(),
             Columna.activo())));
 
     public static Optional<CatalogoDef> buscar(String nombre) {
@@ -245,6 +264,15 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
 
     public List<Columna> listarClaves() {
         return columnas.stream().filter(Columna::clave).toList();
+    }
+
+    /**
+     * Entre qué filas solo una puede ser la predeterminada: las del mismo impuesto en los catálogos que las agrupan por
+     * impuesto, y todo el catálogo (mapa vacío) en los demás.
+     */
+    public Map<String, Object> armarGrupoPredeterminado(Map<String, Object> valores) {
+        return columnas.stream().anyMatch(columna -> COL_IMPUESTO.equals(columna.nombre()))
+            ? Map.of(COL_IMPUESTO, valores.get(COL_IMPUESTO)) : Map.of();
     }
 
     public boolean tieneVigencia() {

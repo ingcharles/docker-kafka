@@ -7,4 +7,5 @@ export interface TarifaImpuesto {
   readonly descripcion: string;
   readonly tarifa: number;
   readonly tipoTarifa: TipoTarifa;
+  readonly predeterminado?: boolean;
 }

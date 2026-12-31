@@ -25,6 +25,7 @@ class CatalogoAdminServiceTest {
     private static final String IVA_VIGENTE = "4";
 
     private final List<Map<String, Object>> recibidos = new ArrayList<>();
+    private final List<Object> gruposSinPredeterminado = new ArrayList<>();
 
     private CatalogoAdminService crearServicio() {
         CatalogoRepository repositorio = (CatalogoRepository) Proxy.newProxyInstance(getClass().getClassLoader(),
@@ -34,6 +35,10 @@ class CatalogoAdminServiceTest {
                 }
                 if ("existeVigente".equals(metodo.getName())) {
                     return Uni.createFrom().item(Map.of("impuesto_codigo", "2", "codigo_porcentaje", IVA_VIGENTE).equals(argumentos[1]));
+                }
+                if ("quitarPredeterminado".equals(metodo.getName())) {
+                    gruposSinPredeterminado.add(argumentos[1]);
+                    return Uni.createFrom().voidItem();
                 }
                 recibidos.add(castearMapa(argumentos[1]));
                 return Uni.createFrom().item(castearMapa(argumentos[1]));
@@ -71,6 +76,20 @@ class CatalogoAdminServiceTest {
 
         assertEquals(CodigoError.CATALOGO_REFERENCIA_NO_VIGENTE, error.getCodigo());
         assertEquals(0, recibidos.size());
+    }
+
+    @Test
+    void testDeberiaQuitarElPredeterminadoAnteriorSoloAlMarcarOtro() {
+        CatalogoAdminService servicio = crearServicio();
+
+        servicio.crear(definir(Catalogo.FORMA_PAGO), Map.of("codigo", "90", "descripcion", "Sin marca")).await().indefinitely();
+        servicio.actualizar(definir(Catalogo.FORMA_PAGO), Map.of("codigo", "01", "descripcion", "Efectivo", "predeterminado", true))
+            .await().indefinitely();
+        servicio.crear(definir(Catalogo.TARIFA_IMPUESTO), Map.of("impuesto_codigo", "2", "codigo_porcentaje", "4",
+            "descripcion", "IVA 15%", "tarifa", "15", "predeterminado", true)).await().indefinitely();
+
+        assertEquals(List.of(Map.of(), Map.of("impuesto_codigo", "2")), gruposSinPredeterminado);
+        assertEquals(false, recibidos.get(0).get("predeterminado"));
     }
 
     @Test

@@ -15,6 +15,13 @@ describe('ListaCatalogo', () => {
     expect(lista.obtenerTexto('RETENCION')).toBe('RETENCION');
   });
 
+  it('deberia dar el valor que el catalogo marca como predeterminado', async () => {
+    const lista = new ListaCatalogo(async () => [TIPOS[0], { ...TIPOS[1], predeterminado: true }]);
+    expect(lista.predeterminado()).toBeUndefined();
+    await lista.cargar();
+    expect(lista.predeterminado()).toBe('NOTA_CREDITO');
+  });
+
   it('deberia pedir el catalogo una sola vez salvo que se fuerce', async () => {
     const cargador = vi.fn(async () => TIPOS);
     const lista = new ListaCatalogo(cargador);

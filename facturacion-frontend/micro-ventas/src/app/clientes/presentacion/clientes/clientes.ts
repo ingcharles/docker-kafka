@@ -90,7 +90,7 @@ export class Clientes implements OnInit {
 
   protected abrirNuevo(): void {
     this.editando.set(null);
-    this.formulario.reset({ tipoIdentificacion: TIPO_INICIAL });
+    this.formulario.reset({ tipoIdentificacion: this.fachada.tiposIdentificacion.predeterminado() ?? TIPO_INICIAL });
     this.formulario.controls.identificacion.enable();
     this.fachada.mostrarMigas(null);
     this.mostrandoFormulario.set(true);

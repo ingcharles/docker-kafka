@@ -1,5 +1,5 @@
 import { computed, signal } from '@angular/core';
-import { obtenerMensajeDeError, obtenerTextoCatalogo, type ElementoCatalogo } from '@facturacion-frontend/comun';
+import { buscarPredeterminado, obtenerMensajeDeError, obtenerTextoCatalogo, type ElementoCatalogo } from '@facturacion-frontend/comun';
 import type { OpcionSelector } from '../selector/interfaces/opcion-selector';
 import type { CargarCatalogo } from './tipos/cargar-catalogo';
 
@@ -14,6 +14,9 @@ export class ListaCatalogo {
 
   /** Las opciones de un combo: el valor que viaja al servicio y el nombre que ve la persona. */
   readonly opciones = computed<readonly OpcionSelector[]>(() => this.elementos().map((elemento) => ({ valor: elemento.valor, texto: elemento.texto })));
+
+  /** El valor que un formulario nuevo trae elegido; sin marca en el catálogo, cada pantalla decide. */
+  readonly predeterminado = computed<string | undefined>(() => buscarPredeterminado(this.elementos())?.valor);
 
   constructor(private readonly cargarCatalogo: CargarCatalogo) {}
 

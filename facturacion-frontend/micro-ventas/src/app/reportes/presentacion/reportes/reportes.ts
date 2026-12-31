@@ -53,6 +53,19 @@ export class Reportes implements OnInit {
 
   constructor() {
     effect(() => this.fachada.elegir(this.reporte()));
+    // El tipo y la agrupación predeterminados llegan con sus catálogos; lo que la persona ya eligió no se toca.
+    effect(() => {
+      const tipo = this.fachada.tiposComprobante.predeterminado();
+      if (tipo !== undefined && this.filtros.controls.tipo.pristine) {
+        this.filtros.controls.tipo.setValue(tipo);
+      }
+    });
+    effect(() => {
+      const agrupar = this.fachada.agrupaciones.predeterminado() as Agrupacion | undefined;
+      if (agrupar !== undefined && this.filtros.controls.agrupar.pristine) {
+        this.filtros.controls.agrupar.setValue(agrupar);
+      }
+    });
     // Al cambiar de establecimiento se cargan sus puntos y se limpia el punto elegido antes.
     this.filtros.controls.establecimiento.valueChanges.pipe(takeUntilDestroyed()).subscribe((codigo) => {
       this.filtros.controls.puntoEmision.setValue('');

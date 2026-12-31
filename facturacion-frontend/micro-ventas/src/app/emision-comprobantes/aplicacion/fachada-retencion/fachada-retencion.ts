@@ -1,5 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { obtenerHoyEcuador, obtenerMensajeDeError } from '@facturacion-frontend/comun';
+import { buscarPredeterminado, obtenerHoyEcuador, obtenerMensajeDeError } from '@facturacion-frontend/comun';
 import type { ComprobanteEmitido } from '../../dominio/emitido/interfaces/comprobante-emitido';
 import type { OpcionCatalogo } from '../../dominio/emitido/interfaces/opcion-catalogo';
 import type { EmpresaEmisora } from '../../dominio/emisor/interfaces/empresa-emisora';
@@ -77,7 +77,9 @@ export class FachadaRetencion extends FachadaFactura {
   }
 
   agregarDocumento(): void {
-    this.documentos.update((documentos) => [...documentos, { ...DOCUMENTO_VACIO, clave: this.siguienteClaveDocumento++ }]);
+    const codigoSustento = buscarPredeterminado(this.sustentos())?.codigo ?? DOCUMENTO_VACIO.codigoSustento;
+    const tipoDocumento = buscarPredeterminado(this.tiposComprobante())?.codigo ?? DOCUMENTO_VACIO.tipoDocumento;
+    this.documentos.update((documentos) => [...documentos, { ...DOCUMENTO_VACIO, codigoSustento, tipoDocumento, clave: this.siguienteClaveDocumento++ }]);
   }
 
   cambiarDocumento(datos: DatosDocumentoSustento): void {
@@ -89,7 +91,11 @@ export class FachadaRetencion extends FachadaFactura {
   }
 
   agregarImpuesto(claveDocumento: number): void {
-    const impuesto: ImpuestoDocumento = { clave: this.siguienteClaveFila++, impuestoCodigo: '', codigoPorcentaje: '', base: null, tarifa: null };
+    const tarifa = buscarPredeterminado(this.tarifasIva());
+    const impuesto: ImpuestoDocumento = ajustarImpuesto(
+      { clave: this.siguienteClaveFila++, impuestoCodigo: tarifa?.impuestoCodigo ?? '', codigoPorcentaje: tarifa?.codigoPorcentaje ?? '', base: null, tarifa: null },
+      this.tarifas(),
+    );
     this.actualizarDocumento(claveDocumento, (documento) => ({ ...documento, impuestos: [...documento.impuestos, impuesto] }));
   }
 
@@ -106,16 +112,18 @@ export class FachadaRetencion extends FachadaFactura {
   }
 
   agregarRetencion(claveDocumento: number): void {
+    const vacia: LineaRetencion = { ...LINEA_RETENCION_VACIA, clave: this.siguienteClaveFila++ };
+    const impuestoCodigo = buscarPredeterminado(this.impuestosRetenidos())?.codigo ?? vacia.impuestoCodigo;
     this.actualizarDocumento(claveDocumento, (documento) => ({
       ...documento,
-      retenciones: [...documento.retenciones, { ...LINEA_RETENCION_VACIA, clave: this.siguienteClaveFila++ }],
+      retenciones: [...documento.retenciones, this.ajustarConPredeterminado(vacia, { ...vacia, impuestoCodigo }, documento)],
     }));
   }
 
   cambiarRetencion(claveDocumento: number, linea: LineaRetencion): void {
     this.actualizarDocumento(claveDocumento, (documento) => ({
       ...documento,
-      retenciones: documento.retenciones.map((actual) => (actual.clave === linea.clave ? ajustarLinea(actual, linea, this.codigosRetencion(), documento) : actual)),
+      retenciones: documento.retenciones.map((actual) => (actual.clave === linea.clave ? this.ajustarConPredeterminado(actual, linea, documento) : actual)),
     }));
   }
 
@@ -147,6 +155,16 @@ export class FachadaRetencion extends FachadaFactura {
     this.documentos.set([]);
     this.periodoFiscal.set(armarPeriodoFiscal(obtenerHoyEcuador()));
     this.parteRelacionada.set(false);
+  }
+
+  /** Al cambiar de impuesto, además queda elegido el código que el catálogo marca como predeterminado para ese impuesto. */
+  private ajustarConPredeterminado(anterior: LineaRetencion, nueva: LineaRetencion, documento: DocumentoSustento): LineaRetencion {
+    const ajustada = ajustarLinea(anterior, nueva, this.codigosRetencion(), documento);
+    const codigo = buscarPredeterminado(this.codigosDe(ajustada.impuestoCodigo))?.codigo;
+    if (ajustada.impuestoCodigo === anterior.impuestoCodigo || codigo === undefined) {
+      return ajustada;
+    }
+    return ajustarLinea(ajustada, { ...ajustada, codigoRetencion: codigo }, this.codigosRetencion(), documento);
   }
 
   private actualizarDocumento(clave: number, cambiar: (documento: DocumentoSustento) => DocumentoSustento): void {

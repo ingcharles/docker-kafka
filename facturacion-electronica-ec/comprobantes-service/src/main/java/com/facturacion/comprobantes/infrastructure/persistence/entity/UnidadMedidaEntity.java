@@ -14,4 +14,7 @@ public class UnidadMedidaEntity extends CatalogoEntity {
 
     @Column
     public String descripcion;
+
+    @Column
+    public boolean predeterminado;
 }

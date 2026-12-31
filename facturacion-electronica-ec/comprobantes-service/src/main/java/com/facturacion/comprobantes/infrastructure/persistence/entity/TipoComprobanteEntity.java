@@ -25,4 +25,7 @@ public class TipoComprobanteEntity extends CatalogoEntity {
 
     @Column(name = "requiere_aceptacion_anulacion")
     public boolean requiereAceptacionAnulacion;
+
+    @Column
+    public boolean predeterminado;
 }

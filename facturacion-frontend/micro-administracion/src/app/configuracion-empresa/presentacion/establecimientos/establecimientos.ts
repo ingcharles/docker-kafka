@@ -90,7 +90,7 @@ export class Establecimientos implements OnInit {
 
   protected alternarEstablecimiento(): void {
     this.editandoEstablecimiento.set(null);
-    this.establecimiento.reset({ tipo: 'SUCURSAL', activo: ACTIVO });
+    this.establecimiento.reset({ tipo: this.fachada.tipos.predeterminado() ?? 'SUCURSAL', activo: ACTIVO });
     this.establecimiento.controls.codigo.enable();
     this.mostrandoEstablecimiento.update((visible) => !visible);
   }

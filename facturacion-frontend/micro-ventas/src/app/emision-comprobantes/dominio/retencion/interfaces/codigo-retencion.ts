@@ -7,4 +7,5 @@ export interface CodigoRetencion {
   readonly porcentaje: number;
   /** Tope del rango cuando el SRI publica varios porcentajes para el código; null = el porcentaje es exactamente `porcentaje`. */
   readonly porcentajeMaximo: number | null;
+  readonly predeterminado?: boolean;
 }

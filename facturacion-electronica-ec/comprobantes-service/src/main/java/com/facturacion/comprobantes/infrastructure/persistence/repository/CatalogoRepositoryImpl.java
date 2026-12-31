@@ -86,6 +86,7 @@ public class CatalogoRepositoryImpl implements CatalogoRepository {
     private static final String PARAMETRO_FECHA = "fecha";
     private static final String PARAMETRO_ACTIVO = "activo";
     private static final String PREFIJO_PARAMETRO_CLAVE = "clave";
+    private static final String PARAMETRO_AHORA = "ahora";
 
     private static final Map<Catalogo, Class<? extends CatalogoEntity>> ENTIDADES = new EnumMap<>(Catalogo.class);
 
@@ -192,6 +193,24 @@ public class CatalogoRepositoryImpl implements CatalogoRepository {
             }
             return guardarCambios(definicion, fila);
         });
+    }
+
+    @Override
+    public Uni<Void> quitarPredeterminado(CatalogoDef definicion, Map<String, Object> grupo) {
+        StringBuilder hql = new StringBuilder("update ").append(obtenerEntidad(definicion).getSimpleName()).append(' ').append(ALIAS)
+            .append(" set e.predeterminado = false, e.actualizadoEn = :").append(PARAMETRO_AHORA).append(" where e.predeterminado = true");
+        Map<String, Object> parametros = new LinkedHashMap<>();
+        parametros.put(PARAMETRO_AHORA, Instant.now());
+        for (Columna columna : definicion.columnas().stream().filter(columna -> grupo.containsKey(columna.nombre())).toList()) {
+            String parametro = PREFIJO_PARAMETRO_CLAVE + parametros.size();
+            hql.append(" and e.").append(obtenerCampo(columna)).append(" = :").append(parametro);
+            parametros.put(parametro, grupo.get(columna.nombre()));
+        }
+        return Panache.getSession().chain(sesion -> {
+            Mutiny.MutationQuery consulta = sesion.createMutationQuery(hql.toString());
+            parametros.forEach(consulta::setParameter);
+            return consulta.executeUpdate();
+        }).replaceWithVoid();
     }
 
     @Override

@@ -139,7 +139,10 @@ Todo endpoint que lista o exporta es paginado (`page` desde 0, `limit` hasta 200
 
 ## 8. Catálogos y combos
 
-Un combo muestra un nombre legible en `texto` y el código del servicio en `valor`. Lo que es catálogo vive en la base y se carga con `ListaCatalogo` desde `GET /catalogos/{catalogo}` (solo activos):
+Un combo muestra un nombre legible en `texto` y el código del servicio en `valor`. Lo que es catálogo vive en la base y se carga con `ListaCatalogo` desde `GET /catalogos/{catalogo}` (solo activos).
+
+La fila que un formulario nuevo trae elegida la dice el propio catálogo: la columna `predeterminado` llega en esas mismas filas (no hay otra llamada) y se marca desde «Catálogos del SRI»; `ListaCatalogo.predeterminado` y `buscarPredeterminado` la leen. La tienen `forma_pago`, `tipo_identificacion`, `tipo_comprobante`, `tarifa_impuesto` (una por impuesto), `impuesto_retencion`, `retencion` (una por impuesto), `sustento_tributario`, `unidad_medida`, `ambiente`, `tipo_establecimiento`, `tipo_item` y `agrupacion_reporte`. Sin ninguna fila marcada, cada formulario usa su valor de respaldo.
+
 
 | Catálogo | Tabla (comprobantes-service) | Lo usan |
 |---|---|---|

@@ -17,4 +17,7 @@ public class TipoIdentificacionEntity extends CatalogoEntity {
 
     @Column(name = "solo_factura")
     public boolean soloFactura;
+
+    @Column
+    public boolean predeterminado;
 }

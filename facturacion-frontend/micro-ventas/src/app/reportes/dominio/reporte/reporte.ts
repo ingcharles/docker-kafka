@@ -7,7 +7,7 @@ import type { FormatoColumna } from './tipos/formato-columna';
 
 export const AGRUPACION = { DIA: 'DIA', MES: 'MES' } as const;
 export const AGRUPACIONES = [AGRUPACION.DIA, AGRUPACION.MES] as const;
-/** Con qué tipo abre el reporte: el que la API toma por defecto cuando no se indica ninguno. */
+/** Con qué tipo abre el reporte si el catálogo no marca ninguno: el que la API toma cuando no se indica. */
 export const TIPO_COMPROBANTE_POR_DEFECTO = 'FACTURA';
 
 /** Máximo de días entre `desde` y `hasta`, ambos incluidos (lo mismo que valida la API). */

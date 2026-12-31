@@ -1,7 +1,7 @@
 import { Component, computed, effect, ElementRef, inject, type OnInit, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { formatearDinero } from '@facturacion-frontend/comun';
+import { buscarPredeterminado, formatearDinero } from '@facturacion-frontend/comun';
 import { Alerta, Avisos,
   DialogoFormulario, Boton, CampoTexto, obligatorio, Selector, TablaPaginada, ValidarEnvio, type AccionTabla, type ColumnaTabla, type OpcionSelector, } from '@facturacion-frontend/ui';
 import { FachadaItems } from '../../aplicacion/fachada-items/fachada-items';
@@ -164,8 +164,13 @@ export class Items implements OnInit {
   protected alternarFormulario(): void {
     this.editando.set(null);
     this.unidadPropia.set('');
+    const iva = buscarPredeterminado(filtrarPorImpuesto(this.fachada.tarifas(), IMPUESTO_IVA))?.codigoPorcentaje;
     this.formulario.reset({
-      tipo: TIPO_ITEM.PRODUCTO, activo: SI, codigoPorcentajeIva: this.opcionesIva()[0]?.valor ?? '', bodegaId: obtenerIdBodegaPrincipal(this.fachada.bodegasActivas()),
+      tipo: this.fachada.tiposItem.predeterminado() ?? TIPO_ITEM.PRODUCTO,
+      activo: SI,
+      unidadMedida: this.fachada.unidadesMedida.predeterminado() ?? '',
+      codigoPorcentajeIva: iva ?? this.opcionesIva()[0]?.valor ?? '',
+      bodegaId: obtenerIdBodegaPrincipal(this.fachada.bodegasActivas()),
     });
     this.formulario.controls.tipo.enable();
     this.formulario.controls.codigoPrincipal.enable();

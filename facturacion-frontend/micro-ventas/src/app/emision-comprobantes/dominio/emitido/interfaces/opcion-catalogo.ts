@@ -2,4 +2,5 @@
 export interface OpcionCatalogo {
   readonly codigo: string;
   readonly descripcion: string;
+  readonly predeterminado?: boolean;
 }

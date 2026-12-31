@@ -14,4 +14,7 @@ public class AgrupacionReporteEntity extends CatalogoEntity {
 
     @Column
     public String descripcion;
+
+    @Column
+    public boolean predeterminado;
 }

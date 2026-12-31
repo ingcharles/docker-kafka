@@ -31,6 +31,9 @@ public interface CatalogoRepository {
     /** Cambia los datos de una fila existente (la clave no cambia); falla si no existe. */
     Uni<Map<String, Object>> actualizar(CatalogoDef definicion, Map<String, Object> valores);
 
+    /** Deja de ser predeterminada la fila que lo fuera entre las que cumplen el grupo (todas si viene vacío). */
+    Uni<Void> quitarPredeterminado(CatalogoDef definicion, Map<String, Object> grupo);
+
     /** Activa o da de baja una fila; falla si no existe. */
     Uni<Map<String, Object>> cambiarEstado(CatalogoDef definicion, Map<String, Object> valores);
 }

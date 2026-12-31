@@ -1,5 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { obtenerHoyEcuador, obtenerMensajeDeError } from '@facturacion-frontend/comun';
+import { buscarPredeterminado, obtenerHoyEcuador, obtenerMensajeDeError } from '@facturacion-frontend/comun';
 import type { ComprobanteEmitido } from '../../dominio/emitido/interfaces/comprobante-emitido';
 import type { OpcionCatalogo } from '../../dominio/emitido/interfaces/opcion-catalogo';
 import type { EmpresaEmisora } from '../../dominio/emisor/interfaces/empresa-emisora';
@@ -42,6 +42,14 @@ export class FachadaGuiaRemision extends FachadaFactura {
       this.tiposComprobante.set(await this.catalogosGuia.listarTiposComprobante());
     } catch (error) {
       this.errorCarga.set(obtenerMensajeDeError(error));
+    }
+  }
+
+  protected override aplicarPredeterminados(): void {
+    super.aplicarPredeterminados();
+    const tipo = buscarPredeterminado(this.tiposIdentificacion())?.codigo;
+    if (tipo !== undefined && this.transporte().tipoIdentificacion === '') {
+      this.transporte.update((transporte) => ({ ...transporte, tipoIdentificacion: tipo }));
     }
   }
 
@@ -113,6 +121,7 @@ export class FachadaGuiaRemision extends FachadaFactura {
     super.nuevoComprobante();
     this.destinatarios.set([]);
     this.transporte.set(armarTransporteInicial(obtenerHoyEcuador()));
+    this.aplicarPredeterminados();
   }
 
   private actualizarDestinatario(clave: number, cambiar: (destinatario: DestinatarioGuia) => DestinatarioGuia): void {

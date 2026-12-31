@@ -32,4 +32,7 @@ public class RetencionEntity extends CatalogoEntity {
 
     @Column(name = "vigente_hasta")
     public LocalDate vigenteHasta;
+
+    @Column
+    public boolean predeterminado;
 }

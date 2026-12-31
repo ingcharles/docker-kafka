@@ -1,0 +1,45 @@
+-- Qué fila de cada catálogo trae elegida un formulario nuevo. Solo una por catálogo; en tarifas y retenciones, una por impuesto.
+alter table forma_pago add column predeterminado boolean not null default false;
+comment on column forma_pago.predeterminado is 'Si es la fila que los formularios nuevos traen elegida.';
+create unique index ux_forma_pago_predeterminado on forma_pago (predeterminado) where predeterminado;
+alter table tipo_identificacion add column predeterminado boolean not null default false;
+comment on column tipo_identificacion.predeterminado is 'Si es la fila que los formularios nuevos traen elegida.';
+create unique index ux_tipo_identificacion_predeterminado on tipo_identificacion (predeterminado) where predeterminado;
+alter table tipo_comprobante add column predeterminado boolean not null default false;
+comment on column tipo_comprobante.predeterminado is 'Si es la fila que los formularios nuevos traen elegida.';
+create unique index ux_tipo_comprobante_predeterminado on tipo_comprobante (predeterminado) where predeterminado;
+alter table tarifa_impuesto add column predeterminado boolean not null default false;
+comment on column tarifa_impuesto.predeterminado is 'Si es la fila que los formularios nuevos traen elegida.';
+create unique index ux_tarifa_impuesto_predeterminado on tarifa_impuesto (impuesto_codigo) where predeterminado;
+alter table impuesto_retencion add column predeterminado boolean not null default false;
+comment on column impuesto_retencion.predeterminado is 'Si es la fila que los formularios nuevos traen elegida.';
+create unique index ux_impuesto_retencion_predeterminado on impuesto_retencion (predeterminado) where predeterminado;
+alter table retencion add column predeterminado boolean not null default false;
+comment on column retencion.predeterminado is 'Si es la fila que los formularios nuevos traen elegida.';
+create unique index ux_retencion_predeterminado on retencion (impuesto_codigo) where predeterminado;
+alter table sustento_tributario add column predeterminado boolean not null default false;
+comment on column sustento_tributario.predeterminado is 'Si es la fila que los formularios nuevos traen elegida.';
+create unique index ux_sustento_tributario_predeterminado on sustento_tributario (predeterminado) where predeterminado;
+alter table unidad_medida add column predeterminado boolean not null default false;
+comment on column unidad_medida.predeterminado is 'Si es la fila que los formularios nuevos traen elegida.';
+create unique index ux_unidad_medida_predeterminado on unidad_medida (predeterminado) where predeterminado;
+alter table ambiente add column predeterminado boolean not null default false;
+comment on column ambiente.predeterminado is 'Si es la fila que los formularios nuevos traen elegida.';
+create unique index ux_ambiente_predeterminado on ambiente (predeterminado) where predeterminado;
+alter table tipo_establecimiento add column predeterminado boolean not null default false;
+comment on column tipo_establecimiento.predeterminado is 'Si es la fila que los formularios nuevos traen elegida.';
+create unique index ux_tipo_establecimiento_predeterminado on tipo_establecimiento (predeterminado) where predeterminado;
+alter table tipo_item add column predeterminado boolean not null default false;
+comment on column tipo_item.predeterminado is 'Si es la fila que los formularios nuevos traen elegida.';
+create unique index ux_tipo_item_predeterminado on tipo_item (predeterminado) where predeterminado;
+alter table agrupacion_reporte add column predeterminado boolean not null default false;
+comment on column agrupacion_reporte.predeterminado is 'Si es la fila que los formularios nuevos traen elegida.';
+create unique index ux_agrupacion_reporte_predeterminado on agrupacion_reporte (predeterminado) where predeterminado;
+
+-- Los que las pantallas traían elegidos sin estar en la base.
+update forma_pago set predeterminado = true where codigo = '01';
+update tipo_comprobante set predeterminado = true where clave = 'FACTURA';
+update tipo_establecimiento set predeterminado = true where codigo = 'SUCURSAL';
+update agrupacion_reporte set predeterminado = true where codigo = 'DIA';
+update tipo_identificacion set predeterminado = true where codigo = '05';
+update tipo_item set predeterminado = true where codigo = 'PRODUCTO';

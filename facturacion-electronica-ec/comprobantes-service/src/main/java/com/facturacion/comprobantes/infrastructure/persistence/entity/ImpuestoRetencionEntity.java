@@ -14,4 +14,7 @@ public class ImpuestoRetencionEntity extends CatalogoEntity {
 
     @Column
     public String descripcion;
+
+    @Column
+    public boolean predeterminado;
 }

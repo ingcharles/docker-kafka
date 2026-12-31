@@ -1,5 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { obtenerHoyEcuador } from '@facturacion-frontend/comun';
+import { buscarPredeterminado, obtenerHoyEcuador } from '@facturacion-frontend/comun';
 import type { ComprobanteEmitido } from '../../dominio/emitido/interfaces/comprobante-emitido';
 import type { EmpresaEmisora } from '../../dominio/emisor/interfaces/empresa-emisora';
 import type { PuntoVenta } from '../../dominio/emisor/interfaces/punto-venta';
@@ -69,5 +69,13 @@ export class FachadaNotaDebito extends FachadaNotaCredito {
     super.nuevoComprobante();
     this.motivos.set([]);
     this.codigoIva.set('');
+    this.aplicarPredeterminados();
+  }
+
+  protected override aplicarPredeterminados(): void {
+    super.aplicarPredeterminados();
+    if (this.codigoIva() === '') {
+      this.codigoIva.set(buscarPredeterminado(this.tarifasIva())?.codigoPorcentaje ?? '');
+    }
   }
 }

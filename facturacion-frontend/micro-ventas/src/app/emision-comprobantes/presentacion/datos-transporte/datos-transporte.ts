@@ -36,6 +36,14 @@ export class DatosTransporte {
         this.formulario.markAllAsTouched();
       }
     });
+    // El tipo predeterminado llega con los catálogos, cuando este formulario ya puede estar en pantalla.
+    effect(() => {
+      const { tipoIdentificacion } = this.fachada.transporte();
+      const control = this.formulario.controls.tipoIdentificacion;
+      if (control.value !== tipoIdentificacion) {
+        control.setValue(tipoIdentificacion, { emitEvent: false });
+      }
+    });
     this.formulario.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.fachada.cambiarTransporte(this.formulario.getRawValue()));
   }
 }

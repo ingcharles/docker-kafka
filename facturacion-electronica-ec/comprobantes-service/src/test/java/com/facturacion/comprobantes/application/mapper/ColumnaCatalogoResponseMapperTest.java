@@ -21,13 +21,15 @@ class ColumnaCatalogoResponseMapperTest {
         List<ColumnaCatalogoResponse> columnas = mapper
             .toResponses(CatalogoDef.buscar(Catalogo.SUSTENTO_TRIBUTARIO.nombre()).orElseThrow().columnas());
 
-        assertEquals(List.of("codigo", "descripcion", "activo"), columnas.stream().map(ColumnaCatalogoResponse::getNombre).toList());
+        assertEquals(List.of("codigo", "descripcion", "predeterminado", "activo"), columnas.stream().map(ColumnaCatalogoResponse::getNombre).toList());
         ColumnaCatalogoResponse codigo = columnas.get(0);
         assertEquals("TEXTO", codigo.getTipo());
         assertTrue(codigo.isClave());
         assertEquals(2, codigo.getMaxLong());
-        assertEquals("BOOLEANO", columnas.get(2).getTipo());
-        assertFalse(columnas.get(2).isClave());
-        assertEquals("true", columnas.get(2).getValorPorDefecto());
+        ColumnaCatalogoResponse predeterminado = columnas.get(2);
+        assertEquals("BOOLEANO", predeterminado.getTipo());
+        assertFalse(predeterminado.isClave());
+        assertEquals("false", predeterminado.getValorPorDefecto());
+        assertEquals("true", columnas.get(3).getValorPorDefecto());
     }
 }
