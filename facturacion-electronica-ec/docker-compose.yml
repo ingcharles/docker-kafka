@@ -114,7 +114,7 @@ services:
       IDENTIDAD_JWT_CLAVE_PUBLICA: ${IDENTIDAD_JWT_CLAVE_PUBLICA:?IDENTIDAD_JWT_CLAVE_PUBLICA is required}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4200,http://localhost:3000,http://localhost:5173}
     ports:
-      - "${FIRMA_SERVICE_PORT:-8091}:8080"
+      - "${PUERTOS_BIND:-127.0.0.1}:${FIRMA_SERVICE_PORT:-8091}:8080"
     networks:
       - facturacion_net
       - kafka_net_ext
@@ -136,7 +136,7 @@ services:
       IDENTIDAD_JWT_CLAVE_PUBLICA: ${IDENTIDAD_JWT_CLAVE_PUBLICA:?IDENTIDAD_JWT_CLAVE_PUBLICA is required}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4200,http://localhost:3000,http://localhost:5173}
     ports:
-      - "${INVENTARIO_SERVICE_PORT:-8092}:8080"
+      - "${PUERTOS_BIND:-127.0.0.1}:${INVENTARIO_SERVICE_PORT:-8092}:8080"
     networks:
       - facturacion_net
       - kafka_net_ext
@@ -165,7 +165,7 @@ services:
       IDENTIDAD_JWT_CLAVE_PUBLICA: ${IDENTIDAD_JWT_CLAVE_PUBLICA:?IDENTIDAD_JWT_CLAVE_PUBLICA is required}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4200,http://localhost:3000,http://localhost:5173}
     ports:
-      - "${COMPROBANTES_SERVICE_PORT:-8093}:8080"
+      - "${PUERTOS_BIND:-127.0.0.1}:${COMPROBANTES_SERVICE_PORT:-8093}:8080"
     networks:
       - facturacion_net
       - kafka_net_ext
@@ -190,7 +190,7 @@ services:
       IDENTIDAD_JWT_CLAVE_PUBLICA: ${IDENTIDAD_JWT_CLAVE_PUBLICA:?IDENTIDAD_JWT_CLAVE_PUBLICA is required}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4200,http://localhost:3000,http://localhost:5173}
     ports:
-      - "${SRI_SERVICE_PORT:-8094}:8080"
+      - "${PUERTOS_BIND:-127.0.0.1}:${SRI_SERVICE_PORT:-8094}:8080"
     networks:
       - facturacion_net
       - kafka_net_ext
@@ -219,7 +219,7 @@ services:
       IDENTIDAD_JWT_CLAVE_PUBLICA: ${IDENTIDAD_JWT_CLAVE_PUBLICA:?IDENTIDAD_JWT_CLAVE_PUBLICA is required}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4200,http://localhost:3000,http://localhost:5173}
     ports:
-      - "${NOTIFICACION_SERVICE_PORT:-8095}:8080"
+      - "${PUERTOS_BIND:-127.0.0.1}:${NOTIFICACION_SERVICE_PORT:-8095}:8080"
     networks:
       - facturacion_net
       - kafka_net_ext
@@ -253,7 +253,7 @@ services:
       IDENTIDAD_JWT_CLAVE_PUBLICA: ${IDENTIDAD_JWT_CLAVE_PUBLICA:?IDENTIDAD_JWT_CLAVE_PUBLICA is required}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4200,http://localhost:3000,http://localhost:5173}
     ports:
-      - "${ORQUESTACION_SERVICE_PORT:-8096}:8080"
+      - "${PUERTOS_BIND:-127.0.0.1}:${ORQUESTACION_SERVICE_PORT:-8096}:8080"
     networks:
       - facturacion_net
       - kafka_net_ext
@@ -287,7 +287,7 @@ services:
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4200,http://localhost:3000,http://localhost:5173}
       KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:-broker:9092}
     ports:
-      - "${IDENTIDAD_SERVICE_PORT:-8097}:8080"
+      - "${PUERTOS_BIND:-127.0.0.1}:${IDENTIDAD_SERVICE_PORT:-8097}:8080"
     networks:
       - facturacion_net
       - kafka_net_ext

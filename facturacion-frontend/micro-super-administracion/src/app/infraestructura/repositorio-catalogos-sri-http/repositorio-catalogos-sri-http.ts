@@ -16,12 +16,26 @@ import { ServicioTokenPlataforma } from '../token-plataforma/servicio-token-plat
 export class RepositorioCatalogosSriHttp implements RepositorioCatalogosSri {
   private readonly http = inject(HttpClient);
   private readonly tokenPlataforma = inject(ServicioTokenPlataforma);
+  /** Las columnas solo cambian al desplegar otra versión del servicio: se piden una vez por catálogo. */
+  private readonly columnasPedidas = new Map<string, Promise<readonly ColumnaCatalogo[]>>();
 
   async listarCatalogos(): Promise<readonly string[]> {
     return firstValueFrom(this.http.get<string[]>(await this.base(), { headers: await this.cabecerasDePlataforma() }));
   }
 
-  async listarColumnas(catalogo: string): Promise<readonly ColumnaCatalogo[]> {
+  listarColumnas(catalogo: string): Promise<readonly ColumnaCatalogo[]> {
+    const conocidas = this.columnasPedidas.get(catalogo);
+    if (conocidas) {
+      return conocidas;
+    }
+    const pedidas = this.pedirColumnas(catalogo);
+    this.columnasPedidas.set(catalogo, pedidas);
+    // Un fallo no se recuerda: la próxima vez se vuelve a intentar.
+    pedidas.catch(() => this.columnasPedidas.delete(catalogo));
+    return pedidas;
+  }
+
+  private async pedirColumnas(catalogo: string): Promise<readonly ColumnaCatalogo[]> {
     return firstValueFrom(
       this.http.get<ColumnaCatalogo[]>(`${await this.ruta(catalogo)}/columnas`, { headers: await this.cabecerasDePlataforma() }),
     );

@@ -38,6 +38,17 @@ const PLAN: readonly ColumnaCatalogo[] = [
 ];
 
 describe('FachadaCatalogos', () => {
+  it('deberia quedarse con las columnas del ultimo catalogo elegido', async () => {
+    const { fachada, repositorio } = crear();
+    repositorio.agregarCatalogo('plan', PLAN, []);
+
+    const anterior = fachada.elegir('sustento_tributario');
+    await fachada.elegir('plan');
+    await anterior;
+
+    expect(fachada.columnas().map((columna) => columna.nombre)).toEqual(['iva_codigo_porcentaje']);
+  });
+
   it('deberia ofrecer para una columna referida solo las filas vigentes que cumplen el filtro', async () => {
     const { fachada, repositorio } = crear();
     repositorio.agregarCatalogo('plan', PLAN, []);

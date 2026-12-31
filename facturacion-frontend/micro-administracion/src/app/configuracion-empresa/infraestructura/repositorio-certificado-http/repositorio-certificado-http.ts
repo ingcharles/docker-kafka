@@ -2,7 +2,6 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { ErrorApi } from '@facturacion-frontend/comun';
 import { firstValueFrom } from 'rxjs';
-import type { InfoLogo } from '../../aplicacion/interfaces/info-logo';
 import type { RepositorioCertificado } from '../../aplicacion/interfaces/repositorio-certificado';
 import type { Certificado } from '../../dominio/certificado/interfaces/certificado';
 import { obtenerConfiguracion } from '../configuracion/configuracion';
@@ -10,7 +9,7 @@ import { obtenerConfiguracion } from '../configuracion/configuracion';
 const ESTADO_NO_ENCONTRADO = 404;
 
 // Adaptador HTTP del puerto RepositorioCertificado. Los archivos van como multipart; la API nunca devuelve el .p12 ni
-// su contraseña, y del logo solo se lee su tipo y tamaño.
+// su contraseña. El tipo y tamaño del logo llegan con los datos de la empresa.
 @Injectable()
 export class RepositorioCertificadoHttp implements RepositorioCertificado {
   private readonly http = inject(HttpClient);
@@ -28,13 +27,6 @@ export class RepositorioCertificadoHttp implements RepositorioCertificado {
 
   async revocar(empresaId: string): Promise<void> {
     await firstValueFrom(this.http.delete<void>(await this.ruta(empresaId, 'certificado')));
-  }
-
-  obtenerLogo(empresaId: string): Promise<InfoLogo | null> {
-    return this.ausenteSiNoExiste(async () => {
-      const contenido = await firstValueFrom(this.http.get(await this.ruta(empresaId, 'logo'), { responseType: 'blob' }));
-      return { tipo: contenido.type, tamano: contenido.size };
-    });
   }
 
   async subirLogo(empresaId: string, archivo: File): Promise<void> {

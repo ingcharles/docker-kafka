@@ -9,19 +9,19 @@ import {
 } from './fachada-certificado';
 
 const EMPRESA = { id: 'emp-1', ruc: '1710034065001', tieneLogo: false } as Empresa;
-const EMPRESA_CON_LOGO = { ...EMPRESA, tieneLogo: true } as Empresa;
-const LOGO_GUARDADO = { tipo: 'image/png', tamano: 2048 };
+const EMPRESA_CON_LOGO = { ...EMPRESA, tieneLogo: true, logoTipo: 'image/png', logoTamano: 2048 } as Empresa;
 const P12 = new File(['x'], 'firma.p12', { type: 'application/x-pkcs12' });
 const PNG = new File(['x'], 'logo.png', { type: 'image/png' });
 
-function crear(empresa: Empresa | null = EMPRESA, logo: { tipo: string; tamano: number } | null = null) {
-  const repositorio = new RepositorioCertificadoEnMemoria(null, logo);
+function crear(empresa: Empresa | null = EMPRESA) {
+  const empresas = new RepositorioEmpresaEnMemoria(empresa);
+  const repositorio = new RepositorioCertificadoEnMemoria(null, empresas);
   const shell = new ShellEnMemoria(['configuracion-empresa:*']);
   TestBed.configureTestingModule({
     providers: [
       FachadaCertificado,
       EmpresaActiva,
-      { provide: REPOSITORIO_EMPRESA, useValue: new RepositorioEmpresaEnMemoria(empresa) },
+      { provide: REPOSITORIO_EMPRESA, useValue: empresas },
       { provide: REPOSITORIO_CERTIFICADO, useValue: repositorio },
       { provide: SHELL, useValue: shell },
     ],
@@ -38,17 +38,12 @@ describe('FachadaCertificado', () => {
     expect(fachada.errorCarga()).toBeUndefined();
   });
 
-  it('deberia pedir el logo solo si la empresa lo tiene', async () => {
-    const sin = crear(EMPRESA);
-    await sin.fachada.cargar();
-    expect(sin.repositorio.lecturasLogo).toBe(0);
-    expect(sin.fachada.logo()).toBeNull();
+  it('deberia describir el logo guardado con los datos de la empresa', async () => {
+    const { fachada } = crear(EMPRESA_CON_LOGO);
 
-    TestBed.resetTestingModule();
-    const con = crear(EMPRESA_CON_LOGO, LOGO_GUARDADO);
-    await con.fachada.cargar();
-    expect(con.repositorio.lecturasLogo).toBe(1);
-    expect(con.fachada.logo()).toEqual(LOGO_GUARDADO);
+    await fachada.cargar();
+
+    expect(fachada.logo()).toEqual({ tipo: 'image/png', tamano: 2048 });
   });
 
   it('deberia avisar si no hay empresa activa', async () => {

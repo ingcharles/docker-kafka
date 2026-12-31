@@ -44,6 +44,7 @@ import com.facturacion.commons.rest.Respuestas;
 import com.facturacion.commons.security.PermisoDeModulo;
 import com.facturacion.commons.security.TokenPrincipal;
 import com.facturacion.commons.time.FechasSri;
+import com.facturacion.commons.time.RangoFechas;
 import com.facturacion.comprobantes.application.dto.AnularComprobanteRequest;
 import com.facturacion.comprobantes.application.dto.ComprobanteResponse;
 import com.facturacion.comprobantes.application.dto.CondicionAnulacionResponse;
@@ -285,6 +286,7 @@ public class ComprobanteResource {
         if (empresaRuc != null) {
             tokenPrincipal.exigirEmpresa(empresaRuc);
         }
+        RangoFechas.exigirOrdenado(desde, hasta);
         FiltroComprobantes filtro = new FiltroComprobantes(tokenPrincipal.getRuc(), estado, tipo,
             desde == null ? null : FechasSri.obtenerInicioDelDia(desde),
             hasta == null ? null : FechasSri.obtenerInicioDelDia(hasta.plusDays(1)), numero, identificacionComprador, texto,

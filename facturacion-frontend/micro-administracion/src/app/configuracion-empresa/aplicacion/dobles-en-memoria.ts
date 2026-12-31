@@ -45,6 +45,12 @@ export class RepositorioEmpresaEnMemoria implements RepositorioEmpresa {
   colorInterfaz = '';
   anchoTicket = '';
   constructor(private empresa: Empresa | null) {}
+  /** Lo que la API refleja en la empresa cuando se sube o borra su logo. */
+  cambiarLogo(logo: InfoLogo | null): void {
+    if (this.empresa) {
+      this.empresa = { ...this.empresa, tieneLogo: logo !== null, logoTipo: logo?.tipo ?? null, logoTamano: logo?.tamano ?? null };
+    }
+  }
   async obtenerActiva(): Promise<Empresa | null> {
     this.lecturas += 1;
     return this.empresa;
@@ -103,8 +109,7 @@ export class RepositorioEstablecimientosEnMemoria implements RepositorioEstablec
 export class RepositorioCertificadoEnMemoria implements RepositorioCertificado {
   readonly subidas: { archivo: string; contrasena: string }[] = [];
   revocaciones = 0;
-  lecturasLogo = 0;
-  constructor(private certificado: Certificado | null = null, private logo: InfoLogo | null = null) {}
+  constructor(private certificado: Certificado | null = null, private readonly empresas?: RepositorioEmpresaEnMemoria) {}
   async obtener(): Promise<Certificado | null> {
     return this.certificado;
   }
@@ -119,15 +124,11 @@ export class RepositorioCertificadoEnMemoria implements RepositorioCertificado {
     this.revocaciones += 1;
     this.certificado = null;
   }
-  async obtenerLogo(): Promise<InfoLogo | null> {
-    this.lecturasLogo += 1;
-    return this.logo;
-  }
   async subirLogo(_empresaId: string, archivo: File): Promise<void> {
-    this.logo = { tipo: archivo.type, tamano: archivo.size };
+    this.empresas?.cambiarLogo({ tipo: archivo.type, tamano: archivo.size });
   }
   async eliminarLogo(): Promise<void> {
-    this.logo = null;
+    this.empresas?.cambiarLogo(null);
   }
 }
 

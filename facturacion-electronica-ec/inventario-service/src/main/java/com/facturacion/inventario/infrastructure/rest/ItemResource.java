@@ -40,6 +40,7 @@ import com.facturacion.commons.rest.Respuestas;
 import com.facturacion.commons.security.PermisoDeModulo;
 import com.facturacion.commons.security.TokenPrincipal;
 import com.facturacion.commons.time.FechasSri;
+import com.facturacion.commons.time.RangoFechas;
 import com.facturacion.inventario.application.dto.ActualizarItemRequest;
 import com.facturacion.inventario.application.dto.CrearItemRequest;
 import com.facturacion.inventario.application.dto.ExistenciaItemResponse;
@@ -222,6 +223,7 @@ public class ItemResource {
             @Parameter(description = "Id del ítem", required = true) @PathParam("id") UUID id,
             @QueryParam("bodegaId") UUID bodegaId, @QueryParam("tipoMovimiento") TipoMovimientoKardex tipoMovimiento, @QueryParam("desde") LocalDate desde,
             @QueryParam("hasta") LocalDate hasta, @Valid @BeanParam PaginaRequest paginaRequest) {
+        RangoFechas.exigirOrdenado(desde, hasta);
         FiltroKardex filtro = new FiltroKardex(id, bodegaId, tipoMovimiento, desde == null ? null : FechasSri.obtenerInicioDelDia(desde),
             hasta == null ? null : FechasSri.obtenerInicioDelDia(hasta.plusDays(1)));
         return acceso.exigirItem(id)

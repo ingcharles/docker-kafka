@@ -12,7 +12,7 @@ const DATOS: DatosEmpresa = {
   contribuyenteEspecial: false, numeroContribuyenteEspecial: null, esGranContribuyente: false,
   numeroResolucionGranContribuyente: null, agenteRetencion: null, regimenRimpe: null, ambiente: 'PRUEBAS', establecimientoDefecto: '001', puntoEmisionDefecto: '001', activo: true,
 };
-const EMPRESA: Empresa = { id: 'emp-1', ruc: '1710034065001', tieneLogo: false, ...DATOS };
+const EMPRESA: Empresa = { id: 'emp-1', ruc: '1710034065001', tieneLogo: false, logoTipo: null, logoTamano: null, ...DATOS };
 const AMBIENTES = [{ valor: 'PRUEBAS', texto: 'Pruebas' }, { valor: 'PRODUCCION', texto: 'Producción' }];
 const REGIMENES = [{ valor: 'RIMPE', texto: 'RIMPE emprendedor' }];
 

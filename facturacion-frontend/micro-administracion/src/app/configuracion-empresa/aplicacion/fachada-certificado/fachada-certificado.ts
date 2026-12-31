@@ -2,6 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { obtenerMensajeDeError } from '@facturacion-frontend/comun';
 import { validarCertificado, validarLogo } from '../../dominio/certificado/certificado';
 import type { Certificado } from '../../dominio/certificado/interfaces/certificado';
+import type { Empresa } from '../../dominio/empresa/interfaces/empresa';
 import { EmpresaActiva } from '../empresa-activa/empresa-activa';
 import { EstadoAcciones } from '../estado-acciones/estado-acciones';
 import { REPOSITORIO_CERTIFICADO, SHELL } from '../puertos';
@@ -30,7 +31,7 @@ export class FachadaCertificado extends EstadoAcciones {
     this.cargando.set(true);
     this.errorCarga.set(undefined);
     try {
-      // `renovar`: el logo pudo cambiar desde otra pantalla o sesión, y de eso depende si se pide o no.
+      // `renovar`: el logo pudo cambiar desde otra pantalla o sesión.
       const empresa = await this.activa.renovar();
       if (!empresa) {
         this.errorCarga.set(ERROR_SIN_EMPRESA);
@@ -38,8 +39,7 @@ export class FachadaCertificado extends EstadoAcciones {
       }
       this.empresaId = empresa.id;
       await this.leerCertificado();
-      // Sin logo la API responde 404 (y el navegador lo registra como error): solo se pide si la empresa lo tiene.
-      this.logo.set(empresa.tieneLogo ? await this.repositorio.obtenerLogo(this.empresaId) : null);
+      this.mostrarLogo(empresa);
     } catch (error) {
       this.errorCarga.set(obtenerMensajeDeError(error));
     } finally {
@@ -72,7 +72,7 @@ export class FachadaCertificado extends EstadoAcciones {
     }
     return this.ejecutar(AVISO_LOGO_SUBIDO, async () => {
       await this.repositorio.subirLogo(this.empresaId, archivo);
-      this.logo.set(await this.repositorio.obtenerLogo(this.empresaId));
+      this.mostrarLogo(await this.activa.renovar());
       this.avisos.avisarAparienciaCambiada();
     });
   }
@@ -83,6 +83,10 @@ export class FachadaCertificado extends EstadoAcciones {
       this.logo.set(null);
       this.avisos.avisarAparienciaCambiada();
     });
+  }
+
+  private mostrarLogo(empresa: Empresa | null): void {
+    this.logo.set(empresa?.tieneLogo ? { tipo: empresa.logoTipo ?? '', tamano: empresa.logoTamano ?? 0 } : null);
   }
 
   private async leerCertificado(): Promise<void> {

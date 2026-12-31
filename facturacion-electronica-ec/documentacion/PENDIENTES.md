@@ -63,8 +63,6 @@ Cubre los dos repositorios: `docker-kafka` (código, este) y `facturacion-despli
 | CI real | GitHub Actions (o GitLab) con variables, secretos y *environments* con aprobación; protección de ramas; no se ha corrido contra GitHub ni GitLab reales. El job de GitLab solo corre las pruebas unitarias (su imagen no tiene Docker) |
 | Integración de la rama | el CI solo se dispara en `desarrollo`, `pruebas` y `produccion`; Dependabot (`.github/dependabot.yml`) solo actúa cuando el archivo esté en la rama por defecto |
 | Respaldos en pruebas y producción | endpoint y bucket S3 y `RESPALDO_CIFRADO_CLAVE` reales (vacía, los respaldos van sin cifrar) |
-| Seguridad de red | Postgres, brokers, Kafka UI y las APIs publican sus puertos en todas las interfaces |
-| Aislamiento entre empresas en `identidad` | sin una revisión con pruebas de dos empresas |
 | Límite de login por IP detrás del gateway | comprobar que WSO2 reenvía `X-Forwarded-For` y activar `PROXY_REENVIA_IP` |
 | WSO2 real | completar los `CAMBIAR-` de `wso2/env/pruebas.env` y `produccion.env` y la IP del gateway en `whitelist-source-range` |
 | Retención y GC de Harbor en producción | revisar con `--simular-retencion` y `--simular-gc` antes de confiar en ellas |

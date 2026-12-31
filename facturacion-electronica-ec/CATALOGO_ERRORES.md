@@ -20,6 +20,7 @@ Toda respuesta de error de los microservicios tiene el mismo cuerpo (`ApiErrorRe
 | `GEN-400-002` | 400 | {0} |
 | `GEN-400-003` | 400 | No se puede ordenar por '{0}'; los campos permitidos son: {1} |
 | `GEN-400-004` | 400 | El mensaje recibido no tiene el formato esperado: {0} |
+| `GEN-400-006` | 400 | La fecha «desde» ({0}) no puede ser posterior a la fecha «hasta» ({1}). |
 | `GEN-400-005` | 400 | El cuerpo de la petición no es un JSON válido o un valor no corresponde al tipo del campo. |
 | `GEN-401-001` | 401 | {0} |
 | `GEN-401-002` | 401 | Falta el header Authorization: Bearer <api-key> |

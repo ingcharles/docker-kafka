@@ -66,7 +66,7 @@ services:
       KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,PLAINTEXT_HOST://:9094
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://broker-1:9092,PLAINTEXT_HOST://localhost:${KAFKA_HOST_PORT_1:-9094}
     ports:
-      - "${KAFKA_HOST_PORT_1:-9094}:9094"
+      - "${PUERTOS_BIND:-127.0.0.1}:${KAFKA_HOST_PORT_1:-9094}:9094"
     volumes:
       - kafka_data_1:/var/lib/kafka/data
 
@@ -78,7 +78,7 @@ services:
       KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,PLAINTEXT_HOST://:9094
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://broker-2:9092,PLAINTEXT_HOST://localhost:${KAFKA_HOST_PORT_2:-9095}
     ports:
-      - "${KAFKA_HOST_PORT_2:-9095}:9094"
+      - "${PUERTOS_BIND:-127.0.0.1}:${KAFKA_HOST_PORT_2:-9095}:9094"
     volumes:
       - kafka_data_2:/var/lib/kafka/data
 
@@ -91,7 +91,7 @@ services:
       KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,PLAINTEXT_HOST://:9094
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://broker-3:9092,PLAINTEXT_HOST://localhost:${KAFKA_HOST_PORT_3:-9096}
     ports:
-      - "${KAFKA_HOST_PORT_3:-9096}:9094"
+      - "${PUERTOS_BIND:-127.0.0.1}:${KAFKA_HOST_PORT_3:-9096}:9094"
     volumes:
       - kafka_data_3:/var/lib/kafka/data
 
@@ -106,7 +106,7 @@ services:
       KAFKA_LISTENERS: PLAINTEXT://:9092,PLAINTEXT_HOST://:9094
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://broker-4:9092,PLAINTEXT_HOST://localhost:${KAFKA_HOST_PORT_4:-9097}
     ports:
-      - "${KAFKA_HOST_PORT_4:-9097}:9094"
+      - "${PUERTOS_BIND:-127.0.0.1}:${KAFKA_HOST_PORT_4:-9097}:9094"
     volumes:
       - kafka_data_4:/var/lib/kafka/data
 
@@ -142,7 +142,7 @@ services:
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: ${KAFKA_BOOTSTRAP_SERVERS:-broker-1:9092,broker-2:9092,broker-3:9092}
       DYNAMIC_CONFIG_ENABLED: "true"
     ports:
-      - "${KAFKA_UI_PORT:-8080}:8080"
+      - "${PUERTOS_BIND:-127.0.0.1}:${KAFKA_UI_PORT:-8080}:8080"
     networks:
       - kafka_net
 

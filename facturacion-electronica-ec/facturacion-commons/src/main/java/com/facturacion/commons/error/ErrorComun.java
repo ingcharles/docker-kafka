@@ -13,6 +13,7 @@ public enum ErrorComun implements ErrorCatalogo {
     ORDEN_INVALIDO("GEN-400-003", 400, "comun.orden_invalido"),
     MENSAJE_INVALIDO("GEN-400-004", 400, "comun.mensaje_invalido"),
     JSON_INVALIDO("GEN-400-005", 400, "comun.json_invalido"),
+    RANGO_DE_FECHAS_INVERTIDO("GEN-400-006", 400, "comun.rango_de_fechas_invertido"),
     TOKEN_INVALIDO("GEN-401-001", 401, "comun.token_invalido"),
     TOKEN_FALTANTE_API_KEY("GEN-401-002", 401, "comun.token_faltante_api_key"),
     TOKEN_FALTANTE_API_KEY_O_SESION("GEN-401-003", 401, "comun.token_faltante_api_key_o_sesion"),

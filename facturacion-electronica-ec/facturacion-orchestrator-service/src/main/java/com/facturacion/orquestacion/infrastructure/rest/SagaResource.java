@@ -38,6 +38,7 @@ import com.facturacion.commons.rest.Respuestas;
 import com.facturacion.commons.security.PermisoDeModulo;
 import com.facturacion.commons.security.TokenPrincipal;
 import com.facturacion.commons.time.FechasSri;
+import com.facturacion.commons.time.RangoFechas;
 import com.facturacion.orquestacion.application.dto.ReenvioMasivoResponse;
 import com.facturacion.orquestacion.application.dto.SagaResponse;
 import com.facturacion.orquestacion.application.service.ConsultaSagaService;
@@ -92,6 +93,7 @@ public class SagaResource {
     public Uni<PaginadoResponse<SagaResponse>> list(@Valid @BeanParam PaginaRequest paginaRequest, @QueryParam("state") EstadoSaga state,
             @QueryParam("desde") LocalDate desde, @QueryParam("hasta") LocalDate hasta,
             @QueryParam("claveAcceso") String claveAcceso) {
+        RangoFechas.exigirOrdenado(desde, hasta);
         FiltroSagas filtro = new FiltroSagas(tokenPrincipal.getRuc(), state,
             desde == null ? null : FechasSri.obtenerInicioDelDia(desde),
             hasta == null ? null : FechasSri.obtenerInicioDelDia(hasta.plusDays(1)), claveAcceso);

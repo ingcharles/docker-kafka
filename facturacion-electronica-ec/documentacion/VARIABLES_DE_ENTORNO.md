@@ -174,6 +174,7 @@ Con `mvn quarkus:dev` (sin Docker) las URLs por defecto apuntan a `localhost:543
 
 | Variable | Por defecto | Qué hace |
 |---|---|---|
+| `PUERTOS_BIND` | `127.0.0.1` | Dirección donde los Compose publican las APIs (8091 a 8097), Postgres, los brokers de Kafka y Kafka UI. Solo la máquina local; con `0.0.0.0` aceptan conexiones desde la red (hace falta, por ejemplo, para que un contenedor en Linux llegue a ellos por `host.docker.internal`). |
 | `OBSERVABILIDAD_BIND` | `127.0.0.1` | Dirección donde se publican Prometheus, Alertmanager y Grafana. Solo la máquina local; en producción se sirven por el proxy con TLS. |
 | `PROMETHEUS_PORT` / `ALERTMANAGER_PORT` / `GRAFANA_PORT` | `9090` / `9093` / `3001` | Puertos del host. |
 | `PROMETHEUS_RETENCION` | `15d` | Cuánto conserva Prometheus las métricas. |

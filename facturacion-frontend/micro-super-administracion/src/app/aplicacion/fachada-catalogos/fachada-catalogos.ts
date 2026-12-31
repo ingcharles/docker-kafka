@@ -53,15 +53,20 @@ export class FachadaCatalogos extends EstadoAcciones {
       this.catalogoElegido.set(null);
       return;
     }
+    // Las filas se piden a la vez que las columnas: la tabla aparece antes.
+    const filas = this.filas.aplicarFiltros({});
     try {
       const columnas = await this.repositorio.listarColumnas(catalogo);
-      await this.cargarOpciones(catalogo, columnas);
+      // Si entretanto se abrió otro catálogo, estas ya no sirven.
+      if (catalogo !== this.catalogoElegido()) {
+        return;
+      }
       this.columnas.set(columnas);
+      // La tabla no espera a las listas de otros catálogos: solo completan los nombres.
+      await Promise.all([filas, this.cargarOpciones(catalogo, columnas)]);
     } catch (error) {
       this.errorCarga.set(obtenerMensajeDeError(error));
-      return;
     }
-    await this.filas.aplicarFiltros({});
   }
 
   private async cargarOpciones(catalogo: string, columnas: readonly ColumnaCatalogo[]): Promise<void> {

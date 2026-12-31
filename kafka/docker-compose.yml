@@ -25,7 +25,7 @@ services:
       # tópico de una sola partición en producción.
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
     ports:
-      - "${KAFKA_HOST_PORT:-9094}:9094"
+      - "${PUERTOS_BIND:-127.0.0.1}:${KAFKA_HOST_PORT:-9094}:9094"
     volumes:
       - kafka_data:/var/lib/kafka/data
     healthcheck:
@@ -61,7 +61,7 @@ services:
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: broker:9092
       DYNAMIC_CONFIG_ENABLED: "true"
     ports:
-      - "${KAFKA_UI_PORT:-8080}:8080"
+      - "${PUERTOS_BIND:-127.0.0.1}:${KAFKA_UI_PORT:-8080}:8080"
     networks:
       - kafka_net
 
