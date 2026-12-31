@@ -40,7 +40,7 @@ export class Comprobantes implements OnInit {
     { titulo: 'Tipo', valor: (c) => this.fachada.tiposComprobante.obtenerTexto(c.tipoComprobante), campoOrden: 'tipoComprobante' },
     { titulo: 'Emisión', valor: (c) => formatearFechaHora(c.fechaEmision), campoOrden: 'fechaEmision' },
     { titulo: 'Comprador', valor: (c) => `${c.compradorIdentificacion} · ${c.compradorRazonSocial}`, campoOrden: 'compradorRazonSocial' },
-    { titulo: 'Total', valor: (c) => formatearDinero(c.importeTotal), campoOrden: 'importeTotal' },
+    { titulo: 'Total', numerica: true, valor: (c) => formatearDinero(c.importeTotal), campoOrden: 'importeTotal' },
     { titulo: 'Estado', valor: (c) => this.fachada.estados.obtenerTexto(c.estado), campoOrden: 'estado' },
   ];
 

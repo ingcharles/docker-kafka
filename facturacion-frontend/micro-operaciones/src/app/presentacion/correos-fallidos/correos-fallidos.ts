@@ -20,7 +20,7 @@ export class CorreosFallidos implements OnInit {
   protected readonly columnas: readonly ColumnaTabla<Saga>[] = [
     { titulo: 'Número', valor: (saga) => armarNumeroDesdeClaveAcceso(saga.claveAcceso) },
     { titulo: 'Clave de acceso', valor: (saga) => saga.claveAcceso ?? saga.comprobanteId },
-    { titulo: 'Reintentos del correo', valor: (saga) => saga.reintentosNotificacion, campoOrden: 'reintentos' },
+    { titulo: 'Reintentos del correo', numerica: true, valor: (saga) => saga.reintentosNotificacion, campoOrden: 'reintentos' },
     { titulo: 'Último intento', valor: (saga) => formatearFechaHora(saga.updatedAt), campoOrden: 'updatedAt' },
     { titulo: 'Motivo', valor: (saga) => saga.failureReason ?? '' },
   ];

@@ -120,10 +120,10 @@ export class Items implements OnInit {
       { titulo: 'Código', valor: (item) => item.codigoPrincipal, campoOrden: 'codigoPrincipal' },
       { titulo: 'Descripción', valor: (item) => item.descripcion, campoOrden: 'descripcion' },
       { titulo: 'Tipo', valor: (item) => this.fachada.tiposItem.obtenerTexto(item.tipo) },
-      { titulo: 'Precio', valor: (item) => formatearDinero(item.precioUnitario), campoOrden: 'precioUnitario' },
+      { titulo: 'Precio', numerica: true, valor: (item) => formatearDinero(item.precioUnitario), campoOrden: 'precioUnitario' },
       { titulo: 'IVA', valor: (item) => describirCodigoIva(tarifas, item.codigoPorcentajeIva) },
       {
-        titulo: 'Disponible',
+        titulo: 'Disponible', numerica: true,
         valor: (item) => (esProducto(item) ? `${item.cantidadDisponible}${tieneStockBajo(item) ? ' (stock bajo)' : ''}` : '—'),
         campoOrden: 'cantidadDisponible',
       },

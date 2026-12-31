@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { armarCuerpo, armarValoresIniciales, buscarFaltantes, describirNombre, describirValor, esColumnaObligatoria, extraerClaves } from './catalogos';
+import { armarCuerpo, armarValoresIniciales, buscarFaltantes, describirNombre, describirValor, esColumnaNumerica, esColumnaObligatoria, extraerClaves } from './catalogos';
 import type { ColumnaCatalogo } from './interfaces/columna-catalogo';
 
 const CODIGO: ColumnaCatalogo = { nombre: 'codigo', tipo: 'TEXTO', clave: true, requerido: true, maxLong: 2, valorPorDefecto: null };
@@ -8,6 +8,14 @@ const ACTIVO: ColumnaCatalogo = { nombre: 'activo', tipo: 'BOOLEANO', clave: fal
 const COLUMNAS = [CODIGO, DESCRIPCION, ACTIVO];
 
 describe('catalogos', () => {
+  it('deberia alinear a la derecha solo los decimales que no apuntan a otro catalogo', () => {
+    const precio: ColumnaCatalogo = { ...DESCRIPCION, nombre: 'precio', tipo: 'DECIMAL' };
+
+    expect(esColumnaNumerica(precio)).toBe(true);
+    expect(esColumnaNumerica({ ...precio, referencia: { catalogo: 'tarifa-impuesto' } as ColumnaCatalogo['referencia'] })).toBe(false);
+    expect(esColumnaNumerica(DESCRIPCION)).toBe(false);
+  });
+
   it('deberia exigir las columnas requeridas o clave que no tienen valor por defecto', () => {
     expect(esColumnaObligatoria(CODIGO)).toBe(true);
     expect(esColumnaObligatoria(DESCRIPCION)).toBe(true);

@@ -4,7 +4,7 @@ import { Alerta, Avisos,
   DialogoFormulario, Boton, CampoTexto, obligatorio, Selector, ServicioConfirmacion, TablaPaginada, ValidarEnvio,
   type AccionTabla, type ColumnaTabla, type OpcionSelector, } from '@facturacion-frontend/ui';
 import { FachadaCatalogos } from '../../aplicacion/fachada-catalogos/fachada-catalogos';
-import { COLUMNA_ACTIVO, OPCIONES_BOOLEANO, armarValoresIniciales, describirNombre, describirValor, esColumnaObligatoria } from '../../dominio/catalogos/catalogos';
+import { COLUMNA_ACTIVO, OPCIONES_BOOLEANO, armarValoresIniciales, describirNombre, describirValor, esColumnaNumerica, esColumnaObligatoria } from '../../dominio/catalogos/catalogos';
 import type { ColumnaCatalogo } from '../../dominio/catalogos/interfaces/columna-catalogo';
 import type { FilaCatalogo } from '../../dominio/catalogos/tipos/fila-catalogo';
 
@@ -56,6 +56,7 @@ export class Catalogos implements OnInit {
       const textos = new Map((this.fachada.opciones()[columna.nombre] ?? []).map((opcion) => [opcion.valor, opcion.texto]));
       return {
         titulo: describirNombre(columna.nombre),
+        numerica: esColumnaNumerica(columna),
         valor: (fila: FilaCatalogo) => textos.get(String(fila[columna.nombre])) ?? describirValor(columna, fila[columna.nombre]),
       };
     }));

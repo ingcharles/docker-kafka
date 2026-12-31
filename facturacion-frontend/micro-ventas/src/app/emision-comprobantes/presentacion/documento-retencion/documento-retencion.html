@@ -16,8 +16,8 @@
         <thead>
           <tr>
             <th scope="col">Impuesto y tarifa</th>
-            <th scope="col">Base imponible</th>
-            <th scope="col">Valor</th>
+            <th scope="col" class="numerica">Base imponible</th>
+            <th scope="col" class="numerica">Valor</th>
             <th scope="col">Acciones</th>
           </tr>
         </thead>
@@ -25,8 +25,8 @@
           @for (impuesto of documento().impuestos; track impuesto.clave) {
             <tr>
               <td>{{ describirTarifa(impuesto) }}</td>
-              <td>{{ dinero(impuesto.base ?? 0) }}</td>
-              <td>{{ valorImpuesto(impuesto) }}</td>
+              <td class="numerica">{{ dinero(impuesto.base ?? 0) }}</td>
+              <td class="numerica">{{ valorImpuesto(impuesto) }}</td>
               <td><ui-acciones-fila [identificador]="prefijo() + '-impuesto-' + impuesto.clave" [fila]="impuesto" [acciones]="accionesImpuesto" /></td>
             </tr>
           }
@@ -49,9 +49,9 @@
           <tr>
             <th scope="col">Impuesto retenido</th>
             <th scope="col">Código</th>
-            <th scope="col">Base imponible</th>
-            <th scope="col">Porcentaje</th>
-            <th scope="col">Valor retenido</th>
+            <th scope="col" class="numerica">Base imponible</th>
+            <th scope="col" class="numerica">Porcentaje</th>
+            <th scope="col" class="numerica">Valor retenido</th>
             <th scope="col">Acciones</th>
           </tr>
         </thead>
@@ -60,9 +60,9 @@
             <tr>
               <td>{{ describirImpuestoRetenido(linea) }}</td>
               <td>{{ linea.codigoRetencion }}</td>
-              <td>{{ dinero(linea.base ?? 0) }}</td>
-              <td>{{ (linea.porcentaje ?? '—') + ' %' }}</td>
-              <td>{{ valorRetenido(linea) }}</td>
+              <td class="numerica">{{ dinero(linea.base ?? 0) }}</td>
+              <td class="numerica">{{ (linea.porcentaje ?? '—') + ' %' }}</td>
+              <td class="numerica">{{ valorRetenido(linea) }}</td>
               <td><ui-acciones-fila [identificador]="prefijo() + '-retencion-' + linea.clave" [fila]="linea" [acciones]="accionesRetencion" /></td>
             </tr>
           }

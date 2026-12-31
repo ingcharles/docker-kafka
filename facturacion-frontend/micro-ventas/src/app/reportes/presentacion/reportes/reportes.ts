@@ -6,6 +6,7 @@ import { Avisos, Boton, CampoTexto, Selector, TablaPaginada, type ColumnaTabla, 
 import { FachadaReportes } from '../../aplicacion/fachada-reportes/fachada-reportes';
 import type { FilaReporte } from '../../aplicacion/tipos/fila-reporte';
 import { formatearCelda } from '../../dominio/reporte/formato-celda';
+import { esColumnaNumerica } from '../../dominio/reporte/reporte';
 import { sumaColumna, sumarColumna } from '../../dominio/reporte/totales';
 import { TEXTO_TODOS, describirEstablecimiento, describirPuntoEmision } from '../../dominio/sede/sede';
 import type { Agrupacion } from '../../dominio/reporte/tipos/agrupacion';
@@ -44,6 +45,7 @@ export class Reportes implements OnInit {
   protected readonly columnas = computed<readonly ColumnaTabla<FilaReporte>[]>(() =>
     this.fachada.definicion().columnas.map((columna) => ({
       titulo: columna.titulo,
+      numerica: esColumnaNumerica(columna),
       valor: (fila) => formatearCelda(fila[columna.campo], columna.formato),
       ...(sumaColumna(columna) ? { total: (filas: readonly FilaReporte[]) => sumarColumna(filas, columna) } : {}),
     })),

@@ -26,7 +26,7 @@
       <thead>
         <tr>
           @for (columna of columnas(); track columna.titulo) {
-            <th scope="col" [attr.aria-sort]="ariaOrden(columna)">
+            <th scope="col" [class.numerica]="columna.numerica" [attr.aria-sort]="ariaOrden(columna)">
               @if (columna.campoOrden) {
                 <button type="button" class="orden" [id]="'btn-' + base() + '-orden-' + columna.campoOrden" [attr.aria-label]="'Ordenar por ' + columna.titulo" (click)="ordenar(columna)">
                   {{ columna.titulo }} <span aria-hidden="true">{{ indicadorOrden(columna) }}</span>
@@ -45,7 +45,7 @@
         @for (fila of fachada().items(); track $index) {
           <tr>
             @for (columna of columnas(); track columna.titulo) {
-              <td>{{ columna.valor(fila) }}</td>
+              <td [class.numerica]="columna.numerica">{{ columna.valor(fila) }}</td>
             }
             @if (acciones().length) {
               <td class="acciones-fila">
@@ -69,7 +69,7 @@
         <tfoot>
           <tr class="fila-totales">
             @for (columna of columnas(); track columna.titulo) {
-              <td>{{ columna.total ? columna.total(fachada().filasTotales()!) : $first ? 'Total' : '' }}</td>
+              <td [class.numerica]="columna.numerica">{{ columna.total ? columna.total(fachada().filasTotales()!) : $first ? 'Total' : '' }}</td>
             }
             @if (acciones().length) {
               <td></td>

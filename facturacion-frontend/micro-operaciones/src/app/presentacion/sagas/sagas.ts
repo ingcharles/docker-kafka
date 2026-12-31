@@ -29,7 +29,7 @@ export class Sagas implements OnInit {
     { titulo: 'Número', valor: (saga) => armarNumeroDesdeClaveAcceso(saga.claveAcceso) },
     { titulo: 'Clave de acceso', valor: (saga) => saga.claveAcceso ?? saga.comprobanteId },
     { titulo: 'Estado', valor: (saga) => this.fachada.estados.obtenerTexto(saga.state), campoOrden: 'state' },
-    { titulo: 'Reintentos', valor: (saga) => saga.reintentos, campoOrden: 'reintentos' },
+    { titulo: 'Reintentos', numerica: true, valor: (saga) => saga.reintentos, campoOrden: 'reintentos' },
     { titulo: 'Creada', valor: (saga) => formatearFechaHora(saga.createdAt), campoOrden: 'createdAt' },
     { titulo: 'Actualizada', valor: (saga) => formatearFechaHora(saga.updatedAt), campoOrden: 'updatedAt' },
     { titulo: 'Motivo del fallo', valor: (saga) => saga.failureReason ?? '' },

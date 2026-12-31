@@ -81,11 +81,11 @@ export class Kardex {
       { titulo: 'Fecha', valor: (m) => formatearFechaHora(m.creadoEn), campoOrden: 'creadoEn' },
       { titulo: 'Bodega', valor: (m) => nombres.get(m.bodegaId) ?? '' },
       { titulo: 'Movimiento', valor: (m) => this.fachada.tiposMovimiento.obtenerTexto(m.tipoMovimiento) },
-      { titulo: 'Cantidad', valor: (m) => m.cantidad, campoOrden: 'cantidad' },
-      { titulo: 'Costo unitario', valor: (m) => formatearDinero(m.costoUnitario) },
-      { titulo: 'Saldo', valor: (m) => m.cantidadSaldo },
-      { titulo: 'Costo promedio', valor: (m) => formatearDinero(m.costoPromedioSaldo) },
-      { titulo: 'Valor del saldo', valor: (m) => formatearDinero(m.valorSaldo) },
+      { titulo: 'Cantidad', numerica: true, valor: (m) => m.cantidad, campoOrden: 'cantidad' },
+      { titulo: 'Costo unitario', numerica: true, valor: (m) => formatearDinero(m.costoUnitario) },
+      { titulo: 'Saldo', numerica: true, valor: (m) => m.cantidadSaldo },
+      { titulo: 'Costo promedio', numerica: true, valor: (m) => formatearDinero(m.costoPromedioSaldo) },
+      { titulo: 'Valor del saldo', numerica: true, valor: (m) => formatearDinero(m.valorSaldo) },
       { titulo: 'Documento o motivo', valor: (m) => m.referenciaDocumento ?? m.motivo ?? '' },
     ];
   });

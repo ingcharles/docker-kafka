@@ -135,7 +135,7 @@ ESLint hace cumplir las capas y que ninguna `interface` ni `type` de nivel super
 
 ## 7. Listados y exportación
 
-Todo endpoint que lista o exporta es paginado (`page` desde 0, `limit` hasta 200, `sort`, filtros) y responde `{items, page, limit, total, totalPages}`; el total va en el cuerpo. No hay CSV en el servidor: `ui-tabla-paginada` recorre las páginas de 200 en 200 y arma el archivo. Ninguna pantalla pagina, ordena ni exporta por su cuenta.
+Todo endpoint que lista o exporta es paginado (`page` desde 0, `limit` hasta 200, `sort`, filtros) y responde `{items, page, limit, total, totalPages}`; el total va en el cuerpo. No hay CSV en el servidor: `ui-tabla-paginada` recorre las páginas de 200 en 200 y arma el archivo. Ninguna pantalla pagina, ordena ni exporta por su cuenta. Las columnas de cantidades, dinero y porcentajes se alinean a la derecha (`numerica: true` en la columna, clase `numerica` en las tablas escritas a mano); en reportes y catálogos sale del formato o tipo del dato.
 
 ## 8. Catálogos y combos
 

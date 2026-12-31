@@ -2,13 +2,21 @@ import { describe, expect, it } from 'vitest';
 import { formatearDinero } from '@facturacion-frontend/comun';
 import { REPORTES, buscarReporte } from '../catalogo-reportes/catalogo-reportes';
 import { formatearCelda, SIN_DATO } from './formato-celda';
-import { armarFiltrosIniciales, armarParametrosApi, validarFiltros, ERROR_FECHAS, ERROR_ORDEN_FECHAS, ERROR_PUNTO_SIN_ESTABLECIMIENTO, ERROR_RANGO_LARGO, ERROR_SEDE } from './reporte';
+import { armarFiltrosIniciales, armarParametrosApi, esColumnaNumerica, validarFiltros, ERROR_FECHAS, ERROR_ORDEN_FECHAS, ERROR_PUNTO_SIN_ESTABLECIMIENTO, ERROR_RANGO_LARGO, ERROR_SEDE } from './reporte';
 import type { FiltrosReporte } from './interfaces/filtros-reporte';
 
 const VENTAS = buscarReporte('ventas')!;
 const VALORACION = buscarReporte('valoracion')!;
 const IMPUESTOS = buscarReporte('impuestos')!;
 const FILTROS: FiltrosReporte = { desde: '2026-12-01', hasta: '2026-12-31', agrupar: 'MES', tipo: '', establecimiento: '', puntoEmision: '' };
+
+describe('esColumnaNumerica', () => {
+  it('deberia alinear a la derecha cantidades, dinero y porcentajes, pero no textos ni fechas', () => {
+    const numericas = (['entero', 'cantidad', 'dinero', 'porcentaje', 'texto', 'fechaHora'] as const).filter((formato) => esColumnaNumerica({ formato }));
+
+    expect(numericas).toEqual(['entero', 'cantidad', 'dinero', 'porcentaje']);
+  });
+});
 
 describe('armarFiltrosIniciales', () => {
   it('deberia abrir del primer dia del mes a hoy, por dia', () => {

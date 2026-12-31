@@ -10,7 +10,7 @@
       <thead>
         <tr>
           <th scope="col">Forma de pago</th>
-          <th scope="col">Valor</th>
+          <th scope="col" class="numerica">Valor</th>
           <th scope="col">Plazo</th>
           <th scope="col">Acciones</th>
         </tr>
@@ -19,7 +19,7 @@
         @for (pago of fachada.pagosEfectivos(); track pago.clave) {
           <tr>
             <td>{{ describirForma(pago) }}</td>
-            <td>{{ dinero(pago.total ?? 0) }}</td>
+            <td class="numerica">{{ dinero(pago.total ?? 0) }}</td>
             <td>{{ describirPlazo(pago) }}</td>
             <td><ui-acciones-fila [identificador]="'pago-' + pago.clave" [fila]="pago" [acciones]="acciones()" /></td>
           </tr>

@@ -37,16 +37,16 @@ export class Suscripciones implements OnInit {
     { titulo: 'Establecimiento', valor: (fila) => fila.establecimiento ?? TEXTO_TODA_LA_EMPRESA },
     { titulo: 'Plan', valor: (fila) => fila.planDescripcion },
     { titulo: 'Comprobantes', valor: describirCupo },
-    { titulo: 'Total', valor: (fila) => formatearDinero(fila.total) },
-    { titulo: 'Saldo', valor: (fila) => formatearDinero(fila.saldo) },
+    { titulo: 'Total', numerica: true, valor: (fila) => formatearDinero(fila.total) },
+    { titulo: 'Saldo', numerica: true, valor: (fila) => formatearDinero(fila.saldo) },
     { titulo: 'Estado', valor: (fila) => describirEstado(fila, obtenerHoyEcuador()) },
     { titulo: 'Vigencia', valor: describirVigencia },
   ];
   protected readonly columnasPagos: readonly ColumnaTabla<PagoSuscripcion>[] = [
     { titulo: 'Fecha', valor: (pago) => describirDia(pago.pagadoEn) },
     { titulo: 'Forma de pago', valor: (pago) => this.fachada.formasPago.obtenerTexto(pago.formaPago) },
-    { titulo: 'Valor', valor: (pago) => formatearDinero(pago.valor) },
-    { titulo: 'Retenido', valor: (pago) => formatearDinero(pago.valorRetenido) },
+    { titulo: 'Valor', numerica: true, valor: (pago) => formatearDinero(pago.valor) },
+    { titulo: 'Retenido', numerica: true, valor: (pago) => formatearDinero(pago.valorRetenido) },
     { titulo: 'Referencia', valor: (pago) => pago.referencia ?? '' },
   ];
   protected readonly acciones = computed<readonly AccionTabla<Suscripcion>[]>(() => {

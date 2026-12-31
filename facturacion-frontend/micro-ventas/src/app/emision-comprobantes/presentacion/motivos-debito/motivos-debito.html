@@ -11,7 +11,7 @@
         <thead>
           <tr>
             <th scope="col">Razón del cobro</th>
-            <th scope="col">Valor (sin impuestos)</th>
+            <th scope="col" class="numerica">Valor (sin impuestos)</th>
             <th scope="col">Acciones</th>
           </tr>
         </thead>
@@ -19,7 +19,7 @@
           @for (motivo of fachada.motivos(); track motivo.clave) {
             <tr>
               <td>{{ motivo.razon }}</td>
-              <td>{{ dinero(motivo.valor ?? 0) }}</td>
+              <td class="numerica">{{ dinero(motivo.valor ?? 0) }}</td>
               <td><ui-acciones-fila [identificador]="'motivo-' + motivo.clave" [fila]="motivo" [acciones]="acciones()" /></td>
             </tr>
           }

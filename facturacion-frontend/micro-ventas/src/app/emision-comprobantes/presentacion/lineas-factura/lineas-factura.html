@@ -27,11 +27,11 @@
           <tr>
             <th scope="col">Código</th>
             <th scope="col">Descripción</th>
-            <th scope="col">Cantidad</th>
-            <th scope="col">Precio unitario</th>
-            <th scope="col">Descuento</th>
+            <th scope="col" class="numerica">Cantidad</th>
+            <th scope="col" class="numerica">Precio unitario</th>
+            <th scope="col" class="numerica">Descuento</th>
             <th scope="col">IVA</th>
-            <th scope="col">Subtotal</th>
+            <th scope="col" class="numerica">Subtotal</th>
             <th scope="col">Acciones</th>
           </tr>
         </thead>
@@ -45,11 +45,11 @@
                   <small class="nota">Vuelve al inventario</small>
                 }
               </td>
-              <td>{{ linea.cantidad }}</td>
-              <td>{{ dinero(linea.precioUnitario ?? 0) }}</td>
-              <td>{{ dinero(linea.descuento ?? 0) }}</td>
+              <td class="numerica">{{ linea.cantidad }}</td>
+              <td class="numerica">{{ dinero(linea.precioUnitario ?? 0) }}</td>
+              <td class="numerica">{{ dinero(linea.descuento ?? 0) }}</td>
               <td>{{ describirIva(linea) }}</td>
-              <td>{{ subtotal(linea) }}</td>
+              <td class="numerica">{{ subtotal(linea) }}</td>
               <td><ui-acciones-fila [identificador]="'linea-' + linea.clave" [fila]="linea" [acciones]="acciones" /></td>
             </tr>
           }

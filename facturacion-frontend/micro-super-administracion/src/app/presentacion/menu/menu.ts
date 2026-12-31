@@ -65,9 +65,9 @@ export class Menu implements OnInit {
   protected readonly columnasModulos: readonly ColumnaTabla<ModuloMenu>[] = [
     { titulo: 'Módulo', valor: (modulo) => modulo.codigo, campoOrden: 'codigo' },
     { titulo: 'Texto del menú', valor: (modulo) => modulo.etiqueta, campoOrden: 'etiqueta' },
-    { titulo: 'Orden', valor: (modulo) => modulo.orden, campoOrden: 'orden' },
+    { titulo: 'Orden', numerica: true, valor: (modulo) => modulo.orden, campoOrden: 'orden' },
     { titulo: 'Icono', valor: (modulo) => modulo.icono ?? SIN_ICONO },
-    { titulo: 'Pantallas', valor: (modulo) => modulo.opciones, campoOrden: 'opciones' },
+    { titulo: 'Pantallas', numerica: true, valor: (modulo) => modulo.opciones, campoOrden: 'opciones' },
   ];
 
   protected readonly columnasOpciones: readonly ColumnaTabla<OpcionMenu>[] = [
@@ -75,11 +75,11 @@ export class Menu implements OnInit {
     { titulo: 'Carpeta', valor: (opcion) => opcion.padre ?? SIN_ICONO },
     { titulo: 'Tipo', valor: (opcion) => (opcion.modulo ? PANTALLA : CARPETA) },
     { titulo: 'Texto del menú', valor: (opcion) => opcion.etiqueta, campoOrden: 'etiqueta' },
-    { titulo: 'Orden', valor: (opcion) => opcion.orden, campoOrden: 'orden' },
+    { titulo: 'Orden', numerica: true, valor: (opcion) => opcion.orden, campoOrden: 'orden' },
     { titulo: 'Módulo y ruta', valor: (opcion) => (opcion.modulo ? `${opcion.modulo}/${opcion.ruta}` : SIN_ICONO), campoOrden: 'ruta' },
     { titulo: 'Permiso', valor: (opcion) => opcion.permiso ?? SIN_ICONO, campoOrden: 'permiso' },
     { titulo: 'Icono', valor: (opcion) => opcion.icono ?? SIN_ICONO },
-    { titulo: 'Contiene', valor: (opcion) => opcion.hijos, campoOrden: 'hijos' },
+    { titulo: 'Contiene', numerica: true, valor: (opcion) => opcion.hijos, campoOrden: 'hijos' },
   ];
 
   protected readonly accionesModulos = computed<readonly AccionTabla<ModuloMenu>[]>(() => [

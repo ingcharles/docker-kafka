@@ -9,14 +9,14 @@
     <div class="contenedor">
       <table aria-label="Existencias por bodega">
         <thead>
-          <tr><th scope="col">Bodega</th><th scope="col">Disponible</th><th scope="col">Reservado</th></tr>
+          <tr><th scope="col">Bodega</th><th scope="col" class="numerica">Disponible</th><th scope="col" class="numerica">Reservado</th></tr>
         </thead>
         <tbody>
           @for (existencia of fachada.existencias(); track existencia.bodegaId) {
             <tr>
               <td>{{ existencia.bodegaCodigo }} · {{ existencia.bodegaNombre }}@if (existencia.bodegaPrincipal) { (principal)}</td>
-              <td>{{ existencia.cantidadDisponible }}</td>
-              <td>{{ existencia.cantidadReservada }}</td>
+              <td class="numerica">{{ existencia.cantidadDisponible }}</td>
+              <td class="numerica">{{ existencia.cantidadReservada }}</td>
             </tr>
           }
         </tbody>

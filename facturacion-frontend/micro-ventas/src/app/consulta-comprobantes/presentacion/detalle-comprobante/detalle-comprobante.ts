@@ -62,12 +62,12 @@ export class DetalleComprobante {
   protected readonly columnasLineas: readonly ColumnaTabla<LineaComprobante>[] = [
     { titulo: 'Código', valor: (linea) => linea.codigoPrincipal },
     { titulo: 'Descripción', valor: (linea) => linea.descripcion },
-    { titulo: 'Cantidad', valor: (linea) => linea.cantidad },
-    { titulo: 'Precio unitario', valor: (linea) => formatearDinero(linea.precioUnitario) },
-    { titulo: 'Descuento', valor: (linea) => formatearDinero(linea.descuento) },
-    { titulo: 'Subtotal', valor: (linea) => formatearDinero(linea.precioTotalSinImpuesto) },
-    { titulo: 'IVA', valor: (linea) => formatearDinero(calcularIvaLinea(linea)) },
-    { titulo: 'Total', valor: (linea) => formatearDinero(calcularTotalLinea(linea)) },
+    { titulo: 'Cantidad', numerica: true, valor: (linea) => linea.cantidad },
+    { titulo: 'Precio unitario', numerica: true, valor: (linea) => formatearDinero(linea.precioUnitario) },
+    { titulo: 'Descuento', numerica: true, valor: (linea) => formatearDinero(linea.descuento) },
+    { titulo: 'Subtotal', numerica: true, valor: (linea) => formatearDinero(linea.precioTotalSinImpuesto) },
+    { titulo: 'IVA', numerica: true, valor: (linea) => formatearDinero(calcularIvaLinea(linea)) },
+    { titulo: 'Total', numerica: true, valor: (linea) => formatearDinero(calcularTotalLinea(linea)) },
   ];
 
   constructor() {

@@ -120,6 +120,8 @@ th, td { text-align: left; padding: 0.55rem 0.75rem; border-bottom: 1px solid va
 th { background: var(--brand-soft, #e7e8fb); font-weight: 600; white-space: nowrap; }
 tbody tr:last-child td { border-bottom: 0; }
 td.nota { text-align: center; }
+/* Cantidades y dinero: a la derecha y con cifras de ancho fijo, para que las unidades queden en columna. */
+th.numerica, td.numerica { text-align: right; font-variant-numeric: tabular-nums; }
 .orden { all: unset; cursor: pointer; font-weight: 600; }
 .paginador { display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem; flex-wrap: wrap; margin-top: 0.6rem; }
 .paginador label { display: flex; align-items: center; gap: 0.4rem; }

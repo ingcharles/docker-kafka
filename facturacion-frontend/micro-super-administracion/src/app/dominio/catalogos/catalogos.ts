@@ -38,6 +38,11 @@ export function describirValor(columna: ColumnaCatalogo, valor: unknown): string
   return String(valor);
 }
 
+/** Los decimales se alinean a la derecha; una referencia a otro catálogo muestra texto aunque su código sea numérico. */
+export function esColumnaNumerica(columna: ColumnaCatalogo): boolean {
+  return columna.tipo === 'DECIMAL' && !columna.referencia;
+}
+
 /** Valores iniciales del formulario: los de la fila al editar, o los por defecto de la API al crear. Todo como texto. */
 export function armarValoresIniciales(columnas: readonly ColumnaCatalogo[], fila: FilaCatalogo | null): Record<string, string> {
   return Object.fromEntries(

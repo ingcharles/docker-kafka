@@ -53,13 +53,13 @@ export class Plantillas implements OnInit {
 
   protected readonly columnas: readonly ColumnaTabla<Plantilla>[] = [
     { titulo: 'Tipo de comprobante', valor: (p) => this.nombreTipo(p.tipoComprobante), campoOrden: 'tipoComprobante' },
-    { titulo: 'Versión', valor: (p) => p.version, campoOrden: 'version' },
+    { titulo: 'Versión', numerica: true, valor: (p) => p.version, campoOrden: 'version' },
     { titulo: 'Estado', valor: (p) => (p.activa ? 'Activa' : 'Inactiva') },
     { titulo: 'Actualizada', valor: (p) => formatearFechaHora(p.actualizadoEn), campoOrden: 'actualizadoEn' },
   ];
 
   protected readonly columnasHistorial: readonly ColumnaTabla<VersionPlantilla>[] = [
-    { titulo: 'Versión', valor: (v) => v.version, campoOrden: 'version' },
+    { titulo: 'Versión', numerica: true, valor: (v) => v.version, campoOrden: 'version' },
     { titulo: 'Qué pasó', valor: (v) => obtenerTextoAccion(v.accion) },
     { titulo: 'Asunto', valor: (v) => v.asunto },
     { titulo: 'Registrada', valor: (v) => formatearFechaHora(v.registradoEn), campoOrden: 'registradoEn' },

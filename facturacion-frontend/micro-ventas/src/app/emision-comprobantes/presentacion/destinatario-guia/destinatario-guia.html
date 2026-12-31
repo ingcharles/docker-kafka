@@ -29,7 +29,7 @@
           <tr>
             <th scope="col">Código</th>
             <th scope="col">Descripción</th>
-            <th scope="col">Cantidad</th>
+            <th scope="col" class="numerica">Cantidad</th>
             <th scope="col">Acciones</th>
           </tr>
         </thead>
@@ -38,7 +38,7 @@
             <tr>
               <td>{{ detalle.codigoPrincipal }}</td>
               <td>{{ detalle.descripcion }}</td>
-              <td>{{ detalle.cantidad }}</td>
+              <td class="numerica">{{ detalle.cantidad }}</td>
               <td><ui-acciones-fila [identificador]="prefijo() + '-bien-' + detalle.clave" [fila]="detalle" [acciones]="acciones" /></td>
             </tr>
           }
