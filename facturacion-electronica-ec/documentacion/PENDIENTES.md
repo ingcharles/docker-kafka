@@ -15,7 +15,7 @@ Cubre los dos repositorios: `docker-kafka` (código, este) y `facturacion-despli
 
 - **Pruebas de integración:** `mvn -B clean verify -DskipITs=false` levanta Postgres y Kafka con Testcontainers: los 7 servicios aplican sus migraciones y quedan listos, y el segundo factor se recorre de punta a punta en `identidad`. JaCoCo deja el reporte de las pruebas unitarias en `target/site/jacoco`; la cobertura es baja en `firma-electronica`, `sri-conector`, `inventario` e `identidad`.
 - **Respaldos en desarrollo:** activados y con restauración probada (`postgres/scripts/probar-restauracion.sh`); el repositorio es local (mismo disco).
-- **Backend:** `mvn -B package` sin fallos (commons 130 pruebas, identidad 75, inventario 39, orquestador 47, comprobantes 251 y los demás servicios); Flyway aplica las migraciones al arrancar.
+- **Backend:** `mvn -B package` sin fallos (commons 140 pruebas, identidad 75, inventario 39, orquestador 47, comprobantes 315 y los demás servicios); Flyway aplica las migraciones al arrancar.
 - **Emisión punta a punta:** los 6 tipos de comprobante llegan a `AUTORIZADO` en el SRI de pruebas por el gateway WSO2 hacia pods en k3s con imágenes de un Harbor real, sin correo (`scripts/ejemplos/e2e-seis-tipos.sh`).
 - **Frontend:** lint, pruebas y build en verde en `comun`, `ui`, el shell y los 4 micros; el shell con `cuenta-usuario`, `administracion-accesos` y `configuracion-empresa` probado en un navegador con datos reales.
 - **Catálogos del historial y leyenda RIMPE** (migraciones `V40` de comprobantes y `V43` de identidad, más `V41` con el tono de los colores): aplicadas en la base de desarrollo; falta probar las pantallas con datos.

@@ -1193,3 +1193,33 @@ Token por empresa (el que usa el shell para operar la empresa activa):
 curl -s -X POST "$I/usuarios/me/empresas/1722039953001/token" -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' -d '{}'      # → { token, expiraEn, ruc, rol }
 ```
+
+## 10. Planes y suscripciones
+
+Con `PLANES_HABILITADO=true` una empresa solo emite si tiene una suscripción vigente con comprobantes disponibles. La
+empresa que factura los planes se elige en «Suscripciones y pagos» (o `PUT /suscripciones/emisor`). `$TOKEN` es el de la
+sesión de un super administrador y `$TOKEN_EMPRESA` el de la empresa que emite.
+
+```bash
+C=http://localhost:8093/comprobantes/api/v1
+RUC=1304049610001
+
+# 1) Vender un plan (planCodigo de un registro activo del catálogo "plan"; sin "establecimiento" vale para toda la empresa)
+curl -s -X POST "$C/suscripciones" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"ruc":"'"$RUC"'","planCodigo":"<CODIGO_DEL_PLAN>","compradorRazonSocial":"<razón social>"}'   # → { "id": ... }
+
+# 2) Registrar el pago por el saldo: al completarlo se activa y se emite la factura del cobro
+curl -s -X POST "$C/suscripciones/<id>/pagos" -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"formaPago":"01","valor":<saldo>}'
+
+# 3) Ver el consumo de la empresa
+curl -s "$C/mi-plan" -H "Authorization: Bearer $TOKEN_EMPRESA"
+```
+
+Esperado:
+
+- Cada comprobante emitido por la empresa suma uno a `consumidos`; agotado el cupo, la emisión responde `402`.
+- La factura con la que se cobra un plan no descuenta cupo de nadie.
+- La empresa que factura los planes emite sin plan. Si además se le vende uno (la pantalla lo advierte y deja
+  continuar), sus comprobantes descuentan mientras esa suscripción no venza y cubra el establecimiento.
+- El consumo cuenta desde la activación: lo emitido antes no se descuenta.
