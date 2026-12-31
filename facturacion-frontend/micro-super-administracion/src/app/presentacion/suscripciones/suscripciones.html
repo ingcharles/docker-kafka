@@ -14,6 +14,9 @@
   <form class="formulario formulario-rejilla" id="frm-suscripciones-alta" aria-label="Datos de la suscripción" [formGroup]="alta" uiValidar (uiEnviar)="crear()">
     <ui-selector-paginado identificador="suscripciones-empresa" columnas="12" etiqueta="Empresa" [opciones]="opcionesEmpresa()" [hayMas]="fachada.hayMasEmpresas()"
       [cargando]="fachada.cargandoEmpresas()" [error]="fachada.errorEmpresas()" formControlName="ruc" (pedirMas)="fachada.cargarMasEmpresas()" />
+    @if (eligioALaQueFactura()) {
+      <ui-alerta tipo="advertencia" class="ancho-completo">{{ avisoEmpresaQueFactura }}</ui-alerta>
+    }
     <ui-selector identificador="suscripciones-plan" columnas="8" etiqueta="Plan" [opciones]="fachada.planes.opciones()" formControlName="planCodigo" />
     <ui-selector identificador="suscripciones-establecimiento" columnas="4" etiqueta="Establecimiento" [marcador]="textoTodaLaEmpresa" [opciones]="opcionesEstablecimiento()" formControlName="establecimiento" />
     <ui-campo-texto identificador="suscripciones-razon-social" columnas="12" etiqueta="Facturar a nombre de" formControlName="compradorRazonSocial" />

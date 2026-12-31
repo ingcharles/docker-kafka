@@ -24,6 +24,8 @@ const TEXTO_ESTADO: Readonly<Record<EstadoSuscripcion, string>> = {
 };
 /** Una suscripción sin establecimiento cubre todos los de la empresa. */
 export const TEXTO_TODA_LA_EMPRESA = 'Toda la empresa';
+export const AVISO_EMPRESA_QUE_FACTURA =
+  'Esta empresa es la que factura los planes. Puedes suscribirla: sus comprobantes descontarán cupo mientras la suscripción esté vigente; las facturas con las que se cobran los planes no descuentan.';
 const TEXTO_VENCIDA = 'Vencida';
 const TEXTO_SIN_ACTIVAR = 'Sin activar';
 /** Una fecha sola se lee a mediodía para que la zona horaria no la corra al día anterior. */

@@ -46,6 +46,11 @@ public class Suscripcion {
         return comprobantesIncluidos == null ? null : Math.max(comprobantesIncluidos - consumidos, 0);
     }
 
+    /** Si vale para emitir desde ese establecimiento: las de toda la empresa no tienen uno propio. */
+    public boolean cubre(String establecimientoEmision) {
+        return establecimiento == null || establecimiento.equals(establecimientoEmision);
+    }
+
     public boolean tieneCupo() {
         return comprobantesIncluidos == null || consumidos < comprobantesIncluidos;
     }

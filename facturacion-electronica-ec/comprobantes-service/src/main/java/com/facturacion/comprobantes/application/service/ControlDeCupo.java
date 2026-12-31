@@ -38,15 +38,25 @@ public class ControlDeCupo {
         this.habilitado = habilitado;
     }
 
-    /** La empresa que factura los planes emite sin plan: no se cobra a sí misma. */
+    /**
+     * Descuenta el comprobante de la suscripción que lo cubre. La empresa que factura los planes emite sin plan, salvo
+     * donde tenga una suscripción propia sin vencer: ahí gasta cupo como cualquier otra.
+     */
     public Uni<Void> consumir(String ruc, String establecimiento, UUID comprobanteId) {
         if (!habilitado) {
             return Uni.createFrom().voidItem();
         }
+        LocalDate hoy = FechasSri.obtenerHoy();
         return emisores.find().chain(emisor -> emisor != null && emisor.ruc().equals(ruc)
-            ? Uni.createFrom().voidItem()
-            : suscripciones.findConCupo(ruc, establecimiento, FechasSri.obtenerHoy())
-                .chain(candidatas -> descontar(candidatas.iterator(), comprobanteId)));
+            ? suscripciones.findVigentes(ruc, hoy).chain(propias -> propias.stream().anyMatch(propia -> propia.cubre(establecimiento))
+                ? descontarDeSusPlanes(ruc, establecimiento, hoy, comprobanteId)
+                : Uni.createFrom().voidItem())
+            : descontarDeSusPlanes(ruc, establecimiento, hoy, comprobanteId));
+    }
+
+    private Uni<Void> descontarDeSusPlanes(String ruc, String establecimiento, LocalDate hoy, UUID comprobanteId) {
+        return suscripciones.findConCupo(ruc, establecimiento, hoy)
+            .chain(candidatas -> descontar(candidatas.iterator(), comprobanteId));
     }
 
     /** No depende del interruptor: lo que se descontó se devuelve aunque después se haya apagado. */

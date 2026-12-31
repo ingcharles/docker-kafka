@@ -78,7 +78,11 @@ class PlanesIT {
     }
 
     private static ValidatableResponse emitir(String token) {
-        return enviar(token, "/facturas", Map.of("empresa", armarEmpresa(RUC_CLIENTE), "compradorTipoIdentificacion", "07",
+        return emitirComo(token, RUC_CLIENTE);
+    }
+
+    private static ValidatableResponse emitirComo(String token, String ruc) {
+        return enviar(token, "/facturas", Map.of("empresa", armarEmpresa(ruc), "compradorTipoIdentificacion", "07",
             "compradorIdentificacion", "9999999999999", "compradorRazonSocial", "CONSUMIDOR FINAL",
             "detalles", List.of(Map.of("codigoPrincipal", "A1", "descripcion", "Producto", "cantidad", 1, "precioUnitario", 1,
                 "impuestos", List.of(Map.of("codigo", "2", "codigoPorcentaje", "4"))))));
@@ -199,5 +203,15 @@ class PlanesIT {
         given().auth().oauth2(plataforma).when().get("/suscripciones/" + primera + "/pagos").then().statusCode(200);
         given().auth().oauth2(plataforma).when().get("/suscripciones/" + UUID.randomUUID() + "/pagos").then().statusCode(404);
         given().auth().oauth2(plataforma).when().post("/suscripciones/" + primera + "/anulacion").then().statusCode(200);
+
+        // La empresa que factura también puede suscribirse: la factura de su cobro no gasta cupo y lo que emite después sí.
+        String propia = enviar(plataforma, "/suscripciones", Map.of("ruc", RUC_PLATAFORMA, "planCodigo", "PRUEBA",
+            "compradorRazonSocial", "La plataforma")).statusCode(201).extract().jsonPath().getString("id");
+        pagar(plataforma, propia, "11.50");
+        String tokenPropio = firmar(Jwts.builder().claim("tipo", "api_key").claim("ruc", RUC_PLATAFORMA).claim("rol", "ADMIN")
+            .id(UUID.randomUUID().toString()));
+        assertEquals(0, consultarMiPlan(tokenPropio).get(0).get("consumidos"));
+        emitirComo(tokenPropio, RUC_PLATAFORMA).statusCode(201);
+        assertEquals(1, consultarMiPlan(tokenPropio).get(0).get("consumidos"));
     }
 }

@@ -116,6 +116,14 @@ public class ComprobanteService {
             (secuencial, catalogos) -> constructorFactura.construir(request, secuencial, catalogos));
     }
 
+    /** La factura con la que se cobra un plan: la emite el sistema y no descuenta el cupo de nadie. */
+    @WithTransaction
+    public Uni<ResultadoEmision> crearFacturaDePlan(@Valid CrearFacturaRequest request, String claveIdempotencia,
+            UUID emitidoPor) {
+        return emitirUnaVez(request.getEmpresa(), request, emitidoPor, TipoComprobante.FACTURA, claveIdempotencia,
+            (secuencial, catalogos) -> constructorFactura.construir(request, secuencial, catalogos), Cupo.NO_SE_DESCUENTA);
+    }
+
     @WithTransaction
     public Uni<ResultadoEmision> crearNotaCredito(@Valid CrearNotaCreditoRequest request, String claveIdempotencia,
             UUID emitidoPor) {
@@ -151,11 +159,21 @@ public class ComprobanteService {
             (secuencial, catalogos) -> constructorLiquidacionCompra.construir(request, secuencial, catalogos));
     }
 
-    /** Emite el comprobante una sola vez por clave de idempotencia (ver {@link EmisionIdempotente}); sin clave, emite siempre. */
+    /** Si la emisión gasta un comprobante del plan de la empresa. */
+    private enum Cupo {
+        SE_DESCUENTA, NO_SE_DESCUENTA
+    }
+
     private Uni<ResultadoEmision> emitirUnaVez(EmpresaRequest empresa, Object solicitud, UUID emitidoPor, TipoComprobante tipo,
             String claveIdempotencia, BiFunction<Long, CatalogosSriAFecha, Uni<Comprobante>> constructor) {
+        return emitirUnaVez(empresa, solicitud, emitidoPor, tipo, claveIdempotencia, constructor, Cupo.SE_DESCUENTA);
+    }
+
+    /** Emite el comprobante una sola vez por clave de idempotencia (ver {@link EmisionIdempotente}); sin clave, emite siempre. */
+    private Uni<ResultadoEmision> emitirUnaVez(EmpresaRequest empresa, Object solicitud, UUID emitidoPor, TipoComprobante tipo,
+            String claveIdempotencia, BiFunction<Long, CatalogosSriAFecha, Uni<Comprobante>> constructor, Cupo cupo) {
         return emisionIdempotente.ejecutar(empresa.getRuc(), claveIdempotencia, tipo, solicitud,
-            () -> emitir(empresa, tipo, emitidoPor, constructor));
+            () -> emitir(empresa, tipo, emitidoPor, constructor, cupo));
     }
 
     /** Lo que necesita el constructor de cada tipo de comprobante además del request. */
@@ -177,7 +195,7 @@ public class ComprobanteService {
      * el evento {@code ComprobanteCreado} en el outbox.
      */
     private Uni<ComprobanteResponse> emitir(EmpresaRequest empresa, TipoComprobante tipo, UUID emitidoPor,
-            BiFunction<Long, CatalogosSriAFecha, Uni<Comprobante>> constructor) {
+            BiFunction<Long, CatalogosSriAFecha, Uni<Comprobante>> constructor, Cupo cupo) {
         return validarEstablecimientoYPuntoEmision(empresa)
             // Catálogos del SRI (tablas propias, leídas con entidades, sin caché) a la fecha de emisión: se cargan
             // antes de reservar el secuencial, y en cadena (no en paralelo) por la misma razón que abajo.
@@ -217,8 +235,9 @@ public class ComprobanteService {
                                     return comprobante;
                                 })
                                 .onItem().transformToUni(validado -> comprobanteRepository.persist(validado)
-                                    .call(guardado -> controlDeCupo.consumir(empresa.getRuc(),
-                                        empresa.getEstablecimiento(), guardado.getId()))
+                                    .call(guardado -> Cupo.SE_DESCUENTA.equals(cupo)
+                                        ? controlDeCupo.consumir(empresa.getRuc(), empresa.getEstablecimiento(), guardado.getId())
+                                        : Uni.createFrom().voidItem())
                                     .chain(guardado -> salientes.registrar(eventos.construirEventoCreado(guardado))
                                         .replaceWith(guardado))
                                     .map(mapper::toResponse));

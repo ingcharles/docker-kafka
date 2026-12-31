@@ -3,6 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { RepositorioCatalogosSriEnMemoria, RepositorioEmpresasEnMemoria, RepositorioSuscripcionesEnMemoria, ShellEnMemoria } from '../../aplicacion/dobles-en-memoria';
 import { FachadaSuscripciones } from '../../aplicacion/fachada-suscripciones/fachada-suscripciones';
+import { AVISO_EMPRESA_QUE_FACTURA } from '../../dominio/suscripciones/suscripciones';
+import type { EmisorPlanes } from '../../dominio/suscripciones/interfaces/emisor-planes';
 import { REPOSITORIO_CATALOGOS_SRI, REPOSITORIO_EMPRESAS, REPOSITORIO_SUSCRIPCIONES, SHELL } from '../../aplicacion/puertos';
 import { Suscripciones } from './suscripciones';
 
@@ -80,6 +82,24 @@ describe('Suscripciones', () => {
     await estabilizar(fixture);
 
     expect(leerOpciones(pantalla, 'suscripciones-establecimiento')).toEqual(['Toda la empresa', '001', '002']);
+  });
+
+  it('deberia avisar al elegir a la empresa que factura los planes y dejar continuar', async () => {
+    const repositorio = new RepositorioSuscripcionesEnMemoria();
+    await repositorio.guardarEmisor({ ruc: RUC } as EmisorPlanes);
+    const { fixture, pantalla } = await crear(repositorio, await registrarEmpresas(2));
+    pulsar(pantalla, 'suscripciones-agregar');
+    await estabilizar(fixture);
+    const aviso = () => pantalla.querySelector('.alerta-advertencia')?.textContent ?? '';
+
+    (await abrirSelector(fixture, pantalla, 'suscripciones-empresa'))[1].click();
+    await estabilizar(fixture);
+    expect(aviso()).toBe('');
+
+    (await abrirSelector(fixture, pantalla, 'suscripciones-empresa'))[0].click();
+    await estabilizar(fixture);
+    expect(aviso()).toContain(AVISO_EMPRESA_QUE_FACTURA);
+    expect(pantalla.querySelector<HTMLButtonElement>('button[id$="suscripciones-crear"]')!.disabled).toBe(false);
   });
 
   it('deberia filtrar por una empresa de la lista, cargada de diez en diez', async () => {

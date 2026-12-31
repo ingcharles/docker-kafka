@@ -8,7 +8,7 @@ import { FachadaSuscripciones } from '../../aplicacion/fachada-suscripciones/fac
 import type { PagoSuscripcion } from '../../dominio/suscripciones/interfaces/pago-suscripcion';
 import type { Suscripcion } from '../../dominio/suscripciones/interfaces/suscripcion';
 import { describirCupo, describirDia, describirEstado, describirVigencia, ERROR_IMPORTE, OPCIONES_ESTADO_SUSCRIPCION,
-  PATRON_IMPORTE, TEXTO_TODA_LA_EMPRESA } from '../../dominio/suscripciones/suscripciones';
+  PATRON_IMPORTE, AVISO_EMPRESA_QUE_FACTURA, TEXTO_TODA_LA_EMPRESA } from '../../dominio/suscripciones/suscripciones';
 import { EmisorPlanes } from '../emisor-planes/emisor-planes';
 
 const TODAS_LAS_EMPRESAS: OpcionSelector = { valor: '', texto: 'Todas' };
@@ -26,6 +26,10 @@ export class Suscripciones implements OnInit {
 
   protected readonly opcionesEstado: readonly OpcionSelector[] = OPCIONES_ESTADO_SUSCRIPCION;
   protected readonly textoTodaLaEmpresa = TEXTO_TODA_LA_EMPRESA;
+  protected readonly avisoEmpresaQueFactura = AVISO_EMPRESA_QUE_FACTURA;
+  private readonly rucDelAlta = signal('');
+  /** La empresa del alta es la que factura los planes: se avisa, sin impedir la suscripción. */
+  protected readonly eligioALaQueFactura = computed(() => this.rucDelAlta() !== '' && this.rucDelAlta() === this.fachada.emisor()?.ruc);
   protected readonly opcionesEstablecimiento = computed<readonly OpcionSelector[]>(() =>
     this.fachada.establecimientos().map((codigo) => ({ valor: codigo, texto: codigo })));
   protected readonly opcionesEmpresa = computed<readonly OpcionSelector[]>(() =>
@@ -92,6 +96,7 @@ export class Suscripciones implements OnInit {
       this.alta.patchValue({
         establecimiento: '', compradorRazonSocial: empresa?.razonSocial ?? '', compradorDireccion: empresa?.direccionMatriz ?? '',
       });
+      this.rucDelAlta.set(ruc ?? '');
       void this.fachada.cargarEstablecimientos(ruc ?? '');
     });
   }

@@ -100,6 +100,32 @@ class ControlDeCupoTest {
     }
 
     @Test
+    void testDeberiaDescontarALaEmpresaQueFacturaCuandoTieneSuscripcionPropia() {
+        Suscripcion propia = agregar(1);
+        propia.setRuc(RUC_PLATAFORMA);
+        ControlDeCupo control = crearControl(true);
+
+        esperar(control.consumir(RUC_PLATAFORMA, MATRIZ, UUID.randomUUID()));
+
+        assertEquals(1, propia.getConsumidos());
+        assertThrows(ErrorNegocioException.class, () -> esperar(control.consumir(RUC_PLATAFORMA, MATRIZ, UUID.randomUUID())));
+    }
+
+    @Test
+    void testDeberiaNoExigirPlanALaEmpresaQueFacturaFueraDeLoQueCubreSuSuscripcionNiAlVencer() {
+        Suscripcion deLaSucursal = agregar(1);
+        deLaSucursal.setRuc(RUC_PLATAFORMA);
+        deLaSucursal.setEstablecimiento(SUCURSAL);
+        Suscripcion vencida = agregar(1);
+        vencida.setRuc(RUC_PLATAFORMA);
+        vencida.setVigenteHasta(HOY.minusDays(1));
+
+        esperar(crearControl(true).consumir(RUC_PLATAFORMA, MATRIZ, UUID.randomUUID()));
+
+        assertTrue(suscripciones.consumos.isEmpty());
+    }
+
+    @Test
     void testDeberiaDescontarUnComprobanteYAnotarConQuePlanSeEmitio() {
         Suscripcion suscripcion = agregar(2);
         UUID comprobanteId = UUID.randomUUID();

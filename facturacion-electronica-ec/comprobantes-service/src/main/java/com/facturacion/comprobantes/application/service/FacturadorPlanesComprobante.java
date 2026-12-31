@@ -23,6 +23,6 @@ public class FacturadorPlanesComprobante implements FacturadorPlanes {
 
     @Override
     public Uni<ResultadoEmision> facturar(CrearFacturaRequest factura, String claveIdempotencia, UUID emitidoPor) {
-        return comprobanteService.crearFactura(factura, claveIdempotencia, emitidoPor);
+        return comprobanteService.crearFacturaDePlan(factura, claveIdempotencia, emitidoPor);
     }
 }
