@@ -13,6 +13,7 @@ import java.util.Optional;
 import com.facturacion.commons.error.Mensajes;
 import com.facturacion.commons.exception.ErrorNegocioException;
 import com.facturacion.comprobantes.domain.model.enums.Catalogo;
+import com.facturacion.comprobantes.domain.model.enums.CategoriaPlan;
 import com.facturacion.comprobantes.domain.model.enums.ImpuestoSri;
 import com.facturacion.comprobantes.domain.model.enums.TipoTarifa;
 import com.facturacion.comprobantes.shared.error.CodigoError;
@@ -58,9 +59,18 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
      * @param clave      forma parte de la clave primaria
      * @param requerido  debe venir en el body al guardar (si no tiene {@code valorPorDefecto})
      * @param maxLong    longitud máxima para TEXTO (la de la columna)
+     * @param opciones   valores permitidos cuando son una lista fija (un enum); vacía si el valor es libre o referido
      */
     public record Columna(String nombre, Tipo tipo, boolean clave, boolean requerido, int maxLong,
-            String valorPorDefecto, Referencia referencia) {
+            String valorPorDefecto, Referencia referencia, List<String> opciones) {
+
+        Columna(String nombre, Tipo tipo, boolean clave, boolean requerido, int maxLong, String valorPorDefecto, Referencia referencia) {
+            this(nombre, tipo, clave, requerido, maxLong, valorPorDefecto, referencia, List.of());
+        }
+
+        static Columna restringida(String nombre, int maxLong, List<String> opciones) {
+            return new Columna(nombre, Tipo.TEXTO, false, true, maxLong, null, null, opciones);
+        }
 
         static Columna referida(String nombre, int maxLong, Referencia referencia) {
             return new Columna(nombre, Tipo.TEXTO, false, true, maxLong, null, referencia);
@@ -210,7 +220,7 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
         new CatalogoDef(Catalogo.PLAN, List.of(
             Columna.texto("codigo", 20, true),
             Columna.texto("descripcion", 100, false),
-            Columna.texto("categoria", 50, false),
+            Columna.restringida("categoria", 50, CategoriaPlan.listarNombres()),
             Columna.texto("periodicidad", 10, false),
             Columna.decimalOpcional("comprobantes_incluidos"),
             Columna.decimal("precio"),
@@ -345,6 +355,9 @@ public record CatalogoDef(Catalogo catalogo, List<Columna> columnas) {
                 String texto = crudo.toString().trim();
                 if (texto.isEmpty() || texto.length() > columna.maxLong) {
                     throw new ErrorNegocioException(CodigoError.CAMPO_LONGITUD, columna.nombre, columna.maxLong);
+                }
+                if (!columna.opciones.isEmpty() && !columna.opciones.contains(texto)) {
+                    throw new ErrorNegocioException(CodigoError.CAMPO_VALOR_NO_PERMITIDO, columna.nombre, String.join(", ", columna.opciones));
                 }
                 return texto;
             }

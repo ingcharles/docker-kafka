@@ -10,4 +10,6 @@ export interface ColumnaCatalogo {
   maxLong: number;
   valorPorDefecto?: string | null;
   referencia?: ReferenciaCatalogo | null;
+  /** Valores permitidos cuando son una lista fija de la API. */
+  opciones?: readonly string[] | null;
 }

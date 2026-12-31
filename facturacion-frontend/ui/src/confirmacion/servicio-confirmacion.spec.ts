@@ -6,7 +6,7 @@ describe('ServicioConfirmacion', () => {
     const servicio = new ServicioConfirmacion();
     const respuesta = servicio.confirmar({ mensaje: '¿Salir de esta empresa?' });
 
-    expect(servicio.solicitud()).toMatchObject({ mensaje: '¿Salir de esta empresa?', titulo: 'Confirmar', etiquetaConfirmar: 'Aceptar', peligro: false });
+    expect(servicio.solicitud()).toMatchObject({ mensaje: '¿Salir de esta empresa?', titulo: 'Confirmar', etiquetaConfirmar: 'Aceptar', peligro: false, arrastrable: true });
     servicio.responder(true);
 
     expect(await respuesta).toBe(true);
@@ -21,6 +21,14 @@ describe('ServicioConfirmacion', () => {
     servicio.responder(false);
 
     expect(await respuesta).toBe(false);
+  });
+
+  it('deberia permitir fijar el dialogo para que no se arrastre', () => {
+    const servicio = new ServicioConfirmacion();
+
+    void servicio.confirmar({ mensaje: 'x', arrastrable: false });
+
+    expect(servicio.solicitud()).toMatchObject({ arrastrable: false });
   });
 
   it('deberia cancelar la confirmacion anterior cuando llega una nueva', async () => {

@@ -1,7 +1,7 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { obtenerMensajeDeError, recorrerPaginas } from '@facturacion-frontend/comun';
 import { FachadaListadoPaginado } from '@facturacion-frontend/ui';
-import { COLUMNA_ACTIVO, armarCuerpo, armarOpcionesReferencia, buscarFaltantes, describirNombre, extraerClaves } from '../../dominio/catalogos/catalogos';
+import { COLUMNA_ACTIVO, armarCuerpo, armarOpcionesFijas, armarOpcionesReferencia, buscarFaltantes, describirNombre, extraerClaves } from '../../dominio/catalogos/catalogos';
 import type { ColumnaCatalogo } from '../../dominio/catalogos/interfaces/columna-catalogo';
 import type { FilaCatalogo } from '../../dominio/catalogos/tipos/fila-catalogo';
 import type { OpcionReferencia } from '../../dominio/catalogos/interfaces/opcion-referencia';
@@ -24,7 +24,7 @@ export class FachadaCatalogos extends EstadoAcciones {
   readonly catalogoElegido = signal<string | null>(null);
   readonly columnas = signal<readonly ColumnaCatalogo[]>([]);
   readonly errorCarga = signal<string | undefined>(undefined);
-  /** Por nombre de columna, los valores que ofrecen las que apuntan a otro catálogo. */
+  /** Por nombre de columna, los valores que ofrecen las que apuntan a otro catálogo o tienen lista fija. */
   readonly opciones = signal<Readonly<Record<string, readonly OpcionReferencia[]>>>({});
 
   readonly filas = new FachadaListadoPaginado<FilaCatalogo, FiltroFilasCatalogo>(
@@ -70,7 +70,10 @@ export class FachadaCatalogos extends EstadoAcciones {
   }
 
   private async cargarOpciones(catalogo: string, columnas: readonly ColumnaCatalogo[]): Promise<void> {
-    for (const { nombre, referencia } of columnas) {
+    for (const { nombre, referencia, opciones } of columnas) {
+      if (opciones?.length) {
+        this.opciones.update((actuales) => ({ ...actuales, [nombre]: armarOpcionesFijas(opciones) }));
+      }
       if (!referencia) {
         continue;
       }

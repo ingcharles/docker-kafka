@@ -85,6 +85,15 @@ export function extraerClaves(columnas: readonly ColumnaCatalogo[], fila: FilaCa
 }
 
 /** Las opciones de una columna que apunta a otro catálogo: «código · nombre», sin repetir códigos de periodos distintos. */
+/** Las columnas que apuntan a otro catálogo o tienen lista fija se llenan con un selector. */
+export function esColumnaDeSeleccion(columna: ColumnaCatalogo): boolean {
+  return Boolean(columna.referencia || columna.opciones?.length);
+}
+
+export function armarOpcionesFijas(opciones: readonly string[]): OpcionReferencia[] {
+  return opciones.map((valor) => ({ valor, texto: valor }));
+}
+
 export function armarOpcionesReferencia(referencia: ReferenciaCatalogo, filas: readonly FilaCatalogo[]): OpcionReferencia[] {
   const filtro = Object.entries(referencia.filtro);
   const opciones = new Map<string, OpcionReferencia>();

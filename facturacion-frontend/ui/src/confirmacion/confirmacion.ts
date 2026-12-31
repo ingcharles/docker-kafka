@@ -1,4 +1,5 @@
 import { Component, ElementRef, effect, inject, viewChild } from '@angular/core';
+import { Arrastrable } from '../arrastrable/arrastrable';
 import { Boton } from '../boton/boton';
 import { ServicioConfirmacion } from './servicio-confirmacion';
 
@@ -9,7 +10,7 @@ import { ServicioConfirmacion } from './servicio-confirmacion';
  */
 @Component({
   selector: 'ui-confirmacion',
-  imports: [Boton],
+  imports: [Arrastrable, Boton],
   templateUrl: './confirmacion.html',
 })
 export class Confirmacion {

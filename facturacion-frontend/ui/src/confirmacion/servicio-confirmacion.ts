@@ -22,6 +22,7 @@ export class ServicioConfirmacion {
         etiquetaConfirmar: ETIQUETA_CONFIRMAR_POR_DEFECTO,
         etiquetaCancelar: ETIQUETA_CANCELAR_POR_DEFECTO,
         peligro: false,
+        arrastrable: true,
         ...opciones,
         resolver,
       });

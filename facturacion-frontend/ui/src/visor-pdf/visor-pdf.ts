@@ -32,6 +32,8 @@ export class VisorPdf {
   readonly nombreArchivo = input<string>();
   /** Parte propia del `id` del diálogo (`dlg-`). */
   readonly identificador = input<string>();
+  /** Se puede mover arrastrando su encabezado. */
+  readonly arrastrable = input(true);
   readonly cerrado = output<void>();
 
   protected readonly zoom = signal(ZOOM_INICIAL);

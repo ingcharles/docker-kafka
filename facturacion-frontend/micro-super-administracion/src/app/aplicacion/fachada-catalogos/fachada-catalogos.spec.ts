@@ -63,6 +63,15 @@ describe('FachadaCatalogos', () => {
     expect(fachada.opciones()).toEqual({ iva_codigo_porcentaje: [{ valor: '4', texto: '4 · IVA 15%' }] });
   });
 
+  it('deberia ofrecer la lista fija de una columna tal como la describe la API', async () => {
+    const { fachada, repositorio } = crear();
+    repositorio.agregarCatalogo('plan', [{ nombre: 'categoria', tipo: 'TEXTO', clave: false, requerido: true, maxLong: 50, opciones: ['Pyme', 'Corporativo'] }], []);
+
+    await fachada.elegir('plan');
+
+    expect(fachada.opciones()).toEqual({ categoria: [{ valor: 'Pyme', texto: 'Pyme' }, { valor: 'Corporativo', texto: 'Corporativo' }] });
+  });
+
   it('deberia listar los catalogos y las filas y columnas del elegido', async () => {
     const { fachada } = crear();
     await fachada.cargarCatalogos();

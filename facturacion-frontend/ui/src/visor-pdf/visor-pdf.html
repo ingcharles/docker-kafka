@@ -1,4 +1,4 @@
-<ui-dialogo-formulario class="visor-pdf" [identificador]="identificador()" [titulo]="titulo()" [abierto]="abierto()" (cerrado)="cerrado.emit()">
+<ui-dialogo-formulario class="visor-pdf" [identificador]="identificador()" [titulo]="titulo()" [abierto]="abierto()" [arrastrable]="arrastrable()" (cerrado)="cerrado.emit()">
   <div class="visor-pdf-barra" role="toolbar" aria-label="Controles del visor">
     <ui-boton [identificador]="(identificador() ?? 'visor') + '-alejar'" etiqueta="Alejar" variante="secundario" [deshabilitado]="cargando()" (pulsado)="alejar()">−</ui-boton>
     <ui-boton [identificador]="(identificador() ?? 'visor') + '-zoom'" etiqueta="Tamaño original" variante="secundario" [deshabilitado]="cargando()" (pulsado)="restablecer()">{{ describirZoom() }}</ui-boton>

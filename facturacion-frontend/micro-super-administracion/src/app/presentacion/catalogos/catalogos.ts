@@ -4,7 +4,7 @@ import { Alerta, Avisos,
   DialogoFormulario, Boton, CampoTexto, obligatorio, Selector, ServicioConfirmacion, TablaPaginada, ValidarEnvio,
   type AccionTabla, type ColumnaTabla, type OpcionSelector, } from '@facturacion-frontend/ui';
 import { FachadaCatalogos } from '../../aplicacion/fachada-catalogos/fachada-catalogos';
-import { COLUMNA_ACTIVO, OPCIONES_BOOLEANO, armarValoresIniciales, describirNombre, describirValor, esColumnaNumerica, esColumnaObligatoria } from '../../dominio/catalogos/catalogos';
+import { COLUMNA_ACTIVO, OPCIONES_BOOLEANO, armarValoresIniciales, describirNombre, describirValor, esColumnaDeSeleccion, esColumnaNumerica, esColumnaObligatoria } from '../../dominio/catalogos/catalogos';
 import type { ColumnaCatalogo } from '../../dominio/catalogos/interfaces/columna-catalogo';
 import type { FilaCatalogo } from '../../dominio/catalogos/tipos/fila-catalogo';
 
@@ -38,6 +38,7 @@ export class Catalogos implements OnInit {
   readonly catalogo = input.required<string>();
   protected readonly nombreCatalogo = computed(() => describirNombre(this.catalogo()));
   protected readonly opcionesBooleano: readonly OpcionSelector[] = OPCIONES_BOOLEANO;
+  protected readonly esSeleccion = esColumnaDeSeleccion;
 
   protected readonly mostrandoFormulario = signal(false);
   // Al abrir el diálogo no se arrastra el error o el aviso de lo último que se hizo en la pantalla.

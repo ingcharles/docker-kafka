@@ -1,5 +1,7 @@
 package com.facturacion.comprobantes.application.dto;
 
+import java.util.List;
+
 public class ColumnaCatalogoResponse {
 
     private String nombre;
@@ -9,6 +11,7 @@ public class ColumnaCatalogoResponse {
     private int maxLong;
     private String valorPorDefecto;
     private ReferenciaCatalogoResponse referencia;
+    private List<String> opciones;
 
     public String getNombre() {
         return nombre;
@@ -64,5 +67,13 @@ public class ColumnaCatalogoResponse {
 
     public void setReferencia(ReferenciaCatalogoResponse referencia) {
         this.referencia = referencia;
+    }
+
+    public List<String> getOpciones() {
+        return opciones;
+    }
+
+    public void setOpciones(List<String> opciones) {
+        this.opciones = opciones;
     }
 }
